@@ -18,7 +18,7 @@ export default defineConfig({
   // pwa.spec.ts needs a production build with the service worker enabled and
   // runs from playwright.prod.config.ts (`pnpm e2e:prod`). This config runs
   // `pnpm dev`, which never registers the production service worker.
-  testIgnore: ['**/*real-api.spec.ts', '**/pwa.spec.ts'],
+  testIgnore: ['**/*real-api.spec.ts', '**/pwa.spec.ts', '**/csp.spec.ts'],
   timeout: 120_000,
   expect: {
     timeout: 15_000,

@@ -11,18 +11,28 @@ import {
   stripLocalePrefix,
   type Locale,
 } from '@/i18n/config';
+import { contentSecurityPolicy, createNonce } from '@/shared/security/csp';
 
-function setLocaleCookie(response: NextResponse, locale: Locale) {
+const CSP_HEADER = 'Content-Security-Policy';
+
+function setLocaleCookie(request: NextRequest, response: NextResponse, locale: Locale) {
   response.cookies.set(LOCALE_COOKIE, locale, {
     path: '/',
     maxAge: LOCALE_COOKIE_MAX_AGE,
     sameSite: 'lax',
+    secure: request.nextUrl.protocol === 'https:',
   });
 }
 
-function forwardLocaleHeader(request: NextRequest, locale: Locale): Headers {
+/**
+ * Request headers for the page: its locale, and the policy with this request's nonce, which Next.js
+ * reads to put the nonce on its script tags. `x-nonce` is for our own inline scripts.
+ */
+function pageHeaders(request: NextRequest, locale: Locale, nonce: string, policy: string): Headers {
   const headers = new Headers(request.headers);
   headers.set(LOCALE_HEADER, locale);
+  headers.set('x-nonce', nonce);
+  headers.set(CSP_HEADER, policy);
   return headers;
 }
 
@@ -36,27 +46,33 @@ export function proxy(request: NextRequest) {
     const target = request.nextUrl.clone();
     target.pathname = stripLocalePrefix(pathname);
     const response = NextResponse.redirect(target, 308);
-    if (!isLocale(cookieLocale)) setLocaleCookie(response, DEFAULT_LOCALE);
+    if (!isLocale(cookieLocale)) setLocaleCookie(request, response, DEFAULT_LOCALE);
     return response;
   }
 
   const prefixed = pathname.match(LOCALE_PATH_RE)?.[1];
+  const locale = [prefixed, cookieLocale].find(isLocale) ?? DEFAULT_LOCALE;
+  const nonce = createNonce();
+  const policy = contentSecurityPolicy(nonce);
+  const init = { request: { headers: pageHeaders(request, locale, nonce, policy) } };
+
+  let response: NextResponse;
   if (isLocale(prefixed)) {
     const url = request.nextUrl.clone();
     url.pathname = stripLocalePrefix(pathname);
-    const response = NextResponse.rewrite(url, {
-      request: { headers: forwardLocaleHeader(request, prefixed) },
-    });
-    setLocaleCookie(response, prefixed);
-    return response;
+    response = NextResponse.rewrite(url, init);
+  } else {
+    response = NextResponse.next(init);
   }
-
-  const locale = isLocale(cookieLocale) ? cookieLocale : DEFAULT_LOCALE;
-  const response = NextResponse.next({
-    request: { headers: forwardLocaleHeader(request, locale) },
-  });
-  setLocaleCookie(response, locale);
+  response.headers.set(CSP_HEADER, policy);
+  setLocaleCookie(request, response, locale);
   return response;
 }
 
-export const config = { matcher: ['/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)'] };
+// Everything that can answer with a page, so none is served without the policy. Files are excluded
+// by extension, not by "contains a dot": a product slug may contain one.
+export const config = {
+  matcher: [
+    '/((?!api(?:/|$)|_next/static|_next/image|.*\\.(?:avif|css|gif|ico|jpe?g|js|json|map|png|svg|txt|webmanifest|webp|woff2?|xml)$).*)',
+  ],
+};
