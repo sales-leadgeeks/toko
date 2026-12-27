@@ -1,11 +1,12 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CookieConsentBanner } from '@/components/CookieConsentBanner';
 import {
   __resetConsentForTests,
+  changeAccountConsent,
   consentStatus,
   openConsentDialog,
   saveConsentChoices,
@@ -60,6 +61,42 @@ describe('consent rules', () => {
       window.dispatchEvent(new StorageEvent('storage', { key: 'toko-cookie-preferences' }));
     });
     expect(consentStatus('analytics')).toBe('refused');
+  });
+
+  it('follows an account preference changed in another tab, unless nobody is signed in', () => {
+    render(<CookieConsentBanner />);
+    act(() => {
+      saveConsentChoices({ analytics: true, personalization: true });
+      setAccountConsent({ analytics: true, personalization: true });
+    });
+    const change = (newValue: string | null) =>
+      act(() => {
+        window.dispatchEvent(
+          new StorageEvent('storage', { key: 'toko:account-consent', newValue }),
+        );
+      });
+
+    change('{"analytics":false,"personalization":true}');
+    change(null);
+    expect(consentStatus('analytics')).toBe('refused');
+    expect(consentStatus('personalization')).toBe('granted');
+
+    act(() => setAccountConsent(null));
+    change('{"analytics":false,"personalization":false}');
+    expect(consentStatus('analytics')).toBe('granted');
+  });
+
+  it('tells the other tabs about a changed account preference and stores nothing', () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    saveConsentChoices({ analytics: true, personalization: true });
+    changeAccountConsent({ analytics: false, personalization: true });
+    expect(consentStatus('analytics')).toBe('refused');
+    expect(setItem).toHaveBeenCalledWith(
+      'toko:account-consent',
+      '{"analytics":false,"personalization":true}',
+    );
+    expect(localStorage.getItem('toko:account-consent')).toBeNull();
+    setItem.mockRestore();
   });
 });
 
