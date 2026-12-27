@@ -59,7 +59,12 @@ export default function ProductImportPage() {
     if (isRetryableConflict(error)) return t('errors.CONFLICT');
     const info = apiErrorInfo(error);
     if (info && (KNOWN_ERRORS.has(info.code) || info.status === 413)) {
-      const code = info.status === 413 ? 'PAYLOAD_TOO_LARGE' : info.code;
+      const code =
+        info.status === 413
+          ? 'PAYLOAD_TOO_LARGE'
+          : info.code === 'INVALID_HEADER' && type === 'stock'
+            ? 'INVALID_STOCK_HEADER'
+            : info.code;
       // Dynamic key: the code comes from the server, so the typed overload cannot check it.
       const tLoose = t as unknown as (
         key: string,

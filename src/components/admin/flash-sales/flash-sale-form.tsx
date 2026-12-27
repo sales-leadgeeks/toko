@@ -203,139 +203,142 @@ export function FlashSaleForm({
     <>
       <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
         <AdminFormError message={formError} />
-        <Card>
-          <CardHeader>
-            <CardTitle as="h2">{t('form.details')}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2">
-              <AdminField
-                id="fs-name"
-                label={t('form.name')}
-                error={errors.name ? t(`form.errors.${errors.name}`) : null}
-              >
-                {(control) => (
-                  <Input
-                    {...control}
-                    value={form.name}
-                    onChange={(event) => {
-                      const name = event.target.value;
-                      patch(slugTouched ? { name } : { name, slug: slugify(name) }, [
-                        'name',
-                        'slug',
-                      ]);
-                    }}
-                    placeholder={t('form.namePlaceholder')}
-                  />
-                )}
-              </AdminField>
-              <AdminField
-                id="fs-slug"
-                label={t('form.slug')}
-                error={errors.slug ? t(`form.errors.${errors.slug}`) : null}
-              >
-                {(control) => (
-                  <Input
-                    {...control}
-                    value={form.slug}
-                    onChange={(event) => {
-                      setSlugTouched(true);
-                      patch({ slug: event.target.value }, ['slug']);
-                    }}
-                    placeholder={t('form.slugPlaceholder')}
-                  />
-                )}
-              </AdminField>
-              <AdminField
-                id="fs-starts-at"
-                label={t('form.startsAt')}
-                hint={t('form.wibHint')}
-                error={errors.startsAt ? t(`form.errors.${errors.startsAt}`) : null}
-              >
-                {(control) => (
-                  <Input
-                    {...control}
-                    type="datetime-local"
-                    value={form.startsAt}
-                    onChange={(event) =>
-                      patch({ startsAt: event.target.value }, ['startsAt', 'endsAt'])
-                    }
-                  />
-                )}
-              </AdminField>
-              <AdminField
-                id="fs-ends-at"
-                label={t('form.endsAt')}
-                hint={t('form.wibHint')}
-                error={errors.endsAt ? t(`form.errors.${errors.endsAt}`) : null}
-              >
-                {(control) => (
-                  <Input
-                    {...control}
-                    type="datetime-local"
-                    value={form.endsAt}
-                    onChange={(event) => patch({ endsAt: event.target.value }, ['endsAt'])}
-                  />
-                )}
-              </AdminField>
-              {statusControl ? null : (
-                <AdminField id="fs-status" label={tCommon('status')} hint={t('form.statusHint')}>
+        {/* The form starts again from the stored sale after a save, so nothing is typed meanwhile. */}
+        <fieldset disabled={saving} className="min-w-0 space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle as="h2">{t('form.details')}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-4 md:grid-cols-2">
+                <AdminField
+                  id="fs-name"
+                  label={t('form.name')}
+                  error={errors.name ? t(`form.errors.${errors.name}`) : null}
+                >
                   {(control) => (
-                    <Select
-                      value={form.status}
-                      onValueChange={(value) =>
-                        patch({ status: value as AdminFlashSaleStatus }, ['endsAt'])
-                      }
-                    >
-                      <SelectTrigger {...control}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {FLASH_SALE_STATUSES.map((option) => (
-                          <SelectItem key={option} value={option}>
-                            {t(`status.${option}`)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Input
+                      {...control}
+                      value={form.name}
+                      onChange={(event) => {
+                        const name = event.target.value;
+                        patch(slugTouched ? { name } : { name, slug: slugify(name) }, [
+                          'name',
+                          'slug',
+                        ]);
+                      }}
+                      placeholder={t('form.namePlaceholder')}
+                    />
                   )}
                 </AdminField>
-              )}
-            </div>
-            {endIsPast && !errors.endsAt ? (
-              <p
-                role="status"
-                className="rounded-md border border-warning-line bg-warning-soft p-3 text-sm text-warning"
-                data-testid="schedule-past-warning"
-              >
-                {t('form.endIsPast')}
-              </p>
-            ) : null}
-            {statusControl}
-          </CardContent>
-        </Card>
+                <AdminField
+                  id="fs-slug"
+                  label={t('form.slug')}
+                  error={errors.slug ? t(`form.errors.${errors.slug}`) : null}
+                >
+                  {(control) => (
+                    <Input
+                      {...control}
+                      value={form.slug}
+                      onChange={(event) => {
+                        setSlugTouched(true);
+                        patch({ slug: event.target.value }, ['slug']);
+                      }}
+                      placeholder={t('form.slugPlaceholder')}
+                    />
+                  )}
+                </AdminField>
+                <AdminField
+                  id="fs-starts-at"
+                  label={t('form.startsAt')}
+                  hint={t('form.wibHint')}
+                  error={errors.startsAt ? t(`form.errors.${errors.startsAt}`) : null}
+                >
+                  {(control) => (
+                    <Input
+                      {...control}
+                      type="datetime-local"
+                      value={form.startsAt}
+                      onChange={(event) =>
+                        patch({ startsAt: event.target.value }, ['startsAt', 'endsAt'])
+                      }
+                    />
+                  )}
+                </AdminField>
+                <AdminField
+                  id="fs-ends-at"
+                  label={t('form.endsAt')}
+                  hint={t('form.wibHint')}
+                  error={errors.endsAt ? t(`form.errors.${errors.endsAt}`) : null}
+                >
+                  {(control) => (
+                    <Input
+                      {...control}
+                      type="datetime-local"
+                      value={form.endsAt}
+                      onChange={(event) => patch({ endsAt: event.target.value }, ['endsAt'])}
+                    />
+                  )}
+                </AdminField>
+                {statusControl ? null : (
+                  <AdminField id="fs-status" label={tCommon('status')} hint={t('form.statusHint')}>
+                    {(control) => (
+                      <Select
+                        value={form.status}
+                        onValueChange={(value) =>
+                          patch({ status: value as AdminFlashSaleStatus }, ['endsAt'])
+                        }
+                      >
+                        <SelectTrigger {...control}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {FLASH_SALE_STATUSES.map((option) => (
+                            <SelectItem key={option} value={option}>
+                              {t(`status.${option}`)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  </AdminField>
+                )}
+              </div>
+              {endIsPast && !errors.endsAt ? (
+                <p
+                  role="status"
+                  className="rounded-md border border-warning-line bg-warning-soft p-3 text-sm text-warning"
+                  data-testid="schedule-past-warning"
+                >
+                  {t('form.endIsPast')}
+                </p>
+              ) : null}
+              {statusControl}
+            </CardContent>
+          </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-            <CardTitle as="h2">{t('form.items')}</CardTitle>
-            <Button type="button" variant="outline" size="sm" onClick={() => setPickerOpen(true)}>
-              <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
-              {t('form.addProduct')}
-            </Button>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {errors.items ? (
-              <p role="alert" className="text-sm text-destructive">
-                {t(`form.errors.${errors.items}`)}
-              </p>
-            ) : null}
-            {form.items.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t('form.noItems')}</p>
-            ) : (
-              <ul className="space-y-4">{form.items.map(itemRow)}</ul>
-            )}
-          </CardContent>
-        </Card>
+          <Card>
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+              <CardTitle as="h2">{t('form.items')}</CardTitle>
+              <Button type="button" variant="outline" size="sm" onClick={() => setPickerOpen(true)}>
+                <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+                {t('form.addProduct')}
+              </Button>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {errors.items ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {t(`form.errors.${errors.items}`)}
+                </p>
+              ) : null}
+              {form.items.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t('form.noItems')}</p>
+              ) : (
+                <ul className="space-y-4">{form.items.map(itemRow)}</ul>
+              )}
+            </CardContent>
+          </Card>
+        </fieldset>
 
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={saving}>

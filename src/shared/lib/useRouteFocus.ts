@@ -1,7 +1,9 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+
+import { stripLocalePrefix } from '@/i18n/config';
+import { useAppPathname } from '@/i18n/use-app-pathname';
 
 type FocusTarget = HTMLElement | null;
 
@@ -47,7 +49,7 @@ function focusElement(element: FocusTarget, preventScroll = false) {
  * to that section.
  */
 export function useRouteFocus() {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   // The first page keeps the browser's own focus order, which starts at the skip link.
   const focusedPathRef = useRef(pathname);
   // Back and forward return to where the visitor was on that page, which the browser restores.
@@ -55,7 +57,8 @@ export function useRouteFocus() {
   useEffect(() => {
     const onPopState = () => {
       // Going back between filters of one page changes no page.
-      isHistoryMoveRef.current = window.location.pathname !== focusedPathRef.current;
+      isHistoryMoveRef.current =
+        stripLocalePrefix(window.location.pathname) !== focusedPathRef.current;
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);

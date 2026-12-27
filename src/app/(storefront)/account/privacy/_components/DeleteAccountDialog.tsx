@@ -16,6 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useDeleteAccount } from '@/entities/privacy/hooks';
+import { releasePushSubscription } from '@/entities/web-push/release';
 import { endSession } from '@/lib/api/session';
 import { useErrorMessage } from '@/shared/lib/error-messages';
 import { useToast } from '@/shared/ui/toast';
@@ -61,6 +62,8 @@ function ConfirmForm({
       onSuccess: () => {
         toast({ variant: 'success', description: t('toast.deleted') });
         router.replace('/');
+        // The API forgot this browser with the account; without this the next account looks subscribed.
+        void releasePushSubscription({ localOnly: true });
         // Clears every cache and store of this browser, here and in other tabs.
         endSession('signed-out');
       },

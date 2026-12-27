@@ -385,3 +385,12 @@ variant } } }`, evaluated per tenant and per visitor (`X-Visitor-ID`), cacheable
   a way to ask for the customer's own review, for example `GET /products/{id}/reviews?mine=true`.
 - **Until then:** the client looks through the 50 newest reviews, and hints at an earlier review when the API
   refuses a new one.
+
+### REQ-043 Exports that cannot end early unnoticed
+
+- **State:** open
+- **Need:** when `GET /admin/orders/export` or `GET /admin/products/export` fails between two batches, the
+  connection is aborted instead of closed normally, or the row count is sent beforehand
+  (`X-Total-Count`, readable by the browser).
+- **Until then:** a file that ends early cannot be told apart from a complete one. Staff who need every order
+  compare the number of rows with the total above the list.

@@ -63,7 +63,7 @@ export function UserHome() {
             href="/cart"
             icon={ShoppingCart}
             label={t('cart')}
-            value={t('cartCount', { count: cart?.itemCount ?? 0 })}
+            value={cart ? t('cartCount', { count: cart.itemCount }) : t('open')}
           />
           <SummaryLink
             href="/account/orders"

@@ -214,4 +214,24 @@ describe('checkout transitions', () => {
     window.history.replaceState(null, '', '/');
     vi.useRealTimers();
   });
+
+  it('leaves the focus alone when a filter drops the language from the address', () => {
+    vi.useFakeTimers();
+    const main = document.createElement('main');
+    main.id = 'main-content';
+    main.scrollIntoView = vi.fn();
+    main.append(document.createElement('h1'));
+    document.body.appendChild(main);
+    navigationState.pathname = '/en/products';
+    const { rerender, unmount } = render(<RouteFocusHandler />);
+    navigationState.pathname = '/products';
+    rerender(<RouteFocusHandler />);
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(main.scrollIntoView).not.toHaveBeenCalled();
+    unmount();
+    main.remove();
+    vi.useRealTimers();
+  });
 });

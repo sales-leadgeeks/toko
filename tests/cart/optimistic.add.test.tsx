@@ -396,4 +396,32 @@ describe('cart optimistic add mutation', () => {
     });
     expect(cart?.items[0]).toMatchObject({ name: 'Buku', image: '/images/buku.jpg' });
   });
+
+  it('shows no invented cart when the first item is refused before the cart was loaded', async () => {
+    server.use(
+      http.get(apiPath('/carts/cart-1'), () => HttpResponse.json({}, { status: 503 })),
+      http.post(apiPath('/carts/cart-1/items'), () => HttpResponse.json({}, { status: 503 })),
+    );
+    const { result } = renderHook(
+      () => ({ cart: useCartQuery('cart-1'), add: useAddToCartMutation() }),
+      { wrapper: withQueryClient(createQueryClient()) },
+    );
+    await waitFor(() => expect(result.current.cart.isError).toBe(true));
+
+    await act(async () => {
+      await result.current.add
+        .mutateAsync({
+          productId: 'p1',
+          variantId: null,
+          quantity: 1,
+          name: 'Buku',
+          price: { amount: 1000, currency: 'IDR' },
+          cartId: 'cart-1',
+        })
+        .catch(() => undefined);
+    });
+
+    await waitFor(() => expect(result.current.cart.isError).toBe(true));
+    expect(result.current.cart.data).toBeUndefined();
+  });
 });

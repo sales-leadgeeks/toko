@@ -142,7 +142,6 @@ CI runs `pnpm api:check` to ensure generated types haven't drifted from the Open
 
 Heavy components are lazily loaded via `React.lazy` + `Suspense`:
 
-- Product detail: ReviewStats, ReviewForm, ReviewList, Q&A
 - Checkout: ShippingOptions, PaymentMethodSelector, OrderSummary
 - Header: cart drawer and notification bell, for signed-in customers
 - The personal home page, the quick view, maps and the telemetry SDKs

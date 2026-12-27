@@ -27,10 +27,10 @@ export function writeCartCache(
   cartId: string | undefined,
   data: CartView | undefined,
 ) {
-  queryClient.setQueryData(queryKeys.cart(), data);
-
-  if (cartId) {
-    queryClient.setQueryData(getCartQueryKey(cartId), data);
+  for (const queryKey of [queryKeys.cart(), ...(cartId ? [getCartQueryKey(cartId)] : [])]) {
+    if (data) queryClient.setQueryData(queryKey, data);
+    // Setting `undefined` does nothing, which would leave a guessed cart after a refused change.
+    else void queryClient.resetQueries({ queryKey, exact: true });
   }
 }
 

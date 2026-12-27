@@ -2020,7 +2020,7 @@
         "sendingTest": "Sending..."
       },
       "alerts": {
-        "title": "Product alerts",
+        "title": "Alert delivery",
         "description": "Sent to your notifications page and your email. When this is off, the alerts you set are not sent."
       }
     },
@@ -3857,7 +3857,7 @@
         "summary": {
           "title": "Summary",
           "total": "Rows",
-          "create": "New products",
+          "create": "Rows for new products",
           "createVariant": "New variants",
           "update": "Updates",
           "unchanged": "Unchanged",
@@ -3910,7 +3910,8 @@
           "PAYLOAD_TOO_LARGE": "The file is larger than 5 MB.",
           "CONFLICT": "The catalog is busy with another change. Nothing was imported; try again in a moment.",
           "generic": "The file could not be checked.",
-          "mayBeSaved": "The server's answer did not arrive. The import may already be saved. Look at a few rows in the product list first, and import again only if they have not changed."
+          "mayBeSaved": "The server's answer did not arrive. The import may already be saved. Look at a few rows in the product list first, and import again only if they have not changed.",
+          "INVALID_STOCK_HEADER": "Column \"{header}\" is not used for a stock import. Keep only sku, variant_id, stock and stock_baseline, or choose Products."
         },
         "rowErrors": {
           "MISSING": "sku, variant_id or product_id is required.",

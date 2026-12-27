@@ -2020,7 +2020,7 @@
         "sendingTest": "Mengirim..."
       },
       "alerts": {
-        "title": "Pengingat produk",
+        "title": "Pengiriman pengingat",
         "description": "Dikirim ke halaman notifikasi dan email Anda. Jika dimatikan, pengingat yang Anda buat tidak akan dikirim."
       }
     },
@@ -3857,7 +3857,7 @@
         "summary": {
           "title": "Ringkasan",
           "total": "Baris",
-          "create": "Produk baru",
+          "create": "Baris produk baru",
           "createVariant": "Varian baru",
           "update": "Pembaruan",
           "unchanged": "Tidak berubah",
@@ -3910,7 +3910,8 @@
           "PAYLOAD_TOO_LARGE": "File lebih besar dari 5 MB.",
           "CONFLICT": "Katalog sedang diproses oleh perubahan lain. Tidak ada yang diimpor; coba lagi sebentar lagi.",
           "generic": "File tidak dapat diperiksa.",
-          "mayBeSaved": "Jawaban server tidak diterima. Impor ini mungkin sudah tersimpan. Lihat dulu beberapa baris di daftar produk, dan impor lagi hanya jika belum berubah."
+          "mayBeSaved": "Jawaban server tidak diterima. Impor ini mungkin sudah tersimpan. Lihat dulu beberapa baris di daftar produk, dan impor lagi hanya jika belum berubah.",
+          "INVALID_STOCK_HEADER": "Kolom \"{header}\" tidak dipakai untuk impor stok. Sisakan hanya sku, variant_id, stock, dan stock_baseline, atau pilih jenis Produk."
         },
         "rowErrors": {
           "MISSING": "sku, variant_id, atau product_id wajib diisi.",

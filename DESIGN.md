@@ -130,9 +130,9 @@ This is the **most-connected function** in the codebase (244 edges). It enables 
 Heavy components are lazily loaded to reduce initial bundle:
 
 ```
-Product Detail → lazy: ReviewStats, ReviewForm, ReviewList
-Checkout       → lazy: ShippingOptions, PaymentMethodSelector, OrderSummary
-Image Gallery  → lazy: inner gallery component
+Checkout  → lazy: ShippingOptions, PaymentMethodSelector, OrderSummary
+Header    → lazy: cart drawer, notification bell
+Elsewhere → lazy: personal home, quick view, maps, push settings, telemetry SDKs
 ```
 
 Shared lazy wrappers live in `lazy-components.tsx`; the checkout page defines its own.

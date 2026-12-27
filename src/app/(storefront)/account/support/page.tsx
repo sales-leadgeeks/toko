@@ -199,8 +199,9 @@ function Ticket({
   const tAccount = useTranslations('account');
   const fmt = useFormat();
   const [isOpen, setOpen] = useState(defaultOpen);
-  // Kept here, so that folding the ticket does not lose it.
+  // Both stay here, so that folding the ticket loses neither the text nor its sending.
   const [reply, setReply] = useState('');
+  const sendReply = useReplyToTicketMutation(ticket.id);
 
   return (
     <details
@@ -221,7 +222,14 @@ function Ticket({
           ) : null}
         </span>
       </summary>
-      {isOpen ? <Conversation ticket={ticket} reply={reply} onReplyChange={setReply} /> : null}
+      {isOpen ? (
+        <Conversation
+          ticket={ticket}
+          reply={reply}
+          onReplyChange={setReply}
+          sendReply={sendReply}
+        />
+      ) : null}
     </details>
   );
 }
@@ -230,10 +238,12 @@ function Conversation({
   ticket,
   reply,
   onReplyChange,
+  sendReply,
 }: {
   ticket: SupportTicket;
   reply: string;
   onReplyChange: (reply: string) => void;
+  sendReply: ReturnType<typeof useReplyToTicketMutation>;
 }) {
   const t = useTranslations('account.support');
   const tCommon = useTranslations('common');
@@ -247,7 +257,6 @@ function Conversation({
   } = useTicketMessagesQuery(ticket.id, {
     enabled: true,
   });
-  const sendReply = useReplyToTicketMutation(ticket.id);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();

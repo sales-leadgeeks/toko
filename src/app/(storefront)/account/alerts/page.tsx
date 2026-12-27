@@ -43,6 +43,8 @@ export default function AlertsPage() {
   const alerts = data?.data ?? [];
   const totalItems = data?.pagination.totalItems ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+  // Removing the last reminders of a later page leaves `page` past the end.
+  if (data && !isFetching && page > totalPages) setPage(totalPages);
   const busyId = remove.isPending
     ? remove.variables
     : rearm.isPending
@@ -62,11 +64,7 @@ export default function AlertsPage() {
 
   const handleRemove = (alert: AlertSubscription) => {
     remove.mutate(alert.id, {
-      onSuccess: () => {
-        toast({ variant: 'success', description: t('removed') });
-        // Step back when the last row of a later page was removed.
-        if (alerts.length === 1 && page > 1) setPage((p) => p - 1);
-      },
+      onSuccess: () => toast({ variant: 'success', description: t('removed') }),
       onError: onError('delete'),
     });
   };

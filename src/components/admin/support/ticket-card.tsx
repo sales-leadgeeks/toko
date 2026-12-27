@@ -194,6 +194,7 @@ export function TicketCard({
                 rows={3}
                 value={draft}
                 onChange={(event) => onDraftChange(event.target.value)}
+                readOnly={sendMessage.isPending}
               />
               <div className="flex justify-end">
                 <Button type="submit" size="sm" disabled={!draft.trim() || sendMessage.isPending}>

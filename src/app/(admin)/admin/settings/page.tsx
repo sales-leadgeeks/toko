@@ -131,7 +131,7 @@ function SettingsForm({ initialForm, canWrite }: { initialForm: FormState; canWr
               <Input
                 {...control}
                 value={form.storeName}
-                readOnly={!canWrite}
+                readOnly={!canWrite || update.isPending}
                 onChange={(event) => set('storeName', event.target.value)}
               />
             )}
@@ -146,7 +146,7 @@ function SettingsForm({ initialForm, canWrite }: { initialForm: FormState; canWr
                 {...control}
                 type="email"
                 value={form.contactEmail}
-                readOnly={!canWrite}
+                readOnly={!canWrite || update.isPending}
                 onChange={(event) => {
                   setEmailInvalid(false);
                   set('contactEmail', event.target.value);
@@ -160,7 +160,7 @@ function SettingsForm({ initialForm, canWrite }: { initialForm: FormState; canWr
                 {...control}
                 type="tel"
                 value={form.contactPhone}
-                readOnly={!canWrite}
+                readOnly={!canWrite || update.isPending}
                 onChange={(event) => set('contactPhone', event.target.value)}
               />
             )}
@@ -170,7 +170,7 @@ function SettingsForm({ initialForm, canWrite }: { initialForm: FormState; canWr
               <Textarea
                 {...control}
                 value={form.description}
-                readOnly={!canWrite}
+                readOnly={!canWrite || update.isPending}
                 onChange={(event) => set('description', event.target.value)}
               />
             )}

@@ -184,4 +184,30 @@ describe('SupportPage', () => {
     await toggle(true);
     expect(await screen.findByLabelText('Tulis balasan')).toHaveValue('Sebentar');
   });
+
+  it('empties the box when the answer arrives after the ticket was folded', async () => {
+    const user = userEvent.setup();
+    let answer = () => {};
+    const isAnswered = new Promise<void>((resolve) => (answer = resolve));
+    server.use(
+      http.post(apiPath('/support/tickets/:id/messages'), async () => {
+        await isAnswered;
+        return HttpResponse.json({ data: { id: 'm9' } }, { status: 201 });
+      }),
+    );
+    renderWithIntl(<SupportPage />);
+    await user.type(await screen.findByLabelText('Tulis balasan'), 'Terkirim');
+    await user.click(screen.getByRole('button', { name: 'Kirim' }));
+    const ticket = screen.getByTestId('support-ticket') as HTMLDetailsElement;
+    const toggle = (open: boolean) =>
+      act(async () => {
+        ticket.open = open;
+        ticket.dispatchEvent(new Event('toggle'));
+      });
+
+    await toggle(false);
+    answer();
+    await toggle(true);
+    await waitFor(() => expect(screen.getByLabelText('Tulis balasan')).toHaveValue(''));
+  });
 });

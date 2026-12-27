@@ -152,7 +152,9 @@ export function useToggleFavoriteMutation() {
       });
     },
     onError: (error, { product: { productId }, favorited }, context) => {
-      queryClient.setQueryData(queryKey, context?.previousFavorites);
+      if (context?.previousFavorites) queryClient.setQueryData(queryKey, context.previousFavorites);
+      // Nothing was loaded before, so the guess must not stay as the list.
+      else void queryClient.resetQueries({ queryKey, exact: true });
       toast({
         id: `fav-${productId}-${favorited ? 'add' : 'remove'}-error`,
         title: favorited ? t('toast.addFailed') : t('toast.removeFailed'),

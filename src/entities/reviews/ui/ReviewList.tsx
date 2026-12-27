@@ -30,6 +30,8 @@ export function ReviewList({ productId, pageSize = 5, className }: ReviewListPro
   const { data: stats } = useReviewStatsQuery(productId);
 
   const totalPages = Math.max(1, Math.ceil((stats?.totalCount ?? 0) / pageSize));
+  // Deleting the only review of the last page leaves `page` past the end.
+  if (stats && !isFetching && page > totalPages) setPage(totalPages);
   const hasNext = page < totalPages;
   const hasPrev = page > 1;
 

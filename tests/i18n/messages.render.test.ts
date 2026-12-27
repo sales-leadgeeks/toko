@@ -3066,11 +3066,11 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.catalog.import.previewing': 'Memeriksa…',
     'admin.catalog.import.summary.title': 'Ringkasan',
     'admin.catalog.import.summary.total': 'Baris',
-    'admin.catalog.import.summary.create': 'Produk baru',
     'admin.catalog.import.summary.createVariant': 'Varian baru',
     'admin.catalog.import.summary.update': 'Pembaruan',
     'admin.catalog.import.summary.unchanged': 'Tidak berubah',
     'admin.catalog.import.summary.rejected': 'Ditolak',
+    'admin.catalog.import.summary.create': 'Baris produk baru',
     'admin.catalog.import.previewTitle': 'Uji coba',
     'admin.catalog.import.committedTitle': 'Impor selesai',
     'admin.catalog.import.previewNote': 'Ini hanya pratinjau. Belum ada yang disimpan.',
@@ -3137,6 +3137,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.catalog.import.errors.generic': 'File tidak dapat diperiksa.',
     'admin.catalog.import.errors.mayBeSaved':
       'Jawaban server tidak diterima. Impor ini mungkin sudah tersimpan. Lihat dulu beberapa baris di daftar produk, dan impor lagi hanya jika belum berubah.',
+    'admin.catalog.import.errors.INVALID_STOCK_HEADER': [
+      'Kolom "product_id" tidak dipakai untuk impor stok. Sisakan hanya sku, variant_id, stock, dan stock_baseline, atau pilih jenis Produk.',
+      { header: 'product_id' },
+    ],
     'admin.catalog.import.rowErrors.MISSING': 'sku, variant_id, atau product_id wajib diisi.',
     'admin.catalog.import.rowErrors.INVALID_ROW': 'Jumlah kolom pada baris ini tidak sesuai.',
     'admin.catalog.import.rowErrors.INVALID_NUMBER': [
@@ -3417,9 +3421,9 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'account.push.toast.permissionDenied': 'Izinkan notifikasi untuk situs ini di browser Anda.',
     'account.push.guestDescription': 'Masuk untuk mengatur notifikasi push.',
     'account.push.description': 'Pilih kabar yang ingin Anda terima di perangkat ini.',
-    'account.push.alerts.title': 'Pengingat produk',
     'account.push.alerts.description':
       'Dikirim ke halaman notifikasi dan email Anda. Jika dimatikan, pengingat yang Anda buat tidak akan dikirim.',
+    'account.push.alerts.title': 'Pengiriman pengingat',
     'account.loyalty.description': 'Poin dan tier Anda di toko ini.',
     'account.loyalty.rewards.loadFailed': 'Gagal memuat hadiah.',
     'account.loyalty.rewards.cost': ['500 poin', { points: '500' }],
@@ -6560,11 +6564,11 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.catalog.import.previewing': 'Checking…',
     'admin.catalog.import.summary.title': 'Summary',
     'admin.catalog.import.summary.total': 'Rows',
-    'admin.catalog.import.summary.create': 'New products',
     'admin.catalog.import.summary.createVariant': 'New variants',
     'admin.catalog.import.summary.update': 'Updates',
     'admin.catalog.import.summary.unchanged': 'Unchanged',
     'admin.catalog.import.summary.rejected': 'Rejected',
+    'admin.catalog.import.summary.create': 'Rows for new products',
     'admin.catalog.import.previewTitle': 'Dry run',
     'admin.catalog.import.committedTitle': 'Import complete',
     'admin.catalog.import.previewNote': 'This is a preview. Nothing has been saved yet.',
@@ -6632,6 +6636,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.catalog.import.errors.generic': 'The file could not be checked.',
     'admin.catalog.import.errors.mayBeSaved':
       "The server's answer did not arrive. The import may already be saved. Look at a few rows in the product list first, and import again only if they have not changed.",
+    'admin.catalog.import.errors.INVALID_STOCK_HEADER': [
+      'Column "product_id" is not used for a stock import. Keep only sku, variant_id, stock and stock_baseline, or choose Products.',
+      { header: 'product_id' },
+    ],
     'admin.catalog.import.rowErrors.MISSING': 'sku, variant_id or product_id is required.',
     'admin.catalog.import.rowErrors.INVALID_ROW': 'The row has the wrong number of columns.',
     'admin.catalog.import.rowErrors.INVALID_NUMBER': [
@@ -6906,9 +6914,9 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'account.push.toast.permissionDenied': 'Allow notifications for this site in your browser.',
     'account.push.guestDescription': 'Sign in to manage push notifications.',
     'account.push.description': 'Choose what you want to hear about on this device.',
-    'account.push.alerts.title': 'Product alerts',
     'account.push.alerts.description':
       'Sent to your notifications page and your email. When this is off, the alerts you set are not sent.',
+    'account.push.alerts.title': 'Alert delivery',
     'account.loyalty.description': 'Your points and tier at this store.',
     'account.loyalty.rewards.loadFailed': 'Could not load rewards.',
     'account.loyalty.rewards.cost': ['500 points', { points: '500' }],
