@@ -3,9 +3,9 @@
 import { ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { InlineBar, ReportSection, StatTile, useReportFormat } from './report-parts';
+import { InlineBar, ReportSection, useReportFormat } from './report-parts';
 
-import { AdminEmpty, AdminError, AdminLoading } from '@/components/admin/admin-ui';
+import { AdminEmpty, AdminError, AdminLoading, AdminStatTile } from '@/components/admin/admin-ui';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -59,10 +59,10 @@ export function SalesByCategoryReport({
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatTile label={t('category.totalRevenue')} value={currency(data.totalRevenue)} />
-        <StatTile label={t('category.totalUnits')} value={count(data.totalUnits)} />
-        <StatTile label={t('category.categories')} value={count(data.rows.length)} />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+        <AdminStatTile label={t('category.totalRevenue')} value={currency(data.totalRevenue)} />
+        <AdminStatTile label={t('category.totalUnits')} value={count(data.totalUnits)} />
+        <AdminStatTile label={t('category.categories')} value={count(data.rows.length)} />
       </div>
 
       <ReportSection title={t('tabs.category')} actions={actions}>
@@ -70,7 +70,7 @@ export function SalesByCategoryReport({
           <AdminEmpty message={t('category.empty')} />
         ) : (
           <div className="overflow-x-auto">
-            <Table>
+            <Table className="table-cards">
               <TableHeader>
                 <TableRow>
                   <TableHead>{t('category.columns.category')}</TableHead>
@@ -89,17 +89,30 @@ export function SalesByCategoryReport({
                   return (
                     <TableRow key={row.categoryId ?? 'uncategorized'}>
                       <TableCell className="font-medium">{name}</TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
+                      <TableCell data-label={t('category.columns.share')}>
+                        <div className="flex w-full items-center gap-3">
                           <InlineBar value={row.revenue} max={maxRevenue} />
                           <span className="w-14 shrink-0 text-right text-sm tabular-nums text-muted-foreground">
                             {percent(row.share)}
                           </span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-right font-mono">{count(row.unitsSold)}</TableCell>
-                      <TableCell className="text-right font-mono">{count(row.orders)}</TableCell>
-                      <TableCell className="text-right font-mono">
+                      <TableCell
+                        data-label={t('category.columns.units')}
+                        className="text-right tabular-nums"
+                      >
+                        {count(row.unitsSold)}
+                      </TableCell>
+                      <TableCell
+                        data-label={t('category.columns.orders')}
+                        className="text-right tabular-nums"
+                      >
+                        {count(row.orders)}
+                      </TableCell>
+                      <TableCell
+                        data-label={t('category.columns.revenue')}
+                        className="text-right tabular-nums"
+                      >
                         {currency(row.revenue)}
                       </TableCell>
                       <TableCell>

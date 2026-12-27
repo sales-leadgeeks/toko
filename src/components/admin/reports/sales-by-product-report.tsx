@@ -139,7 +139,7 @@ export function SalesByProductReport({
       ) : (
         <>
           <div className="overflow-x-auto" aria-busy={report.isFetching || undefined}>
-            <Table>
+            <Table className="table-cards">
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-12">#</TableHead>
@@ -153,7 +153,7 @@ export function SalesByProductReport({
               <TableBody>
                 {report.data?.data.map((row, index) => (
                   <TableRow key={row.productId ?? `${row.slug}-${index}`}>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell className="cards-hidden text-muted-foreground">
                       {(page - 1) * perPage + index + 1}
                     </TableCell>
                     <TableCell>
@@ -163,9 +163,24 @@ export function SalesByProductReport({
                     <TableCell>
                       {row.categoryId === null ? t('category.uncategorized') : row.categoryName}
                     </TableCell>
-                    <TableCell className="text-right font-mono">{count(row.unitsSold)}</TableCell>
-                    <TableCell className="text-right font-mono">{count(row.orders)}</TableCell>
-                    <TableCell className="text-right font-mono">{currency(row.revenue)}</TableCell>
+                    <TableCell
+                      data-label={t('product.columns.units')}
+                      className="text-right tabular-nums"
+                    >
+                      {count(row.unitsSold)}
+                    </TableCell>
+                    <TableCell
+                      data-label={t('product.columns.orders')}
+                      className="text-right tabular-nums"
+                    >
+                      {count(row.orders)}
+                    </TableCell>
+                    <TableCell
+                      data-label={t('product.columns.revenue')}
+                      className="text-right tabular-nums"
+                    >
+                      {currency(row.revenue)}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

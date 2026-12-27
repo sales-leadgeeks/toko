@@ -432,6 +432,7 @@ function ProductsPageContent() {
                   <div className="flex items-center gap-2">
                     <Checkbox
                       id="products-select-page-mobile"
+                      aria-label={tCatalog('selection.selectPage')}
                       checked={pageSelection}
                       onCheckedChange={(checked) => togglePage(checked === true)}
                     />
@@ -482,7 +483,6 @@ function ProductsPageContent() {
                         sort={sort}
                         onSort={handleSort}
                       />
-                      <TableHead>{t('columns.sku')}</TableHead>
                       <TableHead>{t('columns.category')}</TableHead>
                       <TableHead>{tCatalog('columns.status')}</TableHead>
                       <SortableTableHead
@@ -569,8 +569,8 @@ function ProductsPageContent() {
                                     {product.title}
                                   </span>
                                 )}
-                                <p className="truncate text-xs text-muted-foreground">
-                                  {product.slug}
+                                <p className="break-all text-xs text-muted-foreground">
+                                  {product.sku ?? product.slug}
                                 </p>
                                 {errors ? (
                                   <ul
@@ -589,9 +589,6 @@ function ProductsPageContent() {
                               </div>
                             </div>
                           </TableCell>
-                          <TableCell data-label={t('columns.sku')} className="break-all text-xs">
-                            {product.sku ?? '-'}
-                          </TableCell>
                           <TableCell data-label={t('columns.category')}>
                             {product.categoryName ?? '-'}
                           </TableCell>
@@ -605,9 +602,9 @@ function ProductsPageContent() {
                             {currency(product.price)}
                           </TableCell>
                           <TableCell data-label={t('columns.stock')}>
-                            <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 md:justify-start">
                               {product.stock > 0 ? (
-                                <span className="text-sm">
+                                <span className="whitespace-nowrap text-sm">
                                   {t('units', { count: product.stock })}
                                 </span>
                               ) : null}
@@ -616,7 +613,7 @@ function ProductsPageContent() {
                           </TableCell>
                           <TableCell
                             data-label={tCatalog('columns.updated')}
-                            className="whitespace-nowrap text-sm text-muted-foreground"
+                            className="cards-hidden whitespace-nowrap text-sm text-muted-foreground"
                           >
                             {day(product.updatedAt)}
                           </TableCell>

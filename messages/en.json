@@ -2412,7 +2412,6 @@
       "addFirst": "Add your first product",
       "columns": {
         "product": "Product",
-        "sku": "SKU",
         "category": "Category",
         "price": "Price",
         "stock": "Stock"
@@ -3334,7 +3333,7 @@
       "title": "Audit Logs",
       "clearFilters": "Clear filters",
       "filters": "Filters",
-      "actionPlaceholder": "Search an action, such as orders or vouchers",
+      "actionPlaceholder": "Search actions, e.g. orders",
       "startDate": "From date (WIB)",
       "endDate": "To date (WIB)",
       "columns": {

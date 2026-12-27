@@ -237,7 +237,7 @@ export default function AuditLogsPage() {
                       </TableCell>
                       <TableCell
                         data-label={t('columns.ip')}
-                        className="hidden text-sm text-muted-foreground xl:table-cell"
+                        className="cards-hidden hidden text-sm text-muted-foreground xl:table-cell"
                       >
                         {log.ipAddress ?? '-'}
                       </TableCell>

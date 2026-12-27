@@ -124,7 +124,7 @@ export default function AnalyticsPage() {
                     <div key={entry.status} className="space-y-1">
                       <div className="flex items-center justify-between text-sm">
                         <span>{orderStatusLabel(tAdmin, entry.status)}</span>
-                        <span className="font-mono font-medium">{count}</span>
+                        <span className="font-medium tabular-nums">{count}</span>
                       </div>
                       <div className="h-2 w-full rounded-full bg-muted">
                         <div
@@ -150,7 +150,7 @@ export default function AnalyticsPage() {
                     <div key={product.productId} className="space-y-1">
                       <div className="flex items-center justify-between gap-4 text-sm">
                         <span className="truncate">{product.title}</span>
-                        <span className="whitespace-nowrap font-mono font-medium">
+                        <span className="whitespace-nowrap font-medium tabular-nums">
                           {currency(product.revenue)}
                         </span>
                       </div>

@@ -7,6 +7,7 @@
  * day after the last selected day as `to`. Calendar arithmetic runs in UTC on
  * date-only values so DST never shifts a day.
  */
+import { isoToDatetimeLocal } from './datetime-local';
 import type { AdminReportKind, AdminReportRangeParams } from './types';
 
 export type ReportRangePreset = '7d' | '30d' | '90d' | 'custom';
@@ -42,11 +43,9 @@ export function addDays(value: string, days: number): string {
   return new Date(time + days * DAY_MS).toISOString().slice(0, 10);
 }
 
-/** The calendar date of `date` in the browser's timezone, as `YYYY-MM-DD`. */
-export function localDay(date: Date = new Date()): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
+/** The store's calendar date (WIB) at `date`, as `YYYY-MM-DD`, wherever the browser is. */
+export function storeDay(date: Date = new Date()): string {
+  return isoToDatetimeLocal(date.toISOString()).slice(0, 10);
 }
 
 const PRESET_DAYS: Record<Exclude<ReportRangePreset, 'custom'>, number> = {
@@ -58,7 +57,7 @@ const PRESET_DAYS: Record<Exclude<ReportRangePreset, 'custom'>, number> = {
 /** The last `n` days ending today (inclusive), matching the API's 30-day default for '30d'. */
 export function presetRange(
   preset: Exclude<ReportRangePreset, 'custom'>,
-  today: string = localDay(),
+  today: string = storeDay(),
 ): ReportDateRange {
   return { from: addDays(today, -(PRESET_DAYS[preset] - 1)), to: today };
 }

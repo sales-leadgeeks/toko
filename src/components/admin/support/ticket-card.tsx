@@ -126,8 +126,8 @@ export function TicketCard({
   return (
     <Card data-testid="admin-ticket" data-ticket-id={ticket.id}>
       <CardContent className="space-y-4 p-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 space-y-1">
             <h2 className="text-base font-medium">
               <button
                 type="button"
@@ -171,7 +171,7 @@ export function TicketCard({
               value={ticket.status}
               disabled={updateTicket.isPending}
               onChange={(event) => void changeStatus(event.target.value as TicketStatus)}
-              className="h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              className="h-9 self-start rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               aria-label={t('statusLabel', { subject: ticket.subject })}
             >
               {TICKET_STATUSES.map((status) => (

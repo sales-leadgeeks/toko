@@ -451,7 +451,7 @@ export function ProductForm({
       />
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
           <CardTitle>{t('specs')}</CardTitle>
           <Button
             type="button"
@@ -510,7 +510,7 @@ export function ProductForm({
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
           <CardTitle>{t('variants')}</CardTitle>
           <Button
             type="button"

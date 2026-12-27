@@ -356,9 +356,9 @@ export default function StaffPage() {
         <AdminEmpty message={t('empty')} />
       ) : (
         <Card>
-          <CardContent className="p-0">
+          <CardContent className="p-0 max-md:px-4">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="table-cards w-full text-sm">
                 <caption className="sr-only">{t('table.caption')}</caption>
                 <thead className="border-b bg-muted/40 text-left text-xs uppercase text-muted-foreground">
                   <tr>
@@ -387,21 +387,30 @@ export default function StaffPage() {
                     return (
                       <tr key={member.userId} data-testid="staff-row">
                         <td className="px-4 py-3">
-                          <p className="font-medium">
-                            {member.name || member.email}
-                            {isSelf(member) ? (
-                              <Badge variant="outline" className="ml-2 font-normal">
-                                {t('table.you')}
-                              </Badge>
-                            ) : null}
-                          </p>
-                          <p className="text-xs text-muted-foreground">{member.email}</p>
+                          <div>
+                            <p className="font-medium">
+                              {member.name || member.email}
+                              {isSelf(member) ? (
+                                <Badge variant="outline" className="ml-2 font-normal">
+                                  {t('table.you')}
+                                </Badge>
+                              ) : null}
+                            </p>
+                            <p className="break-all text-xs text-muted-foreground">
+                              {member.email}
+                            </p>
+                          </div>
                         </td>
-                        <td className="px-4 py-3">{renderRoleCell(member)}</td>
-                        <td className="px-4 py-3">
+                        <td data-label={t('table.role')} className="px-4 py-3">
+                          {renderRoleCell(member)}
+                        </td>
+                        <td data-label={t('table.status')} className="px-4 py-3">
                           <StatusBadge status={member.status} />
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
+                        <td
+                          data-label={t('table.added')}
+                          className="whitespace-nowrap px-4 py-3 text-muted-foreground"
+                        >
                           {day(member.createdAt)}
                         </td>
                         {canManage ? (
@@ -411,7 +420,7 @@ export default function StaffPage() {
                                 {t('ownerLocked')}
                               </span>
                             ) : (
-                              <div className="flex justify-end gap-1">
+                              <div className="flex w-full flex-wrap justify-end gap-1">
                                 <Button
                                   variant="ghost"
                                   size="sm"

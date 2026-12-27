@@ -589,6 +589,16 @@ describe('navigation', () => {
     expect(hrefs).toEqual([...ROLE_NAV.support, '/admin/webhooks', '/admin/audit-logs']);
   });
 
+  it.each([
+    ['/admin/products/new', 'catalog:write'],
+    ['/admin/products/import', 'catalog:write'],
+    ['/admin/products/p1/edit', 'catalog:write'],
+    ['/admin/flash-sales/new', 'promotions:write'],
+    ['/admin/flash-sales/f1/edit', 'promotions:write'],
+  ])('%s needs %s, so readers get no form they cannot send', (path, permission) => {
+    expect(requirementForPath(path)).toBe(permission);
+  });
+
   it('lists every section somewhere', () => {
     const listed = new Set([...STORE_NAV, '/admin/webhooks', '/admin/audit-logs']);
     expect(ADMIN_NAV_ITEMS.map((item) => item.href).filter((href) => !listed.has(href))).toEqual(

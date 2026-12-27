@@ -2412,7 +2412,6 @@
       "addFirst": "Tambahkan produk pertama Anda",
       "columns": {
         "product": "Produk",
-        "sku": "SKU",
         "category": "Kategori",
         "price": "Harga",
         "stock": "Stok"
@@ -3334,7 +3333,7 @@
       "title": "Log Audit",
       "clearFilters": "Hapus filter",
       "filters": "Filter",
-      "actionPlaceholder": "Cari aksi, misalnya orders atau vouchers",
+      "actionPlaceholder": "Cari aksi, mis. orders",
       "startDate": "Dari tanggal (WIB)",
       "endDate": "Sampai tanggal (WIB)",
       "columns": {

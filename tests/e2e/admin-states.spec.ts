@@ -7,34 +7,28 @@ import { installAdminSession } from './fixtures/auth.fixture';
  * pending and AdminError with a working retry when the admin API fails.
  *
  * Selectors are `data-testid` only, so the spec survives the admin
- * translation. Pages whose endpoints the mock API serves must recover after
- * retry; the rest (404 in mock mode, see plan amendment M11) only have to
- * issue a fresh request when retry is clicked.
+ * translation. The new flash sale form loads nothing up front, and an unknown
+ * id shows the not-found page, so neither is listed.
  */
 const ADMIN_API = '**/api/v1/admin/**';
 
 const RECOVERABLE_PAGES = [
   '/admin',
   '/admin/analytics',
+  '/admin/audit-logs',
   '/admin/brands',
   '/admin/categories',
+  '/admin/customers',
+  '/admin/flash-sales',
   '/admin/inventory',
   '/admin/orders',
   '/admin/products',
   '/admin/products/new',
+  '/admin/refunds',
   '/admin/reports',
+  '/admin/returns',
   '/admin/settings',
   '/admin/staff',
-];
-
-const ERROR_ONLY_PAGES = [
-  '/admin/audit-logs',
-  '/admin/customers',
-  '/admin/flash-sales',
-  '/admin/flash-sales/new',
-  '/admin/flash-sales/missing-id/edit',
-  '/admin/products/missing-id/edit',
-  '/admin/returns',
   '/admin/support',
   '/admin/vouchers',
   '/admin/webhooks',
@@ -88,16 +82,6 @@ test.describe('admin loading and error states', () => {
         }
         await expect(page.getByTestId('admin-error')).toHaveCount(0, { timeout: 2_000 });
       }).toPass({ timeout: 30_000 });
-    });
-  }
-
-  for (const path of ERROR_ONLY_PAGES) {
-    test(`${path} shows loading, then error, and retry refetches`, async ({ page }) => {
-      const api = await expectLoadingThenError(page, path);
-      const before = api.state.requests;
-      await page.getByTestId('admin-error-retry').first().click();
-      await expect.poll(() => api.state.requests).toBeGreaterThan(before);
-      await expect(page.getByTestId('admin-error').first()).toBeVisible();
     });
   }
 });

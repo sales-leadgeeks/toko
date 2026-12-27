@@ -23,7 +23,7 @@ export function ProductStatusBadge({ status }: { status: AdminProductStatus }) {
   return (
     <Badge
       variant="outline"
-      className={cn('font-medium', PRODUCT_STATUS_CLASSES[status])}
+      className={cn('whitespace-nowrap font-medium', PRODUCT_STATUS_CLASSES[status])}
       data-testid="product-status-badge"
       data-status={status}
     >
@@ -44,7 +44,7 @@ export function StockStatusBadge({
   return (
     <Badge
       variant="outline"
-      className={cn('font-medium', STOCK_STATUS_CLASSES[status])}
+      className={cn('whitespace-nowrap font-medium', STOCK_STATUS_CLASSES[status])}
       data-testid="stock-status-badge"
       data-stock-status={status}
     >
