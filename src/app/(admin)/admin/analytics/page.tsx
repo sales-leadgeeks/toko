@@ -115,7 +115,7 @@ export default function AnalyticsPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>{t('ordersByStatus')}</CardTitle>
+                <CardTitle as="h2">{t('ordersByStatus')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {FUNNEL.map((entry) => {
@@ -140,7 +140,7 @@ export default function AnalyticsPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle>{t('revenueShare')}</CardTitle>
+                <CardTitle as="h2">{t('revenueShare')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {data.topProducts.length === 0 ? (
@@ -169,7 +169,7 @@ export default function AnalyticsPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>{t('topProducts')}</CardTitle>
+              <CardTitle as="h2">{t('topProducts')}</CardTitle>
             </CardHeader>
             <CardContent>
               {data.topProducts.length === 0 ? (

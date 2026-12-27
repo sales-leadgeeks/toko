@@ -2,7 +2,9 @@
 
 import { Download, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useId } from 'react';
 
+import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
 import { Button } from '@/components/ui/button';
 import { useDownloadAdminReportCsv } from '@/entities/admin/hooks';
 import type { AdminReportKind, AdminReportRangeParams } from '@/entities/admin/types';
@@ -16,7 +18,7 @@ export function ReportExportButton({
   disabled,
 }: {
   report: AdminReportKind;
-  /** Visible report name, used in the accessible label. */
+  /** Which report, announced as the button's description. */
   reportLabel: string;
   /** null while the picker range is invalid. */
   params: (Required<AdminReportRangeParams> & { categoryId?: string }) | null;
@@ -26,6 +28,9 @@ export function ReportExportButton({
   const tCommon = useTranslations('admin.common');
   const { toast } = useToast();
   const download = useDownloadAdminReportCsv();
+  const adminErrorMessage = useAdminErrorMessage();
+  // The name stays the visible text, so voice control ("click Export CSV") works.
+  const descriptionId = useId();
 
   const handleClick = async () => {
     if (!params) return;
@@ -35,29 +40,34 @@ export function ReportExportButton({
     } catch (error) {
       toast({
         title: t('failed'),
-        description: error instanceof Error ? error.message : tCommon('unknownError'),
+        description: adminErrorMessage(error, tCommon('unknownError')),
         variant: 'destructive',
       });
     }
   };
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      onClick={() => void handleClick()}
-      disabled={disabled || !params || download.isPending}
-      aria-label={t('label', { report: reportLabel })}
-      aria-busy={download.isPending || undefined}
-      data-testid={`report-export-${report}`}
-    >
-      {download.isPending ? (
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-      ) : (
-        <Download className="mr-2 h-4 w-4" aria-hidden="true" />
-      )}
-      {download.isPending ? t('exporting') : t('button')}
-    </Button>
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => void handleClick()}
+        disabled={disabled || !params || download.isPending}
+        aria-describedby={descriptionId}
+        aria-busy={download.isPending || undefined}
+        data-testid={`report-export-${report}`}
+      >
+        {download.isPending ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+        ) : (
+          <Download className="mr-2 h-4 w-4" aria-hidden="true" />
+        )}
+        {download.isPending ? t('exporting') : t('button')}
+      </Button>
+      <span id={descriptionId} className="sr-only">
+        {t('label', { report: reportLabel })}
+      </span>
+    </>
   );
 }

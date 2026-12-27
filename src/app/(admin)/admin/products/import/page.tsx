@@ -230,7 +230,9 @@ export default function ProductImportPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t('tips.title')}</CardTitle>
+            <CardTitle as="h2" className="text-base">
+              {t('tips.title')}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="list-disc space-y-2 pl-4 text-sm text-muted-foreground">
@@ -245,7 +247,7 @@ export default function ProductImportPage() {
       {result ? (
         <Card data-testid={committed ? 'import-committed' : 'import-dry-run'}>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle as="h2" className="flex items-center gap-2">
               {committed ? (
                 <CheckCircle2 className="h-5 w-5 text-green-600" aria-hidden="true" />
               ) : null}

@@ -103,7 +103,7 @@ function AdminFrame({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-3 border-b bg-background px-4 py-3 lg:hidden">
+        <div className="flex items-center gap-3 border-b bg-background px-4 py-3 lg:hidden">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" aria-label={t('openMenu')}>
@@ -120,11 +120,12 @@ function AdminFrame({ children }: { children: ReactNode }) {
             </SheetContent>
           </Sheet>
           <span className="text-sm font-semibold">{t('brand')}</span>
-        </header>
+        </div>
 
-        <main tabIndex={-1} className="min-w-0 flex-1 p-4 outline-none lg:p-8">
+        {/* The root layout already provides the `main` landmark. */}
+        <div className="min-w-0 flex-1 p-4 lg:p-8">
           <AdminRouteGate>{children}</AdminRouteGate>
-        </main>
+        </div>
       </div>
     </div>
   );

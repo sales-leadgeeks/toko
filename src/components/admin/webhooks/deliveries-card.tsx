@@ -84,7 +84,7 @@ export function DeliveriesCard({ endpoints }: { endpoints: AdminWebhookEndpoint[
   return (
     <Card>
       <CardHeader className="flex flex-col gap-3 space-y-0 lg:flex-row lg:items-center lg:justify-between">
-        <CardTitle>{t('recentDeliveries')}</CardTitle>
+        <CardTitle as="h2">{t('recentDeliveries')}</CardTitle>
         <div className="flex flex-wrap gap-2">
           <Select
             value={endpointFilter}

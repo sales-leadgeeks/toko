@@ -199,7 +199,9 @@ export function TaxonomyManager({
           {items.map((item) => (
             <Card key={item.id} data-testid="admin-taxonomy-card">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="truncate text-lg">{item.name}</CardTitle>
+                <CardTitle as="h2" className="truncate text-lg">
+                  {item.name}
+                </CardTitle>
                 <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               </CardHeader>
               <CardContent>
@@ -224,7 +226,7 @@ export function TaxonomyManager({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-red-600"
+                      className="text-destructive"
                       aria-label={t('deleteName', { name: item.name })}
                       onClick={() => setDeleteTarget(item)}
                     >

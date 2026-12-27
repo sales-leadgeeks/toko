@@ -2388,7 +2388,6 @@
         "outOfStock": "Out of stock",
         "lowStockLink": "View low-stock inventory",
         "outOfStockLink": "View out-of-stock inventory",
-        "productsCount": "{count, plural, one {# product} other {# products}}",
         "revenueBasis": "Net of refunds, paid to delivered orders",
         "averageOrderValueBasis": "Across {count, plural, one {# paid order} other {# paid orders}}"
       },

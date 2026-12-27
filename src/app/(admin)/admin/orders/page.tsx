@@ -162,7 +162,7 @@ function OrdersPageContent() {
 
       <Card>
         <CardHeader className="gap-4 space-y-0">
-          <CardTitle>
+          <CardTitle as="h2">
             {t('all')}
             {totalItems > 0 ? (
               <span className="ml-2 text-sm font-normal text-muted-foreground">({totalItems})</span>

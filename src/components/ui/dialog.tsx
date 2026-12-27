@@ -41,7 +41,7 @@ function DialogCloseLabel() {
 /**
  * Radix gives focus back to a `DialogTrigger` only, so a dialog opened from state would drop it on
  * `<body>`. Remember what had focus when the dialog opened and return there; when that control is
- * gone (its row was deleted), move to a focusable `<main>` instead.
+ * gone (its row was deleted), move to the main content (`#main-content`) instead.
  */
 function useReturnFocus() {
   const opener = React.useRef<HTMLElement | null>(null);
@@ -57,7 +57,7 @@ function useReturnFocus() {
     if (opener.current.isConnected) opener.current.focus();
     // Another dialog that closed at the same time may already have placed the focus.
     if (document.activeElement === document.body) {
-      document.querySelector<HTMLElement>('main[tabindex]')?.focus({ preventScroll: true });
+      document.getElementById('main-content')?.focus({ preventScroll: true });
     }
   };
 

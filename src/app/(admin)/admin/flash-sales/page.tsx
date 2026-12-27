@@ -117,7 +117,7 @@ export default function FlashSalesPage() {
 
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle>
+          <CardTitle as="h2">
             {t('all')}
             {matches.length > 0 ? (
               <span className="ml-2 text-sm font-normal text-muted-foreground">

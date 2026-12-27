@@ -114,7 +114,7 @@ function SettingsForm({ initialForm, canWrite }: { initialForm: FormState; canWr
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('profile')}</CardTitle>
+        <CardTitle as="h2">{t('profile')}</CardTitle>
         <CardDescription>{t('profileHint')}</CardDescription>
       </CardHeader>
       <CardContent>
@@ -207,7 +207,7 @@ function OnboardingCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('onboarding')}</CardTitle>
+        <CardTitle as="h2">{t('onboarding')}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">{t('onboardingHint')}</p>

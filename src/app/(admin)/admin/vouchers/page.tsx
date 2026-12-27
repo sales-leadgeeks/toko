@@ -162,7 +162,7 @@ export default function VouchersPage() {
 
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle>
+          <CardTitle as="h2">
             {t('all')}
             {totalItems > 0 ? (
               <span className="ml-2 text-sm font-normal text-muted-foreground">({totalItems})</span>
@@ -315,7 +315,7 @@ export default function VouchersPage() {
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="text-red-600"
+                                  className="text-destructive"
                                   aria-label={t('deleteCode', { code: voucher.code })}
                                   onClick={() => setDeleteTarget(voucher)}
                                 >

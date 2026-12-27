@@ -199,7 +199,7 @@ export function FlashSaleForm({
         <AdminFormError message={formError} />
         <Card>
           <CardHeader>
-            <CardTitle>{t('form.details')}</CardTitle>
+            <CardTitle as="h2">{t('form.details')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
@@ -311,7 +311,7 @@ export function FlashSaleForm({
 
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-            <CardTitle>{t('form.items')}</CardTitle>
+            <CardTitle as="h2">{t('form.items')}</CardTitle>
             <Button type="button" variant="outline" size="sm" onClick={() => setPickerOpen(true)}>
               <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
               {t('form.addProduct')}

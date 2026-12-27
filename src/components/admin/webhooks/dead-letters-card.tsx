@@ -64,7 +64,7 @@ export function DeadLettersCard() {
     <Card data-testid="admin-dead-letters">
       <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1.5">
-          <CardTitle>{t('title')}</CardTitle>
+          <CardTitle as="h2">{t('title')}</CardTitle>
           <CardDescription>{t('description')}</CardDescription>
         </div>
         {entries.length > 1 ? (

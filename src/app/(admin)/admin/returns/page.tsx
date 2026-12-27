@@ -140,7 +140,7 @@ export default function AdminReturnsPage() {
         className={cn(
           'text-sm',
           state === 'failed' && 'text-destructive',
-          state === 'unfinished' && 'text-amber-900',
+          state === 'unfinished' && 'text-amber-900 dark:text-amber-200',
           state === 'done' && 'text-muted-foreground',
         )}
         data-testid="admin-return-refund-state"
@@ -255,7 +255,7 @@ export default function AdminReturnsPage() {
                             ) : null}
                           </div>
                           {isRunning ? (
-                            <p role="status" className="text-xs text-amber-900">
+                            <p role="status" className="text-xs text-amber-900 dark:text-amber-200">
                               {t('refundWait')}
                             </p>
                           ) : refundable && !canRefund ? (

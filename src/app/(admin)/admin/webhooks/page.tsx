@@ -81,7 +81,7 @@ export default function WebhooksPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{t('endpoints')}</CardTitle>
+          <CardTitle as="h2">{t('endpoints')}</CardTitle>
         </CardHeader>
         <CardContent>
           {query.isLoading ? (
@@ -135,7 +135,7 @@ export default function WebhooksPage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="text-red-600"
+                          className="text-destructive"
                           aria-label={t('deleteName', { name: endpoint.name })}
                           onClick={() => setDeleteTarget(endpoint)}
                         >

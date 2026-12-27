@@ -40,7 +40,9 @@ export function ReportSection({
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-        <CardTitle className="text-lg">{title}</CardTitle>
+        <CardTitle as="h2" className="text-lg">
+          {title}
+        </CardTitle>
         {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
       </CardHeader>
       <CardContent>{children}</CardContent>

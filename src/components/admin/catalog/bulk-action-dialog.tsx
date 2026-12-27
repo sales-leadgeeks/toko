@@ -9,6 +9,7 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useMemo, useState } from 'react';
 
+import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -133,6 +134,7 @@ export function BulkActionDialog({
   const tCommon = useTranslations('admin.common');
   const { currency } = useAdminFormat();
   const { toast } = useToast();
+  const adminErrorMessage = useAdminErrorMessage();
   const formId = useId();
   const validationId = `${formId}-validation`;
 
@@ -281,7 +283,7 @@ export function BulkActionDialog({
       } else {
         setFailure({
           type: 'error',
-          message: error instanceof Error ? error.message : tCommon('unknownError'),
+          message: adminErrorMessage(error, tCommon('unknownError')),
         });
       }
     }

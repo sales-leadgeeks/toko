@@ -249,7 +249,7 @@ export function ProductForm({
     <form onSubmit={handleSubmit} className="space-y-6" data-testid="product-form">
       <Card>
         <CardHeader>
-          <CardTitle>{t('basics')}</CardTitle>
+          <CardTitle as="h2">{t('basics')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
@@ -452,7 +452,7 @@ export function ProductForm({
 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-          <CardTitle>{t('specs')}</CardTitle>
+          <CardTitle as="h2">{t('specs')}</CardTitle>
           <Button
             type="button"
             variant="outline"
@@ -511,7 +511,7 @@ export function ProductForm({
 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-          <CardTitle>{t('variants')}</CardTitle>
+          <CardTitle as="h2">{t('variants')}</CardTitle>
           <Button
             type="button"
             variant="outline"

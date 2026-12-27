@@ -127,7 +127,9 @@ function AddStaffForm({ assignableRoles }: { assignableRoles: StaffRole[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">{t('title')}</CardTitle>
+        <CardTitle as="h2" className="text-lg">
+          {t('title')}
+        </CardTitle>
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent>

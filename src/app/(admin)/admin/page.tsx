@@ -138,7 +138,6 @@ export default function AdminDashboard() {
                   key={key}
                   href={`${stockHref}?stockStatus=${key}` as never}
                   className="group rounded-lg transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  aria-label={`${label}: ${t('stats.productsCount', { count: value })}. ${link}`}
                   data-testid={`dashboard-stock-${key}`}
                 >
                   <AdminStatTile label={label} value={value} icon={icon} hint={link} />
@@ -155,7 +154,7 @@ export default function AdminDashboard() {
         {canSeeOrders ? (
           <Card className="min-w-0">
             <CardHeader>
-              <CardTitle>{t('recentOrders')}</CardTitle>
+              <CardTitle as="h2">{t('recentOrders')}</CardTitle>
             </CardHeader>
             <CardContent>
               {recentOrders.isLoading ? (
@@ -197,7 +196,7 @@ export default function AdminDashboard() {
 
         <Card>
           <CardHeader>
-            <CardTitle>{t('topProducts')}</CardTitle>
+            <CardTitle as="h2">{t('topProducts')}</CardTitle>
           </CardHeader>
           <CardContent>
             {(data?.topProducts.length ?? 0) === 0 ? (

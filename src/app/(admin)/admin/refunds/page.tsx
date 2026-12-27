@@ -94,7 +94,7 @@ export default function AdminRefundsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>
+          <CardTitle as="h2">
             {t('needsRefund')}
             {totalItems > 0 ? (
               <span className="ml-2 text-sm font-normal text-muted-foreground">({totalItems})</span>

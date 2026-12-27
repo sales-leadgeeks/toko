@@ -2388,7 +2388,6 @@
         "outOfStock": "Stok habis",
         "lowStockLink": "Lihat inventaris stok menipis",
         "outOfStockLink": "Lihat inventaris stok habis",
-        "productsCount": "{count, plural, other {# produk}}",
         "revenueBasis": "Setelah pengembalian dana, dari pesanan dibayar hingga diterima",
         "averageOrderValueBasis": "Dari {count, number} pesanan dibayar"
       },
