@@ -3,10 +3,20 @@
 import { useTranslations } from 'next-intl';
 
 import { LazyWrapper, LazyLoyaltyDashboard } from '@/components/lazy-components';
+import { useAuth } from '@/components/providers/AuthProvider';
+import { SignInRequired } from '@/components/sign-in-required';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 
 export default function LoyaltyPage() {
   const t = useTranslations('account');
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (!isLoading && !isAuthenticated) {
+    return (
+      <SignInRequired title={t('loyalty.title')} description={t('loyalty.guestDescription')} />
+    );
+  }
+
   return (
     <div className="space-y-8">
       <Breadcrumbs
@@ -21,9 +31,11 @@ export default function LoyaltyPage() {
         <p className="text-sm text-muted-foreground">{t('loyalty.description')}</p>
       </div>
 
-      <LazyWrapper>
-        <LazyLoyaltyDashboard />
-      </LazyWrapper>
+      {isAuthenticated ? (
+        <LazyWrapper>
+          <LazyLoyaltyDashboard />
+        </LazyWrapper>
+      ) : null}
     </div>
   );
 }

@@ -43,6 +43,7 @@ import {
 } from './_lib/session';
 import { submitCheckout } from './_lib/submit';
 
+import { CustomerGuard } from '@/components/customer-guard';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useAddressListQuery } from '@/entities/address/hooks';
 import { getGuestAddressOwnerId } from '@/entities/address/storage';
@@ -83,6 +84,14 @@ const CheckoutSummaryPanel = lazy(() =>
 const EMPTY_ADDRESSES: SavedAddress[] = [];
 
 export default function CheckoutPage() {
+  return (
+    <CustomerGuard>
+      <Checkout />
+    </CustomerGuard>
+  );
+}
+
+function Checkout() {
   const tEmpty = useTranslations('common.empty');
   const t = useTranslations('checkout');
   const errorMessage = useErrorMessage();
@@ -146,6 +155,7 @@ export default function CheckoutPage() {
   }, [cart?.id]);
 
   const activeCartId = cart?.id ?? storedCartId ?? localStoredCartId ?? null;
+  const hasCartItems = (cart?.items.length ?? 0) > 0;
   const cartSignature = useMemo(() => getCartSignature(cart?.items), [cart?.items]);
   const hasOutOfStockItem = useMemo(() => cartHasOutOfStockItem(cart?.items), [cart?.items]);
   const quoteStorageKey = useMemo(
@@ -219,7 +229,7 @@ export default function CheckoutPage() {
 
   const requestShippingQuote = useCallback(
     async (address: SavedAddress, options: { selectDefault?: boolean } = {}) => {
-      if (!activeCartId) {
+      if (!activeCartId || !hasCartItems) {
         return;
       }
 
@@ -245,7 +255,7 @@ export default function CheckoutPage() {
         console.error('Failed to refresh shipping quote', error);
       }
     },
-    [activeCartId, cartSignature, fetchShippingQuote],
+    [activeCartId, cartSignature, fetchShippingQuote, hasCartItems],
   );
 
   const handleAddressSelection = useCallback(
@@ -320,7 +330,8 @@ export default function CheckoutPage() {
     cart?.promoInfo?.code ?? '',
   ].join('|');
   const draftQuery = useCheckoutDraftQuery({
-    cartId: activeCartId,
+    // The API refuses to price an empty cart; the page is about to go back to /cart.
+    cartId: hasCartItems ? activeCartId : null,
     shippingAddressId: selectedAddress?.id ?? null,
     shippingService: selectedShippingOption?.id ?? null,
     cartVersion,
@@ -437,7 +448,7 @@ export default function CheckoutPage() {
   }
 
   if (!activeCartId || !cart || cart.items.length === 0) {
-    return <EmptyState {...emptyCart(tEmpty)} className="mx-auto max-w-lg" />;
+    return <EmptyState {...emptyCart(tEmpty)} className="mx-auto max-w-lg" headingLevel={1} />;
   }
 
   return (

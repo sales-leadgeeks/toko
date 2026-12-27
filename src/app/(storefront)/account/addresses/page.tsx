@@ -1,46 +1,38 @@
 'use client';
 
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
 
 import { useAuth } from '@/components/providers/AuthProvider';
-import { Button } from '@/components/ui/button';
-import { getGuestAddressOwnerId } from '@/entities/address/storage';
+import { SignInRequired } from '@/components/sign-in-required';
+import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { AddressBook } from '@/entities/address/ui/AddressBook';
+import { AddressListSkeleton } from '@/shared/ui/skeletons/AddressListSkeleton';
 
 export default function AccountAddressesPage() {
   const t = useTranslations('account');
-  const { user } = useAuth();
-  const [ownerId, setOwnerId] = useState<string | null>(null);
+  const { user, isLoading } = useAuth();
 
-  useEffect(() => {
-    // If user is logged in, use their ID
-    if (user) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setOwnerId(user.id);
-      return;
-    }
-
-    // Otherwise check for guest ID. This reads client-only storage, so it must
-    // run post-mount to avoid a hydration mismatch.
-    if (typeof window !== 'undefined') {
-      setOwnerId(getGuestAddressOwnerId());
-    }
-  }, [user]);
+  if (isLoading) return <AddressListSkeleton />;
+  if (!user) {
+    return (
+      <SignInRequired title={t('addresses.title')} description={t('addresses.guestDescription')} />
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">{t('addresses.title')}</h1>
-          <p className="text-sm text-muted-foreground">{t('addresses.description')}</p>
-        </div>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/account">{t('backToAccount')}</Link>
-        </Button>
+      <Breadcrumbs
+        items={[
+          { label: t('breadcrumb.home'), href: '/' },
+          { label: t('breadcrumb.account'), href: '/account' },
+          { label: t('addresses.title') },
+        ]}
+      />
+      <div>
+        <h1 className="text-2xl font-bold">{t('addresses.title')}</h1>
+        <p className="text-muted-foreground">{t('addresses.description')}</p>
       </div>
-      <AddressBook userIdOrGuestId={ownerId} context="account" />
+      <AddressBook userIdOrGuestId={user.id} context="account" hideHeading />
     </div>
   );
 }

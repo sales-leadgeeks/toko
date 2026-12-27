@@ -85,7 +85,10 @@ export function PriceDropToggle({ productId, productName, alertState }: PriceDro
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-card px-3 py-2">
       <Label htmlFor={switchId} className="flex cursor-pointer items-center gap-2 text-sm">
-        <TrendingDown className="h-4 w-4 text-primary" aria-hidden="true" />
+        <TrendingDown
+          className="hidden h-4 w-4 shrink-0 text-primary sm:block"
+          aria-hidden="true"
+        />
         <span>{t('priceDrop.label')}</span>
       </Label>
       <Switch

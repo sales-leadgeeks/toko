@@ -165,6 +165,7 @@ Each needs a flag that answers a stable code while off, so the UI can hide itsel
 - **State:** open
 - **Need:** `GET /recommendations/personalized` honouring the personalisation preference in
   `/users/me/privacy` on the server, and `meta.strategy: "personalized" | "trending"`.
+  Today the answer is the same for every signed-in customer.
 - **Until then:** without consent the client asks for trending products only.
 
 ### REQ-014 Feature flags and experiments
@@ -209,3 +210,24 @@ variant } } }`, evaluated per tenant and per visitor (`X-Visitor-ID`), cacheable
 - **Need:** a public, cacheable `GET /storefront/settings`: `storeName`, `logoUrl`, `faviconUrl`,
   `primaryColor`, `supportEmail`, `supportPhone`, `socialLinks`, `announcement`.
 - **Until then:** the storefront uses its built-in branding.
+
+### REQ-023 Response headers readable by the browser
+
+- **State:** open
+- **Need:** `Access-Control-Expose-Headers` with `Retry-After` and `Content-Disposition`.
+- **Until then:** a 429 shows a general "try again shortly" message, and downloads get a name chosen by
+  the client.
+
+### REQ-024 Complete personal data export
+
+- **State:** open
+- **Need:** the data export also includes saved addresses, reviews, questions and support tickets.
+- **Until then:** the client saves the file exactly as the API returns it.
+
+### REQ-025 Emails that follow the customer's choices
+
+- **State:** open
+- **Need:** the emails the API sends respect `marketingEmails`, `orderUpdates` and `securityAlerts` of
+  `/users/me/privacy`.
+- **Until then:** the three switches are hidden in production. Analytics and personalisation stay
+  visible, because the storefront itself follows them.

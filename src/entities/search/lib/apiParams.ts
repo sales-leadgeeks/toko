@@ -50,7 +50,10 @@ function listParam(searchParams: URLSearchParams, plural: string, singular: stri
     .slice(0, 1);
 }
 
-/** Parses `/products?...` search params into the search UI's filter state. */
+/**
+ * Parses `/products?...` search params into the search UI's filter state. Only filters the
+ * product API applies are read: a `rating` or `discount` chip over unfiltered results would lie.
+ */
 export function parseSearchStateFromUrl(searchParams: URLSearchParams): SearchFilters {
   const sort = searchParams.get('sort');
   return {
@@ -58,17 +61,9 @@ export function parseSearchStateFromUrl(searchParams: URLSearchParams): SearchFi
     categories: listParam(searchParams, 'categories', 'category'),
     brands: listParam(searchParams, 'brands', 'brand'),
     priceRange: searchParams.get('price')?.split(',').map(Number) as [number, number] | undefined,
-    rating: searchParams.get('rating') ? Number(searchParams.get('rating')) : null,
     inStockOnly: searchParams.get('inStock') === 'true',
-    discountOnly: searchParams.get('discount') === 'true',
     sortBy: isSupportedSort(sort) ? sort : 'relevance',
-    page: searchParams.get('page') ? Number(searchParams.get('page')) : 1,
-    pageSize: searchParams.get('limit') ? Number(searchParams.get('limit')) : 12,
-    attributes: Object.fromEntries(
-      Array.from(searchParams.entries())
-        .filter(([key]) => key.startsWith('attr_'))
-        .map(([key, value]) => [key.replace('attr_', ''), value.split(',').filter(Boolean)]),
-    ),
+    page: Math.max(1, Math.floor(Number(searchParams.get('page'))) || 1),
   };
 }
 

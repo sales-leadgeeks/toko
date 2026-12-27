@@ -16,6 +16,14 @@ export function mapApiProductToProduct(apiProduct: ApiProduct | Product): Produc
     images.unshift(thumbnail);
   }
 
+  // The detail endpoint sends the brand as an object, the list endpoint as two flat fields.
+  const brand = asAny.brand && typeof asAny.brand === 'object' ? asAny.brand : undefined;
+  // `inStock` is what makes a product buyable. A zero next to it means "no count available"
+  // (products without variants), and the recommendation endpoints send no count at all.
+  const inStock: boolean | undefined = asAny.inStock;
+  const stock: number | undefined =
+    inStock !== false && !asAny.stock ? undefined : (asAny.stock ?? 0);
+
   return {
     id: apiProduct.id, // This should ALWAYS exist
     title: apiProduct.title,
@@ -27,14 +35,16 @@ export function mapApiProductToProduct(apiProduct: ApiProduct | Product): Produc
     currency: asAny.currency || 'IDR',
     categoryId: asAny.categoryId,
     categoryName: asAny.categoryName,
-    brandId: asAny.brandId || asAny.brand,
-    brandName: asAny.brandName,
+    brandId: asAny.brandId ?? brand?.id ?? (brand ? undefined : asAny.brand),
+    brandName: asAny.brandName ?? brand?.name,
     imageUrl: thumbnail,
     images,
-    stock: asAny.stock ?? (asAny.inStock ? 10 : 0),
-    inStock: asAny.inStock ?? true,
-    rating: asAny.rating || 0,
-    reviewCount: asAny.reviewCount || 0,
+    stock,
+    inStock,
+    // The API sends 0 for a product nobody rated yet.
+    rating: asAny.rating || undefined,
+    reviewCount: asAny.reviewCount,
+    specs: Array.isArray(asAny.specs) && asAny.specs.length > 0 ? asAny.specs : undefined,
     tags: asAny.tags || asAny.badges || [],
     createdAt: asAny.createdAt,
     variants: Array.isArray(asAny.variants) ? asAny.variants : undefined,

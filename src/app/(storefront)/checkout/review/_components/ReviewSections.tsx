@@ -1,24 +1,27 @@
 'use client';
 
+import type { Route } from 'next';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { CheckoutStepper } from '@/components/checkout-stepper';
 import { Button } from '@/components/ui/button';
 import type { PaymentIntent, PaymentStatus } from '@/entities/payment/schemas';
-import { FULL_DATE_TIME, useFormat } from '@/shared/i18n/use-format';
+import { useFormat } from '@/shared/i18n/use-format';
 import { DelayedLoader } from '@/shared/ui/DelayedLoader';
 import { DisabledHint } from '@/shared/ui/DisabledHint';
 import { GuardedButton } from '@/shared/ui/GuardedButton';
 
-export function ReviewHeader({ orderId }: { orderId: string }) {
+export function ReviewHeader({ orderNumber }: { orderNumber: string | null }) {
   const t = useTranslations('checkout.review');
   return (
     <div className="space-y-2">
       <h1 className="text-2xl font-bold">{t('title')}</h1>
       <CheckoutStepper current="review" className="mb-4 mt-4" />
       <p className="text-sm text-muted-foreground">{t('description')}</p>
-      <p className="text-xs text-muted-foreground">{t('orderId', { orderId })}</p>
+      {orderNumber ? (
+        <p className="text-sm font-medium">{t('orderNumber', { number: orderNumber })}</p>
+      ) : null}
     </div>
   );
 }
@@ -70,7 +73,7 @@ export function PaymentMethodPanel({
   countdownLabel: string | null;
   paymentExpired: boolean;
   pendingTooLong: boolean;
-  supportLink: string;
+  supportLink: Route;
   paymentError: string | null;
   /** The intent failed for good (stock released, order not payable): offer the way back to the cart. */
   paymentConflict?: boolean;
@@ -132,7 +135,7 @@ export function PaymentMethodPanel({
         {paymentIntent?.expiresAt ? (
           <p className="text-xs text-muted-foreground">
             {t('payBefore', {
-              deadline: fmt.date(paymentIntent.expiresAt, FULL_DATE_TIME),
+              deadline: fmt.dateTime(paymentIntent.expiresAt),
             })}
           </p>
         ) : null}
@@ -151,20 +154,12 @@ export function PaymentMethodPanel({
             <p className="mt-1 text-[11px] text-amber-800">{t('deadlineHint')}</p>
             {pendingTooLong ? (
               <p className="mt-2">
-                <a href={supportLink} className="font-medium underline">
+                <Link href={supportLink} className="font-medium underline">
                   {t('contactSupport')}
-                </a>
+                </Link>
               </p>
             ) : null}
           </div>
-        ) : null}
-        {paymentIntent?.token ? (
-          <p className="text-xs text-muted-foreground">
-            {t.rich('token', {
-              token: paymentIntent.token,
-              mono: (chunks) => <span className="font-mono">{chunks}</span>,
-            })}
-          </p>
         ) : null}
       </div>
       {paymentError ? (

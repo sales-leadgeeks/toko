@@ -11,6 +11,8 @@ export interface UseCompareProductsResult {
   products: Product[];
   productIds: string[];
   isLoading: boolean;
+  isError: boolean;
+  refetch: () => void;
 }
 
 /**
@@ -22,7 +24,12 @@ export function useCompareProducts(): UseCompareProductsResult {
   // The compare bar is mounted on every storefront page: only fetch the
   // catalogue once something is selected, so pages do not pay for it (and
   // server-hydrated pages like /products make no extra product request).
-  const { data: rawProductsData, isLoading } = useProducts(undefined, {
+  const {
+    data: rawProductsData,
+    isLoading,
+    isError,
+    refetch,
+  } = useProducts(undefined, {
     enabled: productIds.length > 0,
   });
   const catalogue = rawProductsData?.data;
@@ -37,5 +44,5 @@ export function useCompareProducts(): UseCompareProductsResult {
       .filter((product): product is Product => Boolean(product));
   }, [catalogue, productIds]);
 
-  return { products, productIds, isLoading };
+  return { products, productIds, isLoading, isError, refetch: () => void refetch() };
 }

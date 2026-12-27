@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 type FocusTarget = HTMLElement | null;
@@ -28,9 +28,13 @@ function focusElement(element: FocusTarget) {
   }
 }
 
+/**
+ * Moves focus to the new page's heading after a navigation, so keyboard and screen-reader users
+ * start there. Search params are left out on purpose: picking a filter or a page of results
+ * must not throw the user out of the control they are using.
+ */
 export function useRouteFocus() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const hasMountedRef = useRef(false);
 
   useEffect(() => {
@@ -44,7 +48,7 @@ export function useRouteFocus() {
       const heading = mainContent?.querySelector('h1');
 
       if (mainContent) {
-        mainContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        mainContent.scrollIntoView({ block: 'start' });
       }
 
       if (heading instanceof HTMLElement) {
@@ -58,8 +62,7 @@ export function useRouteFocus() {
     return () => {
       window.clearTimeout(timeout);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, searchParams?.toString()]);
+  }, [pathname]);
 }
 
 export function RouteFocusHandler() {

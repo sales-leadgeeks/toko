@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
+import { LineItemVariant } from '@/components/line-item-variant';
 import { Price } from '@/components/price';
 import { SavedForLater } from '@/components/saved-for-later';
 import { Button } from '@/components/ui/button';
@@ -44,8 +45,8 @@ export function CartView() {
     // reachable here or it would look like the items vanished.
     return (
       <div className="space-y-6">
-        <EmptyState {...emptyCart(tEmpty)} />
-        {data ? <SavedForLater cartId={data.id} /> : null}
+        <EmptyState {...emptyCart(tEmpty)} headingLevel={1} />
+        <SavedForLater cartId={cartId ?? undefined} />
       </div>
     );
   }
@@ -54,7 +55,6 @@ export function CartView() {
     <div className="space-y-7">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="eyebrow">{t('eyebrow')}</p>
           <h1 className="font-display text-4xl leading-none text-foreground sm:text-5xl">
             {t('title')}
           </h1>
@@ -96,8 +96,15 @@ export function CartView() {
                   </div>
                 ) : null}
                 <div>
-                  <p className="font-medium">{item.name}</p>
-                  <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+                  {item.slug ? (
+                    <Link href={`/products/${item.slug}`} className="font-medium hover:underline">
+                      {item.name}
+                    </Link>
+                  ) : (
+                    <p className="font-medium">{item.name}</p>
+                  )}
+                  <LineItemVariant slug={item.slug} variantId={item.variantId} />
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                     <GuardedButton
                       size="icon"
                       variant="outline"
@@ -143,6 +150,8 @@ export function CartView() {
                         // server no longer knows about it.
                         saveForLater({
                           productId: item.productId,
+                          variantId: item.variantId,
+                          slug: item.slug,
                           name: item.name,
                           quantity: item.quantity,
                           price: item.price,
@@ -157,7 +166,7 @@ export function CartView() {
                       disabled={isUpdating}
                       isLoading={removeItemMutation.isItemInFlight(item.id)}
                       loadingLabel={t('saving')}
-                      className="ml-2 min-h-[44px]"
+                      className="min-h-[44px]"
                     >
                       {t('saveForLater')}
                     </GuardedButton>
@@ -173,7 +182,7 @@ export function CartView() {
                       disabled={isUpdating}
                       isLoading={removeItemMutation.isItemInFlight(item.id)}
                       loadingLabel={t('removing')}
-                      className="ml-2 min-h-[44px]"
+                      className="min-h-[44px]"
                     >
                       {t('remove')}
                     </GuardedButton>

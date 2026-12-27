@@ -91,14 +91,14 @@ describe('account and storefront pages in English', () => {
     expect(screen.getByRole('link', { name: 'Order Returns' })).toHaveAttribute('href', '/returns');
   });
 
-  it('renders the cancel-order dialog reasons in English', () => {
+  it('renders the cancel-order dialog in English', () => {
     renderWithIntl(<CancelOrderModal open onOpenChange={vi.fn()} onConfirm={vi.fn()} />, {
       locale: 'en',
     });
 
-    expect(screen.getByRole('heading', { name: 'Cancel order' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Changed my mind' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Confirm cancellation' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Cancel this order?' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Keep order' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Yes, cancel it' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
   });
 
@@ -108,7 +108,7 @@ describe('account and storefront pages in English', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Choices for a more beautiful life.',
     );
-    expect(screen.getByRole('link', { name: 'Create a Free Account' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Create a free account' })).toBeInTheDocument();
   });
 
   it('renders loyalty tier progress in English', () => {

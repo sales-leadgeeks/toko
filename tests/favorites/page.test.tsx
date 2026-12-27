@@ -1,79 +1,118 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
-import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { screen, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithIntl } from '../utils/renderWithIntl';
 
 import FavoritesPage from '@/app/(storefront)/favorites/page';
+import { writeGuestFavorites } from '@/entities/favorites/storage';
+import { products } from '@/mocks/fixtures';
+import { server } from '@/mocks/server';
+import { apiPath } from '@/mocks/utils';
 
-vi.mock('@/entities/favorites/storage', () => ({
-  getGuestId: () => 'test-guest-id',
-  readGuestFavorites: () => [],
-  writeGuestFavorites: () => true,
-  mergeGuestFavorites: (items: any) => items,
-}));
+const auth = vi.hoisted(() => ({ isAuthenticated: false }));
 
-function createQueryClient() {
-  return new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-      },
-    },
+vi.mock('@/components/providers/AuthProvider', () => {
+  const value = () => ({
+    isAuthenticated: auth.isAuthenticated,
+    isLoading: false,
+    user: auth.isAuthenticated ? { id: 'user-1' } : null,
   });
-}
+  return { useAuth: value, useOptionalAuth: value };
+});
 
-function renderWithClient(ui: React.ReactElement) {
-  const queryClient = createQueryClient();
-  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
-}
+const [listed] = products;
+
+const accountFavorite = (overrides: Record<string, unknown> = {}) => ({
+  product_id: listed.id,
+  product_name: listed.title,
+  product_slug: listed.slug,
+  price: listed.price,
+  image_url: null,
+  created_at: '2026-10-01T00:00:00Z',
+  ...overrides,
+});
+
+beforeEach(() => {
+  auth.isAuthenticated = false;
+  localStorage.removeItem('toko:favorites:guest');
+});
 
 describe('favorites page', () => {
-  it('renders loading skeletons initially', () => {
-    renderWithClient(<FavoritesPage />);
+  it('invites to save products when there are none', async () => {
+    renderWithIntl(<FavoritesPage />);
 
-    expect(screen.getByText('Favorit Saya')).toBeInTheDocument();
-
-    const skeletons = document.querySelectorAll('.animate-pulse');
-    expect(skeletons.length).toBeGreaterThan(0);
-  });
-
-  it('shows empty state when no favorites', async () => {
-    renderWithClient(<FavoritesPage />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Belum ada favorit')).toBeInTheDocument();
-    });
-
-    expect(
-      screen.getByText(/Simpan produk favorit Anda untuk membandingkan harga/i),
-    ).toBeInTheDocument();
-
-    const ctaLink = screen.getByRole('link', { name: /Jelajahi produk/i });
-    expect(ctaLink).toBeInTheDocument();
-    expect(ctaLink).toHaveAttribute('href', '/products');
-  });
-
-  it('displays favorite products when available', async () => {
-    renderWithClient(<FavoritesPage />);
-
-    await waitFor(
-      () => {
-        const productCards = document.querySelectorAll('[class*="Card"]');
-        expect(productCards.length).toBeGreaterThanOrEqual(0);
-      },
-      { timeout: 3000 },
+    expect(await screen.findByText('Belum ada favorit')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Favorit Saya' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Jelajahi produk' })).toHaveAttribute(
+      'href',
+      '/products',
     );
   });
 
-  it('shows product count', async () => {
-    renderWithClient(<FavoritesPage />);
+  it('lists the favorites of the account, not those of the device, once signed in', async () => {
+    auth.isAuthenticated = true;
+    server.use(http.get(apiPath('/favorites'), () => HttpResponse.json([accountFavorite()])));
 
-    await waitFor(
-      () => {
-        const heading = screen.getByText('Favorit Saya');
-        expect(heading).toBeInTheDocument();
+    renderWithIntl(<FavoritesPage />);
+
+    expect(await screen.findByRole('link', { name: listed.title })).toBeInTheDocument();
+    expect(screen.getByText('1 produk')).toBeInTheDocument();
+  });
+
+  it('tells a guest that the list lives on this device', async () => {
+    writeGuestFavorites([
+      {
+        productId: listed.id,
+        productName: listed.title,
+        productSlug: listed.slug,
+        price: listed.price,
+        createdAt: '2026-10-01T00:00:00Z',
       },
-      { timeout: 3000 },
+    ]);
+
+    renderWithIntl(<FavoritesPage />);
+
+    expect(await screen.findByRole('link', { name: listed.title })).toBeInTheDocument();
+    expect(screen.getByText(/Tersimpan di perangkat ini/)).toBeInTheDocument();
+  });
+
+  it('does not invent stock or a rating for a product the catalog list does not have', async () => {
+    auth.isAuthenticated = true;
+    server.use(
+      http.get(apiPath('/favorites'), () =>
+        HttpResponse.json([
+          accountFavorite({
+            product_id: 'not-in-catalog',
+            product_name: 'Produk Lama',
+            product_slug: 'produk-lama',
+          }),
+        ]),
+      ),
     );
+
+    renderWithIntl(<FavoritesPage />);
+
+    const card = await screen.findByTestId('product-card');
+    expect(within(card).getByRole('link', { name: 'Lihat produk' })).toHaveAttribute(
+      'href',
+      '/products/produk-lama',
+    );
+    expect(within(card).queryByRole('button', { name: 'Keranjang' })).not.toBeInTheDocument();
+    expect(within(card).queryByRole('img', { name: /Rating/ })).not.toBeInTheDocument();
+  });
+
+  it('offers to try again when the account favorites cannot be loaded', async () => {
+    auth.isAuthenticated = true;
+    server.use(
+      http.get(apiPath('/favorites'), () =>
+        HttpResponse.json({ error: { code: 'LIST_FAILED', message: 'x' } }, { status: 500 }),
+      ),
+    );
+
+    renderWithIntl(<FavoritesPage />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Favorit Anda belum bisa dimuat.');
+    expect(screen.queryByText('Belum ada favorit')).not.toBeInTheDocument();
   });
 });

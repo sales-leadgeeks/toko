@@ -25,7 +25,9 @@ export function ShippingOptions({ options, selectedId, onChange, disabled }: Shi
     <div className="space-y-3">
       {options.map((option) => {
         const isSelected = option.id === selectedId;
-        const etaLabel = t('eta', { range: formatEtaRange(fmt, option.etd) });
+        const etaLabel = option.etd
+          ? t('eta', { range: formatEtaRange(fmt, option.etd) })
+          : t('etaUnknown');
         return (
           <label
             key={option.id}
@@ -47,7 +49,7 @@ export function ShippingOptions({ options, selectedId, onChange, disabled }: Shi
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium">
-                  {option.courier} - {option.service}
+                  {option.courier.toUpperCase()} {option.service}
                 </p>
                 <span className="mt-1 inline-flex w-fit rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
                   {etaLabel}

@@ -74,20 +74,12 @@ export function buildSearchUrl(filters: SearchFilters, basePath = '/products'): 
   if (filters.categories?.length) params.set('categories', filters.categories.join(','));
   if (filters.brands?.length) params.set('brands', filters.brands.join(','));
   if (filters.priceRange) params.set('price', `${filters.priceRange[0]},${filters.priceRange[1]}`);
-  if (filters.rating !== null && filters.rating !== undefined)
-    params.set('rating', filters.rating.toString());
   if (filters.inStockOnly) params.set('inStock', 'true');
-  if (filters.discountOnly) params.set('discount', 'true');
   if (filters.sortBy && filters.sortBy !== 'relevance') params.set('sort', filters.sortBy);
   if (filters.page && filters.page > 1) params.set('page', filters.page.toString());
-  if (filters.pageSize && filters.pageSize !== 12) params.set('limit', filters.pageSize.toString());
-  if (filters.attributes) {
-    Object.entries(filters.attributes).forEach(([key, values]) => {
-      if (values.length) params.set(`attr_${key}`, values.join(','));
-    });
-  }
 
-  return `${basePath}?${params.toString()}`;
+  const search = params.toString();
+  return search ? `${basePath}?${search}` : basePath;
 }
 
 export function useSearchStateFromUrl(searchParams: URLSearchParams): SearchFilters {
@@ -102,16 +94,9 @@ export function useActiveFilterCount(filters: SearchFilters) {
     if (filters.query) count++;
     if (filters.categories?.length) count += filters.categories.length;
     if (filters.brands?.length) count += filters.brands.length;
-    if (filters.rating) count++;
     if (filters.inStockOnly) count++;
-    if (filters.discountOnly) count++;
     if (filters.priceRange && (filters.priceRange[0] > 0 || filters.priceRange[1] < 10000000))
       count++;
-    if (filters.attributes) {
-      Object.values(filters.attributes).forEach((values) => {
-        count += values.length;
-      });
-    }
     return count;
   }, [filters]);
 }

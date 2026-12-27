@@ -15,6 +15,8 @@ const LIVE_API_CAPABILITIES = {
   savedSearches: false,
   /** REQ-016 */
   loyaltyRewards: false,
+  /** REQ-025: the API stores the email choices, but the emails it sends do not follow them yet. */
+  emailPreferences: false,
 } as const satisfies Record<string, boolean>;
 
 export type ApiCapability = keyof typeof LIVE_API_CAPABILITIES;

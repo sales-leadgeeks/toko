@@ -23,6 +23,9 @@ describe('sitemap generator', () => {
       expect.arrayContaining([
         expect.objectContaining({ url: 'https://example.com' }),
         expect.objectContaining({ url: 'https://example.com/products' }),
+        expect.objectContaining({ url: 'https://example.com/faq' }),
+        expect.objectContaining({ url: 'https://example.com/contact' }),
+        expect.objectContaining({ url: 'https://example.com/about' }),
       ]),
     );
     entries.forEach((entry) => {

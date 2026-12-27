@@ -1,15 +1,13 @@
-import { ShieldCheck, Sparkles, Truck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 interface AuthShellProps {
-  eyebrow: string;
   title: string;
   description: string;
   children: ReactNode;
 }
 
-export function AuthShell({ eyebrow, title, description, children }: AuthShellProps) {
+export function AuthShell({ title, description, children }: AuthShellProps) {
   const t = useTranslations('auth.shell');
   return (
     <section className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-[1.75rem] border border-border/80 bg-card shadow-[0_24px_70px_-42px_rgba(43,32,22,0.55)] lg:grid-cols-[0.9fr_1.1fr]">
@@ -23,26 +21,13 @@ export function AuthShell({ eyebrow, title, description, children }: AuthShellPr
           toko
         </div>
         <div className="relative my-auto max-w-sm space-y-5">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[hsl(40_65%_77%)]">
-            {t('tagline')}
-          </p>
+          <p className="text-sm font-semibold text-[hsl(40_65%_77%)]">{t('tagline')}</p>
           <h2 className="font-display text-5xl leading-[0.95]">{t('headline')}</h2>
-          <p className="text-white/72 text-sm leading-7">{t('description')}</p>
-        </div>
-        <div className="text-white/78 relative space-y-4 border-t border-white/15 pt-6 text-sm">
-          <p className="flex items-center gap-3">
-            <ShieldCheck className="h-4 w-4 text-[hsl(40_65%_77%)]" /> {t('securePayment')}
-          </p>
-          <p className="flex items-center gap-3">
-            <Truck className="h-4 w-4 text-[hsl(40_65%_77%)]" /> {t('shipping')}
-          </p>
+          <p className="text-sm leading-7 text-white/80">{t('description')}</p>
         </div>
       </aside>
       <div className="p-6 sm:p-10 lg:p-14">
         <div className="mb-8 space-y-3">
-          <p className="eyebrow flex items-center gap-2">
-            <Sparkles className="h-3.5 w-3.5 text-[hsl(35_46%_42%)]" /> {eyebrow}
-          </p>
           <h1 className="font-display text-4xl leading-none text-foreground sm:text-5xl">
             {title}
           </h1>

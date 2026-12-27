@@ -10,12 +10,6 @@ import { useForm } from 'react-hook-form';
 import { AuthShell } from '@/components/auth-shell';
 import { PasswordStrength } from '@/components/password-strength';
 import { useAuth } from '@/components/providers/AuthProvider';
-import {
-  SocialLoginButton,
-  SocialLoginDivider,
-  SocialLoginGroup,
-  startOAuthLogin,
-} from '@/components/social-login';
 import { Input } from '@/components/ui/input';
 import { useAuthErrorMessage } from '@/entities/auth/hooks';
 import type { RegisterInput } from '@/entities/auth/schemas';
@@ -34,7 +28,6 @@ export default function RegisterPage() {
   const router = useRouter();
   const t = useTranslations('auth.register');
   const tf = useTranslations('auth.fields');
-  const ts = useTranslations('auth.social');
   const tErrors = useTranslations('errors');
   const errorText = useAuthErrorMessage();
   const { register: registerUser, isLoading: authLoading } = useAuth();
@@ -90,7 +83,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthShell eyebrow={t('eyebrow')} title={t('title')} description={t('description')}>
+    <AuthShell title={t('title')} description={t('description')}>
       <form
         className="space-y-5"
         onSubmit={handleSubmit(onSubmit)}
@@ -220,18 +213,6 @@ export default function RegisterPage() {
           {t('submit')}
         </GuardedButton>
       </form>
-      <SocialLoginDivider label={ts('divider')} />
-      <SocialLoginGroup>
-        <SocialLoginButton provider="google" onClick={() => startOAuthLogin('google')}>
-          {ts('google')}
-        </SocialLoginButton>
-        <SocialLoginButton provider="github" onClick={() => startOAuthLogin('github')}>
-          {ts('github')}
-        </SocialLoginButton>
-        <SocialLoginButton provider="apple" onClick={() => startOAuthLogin('apple')}>
-          {ts('apple')}
-        </SocialLoginButton>
-      </SocialLoginGroup>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {t.rich('hasAccount', {
           login: (chunks) => (

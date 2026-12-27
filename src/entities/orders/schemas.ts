@@ -24,6 +24,7 @@ export const OrderItemSchema = z.object({
   productId: z.string(),
   productTitle: z.string(),
   productSlug: z.string(),
+  variantId: z.string().optional().nullish(),
   variantName: z.string().optional().nullish(),
   qty: robustNumber,
   unitPrice: robustNumber,
@@ -104,14 +105,15 @@ export const OrderDetailSchema = z.preprocess(
         method: payment.method || payment.payment_method,
         status: payment.status || payment.payment_status,
         paymentUrl: payment.paymentUrl || payment.payment_url || payment.redirect_url,
-        paymentExpiry: payment.paymentExpiry || payment.payment_expiry || payment.expiry_time,
+        paymentExpiry: payment.expiryAt || payment.paymentExpiry || payment.payment_expiry,
       };
     }
 
     return {
       ...val,
       statusLabel: val.statusLabel || val.status_label,
-      orderNumber: val.orderNumber || val.order_number || val.number,
+      // Null for orders placed before order numbers existed.
+      orderNumber: val.orderNumber || val.order_number || val.number || '',
       createdAt: val.createdAt || val.createdAt,
       updatedAt: val.updatedAt || val.updatedAt,
       shippingAddress: val.shippingAddress || val.shipping_address,

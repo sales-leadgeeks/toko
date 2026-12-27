@@ -11,15 +11,16 @@ import { Price } from '@/components/price';
 import { PullToRefresh } from '@/components/pull-to-refresh';
 import { Button } from '@/components/ui/button';
 import { useOrdersQuery } from '@/entities/orders/api/hooks';
+import { orderReference } from '@/entities/orders/reference';
 import type { OrderListItem } from '@/entities/orders/schemas';
-import { cn } from '@/lib/utils';
-import { humanizeStatus, orderStatusLabel } from '@/shared/i18n/status';
+import { OrderStatusBadge } from '@/entities/orders/ui/OrderStatusBadge';
 import { useFormat } from '@/shared/i18n/use-format';
 import { useErrorMessage } from '@/shared/lib/error-messages';
 import { emptyOrders } from '@/shared/ui/empty-presets';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { BaseSkeleton } from '@/shared/ui/skeletons/BaseSkeleton';
 
+const PAGE_SIZE = 20;
 const EMPTY_ORDERS: OrderListItem[] = [];
 
 export default function OrderHistoryPage() {
@@ -39,7 +40,6 @@ function OrderHistoryContent() {
   const emptyParam = searchParams.get('empty') || undefined;
   const errorParam = searchParams.get('error') || undefined;
 
-  const [statusFilter, setStatusFilter] = useState<string>('all');
   const [page, setPage] = useState(1);
   const [allOrders, setAllOrders] = useState<OrderListItem[]>([]);
   const [hasMore, setHasMore] = useState(true);
@@ -48,13 +48,12 @@ function OrderHistoryContent() {
   // Use useMemo for stable params object to prevent infinite re-fetch
   const queryParams = React.useMemo(
     () => ({
-      status: statusFilter === 'all' ? undefined : statusFilter,
       page,
-      limit: 20,
+      limit: PAGE_SIZE,
       empty: emptyParam,
       error: errorParam,
     }),
-    [statusFilter, page, emptyParam, errorParam],
+    [page, emptyParam, errorParam],
   );
 
   const { data, isLoading, error, refetch } = useOrdersQuery(queryParams);
@@ -67,9 +66,10 @@ function OrderHistoryContent() {
     } else {
       setAllOrders((prev) => [...prev, ...orders]);
     }
-    setHasMore(orders.length >= 20);
+    const total = data?.pagination?.totalItems;
+    setHasMore(total === undefined ? orders.length >= PAGE_SIZE : page * PAGE_SIZE < total);
     setIsLoadingMore(false);
-  }, [orders, page]);
+  }, [data?.pagination?.totalItems, orders, page]);
 
   const handleLoadMore = () => {
     if (hasMore && !isLoadingMore && orders.length > 0) {
@@ -78,19 +78,11 @@ function OrderHistoryContent() {
     }
   };
 
-  const handleFilterChange = (newStatus: string) => {
-    if (newStatus === statusFilter) return;
-    setStatusFilter(newStatus);
-    setPage(1);
-    setAllOrders([]);
-  };
-
   if (isLoading && page === 1) {
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold">{t('title')}</h1>
-          <div className="w-[200px] text-sm text-muted-foreground">{t('filterStatus')}</div>
         </div>
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
@@ -107,7 +99,7 @@ function OrderHistoryContent() {
   if (error) {
     return (
       <div className="space-y-3 rounded-xl border border-border bg-card p-8 text-center">
-        <p className="font-semibold text-foreground">{t('loadFailed')}</p>
+        <h1 className="font-semibold text-foreground">{t('loadFailed')}</h1>
         <p className="text-sm text-muted-foreground">{errorMessage(error)}</p>
         <Button variant="outline" size="sm" onClick={() => refetch()}>
           {t('retry')}
@@ -119,7 +111,11 @@ function OrderHistoryContent() {
   if (allOrders.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
-        <EmptyState icon={<ShoppingBag aria-hidden="true" />} {...emptyOrders(tEmpty)} />
+        <EmptyState
+          icon={<ShoppingBag aria-hidden="true" />}
+          {...emptyOrders(tEmpty)}
+          headingLevel={1}
+        />
       </div>
     );
   }
@@ -138,7 +134,6 @@ function OrderHistoryContent() {
           <h1 className="text-2xl font-bold">{t('title')}</h1>
           <p className="text-muted-foreground">{t('description')}</p>
         </div>
-        <div className="w-[200px] text-sm text-muted-foreground">{t('filterStatus')}</div>
       </div>
 
       <div className="grid gap-4">
@@ -166,22 +161,14 @@ function OrderHistoryContent() {
 function OrderCard({ order }: { order: OrderListItem }) {
   const t = useTranslations('account');
   const fmt = useFormat();
-  const dateParams = order.createdAt ? new Date(order.createdAt) : new Date();
-  const isPending = order.status.toLowerCase().includes('pending');
-  const statusLabel = orderStatusLabel(t, order.status) ?? humanizeStatus(order.status);
+  const isPending = order.status.toLowerCase() === 'pending_payment';
 
   return (
     <div className="flex flex-col gap-4 rounded-lg border p-4 transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
         {order.thumbnailUrl ? (
           <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
-            <Image
-              src={order.thumbnailUrl}
-              alt={order.orderNumber}
-              fill
-              className="object-cover"
-              sizes="56px"
-            />
+            <Image src={order.thumbnailUrl} alt="" fill className="object-cover" sizes="56px" />
           </div>
         ) : (
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-border bg-muted">
@@ -189,15 +176,11 @@ function OrderCard({ order }: { order: OrderListItem }) {
           </div>
         )}
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold">{order.orderNumber}</span>
-            <span
-              className={`rounded-full px-2 py-0.5 text-xs font-medium ${getStatusColor(order.status)}`}
-            >
-              {statusLabel}
-            </span>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-semibold">{orderReference(order)}</span>
+            <OrderStatusBadge status={order.status} />
           </div>
-          <p className="text-sm text-muted-foreground">{fmt.dateTime(dateParams)}</p>
+          <p className="text-sm text-muted-foreground">{fmt.dateTime(order.createdAt)}</p>
           {order.itemCount ? (
             <p className="text-sm text-muted-foreground">
               {t('orders.itemCount', { count: order.itemCount })}
@@ -207,7 +190,7 @@ function OrderCard({ order }: { order: OrderListItem }) {
       </div>
 
       <div className="flex items-center justify-between gap-4 sm:justify-end">
-        <div className="text-right">
+        <div className="sm:text-right">
           <p className="text-xs text-muted-foreground">{t('orders.totalSpent')}</p>
           <Price
             amount={order.total}
@@ -228,24 +211,4 @@ function OrderCard({ order }: { order: OrderListItem }) {
       </div>
     </div>
   );
-}
-
-function getStatusColor(status: string) {
-  const s = status.toLowerCase();
-  if (
-    s.includes('paid') ||
-    s.includes('shipped') ||
-    s.includes('out_for_delivery') ||
-    s.includes('delivered') ||
-    s.includes('success')
-  ) {
-    return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400';
-  }
-  if (s.includes('pending') || s.includes('wait')) {
-    return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
-  }
-  if (s.includes('cancel') || s.includes('fail')) {
-    return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
-  }
-  return 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400';
 }

@@ -54,7 +54,7 @@ describe('storefront metadata in the default locale (id)', () => {
 
     const root = await layout.generateMetadata();
     expect(root.description).toBe(
-      'Belanja produk pilihan dengan pembayaran aman dan pengiriman ke seluruh Indonesia.',
+      'Belanja online di toko: cari produk, bayar, dan pantau pesanan Anda.',
     );
     expect(root.openGraph?.images).toEqual([
       {
@@ -73,10 +73,8 @@ describe('storefront metadata in the default locale (id)', () => {
     );
 
     const featuredMeta = await featured.generateMetadata();
-    expect(featuredMeta.title).toBe('Koleksi Pilihan');
-    expect(featuredMeta.description).toBe(
-      'Produk pilihan toko, dikurasi untuk keseharian yang lebih baik.',
-    );
+    expect(featuredMeta.title).toBe('Rating Tertinggi');
+    expect(featuredMeta.description).toBe('Produk toko dengan rating tertinggi dari pembeli.');
 
     const productsMeta = await products.generateMetadata();
     expect(productsMeta.title).toBe('Produk');
@@ -95,7 +93,7 @@ describe('storefront metadata when the locale is en', () => {
 
     const root = await layout.generateMetadata();
     expect(root.description).toBe(
-      'Shop hand-picked products with secure payment and delivery across Indonesia.',
+      'Shop online at toko: find products, pay, and track your orders.',
     );
     expect(root.openGraph?.images).toEqual([
       expect.objectContaining({ url: 'https://example.com/api/og?locale=en' }),
@@ -108,10 +106,8 @@ describe('storefront metadata when the locale is en', () => {
     );
 
     const featuredMeta = await featured.generateMetadata();
-    expect(featuredMeta.title).toBe('Featured Collection');
-    expect(featuredMeta.description).toBe(
-      'Hand-picked toko products, curated for better everyday living.',
-    );
+    expect(featuredMeta.title).toBe('Top Rated');
+    expect(featuredMeta.description).toBe('The toko products customers rate highest.');
 
     const productsMeta = await products.generateMetadata();
     expect(productsMeta.title).toBe('Products');
@@ -165,7 +161,7 @@ describe('static page metadata', () => {
     const metadata = await pageMetadata('vouchers')();
 
     expect(metadata).toMatchObject({
-      title: 'Voucher dan promo',
+      title: 'Voucher',
       alternates: { canonical: 'https://example.com/vouchers' },
       openGraph: { url: 'https://example.com/vouchers' },
     });

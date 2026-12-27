@@ -131,7 +131,7 @@ describe('cart optimistic add mutation', () => {
 
     const fallbackProduct = productsResult.current.data!.data.find(
       (product) =>
-        product.stock > 0 && !initialCart.items.some((item) => item.productId === product.id),
+        product.stock! > 0 && !initialCart.items.some((item) => item.productId === product.id),
     );
 
     expect(fallbackProduct).toBeDefined();

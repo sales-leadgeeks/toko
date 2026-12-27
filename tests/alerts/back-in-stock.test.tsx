@@ -27,17 +27,16 @@ vi.mock('@/entities/catalog/hooks', () => ({
     error: null,
   }),
 }));
-vi.mock('@/components/product-recommendations', () => ({ ProductRecommendations: () => null }));
 vi.mock('@/entities/cart/hooks', () => ({
   useAddToCartMutation: () => ({ mutate: vi.fn(), isProductInFlight: () => false }),
 }));
 vi.mock('@/entities/favorites/hooks', () => ({
   useIsFavorite: () => false,
-  useAddFavoriteMutation: () => ({ mutate: vi.fn(), isProductInFlight: () => false }),
-  useRemoveFavoriteMutation: () => ({ mutate: vi.fn(), isProductInFlight: () => false }),
+  useToggleFavoriteMutation: () => ({ toggle: vi.fn(), isProductInFlight: () => false }),
 }));
 vi.mock('@/components/providers/AuthProvider', () => ({
   useAuth: () => ({ isAuthenticated: state.isAuthenticated, user: null }),
+  useOptionalAuth: () => ({ isAuthenticated: state.isAuthenticated, user: null }),
 }));
 vi.mock('@/shared/ui/toast', () => ({ useToast: () => ({ toast: toastMock }) }));
 

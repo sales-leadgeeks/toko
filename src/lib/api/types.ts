@@ -277,11 +277,15 @@ export interface Product {
   brandName?: string;
   imageUrl?: string; // Primary image
   images?: string[];
-  stock: number;
-  inStock: boolean;
+  /** Units left; undefined when the API gives no count. */
+  stock?: number;
+  /** Whether the product can be bought; undefined when the endpoint does not say. */
+  inStock?: boolean;
+  /** Average rating; undefined while there are no reviews, or when the endpoint does not say. */
   rating?: number;
   reviewCount?: number;
   tags?: string[];
+  specs?: Array<{ key: string; value: string }>;
   createdAt?: string;
   variants?: ProductVariant[];
 }
@@ -575,28 +579,31 @@ export interface CancelOrderResponse {
 // ============================================================================
 
 export type ShipmentStatus =
-  | 'pending'
-  | 'picked_up'
-  | 'in_transit'
-  | 'on_delivery'
-  | 'delivered'
-  | 'failed';
+  | 'PENDING'
+  | 'PICKED'
+  | 'IN_TRANSIT'
+  | 'SHIPPED'
+  | 'OUT_FOR_DELIVERY'
+  | 'DELIVERED'
+  | 'RETURNED';
 
-export interface TrackingEvent {
-  timestamp: string;
+/** One courier update. Every text field is null when the courier did not send it. */
+export interface ShipmentEvent {
+  id: string;
   status: ShipmentStatus;
-  location: string;
-  description: string;
+  description: string | null;
+  location: string | null;
+  occurredAt: string | null;
 }
 
 export interface Shipment {
+  id: string;
   orderId: string;
-  trackingNumber: string;
-  courier: string;
-  service: string;
   status: ShipmentStatus;
-  statusLabel: string;
-  estimatedDelivery?: string;
-  shippedAt: string;
-  tracking: TrackingEvent[];
+  courier: string | null;
+  trackingNumber: string | null;
+  /** The newest status, from the courier when there is one. */
+  lastStatus: ShipmentStatus;
+  lastEventAt: string | null;
+  events: ShipmentEvent[];
 }

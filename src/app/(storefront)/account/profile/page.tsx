@@ -9,6 +9,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { useAuth } from '@/components/providers/AuthProvider';
+import { SignInRequired } from '@/components/sign-in-required';
+import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -21,7 +23,9 @@ import {
 import { Input } from '@/components/ui/input';
 import { authApi } from '@/lib/api/services';
 import { isValidPhoneNumber } from '@/lib/api/utils';
+import { cn } from '@/lib/utils';
 import { useFormat } from '@/shared/i18n/use-format';
+import { describeUserAgent } from '@/shared/lib/deviceName';
 import { errorMessage } from '@/shared/lib/error-messages';
 import { fieldA11y } from '@/shared/ui/forms/accessibility';
 import { BaseSkeleton } from '@/shared/ui/skeletons/BaseSkeleton';
@@ -71,7 +75,8 @@ export default function ProfilePage() {
     try {
       await updateProfile({
         name: values.name.trim(),
-        phone: values.phone?.trim() || undefined,
+        // An empty string clears the saved number.
+        phone: values.phone?.trim() ?? '',
       });
       toast({ variant: 'success', description: t('updated') });
     } catch (error) {
@@ -90,8 +95,8 @@ export default function ProfilePage() {
     setResendSuccess(null);
     setResendError(null);
     try {
-      const response = await authApi.resendVerification({ email: user.email });
-      setResendSuccess(response.message ?? t('verificationSent'));
+      await authApi.resendVerification({ email: user.email });
+      setResendSuccess(t('verificationSent'));
     } catch (error) {
       setResendError(errorMessage(error, tErrors));
     } finally {
@@ -150,18 +155,16 @@ export default function ProfilePage() {
   }
 
   if (!isAuthenticated || !user) {
-    return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold">{t('title')}</h1>
-          <p className="text-sm text-muted-foreground">{t('guestDescription')}</p>
-        </div>
-        <Button asChild>
-          <Link href="/login">{tAccount('login')}</Link>
-        </Button>
-      </div>
-    );
+    return <SignInRequired title={t('title')} description={t('guestDescription')} />;
   }
+
+  const deviceLabel = (userAgent: string | undefined) => {
+    const { browser, system } = describeUserAgent(userAgent ?? '');
+    if (browser && system) return t('security.device', { browser, system });
+    // Apps and tools name themselves briefly; a long unrecognized agent string helps nobody.
+    const isReadable = !!userAgent && userAgent.length <= 40;
+    return browser ?? system ?? (isReadable ? userAgent : t('security.unknownDevice'));
+  };
 
   const nameError = form.formState.errors.name?.message;
   const nameErrorId = nameError ? 'profile-name-error' : undefined;
@@ -169,18 +172,29 @@ export default function ProfilePage() {
   const phoneErrorId = phoneError ? 'profile-phone-error' : undefined;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
+      <Breadcrumbs
+        items={[
+          { label: tAccount('breadcrumb.home'), href: '/' },
+          { label: tAccount('breadcrumb.account'), href: '/account' },
+          { label: t('title') },
+        ]}
+      />
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">{t('title')}</h1>
           <p className="text-sm text-muted-foreground">{t('description')}</p>
         </div>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/account">{tAccount('backToAccount')}</Link>
-        </Button>
       </div>
 
-      <div className="space-y-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+      <div
+        className={cn(
+          'space-y-3 rounded-lg border p-4 text-sm',
+          user.emailVerified
+            ? 'border-border bg-card'
+            : 'border-amber-200 bg-amber-50 text-amber-900',
+        )}
+      >
         <div className="flex items-start gap-3">
           {user.emailVerified ? (
             <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
@@ -250,7 +264,7 @@ export default function ProfilePage() {
           <label className="text-sm font-medium" htmlFor="email">
             {t('fields.email')}
           </label>
-          <Input value={user.email} disabled readOnly />
+          <Input id="email" value={user.email} disabled readOnly />
         </div>
         <div className="space-y-2">
           <label className="text-sm font-medium" htmlFor="phone">
@@ -329,7 +343,7 @@ export default function ProfilePage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1">
                     <p className="font-medium text-foreground">
-                      {session.device}
+                      {deviceLabel(session.device)}
                       {session.current ? (
                         <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
                           {t('security.thisDevice')}

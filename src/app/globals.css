@@ -321,3 +321,9 @@
     }
   }
 }
+
+/* Page headings only receive focus from scripts after a navigation; they are not controls. */
+h1[tabindex='-1']:focus,
+h1[tabindex='-1']:focus-visible {
+  outline: none;
+}

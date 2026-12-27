@@ -8,13 +8,17 @@ export interface ApiFavoriteItem {
   created_at: string;
 }
 
-// Entity type (camelCase for frontend)
-export interface FavoriteItem {
+/** What is needed to list a product before (or without) asking the API. */
+export interface FavoriteProduct {
   productId: string;
   productName: string;
   productSlug: string;
   price: number;
   imageUrl?: string;
+}
+
+// Entity type (camelCase for frontend)
+export interface FavoriteItem extends FavoriteProduct {
   createdAt: string;
 }
 

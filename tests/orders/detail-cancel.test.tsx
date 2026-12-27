@@ -106,8 +106,10 @@ describe('OrderDetailPage - Order Cancellation Flow', () => {
     const cancelBtn = screen.getByRole('button', { name: /batalkan pesanan/i });
     fireEvent.click(cancelBtn);
 
-    expect(screen.getByText('Batalkan pesanan', { selector: 'h2' })).toBeInTheDocument();
-    expect(screen.getByText('Berubah pikiran')).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: 'Batalkan pesanan ini?' });
+    expect(dialog).toHaveTextContent('Pesanan belum dibayar');
+    // The API takes no reason, so the dialog must not ask for one.
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
   it('calls cancel mutation and shows toast when cancellation is confirmed', async () => {
@@ -116,7 +118,7 @@ describe('OrderDetailPage - Order Cancellation Flow', () => {
     const cancelBtn = screen.getByRole('button', { name: /batalkan pesanan/i });
     fireEvent.click(cancelBtn);
 
-    const confirmBtn = screen.getByRole('button', { name: /konfirmasi batal/i });
+    const confirmBtn = screen.getByRole('button', { name: /ya, batalkan/i });
     fireEvent.click(confirmBtn);
 
     await waitFor(() => {
@@ -137,7 +139,7 @@ describe('OrderDetailPage - Order Cancellation Flow', () => {
     renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: /batalkan pesanan/i }));
-    fireEvent.click(screen.getByRole('button', { name: /konfirmasi batal/i }));
+    fireEvent.click(screen.getByRole('button', { name: /ya, batalkan/i }));
 
     await waitFor(() =>
       expect(mockToast).toHaveBeenCalledWith({
@@ -155,7 +157,7 @@ describe('OrderDetailPage - Order Cancellation Flow', () => {
     renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: /batalkan pesanan/i }));
-    fireEvent.click(screen.getByRole('button', { name: /konfirmasi batal/i }));
+    fireEvent.click(screen.getByRole('button', { name: /ya, batalkan/i }));
 
     await waitFor(() =>
       expect(mockToast).toHaveBeenCalledWith(

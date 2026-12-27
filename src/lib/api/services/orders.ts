@@ -1,7 +1,7 @@
 /**
  * Orders and Checkout API Service
  */
-import { apiClient } from '../apiClient';
+import { apiClient, ApiClientError } from '../apiClient';
 import type {
   ApiResponse,
   PaginatedResponse,
@@ -76,11 +76,17 @@ export const ordersApi = {
   /**
    * Get shipment tracking details
    */
-  async getShipment(orderId: string): Promise<Shipment> {
-    const response = await apiClient<ApiResponse<Shipment>>(`/orders/${orderId}/shipment`, {
-      method: 'GET',
-      requiresAuth: true,
-    });
-    return response.data;
+  async getShipment(orderId: string): Promise<Shipment | null> {
+    try {
+      const response = await apiClient<ApiResponse<Shipment>>(`/orders/${orderId}/shipment`, {
+        method: 'GET',
+        requiresAuth: true,
+      });
+      return { ...response.data, events: response.data.events ?? [] };
+    } catch (error) {
+      // 404 is the normal answer until the store registers a parcel for the order.
+      if (error instanceof ApiClientError && error.status === 404) return null;
+      throw error;
+    }
   },
 };

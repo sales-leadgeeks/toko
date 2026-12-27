@@ -42,10 +42,8 @@ describe('VouchersPage', () => {
 
     await waitFor(
       () => {
-        expect(screen.getByRole('heading', { name: /Voucher & Promo/i })).toBeInTheDocument();
-        expect(
-          screen.getByText(/Temukan dan gunakan voucher diskon untuk berhemat lebih banyak/i),
-        ).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 1, name: 'Voucher' })).toBeInTheDocument();
+        expect(screen.getByText('Kode yang bisa dipakai saat ini.')).toBeInTheDocument();
       },
       { timeout: 10000 },
     );
@@ -56,9 +54,8 @@ describe('VouchersPage', () => {
 
     await waitFor(
       () => {
-        expect(screen.getByText(/voucher dapat digunakan saat checkout/i)).toBeInTheDocument();
-        expect(screen.getByText(/beberapa voucher tidak dapat digabungkan/i)).toBeInTheDocument();
-        expect(screen.getByText(/syarat dan ketentuan berlaku/i)).toBeInTheDocument();
+        expect(screen.getByText(/masukkan di keranjang atau saat checkout/i)).toBeInTheDocument();
+        expect(screen.getByText(/satu pesanan memakai satu kode/i)).toBeInTheDocument();
       },
       { timeout: 10000 },
     );
@@ -140,19 +137,6 @@ describe('VouchersPage', () => {
     );
   });
 
-  it('shows combinable badge for combinable vouchers', { timeout: 15000 }, async () => {
-    render(<VouchersPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        // The badge is a span with specific class, the text in info banner is different
-        const badges = screen.getAllByText('Dapat digabung');
-        expect(badges.length).toBeGreaterThanOrEqual(1);
-      },
-      { timeout: 10000 },
-    );
-  });
-
   it('shows expired badge for expired vouchers', async () => {
     // This would need specific test data with expired dates
     // For now, just verify the component renders without error
@@ -160,7 +144,7 @@ describe('VouchersPage', () => {
 
     await waitFor(
       () => {
-        expect(screen.getByRole('heading', { name: /voucher & promo/i })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 1, name: 'Voucher' })).toBeInTheDocument();
       },
       { timeout: 10000 },
     );
@@ -172,8 +156,8 @@ describe('VouchersPage', () => {
     await waitFor(
       () => {
         expect(screen.getByText(/Butuh bantuan/i)).toBeInTheDocument();
-        expect(screen.getByText(/Voucher tidak berfungsi/i)).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /Hubungi Dukungan/i })).toBeInTheDocument();
+        expect(screen.getByText(/Kode tidak bisa dipakai/i)).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Buka Pusat Bantuan/i })).toBeInTheDocument();
       },
       { timeout: 10000 },
     );

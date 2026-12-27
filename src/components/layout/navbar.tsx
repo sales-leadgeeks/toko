@@ -33,7 +33,7 @@ const navLinks: { href: Route; labelKey: NavLinkKey; requiresAuth?: boolean }[] 
   { href: '/' as Route, labelKey: 'home' },
   { href: '/products' as Route, labelKey: 'products' },
   { href: '/featured-products' as Route, labelKey: 'featured' },
-  { href: '/cart' as Route, labelKey: 'cart', requiresAuth: true },
+  { href: '/cart' as Route, labelKey: 'cart' },
   { href: '/account/orders' as Route, labelKey: 'orders', requiresAuth: true },
 ];
 
@@ -83,11 +83,9 @@ export function Navbar() {
               <ThemeSelector />
             </div>
           </Suspense>
-          {isAuthenticated ? (
-            <LazyWrapper>
-              <LazyCartDrawer />
-            </LazyWrapper>
-          ) : null}
+          <LazyWrapper>
+            <LazyCartDrawer />
+          </LazyWrapper>
           {isAuthenticated && user ? (
             <>
               <LazyWrapper>

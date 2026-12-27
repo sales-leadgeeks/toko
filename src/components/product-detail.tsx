@@ -1,23 +1,23 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Price } from '@/components/price';
 import { galleryImages, ProductImageGallery } from '@/components/product-image-gallery';
-import { ProductRecommendations } from '@/components/product-recommendations';
 import { ProductStickyAddToCart } from '@/components/product-sticky-add-to-cart';
+import { ProductVariantPicker } from '@/components/product-variant-picker';
 import { Rating } from '@/components/rating';
 import { SocialShare } from '@/components/social-share';
 import { isTargetSellable } from '@/entities/alerts/sellable';
 import { BackInStockAlert } from '@/entities/alerts/ui/BackInStockAlert';
 import { useAddToCartMutation } from '@/entities/cart/hooks';
+import { variantLabel } from '@/entities/catalog/availability';
 import { useProduct } from '@/entities/catalog/hooks';
 import { FavToggle } from '@/entities/favorites/ui/FavToggle';
+import { useReviewStatsQuery } from '@/entities/reviews/hooks';
 import { useIsOffScreen } from '@/hooks/use-is-off-screen';
-import type { ProductVariant } from '@/lib/api/types';
-import { cn } from '@/lib/utils';
+import { useFormat } from '@/shared/i18n/use-format';
 import { normalizeError } from '@/shared/lib/normalizeError';
 import { GuardedButton } from '@/shared/ui/GuardedButton';
 import { ProductDetailSkeleton } from '@/shared/ui/skeletons/ProductDetailSkeleton';
@@ -29,17 +29,13 @@ interface ProductDetailProps {
   slug: string;
 }
 
-/** Variants at or below this stock show an "Only N left" emphasis. */
-export const LOW_STOCK_THRESHOLD = 5;
-
-function variantLabel(variant: ProductVariant) {
-  return Object.values(variant.attributes).join(' / ') || variant.sku || variant.id;
-}
-
 function ProductDetailContent({ slug }: ProductDetailProps) {
   const t = useTranslations('product.detail');
   const { toast: pushToast } = useToast();
   const { data, isLoading, isFetching, error } = useProduct(slug);
+  const fmt = useFormat();
+  // The detail payload carries no rating, so it comes from the review statistics.
+  const { data: reviewStats } = useReviewStatsQuery(data?.id);
   const { mutate, isProductInFlight } = useAddToCartMutation();
   const cartId = useCartStore((state) => state.cartId);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
@@ -81,8 +77,8 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
   const displayPrice = selectedVariant?.price ?? data.price;
   // Same rule as the cart and the alerts API: a variant is sellable when its
   // stock is above zero, a product without variants when it is in stock.
-  const isSellable = isTargetSellable(data, selectedVariant);
-  const isOutOfStock = !isSellable || availableStock <= 0;
+  const isSellable = isTargetSellable({ inStock: data.inStock ?? true }, selectedVariant);
+  const isOutOfStock = !isSellable;
   // With several buyable variants and no explicit pick, the sticky bar leads to the picker instead
   // of silently adding the default variant the shopper may never have seen.
   const needsVariantChoice =
@@ -134,13 +130,6 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
             images={galleryImages(data.imageUrl, data.images)}
             productName={data.title}
           />
-          <div className="flex gap-2 text-sm text-muted-foreground">
-            {data.categoryName && (
-              <span className="rounded-full bg-muted px-3 py-1 capitalize text-foreground">
-                {data.categoryName}
-              </span>
-            )}
-          </div>
         </div>
         <div className="premium-surface h-fit space-y-6 rounded-[1.5rem] p-6 sm:p-8 lg:sticky lg:top-24">
           <div>
@@ -151,31 +140,53 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
               >
                 {data.title}
               </h1>
-              <FavToggle productId={data.id} size="md" />
+              <FavToggle
+                product={{
+                  productId: data.id,
+                  productName: data.title,
+                  productSlug: data.slug,
+                  price: data.price,
+                  imageUrl: data.imageUrl,
+                }}
+                size="md"
+                className="shrink-0"
+              />
             </div>
-            <Rating value={data.rating ?? 0} reviewCount={data.reviewCount ?? 0} className="mt-2" />
+            {data.brandName ? (
+              <p className="mt-2 text-sm text-muted-foreground">{data.brandName}</p>
+            ) : null}
+            {reviewStats ? (
+              <a
+                href="#reviews"
+                className="mt-2 inline-flex rounded-sm text-sm text-muted-foreground hover:text-foreground"
+              >
+                {reviewStats.totalCount > 0 ? (
+                  <Rating value={reviewStats.averageRating} reviewCount={reviewStats.totalCount} />
+                ) : (
+                  t('noReviews')
+                )}
+              </a>
+            ) : null}
           </div>
-          <Price
-            data-testid="product-price"
-            amount={displayPrice}
-            currency={data.currency || 'IDR'}
-            className="text-3xl font-extrabold"
-          />
-          <p className="leading-7 text-muted-foreground">{data.description}</p>
-          <div className="grid grid-cols-2 gap-3 border-y border-border/80 py-4 text-xs">
-            <p>
-              <span className="block font-semibold text-foreground">
-                {t('highlights.shippingTitle')}
-              </span>
-              <span className="text-muted-foreground">{t('highlights.shippingDescription')}</span>
-            </p>
-            <p>
-              <span className="block font-semibold text-foreground">
-                {t('highlights.paymentTitle')}
-              </span>
-              <span className="text-muted-foreground">{t('highlights.paymentDescription')}</span>
-            </p>
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <Price
+              data-testid="product-price"
+              amount={displayPrice}
+              currency={data.currency || 'IDR'}
+              className="text-3xl font-extrabold"
+            />
+            {data.originalPrice && data.originalPrice > displayPrice ? (
+              <s className="text-base text-muted-foreground">
+                <span className="sr-only">{t('originalPrice')} </span>
+                {fmt.currency(data.originalPrice, data.currency || 'IDR')}
+              </s>
+            ) : null}
           </div>
+          {data.description ? (
+            <p className="whitespace-pre-line leading-7 text-muted-foreground">
+              {data.description}
+            </p>
+          ) : null}
           <SocialShare
             url={typeof window !== 'undefined' ? window.location.href : ''}
             title={data.title}
@@ -183,62 +194,12 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
             image={data.imageUrl || (data.images && data.images[0])}
           />
           {variants.length > 0 && (
-            <div
+            <ProductVariantPicker
               ref={setVariantPickerElement}
-              className="space-y-2"
-              aria-label={t('variants.label')}
-            >
-              <p className="text-sm font-semibold">{t('variants.label')}</p>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {variants.map((variant) => {
-                  const label = variantLabel(variant);
-                  const isSelected = activeVariantId === variant.id;
-                  const isSoldOut = variant.stock <= 0;
-                  const isLowStock = !isSoldOut && variant.stock <= LOW_STOCK_THRESHOLD;
-                  return (
-                    <button
-                      key={variant.id}
-                      type="button"
-                      aria-pressed={isSelected}
-                      // Sold-out variants stay selectable so shoppers can ask to be notified.
-                      data-state={isSelected ? 'selected' : isSoldOut ? 'sold-out' : 'idle'}
-                      onClick={() => setSelectedVariantId(variant.id)}
-                      className={cn(
-                        'relative rounded-xl border px-3 py-3 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                        isSelected
-                          ? 'border-primary bg-primary/10 ring-1 ring-primary'
-                          : 'border-border hover:border-primary/60',
-                        isSoldOut && 'border-dashed bg-muted/60 text-muted-foreground',
-                      )}
-                    >
-                      {isSelected ? (
-                        <Check
-                          aria-hidden="true"
-                          className="absolute right-3 top-3 h-4 w-4 text-primary"
-                        />
-                      ) : null}
-                      <span className={cn('block pr-6 font-medium', isSoldOut && 'line-through')}>
-                        {label}
-                      </span>
-                      <span
-                        className={cn(
-                          'text-xs',
-                          isLowStock
-                            ? 'font-semibold text-amber-700 dark:text-amber-400'
-                            : 'text-muted-foreground',
-                        )}
-                      >
-                        {isSoldOut
-                          ? t('variants.soldOut')
-                          : isLowStock
-                            ? t('variants.lowStock', { count: variant.stock })
-                            : t('variants.available', { count: variant.stock })}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+              variants={variants}
+              selectedId={activeVariantId}
+              onSelect={setSelectedVariantId}
+            />
           )}
           <div ref={setAddToCartElement} className="space-y-2">
             <GuardedButton
@@ -262,9 +223,21 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
           </div>
         </div>
       </div>
-      <Suspense fallback={<div className="h-48 animate-pulse rounded-xl bg-muted" />}>
-        <ProductRecommendations productId={data.id} />
-      </Suspense>
+      {data.specs ? (
+        <section aria-labelledby="product-specs" className="mt-10 max-w-3xl space-y-3">
+          <h2 id="product-specs" className="text-lg font-semibold">
+            {t('specsTitle')}
+          </h2>
+          <dl className="divide-y rounded-xl border bg-card text-sm">
+            {data.specs.map((spec) => (
+              <div key={spec.key} className="grid grid-cols-[2fr_3fr] gap-4 px-4 py-2.5">
+                <dt className="text-muted-foreground">{spec.key}</dt>
+                <dd className="break-words">{spec.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
       {/* Keeps the end of the page clear of the fixed mobile add-to-cart bar. */}
       <div aria-hidden="true" className="h-20 lg:hidden" />
       {isAddToCartOffScreen ? (

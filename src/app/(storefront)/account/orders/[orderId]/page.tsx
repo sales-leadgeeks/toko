@@ -1,5 +1,6 @@
 'use client';
 
+import type { Route } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -9,12 +10,22 @@ import { useState } from 'react';
 import { OrderItemReviewCta } from './_components/OrderItemReviewCta';
 
 import { CancelOrderModal } from '@/components/cancel-order-modal';
+import { LineItemVariant } from '@/components/line-item-variant';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Button } from '@/components/ui/button';
 import { useCancelOrderMutation, useOrderQuery } from '@/entities/orders/api/hooks';
 import { canOfferInvoice, isCancelledStatus } from '@/entities/orders/api/invoice';
+import { orderReference } from '@/entities/orders/reference';
+import { RETURNABLE_ORDER_STATUSES } from '@/entities/orders/returns';
 import { InvoiceDownloadButton } from '@/entities/orders/ui/InvoiceDownloadButton';
-import { humanizeStatus, orderStatusLabel, type AccountTranslator } from '@/shared/i18n/status';
+import { OrderStatusBadge } from '@/entities/orders/ui/OrderStatusBadge';
+import { ApiClientError } from '@/lib/api/apiClient';
+import {
+  humanizeStatus,
+  orderStatusLabel,
+  paymentMethodLabel,
+  paymentStatusLabel,
+} from '@/shared/i18n/status';
 import { useFormat } from '@/shared/i18n/use-format';
 import { isIdempotentReplay } from '@/shared/lib/idempotency';
 import { EmptyState } from '@/shared/ui/EmptyState';
@@ -31,12 +42,15 @@ export default function OrderDetailPage() {
   const cancelMutation = useCancelOrderMutation(orderId);
   const { toast } = useToast();
 
-  if (!orderId) {
+  const isMissing =
+    error instanceof ApiClientError && (error.status === 404 || error.status === 400);
+  if (!orderId || isMissing) {
     return (
       <EmptyState
         title={t('orderDetail.notFoundTitle')}
         description={t('orderDetail.notFoundDescription')}
         cta={{ label: t('orderDetail.viewMyOrders'), href: '/account/orders' }}
+        headingLevel={1}
       />
     );
   }
@@ -51,16 +65,17 @@ export default function OrderDetailPage() {
         title={t('orderDetail.unavailableTitle')}
         description={t('orderDetail.unavailableDescription')}
         cta={{ label: t('orderDetail.backToOrders'), href: '/account/orders' }}
+        headingLevel={1}
       />
     );
   }
 
   const currency = order.currency || 'IDR';
-  const statusLabel = getStatusLabel(t, order.status, order.statusLabel);
-  const statusClass = getStatusColor(order.status);
-  const isPendingPayment = order.status.toLowerCase().includes('pending');
-  const canCancel = order.status.toLowerCase() === 'pending_payment';
-  const canReview = order.status.toLowerCase() === 'delivered';
+  const reference = orderReference(order);
+  const status = order.status.toLowerCase();
+  const isPendingPayment = status === 'pending_payment';
+  const canReview = status === 'delivered';
+  const canTrack = isOnItsWay(status) || Boolean(order.shipping?.trackingNumber);
   const timeline = buildStatusTimeline(order);
 
   return (
@@ -70,20 +85,20 @@ export default function OrderDetailPage() {
           { label: t('breadcrumb.home'), href: '/' },
           { label: t('breadcrumb.account'), href: '/account' },
           { label: t('breadcrumb.orders'), href: '/account/orders' },
-          { label: order.orderNumber },
+          { label: reference },
         ]}
       />
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <p className="text-sm text-muted-foreground">{t('orderDetail.orderNumber')}</p>
-          <h1 className="font-display text-4xl leading-none">{order.orderNumber}</h1>
+          <h1 className="font-display break-words text-3xl leading-none sm:text-4xl">
+            {reference}
+          </h1>
           <p className="text-sm text-muted-foreground">
             {t('orderDetail.createdAt', { date: fmt.dateTime(order.createdAt) })}
           </p>
         </div>
-        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusClass}`}>
-          {statusLabel}
-        </span>
+        <OrderStatusBadge status={order.status} className="px-3 py-1" />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -92,7 +107,7 @@ export default function OrderDetailPage() {
             <Link href={`/order/confirmation/${order.id}`}>{t('orderDetail.payNow')}</Link>
           </Button>
         ) : null}
-        {order.shipping?.trackingNumber ? (
+        {canTrack ? (
           <Button asChild variant="outline">
             <Link href={`/order/tracking/${order.id}`}>{t('orderDetail.trackShipment')}</Link>
           </Button>
@@ -100,12 +115,19 @@ export default function OrderDetailPage() {
         {canOfferInvoice(order.status, order.payment) ? (
           <InvoiceDownloadButton
             orderId={order.id}
-            orderNumber={order.orderNumber}
+            orderNumber={reference}
             cancelled={isCancelledStatus(order.status)}
           />
         ) : null}
-        {canCancel ? (
-          <Button type="button" variant="destructive" onClick={() => setCancelOpen(true)}>
+        {RETURNABLE_STATUSES.has(status) ? (
+          <Button asChild variant="outline">
+            <Link href={`/returns?orderId=${order.id}` as Route}>
+              {t('orderDetail.requestReturn')}
+            </Link>
+          </Button>
+        ) : null}
+        {isPendingPayment ? (
+          <Button type="button" variant="outline" onClick={() => setCancelOpen(true)}>
             {t('orderDetail.cancelOrder')}
           </Button>
         ) : null}
@@ -133,9 +155,7 @@ export default function OrderDetailPage() {
                     <Link href={`/products/${item.productSlug}`} className="font-medium">
                       {item.productTitle}
                     </Link>
-                    {item.variantName ? (
-                      <p className="text-xs text-muted-foreground">{item.variantName}</p>
-                    ) : null}
+                    <LineItemVariant slug={item.productSlug} variantId={item.variantId} />
                     <p className="text-xs text-muted-foreground">
                       {t('orderDetail.qtyPrice', {
                         qty: item.qty,
@@ -182,7 +202,7 @@ export default function OrderDetailPage() {
                     ) : null}
                     <div className="space-y-1">
                       <p className="text-sm font-semibold">
-                        {getStatusLabel(t, entry.status, entry.label)}
+                        {orderStatusLabel(t, entry.status) ?? humanizeStatus(entry.status)}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {fmt.dateTime(entry.timestamp)}
@@ -201,19 +221,21 @@ export default function OrderDetailPage() {
               {t('orderDetail.paymentSummary')}
             </h2>
             <div className="mt-3 space-y-2 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">{t('orderDetail.status')}</span>
-                <span className="font-medium">{statusLabel}</span>
-              </div>
               {order.payment ? (
                 <>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">{t('orderDetail.method')}</span>
-                    <span className="font-medium">{order.payment.method}</span>
+                    <span className="font-medium">
+                      {paymentMethodLabel(t, order.payment.method) ??
+                        t('orderDetail.methodUnknown')}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">{t('orderDetail.paymentStatus')}</span>
-                    <span className="font-medium">{order.payment.status}</span>
+                    <span className="font-medium">
+                      {paymentStatusLabel(t, order.payment.status) ??
+                        humanizeStatus(order.payment.status)}
+                    </span>
                   </div>
                 </>
               ) : (
@@ -286,7 +308,9 @@ export default function OrderDetailPage() {
               {order.shipping ? (
                 <>
                   <p className="font-medium">
-                    {order.shipping.courier} - {order.shipping.service}
+                    {[order.shipping.courier.toUpperCase(), order.shipping.service]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </p>
                   {order.shipping.trackingNumber ? (
                     <p className="text-muted-foreground">
@@ -304,7 +328,7 @@ export default function OrderDetailPage() {
                   ) : null}
                 </>
               ) : (
-                <p className="text-muted-foreground">{t('orderDetail.shippingPending')}</p>
+                <p className="text-muted-foreground">{t(shippingPendingKey(order.status))}</p>
               )}
             </div>
           </section>
@@ -314,7 +338,7 @@ export default function OrderDetailPage() {
         open={isCancelOpen}
         onOpenChange={setCancelOpen}
         isSubmitting={cancelMutation.isPending}
-        onConfirm={async (reason, note) => {
+        onConfirm={async () => {
           try {
             await cancelMutation.mutateAsync();
             toast({
@@ -343,18 +367,16 @@ export default function OrderDetailPage() {
 
 function buildStatusTimeline(order: {
   status: string;
-  statusLabel?: string | null;
   createdAt: string;
   statusHistory?: Array<{
     status: string;
-    label?: string | null;
     at?: string | null;
     timestamp?: string | null;
   }> | null;
 }) {
   const history = order.statusHistory?.length
     ? order.statusHistory
-    : [{ status: order.status, label: order.statusLabel ?? undefined, timestamp: order.createdAt }];
+    : [{ status: order.status, timestamp: order.createdAt }];
 
   return [...history]
     .map((entry) => ({
@@ -364,26 +386,16 @@ function buildStatusTimeline(order: {
     .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
 }
 
-function getStatusLabel(t: AccountTranslator, status: string, fallback?: string | null) {
-  return fallback || orderStatusLabel(t, status) || humanizeStatus(status);
+const RETURNABLE_STATUSES = new Set(RETURNABLE_ORDER_STATUSES);
+
+function isOnItsWay(status: string) {
+  return status === 'shipped' || status === 'out_for_delivery';
 }
 
-function getStatusColor(status: string) {
-  const s = status.toLowerCase();
-  if (
-    s.includes('paid') ||
-    s.includes('shipped') ||
-    s.includes('out_for_delivery') ||
-    s.includes('delivered') ||
-    s.includes('success')
-  ) {
-    return 'bg-emerald-100 text-emerald-700';
-  }
-  if (s.includes('pending') || s.includes('wait')) {
-    return 'bg-amber-100 text-amber-700';
-  }
-  if (s.includes('cancel') || s.includes('fail')) {
-    return 'bg-red-100 text-red-700';
-  }
-  return 'bg-slate-100 text-slate-700';
+/** Nothing about a parcel yet: say what that means for an order in this state. */
+function shippingPendingKey(status: string) {
+  const value = status.toLowerCase();
+  if (value === 'cancelled' || value === 'expired') return 'orderDetail.shippingNone';
+  if (isOnItsWay(value) || value === 'delivered') return 'orderDetail.shippingNoTracking';
+  return 'orderDetail.shippingPending';
 }

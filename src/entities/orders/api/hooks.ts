@@ -131,7 +131,7 @@ export function useCancelOrderMutation(orderId: string) {
 
 export function useOrders(page: number = 1, limit: number = 20) {
   return useQuery({
-    queryKey: ordersKeys.list(page),
+    queryKey: ordersKeys.list(page, limit),
     queryFn: () => ordersApi.getOrders(page, limit),
     staleTime: 30 * 1000, // 30 seconds
   });

@@ -38,10 +38,7 @@ export function OrderSummary({ totals }: OrderSummaryProps) {
 
   return (
     <div className="space-y-4 rounded-lg border p-6">
-      <div className="space-y-2">
-        <h2 className="text-lg font-semibold">{t('title')}</h2>
-        <p className="text-sm text-muted-foreground">{t('description')}</p>
-      </div>
+      <h2 className="text-lg font-semibold">{t('title')}</h2>
       <dl className="space-y-2 text-sm">
         {rows
           .filter((row) => !row.hidden)

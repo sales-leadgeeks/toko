@@ -79,12 +79,9 @@ export const AddressCard = memo(function AddressCard({
       )}
     >
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="text-base font-semibold leading-tight text-foreground">
-            {address.receiverName}
-          </p>
-          <p className="text-xs text-muted-foreground">{formatPhone(address.phone)}</p>
-        </div>
+        <p className="text-base font-semibold leading-tight text-foreground">
+          {address.receiverName}
+        </p>
         <div className="flex items-center gap-2">
           {address.isDefault ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
@@ -116,10 +113,7 @@ export const AddressCard = memo(function AddressCard({
               <p className="text-muted-foreground">{address.addressLine2}</p>
             ) : null}
             <p className="text-muted-foreground">
-              {address.city}, {address.province}
-            </p>
-            <p className="text-muted-foreground">
-              {address.postalCode} · {address.country}
+              {address.city}, {address.province} {address.postalCode}
             </p>
           </div>
         </div>
@@ -143,14 +137,14 @@ export const AddressCard = memo(function AddressCard({
             {t('use')}
           </Button>
         ) : null}
-        {onSetDefault ? (
+        {onSetDefault && !address.isDefault ? (
           <Button
             type="button"
             variant="ghost"
             size="sm"
             className="text-primary"
-            disabled={address.isDefault || actionDisabled}
-            aria-label={address.isDefault ? t('isDefaultLabel') : t('makeDefaultLabel')}
+            disabled={actionDisabled}
+            aria-label={t('makeDefaultLabel', { name: address.receiverName })}
             onClick={(event) => {
               event.stopPropagation();
               onSetDefault(address);
@@ -203,11 +197,3 @@ export const AddressCard = memo(function AddressCard({
     </article>
   );
 });
-
-function formatPhone(value: string) {
-  if (!value) {
-    return '';
-  }
-
-  return value.replace(/(\d{3})(\d{3,4})(\d{3,4})/, '$1-$2-$3');
-}

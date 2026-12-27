@@ -17,7 +17,8 @@ export const ShippingOptionSchema = z.object({
   id: z.string().min(1, 'Shipping option id is required'),
   courier: z.string().min(1, 'Courier is required'),
   service: z.string().min(1, 'Service is required'),
-  etd: z.string().min(1, 'Estimated delivery time is required'),
+  /** Days, e.g. `2-3`; empty when the courier gives no estimate. */
+  etd: z.string(),
   cost: z.number().nonnegative(),
 });
 

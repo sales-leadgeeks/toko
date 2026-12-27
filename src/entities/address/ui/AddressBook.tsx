@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus } from 'lucide-react';
+import { MapPin, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -48,8 +48,8 @@ export interface AddressBookProps {
   onSelectAddress?: (address: Address) => void;
   disableDeleteIds?: string[];
   deleteDisabledMessage?: string;
-  heading?: string;
-  description?: string;
+  /** Leaves the title to the page or dialog around the list. */
+  hideHeading?: boolean;
   className?: string;
   context?: 'account' | 'checkout';
 }
@@ -61,15 +61,12 @@ export function AddressBook({
   onSelectAddress,
   disableDeleteIds,
   deleteDisabledMessage: deleteDisabledMessageProp,
-  heading: headingProp,
-  description: descriptionProp,
+  hideHeading = false,
   className,
   context = 'account',
 }: AddressBookProps) {
   const t = useTranslations('checkout.address.book');
   const deleteDisabledMessage = deleteDisabledMessageProp ?? t('deleteDisabled');
-  const heading = headingProp ?? t('heading');
-  const description = descriptionProp ?? t('description');
   const [internalGuestId, setInternalGuestId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -178,10 +175,12 @@ export function AddressBook({
   return (
     <section className={cn('space-y-6', className)}>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-semibold">{heading}</h2>
-          <p className="text-sm text-muted-foreground">{description}</p>
-        </div>
+        {hideHeading ? null : (
+          <div>
+            <h2 className="text-xl font-semibold">{t('heading')}</h2>
+            <p className="text-sm text-muted-foreground">{t('description')}</p>
+          </div>
+        )}
         <Button onClick={() => setCreateOpen(true)}>
           <Plus className="h-4 w-4" aria-hidden="true" />
           {t('add')}
@@ -200,16 +199,11 @@ export function AddressBook({
       {isLoading ? (
         <AddressListSkeleton />
       ) : showEmptyState ? (
-        <div className="space-y-4">
-          <EmptyState
-            icon={<Plus className="h-8 w-8" aria-hidden="true" />}
-            title={t('emptyTitle')}
-            description={t('emptyDescription')}
-          />
-          <div className="flex justify-center">
-            <Button onClick={() => setCreateOpen(true)}>{t('addFirst')}</Button>
-          </div>
-        </div>
+        <EmptyState
+          icon={<MapPin aria-hidden="true" />}
+          title={t('emptyTitle')}
+          description={t('emptyDescription')}
+        />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {addresses.map((address) => (

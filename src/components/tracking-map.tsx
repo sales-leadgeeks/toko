@@ -8,12 +8,12 @@ import { MapContainer, Marker, Polyline, Popup, TileLayer } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css';
 import 'leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css';
 import 'leaflet-defaulticon-compatibility';
-import type { TrackingEvent } from '@/lib/api/types';
+import type { ShipmentEvent } from '@/lib/api/types';
 import { searchGeocoding } from '@/lib/geocoding/client';
 
 const CITY_COORDS: Record<string, LatLngTuple> = {
   jakarta: [-6.2088, 106.8456],
-  bandung: [-7.2575, 107.5733],
+  bandung: [-6.9175, 107.6191],
   surabaya: [-7.2575, 112.7521],
   medan: [3.5952, 98.6722],
   semarang: [-6.9667, 110.4167],
@@ -40,13 +40,13 @@ function resolveCoords(location: string): LatLngTuple | null {
 }
 
 interface TrackingMapProps {
-  tracking: TrackingEvent[];
+  tracking: ShipmentEvent[];
   className?: string;
 }
 
 export default function TrackingMap({ tracking, className }: TrackingMapProps) {
   const t = useTranslations('account.tracking');
-  const [points, setPoints] = useState<(TrackingEvent & { coords: LatLngTuple })[]>([]);
+  const [points, setPoints] = useState<(ShipmentEvent & { coords: LatLngTuple })[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -54,7 +54,7 @@ export default function TrackingMap({ tracking, className }: TrackingMapProps) {
 
     const resolveAllPoints = async () => {
       setLoading(true);
-      const resolvedList: (TrackingEvent & { coords: LatLngTuple })[] = [];
+      const resolvedList: (ShipmentEvent & { coords: LatLngTuple })[] = [];
 
       for (const event of tracking) {
         if (!event.location) continue;
@@ -133,11 +133,11 @@ export default function TrackingMap({ tracking, className }: TrackingMapProps) {
           pathOptions={{ color: '#6366f1', weight: 3, opacity: 0.7, dashArray: '8 8' }}
         />
         {points.map((point, index) => (
-          <Marker key={`${point.timestamp}-${index}`} position={point.coords}>
+          <Marker key={`${point.id}-${index}`} position={point.coords}>
             <Popup>
               <div className="space-y-1">
                 <p className="font-semibold">{point.location}</p>
-                <p className="text-xs">{point.description}</p>
+                {point.description ? <p className="text-xs">{point.description}</p> : null}
               </div>
             </Popup>
           </Marker>

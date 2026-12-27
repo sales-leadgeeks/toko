@@ -49,11 +49,11 @@ vi.mock('@/entities/cart/hooks', () => ({
 }));
 vi.mock('@/entities/favorites/hooks', () => ({
   useIsFavorite: () => false,
-  useAddFavoriteMutation: () => ({ mutate: vi.fn(), isProductInFlight: () => false }),
-  useRemoveFavoriteMutation: () => ({ mutate: vi.fn(), isProductInFlight: () => false }),
+  useToggleFavoriteMutation: () => ({ toggle: vi.fn(), isProductInFlight: () => false }),
 }));
 vi.mock('@/components/providers/AuthProvider', () => ({
   useAuth: () => ({ isAuthenticated: state.isAuthenticated, user: null }),
+  useOptionalAuth: () => ({ isAuthenticated: state.isAuthenticated, user: null }),
 }));
 vi.mock('@/entities/reviews/hooks', () => ({
   useHasReviewedProduct: () => ({ hasReviewed: false, isLoading: false }),
@@ -161,8 +161,8 @@ describe('product detail in English', () => {
   it('translates the purchase panel and variant picker', () => {
     renderWithIntl(<ProductDetail slug="oak-chair" />, { locale: 'en' });
 
-    expect(screen.getByText('Protected shipping')).toBeInTheDocument();
-    expect(screen.getByText('Verified payment')).toBeInTheDocument();
+    // The rating comes from the review statistics, not from the product.
+    expect(screen.getByRole('img', { name: 'Rated 4.5 out of 5, 2 reviews' })).toBeInTheDocument();
     const variants = screen.getByLabelText('Choose a variant');
     expect(within(variants).getByText('Only 2 left')).toBeInTheDocument();
     expect(within(variants).getByText('Sold out')).toBeInTheDocument();
@@ -174,7 +174,7 @@ describe('product detail in English', () => {
   it('keeps the Indonesian text by default', () => {
     renderWithIntl(<ProductDetail slug="oak-chair" />);
 
-    expect(screen.getByText('Pengiriman terlindungi')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Rating 4,5 dari 5, 2 ulasan' })).toBeInTheDocument();
     const variants = screen.getByLabelText('Pilih varian');
     expect(within(variants).getByText('Hanya tersisa 2')).toBeInTheDocument();
     expect(within(variants).getByText('Habis')).toBeInTheDocument();
@@ -218,7 +218,7 @@ describe('product recommendations', () => {
       <>
         <PersonalizedRecommendations />
         <RelatedProductList slug="oak-chair" />
-        <CustomersAlsoViewed productId="p1" />
+        <CustomersAlsoViewed slug="oak-chair" />
       </>,
       { locale: 'en' },
     );
@@ -242,9 +242,12 @@ describe('product quick view in English', () => {
       locale: 'en',
     });
 
-    expect(screen.getByText('In Stock (5 available)')).toBeInTheDocument();
-    expect(screen.getByText('Quantity:')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'View full details →' })).toHaveAttribute(
+    const variants = screen.getByRole('group', { name: 'Choose a variant' });
+    expect(within(variants).getByText('Only 2 left')).toBeInTheDocument();
+    // Nothing can be added before a variant is picked.
+    expect(screen.getByRole('button', { name: 'Choose a variant' })).toBeDisabled();
+    expect(screen.getByText('Quantity')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View full details' })).toHaveAttribute(
       'href',
       '/products/oak-chair',
     );

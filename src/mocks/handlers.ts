@@ -221,39 +221,10 @@ export const handlers = [
       }) ?? { status: 404, error: { code: 'NOT_FOUND', message: 'Order not found' } },
     ),
   ),
-  http.get(apiPath('/orders/:orderId/shipment'), ({ params }) =>
-    HttpResponse.json({
-      data: {
-        orderId: params.orderId,
-        trackingNumber: faker.string.alphanumeric(12).toUpperCase(),
-        courier: 'JNE',
-        service: 'REG',
-        status: 'in_transit',
-        statusLabel: 'Dalam Perjalanan',
-        estimatedDelivery: new Date(Date.now() + 1000 * 60 * 60 * 24 * 2).toISOString(),
-        shippedAt: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString(),
-        tracking: [
-          {
-            timestamp: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString(),
-            status: 'picked_up',
-            location: 'Jakarta',
-            description: 'Paket diambil oleh kurir.',
-          },
-          {
-            timestamp: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString(),
-            status: 'in_transit',
-            location: 'Bandung',
-            description: 'Paket dalam perjalanan ke kota tujuan.',
-          },
-          {
-            timestamp: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
-            status: 'on_delivery',
-            location: 'Bandung',
-            description: 'Paket sedang diantar ke alamat tujuan.',
-          },
-        ],
-      },
-    }),
+  http.get(apiPath('/orders'), ({ request }) => resolveWith(resolveOrders, request)),
+  http.get(apiPath('/orders/:orderId'), ({ request }) => resolveWith(resolveOrders, request)),
+  http.get(apiPath('/orders/:orderId/shipment'), ({ request }) =>
+    resolveWith(resolveOrders, request),
   ),
   http.post(apiPath('/cart/items'), async ({ request }) => {
     const payload = await request.json();

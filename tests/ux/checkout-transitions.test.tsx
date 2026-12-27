@@ -113,11 +113,41 @@ describe('checkout transitions', () => {
       vi.runAllTimers();
     });
 
-    expect(scrollSpy).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(scrollSpy).toHaveBeenCalledWith({ block: 'start' });
     expect(focusSpy).toHaveBeenCalled();
 
     unmount();
     document.body.removeChild(main);
+    vi.useRealTimers();
+  });
+
+  it('leaves the focus alone when only the query changes, e.g. after picking a filter', () => {
+    vi.useFakeTimers();
+    const main = document.createElement('main');
+    main.id = 'main-content';
+    main.scrollIntoView = vi.fn();
+    const filter = document.createElement('button');
+    main.append(document.createElement('h1'), filter);
+    document.body.appendChild(main);
+    navigationState.pathname = '/products';
+    navigationState.searchParams = '';
+
+    const { rerender, unmount } = render(<RouteFocusHandler />);
+    act(() => {
+      vi.runAllTimers();
+    });
+    filter.focus();
+
+    navigationState.searchParams = 'categories=fashion';
+    rerender(<RouteFocusHandler />);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    expect(filter).toHaveFocus();
+    expect(main.scrollIntoView).not.toHaveBeenCalled();
+    unmount();
+    main.remove();
     vi.useRealTimers();
   });
 });

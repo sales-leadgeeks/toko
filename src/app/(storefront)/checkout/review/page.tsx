@@ -3,6 +3,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import type { Route } from 'next';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Suspense, useCallback, useEffect, useId, useMemo, useState } from 'react';
@@ -11,6 +12,7 @@ import { MobileTotalBar } from '../_components/MobileTotalBar';
 import { OrderSummary } from '../_components/OrderSummary';
 import { OrderSummarySkeleton } from '../_components/Skeletons';
 import { getPayNowRuleMessageKey } from '../_lib/checkout';
+import { paymentOutcomeLabel } from '../_lib/payment-status';
 
 import { PaymentInstructionsPanel } from './_components/PaymentInstructionsPanel';
 import { PaymentStatusWatcher } from './_components/PaymentStatusWatcher';
@@ -24,12 +26,15 @@ import {
 import { formatCountdown } from './_lib/countdown';
 import { formatDraftAddressLines } from './_lib/summary';
 
-import { EmptyState } from '@/components/empty-state';
+import { CustomerGuard } from '@/components/customer-guard';
+import { Button } from '@/components/ui/button';
 import { useCartQuery } from '@/entities/cart/hooks';
 import type { ApiError } from '@/entities/checkout/api/client';
 import type { OrderDraft } from '@/entities/checkout/api/hooks';
 import { loadOrderDraft } from '@/entities/checkout/utils/draftStorage';
 import { useOrderQuery } from '@/entities/orders/api/hooks';
+import { orderReference } from '@/entities/orders/reference';
+import { orderSupportHref } from '@/entities/orders/support-link';
 import {
   paymentIntentConflictKey,
   useCreatePaymentIntentMutation,
@@ -39,12 +44,15 @@ import { queryKeys } from '@/lib/api/queryKeys';
 import { paymentApi } from '@/lib/api/services/payment';
 import type { PaymentInstructions } from '@/lib/api/services/payment';
 import { getPayNowRule, normalizeDisabledMessage } from '@/shared/lib/disabledRules';
+import { EmptyState } from '@/shared/ui/EmptyState';
 import { useToast } from '@/shared/ui/toast';
 
 export default function CheckoutReviewPage() {
   return (
     <Suspense fallback={<ReviewPageSkeleton />}>
-      <CheckoutReviewContent />
+      <CustomerGuard>
+        <CheckoutReviewContent />
+      </CustomerGuard>
     </Suspense>
   );
 }
@@ -72,12 +80,6 @@ function CheckoutReviewContent() {
   const createPaymentIntentMutation = useCreatePaymentIntentMutation();
   const { toast: pushToast } = useToast();
   const payNowHintDomId = useId();
-  const supportLink = useMemo(
-    () =>
-      `mailto:support@toko.com?subject=${encodeURIComponent(t('review.supportSubject', { orderId }))}`,
-    [orderId, t],
-  );
-
   useEffect(() => {
     if (!orderId) {
       return;
@@ -108,26 +110,25 @@ function CheckoutReviewContent() {
     return () => window.clearInterval(timer);
   }, [paymentIntent?.expiresAt]);
 
-  useEffect(() => {
-    if (orderId && orderDraft) {
-      // Activate the payment-status watcher once the draft (loaded from storage
-      // in the effect above) is available; toggling it back off is handled elsewhere.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setWatcherActive(true);
-    }
-  }, [orderDraft, orderId]);
+  // The order has its number, status and stored pricing, also without a saved draft (another tab
+  // or device, or "pay again" from the order page). Totals are never computed in the browser.
+  const orderQuery = useOrderQuery(orderId);
+  const order = orderQuery.data;
+  const orderStatus = order?.status.toLowerCase();
+  const reference = order ? orderReference(order) : null;
+  const totals = orderDraft?.totals ?? order?.pricing ?? null;
+  const supportLink = orderSupportHref(
+    orderId,
+    t('review.supportSubject', { number: reference ?? orderId.slice(0, 8).toUpperCase() }),
+  );
 
-  // Without a saved server draft (another tab or device), show the order's own stored
-  // pricing from the orders API. Totals are never computed in the browser.
-  const [draftChecked, setDraftChecked] = useState(false);
+  const canPay = Boolean(orderDraft) || orderStatus === 'pending_payment';
   useEffect(() => {
-    // sessionStorage is read post-mount (see above); mark the check done afterwards.
+    // Watch for the payment as soon as the order turns out to be payable; toggling the watcher
+    // back off is handled elsewhere.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setDraftChecked(true);
-  }, [orderId]);
-  const needsOrderPricing = draftChecked && !orderDraft && Boolean(orderId);
-  const orderQuery = useOrderQuery(needsOrderPricing ? orderId : '');
-  const totals = orderDraft?.totals ?? orderQuery.data?.pricing ?? null;
+    if (orderId && canPay) setWatcherActive(true);
+  }, [canPay, orderId]);
 
   const paymentExpiryTime = paymentIntent?.expiresAt
     ? new Date(paymentIntent.expiresAt).getTime()
@@ -136,10 +137,10 @@ function CheckoutReviewContent() {
   const paymentExpired = paymentExpiryTime !== null && paymentExpiryTime - now <= 0;
   const pendingTooLong = paymentExpiryTime !== null && paymentExpiryTime - now < 15 * 60 * 1000;
 
-  const addressLines = useMemo(
-    () => (orderDraft?.address ? formatDraftAddressLines(orderDraft.address) : null),
-    [orderDraft?.address],
-  );
+  const addressLines = useMemo(() => {
+    const address = orderDraft?.address ?? order?.shippingAddress;
+    return address ? formatDraftAddressLines(address) : null;
+  }, [order?.shippingAddress, orderDraft?.address]);
 
   const handlePayNow = useCallback(
     async (override?: PaymentCreateBody) => {
@@ -231,7 +232,7 @@ function CheckoutReviewContent() {
 
   const payNowRule = normalizeDisabledMessage(
     getPayNowRule({
-      hasOrderDraft: Boolean(orderDraft),
+      hasOrderDraft: canPay,
       hasOrderId: Boolean(orderId),
       isProcessing: createPaymentIntentMutation.isPending,
     }),
@@ -265,11 +266,12 @@ function CheckoutReviewContent() {
     (status: PaymentStatus['status']) => {
       setWatcherActive(false);
       setFailedStatus(status);
-      setStatusError(t('review.errors.statusFailed', { status }));
+      const label = paymentOutcomeLabel(t, status) ?? status;
+      setStatusError(t('review.errors.statusFailed', { status: label }));
       pushToast({
         id: `payment-failed-${orderId}`,
         title: t('review.toast.failedTitle'),
-        description: t('review.toast.failedDescription', { status }),
+        description: t('review.toast.failedDescription', { status: label }),
         variant: 'destructive',
       });
     },
@@ -295,10 +297,14 @@ function CheckoutReviewContent() {
       <EmptyState
         title={t('review.missingOrder.title')}
         description={t('review.missingOrder.description')}
-        action={{ label: t('review.missingOrder.action'), onClick: () => router.push('/cart') }}
+        cta={{ label: t('review.missingOrder.action'), href: '/account/orders' }}
+        headingLevel={1}
       />
     );
   }
+
+  // Nothing to pay for an order that is known to be past "waiting for payment".
+  const isClosed = !canPay && orderStatus !== undefined;
 
   const prefetchSuccess = () => {
     if (typeof router.prefetch === 'function') {
@@ -308,34 +314,51 @@ function CheckoutReviewContent() {
 
   return (
     <div className="space-y-8 pb-[calc(env(safe-area-inset-bottom)+5rem)]">
-      <ReviewHeader orderId={orderId} />
+      <ReviewHeader orderNumber={reference} />
       <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-6">
           {addressLines ? <ReviewAddressSection lines={addressLines} /> : null}
 
-          <PaymentMethodPanel
-            isPending={createPaymentIntentMutation.isPending}
-            payDisabled={payNowRule.disabled}
-            payHintId={payNowHintId}
-            payHintMessage={
-              payNowRule.disabled
-                ? t(`rules.payNow.${getPayNowRuleMessageKey(payNowRule.reasonCode)}`)
-                : null
-            }
-            onPayNow={handlePayNow}
-            onPrefetch={prefetchSuccess}
-            paymentIntent={paymentIntent}
-            onOpenGateway={handleOpenPaymentGateway}
-            onStartWatcher={handleStartWatcher}
-            watcherActive={watcherActive}
-            countdownLabel={countdownLabel}
-            paymentExpired={paymentExpired}
-            pendingTooLong={pendingTooLong}
-            supportLink={supportLink}
-            paymentError={paymentError}
-            paymentConflict={paymentConflict}
-            refundPending={refundPending}
-          />
+          {isClosed ? (
+            <section className="space-y-4 rounded-lg border p-6">
+              <p>
+                {t(
+                  orderStatus === 'cancelled' || orderStatus === 'expired'
+                    ? 'review.closed.unpayable'
+                    : 'review.closed.paid',
+                )}
+              </p>
+              <Button asChild>
+                <Link href={`/order/confirmation/${encodeURIComponent(orderId)}`}>
+                  {t('review.closed.viewOrder')}
+                </Link>
+              </Button>
+            </section>
+          ) : (
+            <PaymentMethodPanel
+              isPending={createPaymentIntentMutation.isPending}
+              payDisabled={payNowRule.disabled}
+              payHintId={payNowHintId}
+              payHintMessage={
+                payNowRule.disabled
+                  ? t(`rules.payNow.${getPayNowRuleMessageKey(payNowRule.reasonCode)}`)
+                  : null
+              }
+              onPayNow={handlePayNow}
+              onPrefetch={prefetchSuccess}
+              paymentIntent={paymentIntent}
+              onOpenGateway={handleOpenPaymentGateway}
+              onStartWatcher={handleStartWatcher}
+              watcherActive={watcherActive}
+              countdownLabel={countdownLabel}
+              paymentExpired={paymentExpired}
+              pendingTooLong={pendingTooLong}
+              supportLink={supportLink}
+              paymentError={paymentError}
+              paymentConflict={paymentConflict}
+              refundPending={refundPending}
+            />
+          )}
 
           {statusError ? (
             <PaymentStatusErrorAlert
@@ -350,7 +373,7 @@ function CheckoutReviewContent() {
             />
           ) : null}
 
-          {paymentInstructions ? (
+          {paymentInstructions && !isClosed ? (
             <PaymentInstructionsPanel orderId={orderId} instructions={paymentInstructions} />
           ) : null}
 
@@ -364,7 +387,7 @@ function CheckoutReviewContent() {
             onError={handleStatusError}
           />
         </div>
-        <aside id="checkout-review-summary" className="hidden lg:sticky lg:top-24 lg:block">
+        <aside id="checkout-review-summary" className="lg:sticky lg:top-24">
           {totals ? (
             <OrderSummary totals={totals} />
           ) : orderQuery.isError ? null : (

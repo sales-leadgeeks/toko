@@ -13,14 +13,14 @@ export function ProductCardSkeleton({ count = 8 }: ProductCardSkeletonProps) {
   const t = useTranslations('common');
   return (
     <React.Fragment>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" role="status">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4" role="status">
         {srOnly(t('loading'))}
         {Array.from({ length: count }).map((_, index) => (
           <div
             key={index}
             className="flex flex-col gap-4 rounded-lg border border-border/60 bg-muted/20 p-4"
           >
-            <BaseSkeleton className="aspect-video w-full" />
+            <BaseSkeleton className="aspect-[4/3] w-full" />
             <div className="space-y-2">
               <BaseSkeleton className="h-4 w-3/4" />
               <BaseSkeleton className="h-4 w-1/2" />

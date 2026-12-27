@@ -4,41 +4,27 @@ import { Heart } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 
-import { useAddFavoriteMutation, useIsFavorite, useRemoveFavoriteMutation } from '../hooks';
-import { getGuestId } from '../storage';
+import { useIsFavorite, useToggleFavoriteMutation } from '../hooks';
+import type { FavoriteProduct } from '../types';
 
-import { useAuth } from '@/components/providers/AuthProvider';
 import { cn } from '@/lib/utils';
 
 interface FavToggleProps {
-  productId: string;
+  /** Name, slug, price and image are kept with a guest's favorite, so the list can show them. */
+  product: FavoriteProduct;
   size?: 'sm' | 'md';
   className?: string;
-  userIdOrGuestId?: string;
 }
 
-export function FavToggle({ productId, size = 'md', className, userIdOrGuestId }: FavToggleProps) {
-  const { isAuthenticated } = useAuth();
+export function FavToggle({ product, size = 'md', className }: FavToggleProps) {
   const t = useTranslations('catalog.favorite');
-  const userId = userIdOrGuestId ?? getGuestId() ?? undefined;
-  const isFavorite = useIsFavorite(productId, userId, isAuthenticated);
-  const { mutate: addFavorite, isProductInFlight: isAddInFlight } = useAddFavoriteMutation(userId);
-  const { mutate: removeFavorite, isProductInFlight: isRemoveInFlight } =
-    useRemoveFavoriteMutation(userId);
-
-  const isInFlight = isAddInFlight(productId) || isRemoveInFlight(productId);
+  const isFavorite = useIsFavorite(product.productId);
+  const { toggle, isProductInFlight } = useToggleFavoriteMutation();
+  const isInFlight = isProductInFlight(product.productId);
 
   const handleToggle = useCallback(() => {
-    if (isInFlight) {
-      return;
-    }
-
-    if (isFavorite) {
-      removeFavorite(productId);
-    } else {
-      addFavorite(productId);
-    }
-  }, [addFavorite, isFavorite, isInFlight, productId, removeFavorite]);
+    toggle(product, !isFavorite);
+  }, [isFavorite, product, toggle]);
 
   const label = isFavorite ? t('remove') : t('add');
 

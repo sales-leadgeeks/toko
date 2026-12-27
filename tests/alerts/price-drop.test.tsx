@@ -21,13 +21,6 @@ vi.mock('@/components/providers/AuthProvider', () => ({
   useOptionalAuth: () => state.auth,
 }));
 vi.mock('@/shared/ui/toast', () => ({ useToast: () => ({ toast: toastMock }) }));
-vi.mock('@/entities/favorites/storage', () => ({
-  getGuestId: () => 'guest-1',
-  readGuestFavorites: () => [],
-  writeGuestFavorites: () => true,
-  mergeGuestFavorites: (items: unknown) => items,
-}));
-
 const [watched, other] = products;
 
 vi.mock('@/entities/favorites/hooks', async () => {
@@ -48,8 +41,7 @@ vi.mock('@/entities/favorites/hooks', async () => {
       }),
     }),
     useIsFavorite: () => true,
-    useAddFavoriteMutation: () => ({ mutate: vi.fn(), isProductInFlight: () => false }),
-    useRemoveFavoriteMutation: () => ({ mutate: vi.fn(), isProductInFlight: () => false }),
+    useToggleFavoriteMutation: () => ({ toggle: vi.fn(), isProductInFlight: () => false }),
   };
 });
 

@@ -9,11 +9,16 @@ import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useState } from 'react';
 
 import { CancelOrderModal } from '@/components/cancel-order-modal';
+import { CustomerGuard } from '@/components/customer-guard';
+import { LineItemVariant } from '@/components/line-item-variant';
 import { Button } from '@/components/ui/button';
 import { useAddToCartMutation } from '@/entities/cart/hooks';
 import { useCancelOrderMutation, useOrderQuery } from '@/entities/orders/api/hooks';
 import { isInvoiceIssuable } from '@/entities/orders/api/invoice';
+import { orderReference } from '@/entities/orders/reference';
+import { orderSupportHref } from '@/entities/orders/support-link';
 import { InvoiceDownloadButton } from '@/entities/orders/ui/InvoiceDownloadButton';
+import { ApiClientError } from '@/lib/api/apiClient';
 import { humanizeStatus, orderStatusLabel } from '@/shared/i18n/status';
 import { useFormat } from '@/shared/i18n/use-format';
 import { isIdempotentReplay } from '@/shared/lib/idempotency';
@@ -29,7 +34,8 @@ type StatusKey =
   | 'shipped'
   | 'out_for_delivery'
   | 'delivered'
-  | 'cancelled';
+  | 'cancelled'
+  | 'expired';
 
 const STATUS_CONFIG: Record<string, { icon: React.ElementType; color: string; bgColor: string }> = {
   pending_payment: {
@@ -67,6 +73,11 @@ const STATUS_CONFIG: Record<string, { icon: React.ElementType; color: string; bg
     color: 'text-red-600',
     bgColor: 'bg-red-100',
   },
+  expired: {
+    icon: XCircle,
+    color: 'text-red-600',
+    bgColor: 'bg-red-100',
+  },
 };
 
 function getStatusConfig(t: ConfirmationTranslator, status: string) {
@@ -86,6 +97,14 @@ function getStatusConfig(t: ConfirmationTranslator, status: string) {
 }
 
 export default function OrderConfirmationPage() {
+  return (
+    <CustomerGuard>
+      <OrderConfirmation />
+    </CustomerGuard>
+  );
+}
+
+function OrderConfirmation() {
   const t = useTranslations('account.confirmation');
   const tAccount = useTranslations('account');
   const fmt = useFormat();
@@ -99,10 +118,10 @@ export default function OrderConfirmationPage() {
   const [reorderError, setReorderError] = useState<string | null>(null);
   const addToCartMutation = useAddToCartMutation();
 
-  const { data: order, isLoading, error } = useOrderQuery(orderId || '');
+  const { data: order, isLoading, error, refetch } = useOrderQuery(orderId || '');
   const cancelMutation = useCancelOrderMutation(orderId || '');
   const normalizedStatus = order?.status?.toLowerCase() ?? '';
-  const isPendingPayment = normalizedStatus.includes('pending');
+  const isPendingPayment = normalizedStatus === 'pending_payment';
   const paymentExpiryTime = order?.payment?.paymentExpiry
     ? new Date(order.payment.paymentExpiry).getTime()
     : null;
@@ -122,7 +141,6 @@ export default function OrderConfirmationPage() {
     return () => window.clearInterval(timer);
   }, [isPendingPayment, paymentExpiryTime]);
 
-  const canCancel = useMemo(() => normalizedStatus === 'pending_payment', [normalizedStatus]);
   const statusTimeline = useMemo(() => {
     if (!order) return [];
     const rawHistory = order.statusHistory ?? [];
@@ -148,6 +166,7 @@ export default function OrderConfirmationPage() {
       for (const item of order.items) {
         await addToCartMutation.mutateAsync({
           productId: item.productId,
+          variantId: item.variantId,
           quantity: Number(item.qty) || 1,
           name: item.productTitle,
           price: {
@@ -197,25 +216,20 @@ export default function OrderConfirmationPage() {
   }
 
   if (error || !order) {
+    const isMissing =
+      error instanceof ApiClientError && (error.status === 404 || error.status === 400);
     return (
       <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center p-4 text-center">
-        <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-amber-100">
-          <Clock className="h-12 w-12 text-amber-600" />
-        </div>
-        <h1 className="mb-2 text-3xl font-bold">{t('createdTitle')}</h1>
-        <p className="mb-6 text-xl text-muted-foreground">
-          {t.rich('orderId', {
-            orderId,
-            mono: (chunks) => <span className="font-mono">{chunks}</span>,
-          })}
+        <h1 className="mb-2 text-3xl font-bold">
+          {isMissing ? t('notFoundTitle') : t('loadFailedTitle')}
+        </h1>
+        <p className="mb-8 max-w-md text-muted-foreground">
+          {isMissing ? t('notFoundDescription') : t('loadFailedDescription')}
         </p>
-        <p className="mb-8 text-muted-foreground">{t('processing')}</p>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap justify-center gap-4">
+          {isMissing ? null : <Button onClick={() => void refetch()}>{t('retry')}</Button>}
           <Button asChild variant="outline">
             <Link href="/account/orders">{t('viewMyOrders')}</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/">{t('continueShopping')}</Link>
           </Button>
         </div>
       </div>
@@ -227,11 +241,11 @@ export default function OrderConfirmationPage() {
   const timeRemainingMs = paymentExpiryTime ? paymentExpiryTime - now : null;
   const countdownLabel = timeRemainingMs !== null ? formatCountdown(timeRemainingMs) : null;
   const paymentExpired = timeRemainingMs !== null && timeRemainingMs <= 0;
+  const isStopped = normalizedStatus === 'cancelled' || normalizedStatus === 'expired';
   const pendingTooLong =
     isPendingPayment && now - new Date(order.createdAt).getTime() > 2 * 60 * 60 * 1000;
-  const supportLink = `mailto:support@toko.com?subject=${encodeURIComponent(
-    t('supportSubject', { orderNumber: order.orderNumber }),
-  )}`;
+  const reference = orderReference(order);
+  const supportLink = orderSupportHref(order.id, t('supportSubject', { orderNumber: reference }));
 
   return (
     <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center p-4 text-center">
@@ -247,7 +261,7 @@ export default function OrderConfirmationPage() {
       <div className="mb-8 w-full max-w-2xl space-y-4 rounded-lg border bg-card p-6 shadow-sm">
         <div>
           <p className="text-sm text-muted-foreground">{t('orderNumber')}</p>
-          <p className="font-mono text-lg font-medium">{order.orderNumber}</p>
+          <p className="text-lg font-medium">{reference}</p>
         </div>
         <div className="border-t pt-4">
           <p className="text-sm text-muted-foreground">{t('totalPayment')}</p>
@@ -276,15 +290,17 @@ export default function OrderConfirmationPage() {
                   {t('validUntil', { date: fmt.dateTime(order.payment.paymentExpiry) })}
                 </p>
               ) : null}
-              <p className="mt-2 text-xs text-amber-800">{t('autoCancel')}</p>
+              {paymentExpired ? null : (
+                <p className="mt-2 text-xs text-amber-800">{t('autoCancel')}</p>
+              )}
             </div>
-            {order.payment?.paymentUrl ? (
+            {order.payment?.paymentUrl && !paymentExpired ? (
               <Button asChild className="w-full" size="lg">
                 <a href={order.payment.paymentUrl} target="_blank" rel="noopener noreferrer">
                   {t('payNow')}
                 </a>
               </Button>
-            ) : (
+            ) : paymentExpired ? null : (
               <p className="text-sm text-muted-foreground">{t('noPaymentLink')}</p>
             )}
             <Button asChild variant="outline" className="w-full" size="lg">
@@ -294,7 +310,7 @@ export default function OrderConfirmationPage() {
             </Button>
             {pendingTooLong ? (
               <Button asChild variant="ghost" className="w-full" size="sm">
-                <a href={supportLink}>{t('contactSupport')}</a>
+                <Link href={supportLink}>{t('contactSupport')}</Link>
               </Button>
             ) : null}
           </div>
@@ -307,7 +323,7 @@ export default function OrderConfirmationPage() {
           <ol className="mt-4 space-y-4">
             {statusTimeline.map((item, index) => {
               const statusLabel =
-                orderStatusLabel(tAccount, item.status) ?? item.status.replace(/_/g, ' ');
+                orderStatusLabel(tAccount, item.status) ?? humanizeStatus(item.status);
               const isLast = index === statusTimeline.length - 1;
               const isCurrent = item.status.toLowerCase() === normalizedStatus;
               return (
@@ -340,20 +356,22 @@ export default function OrderConfirmationPage() {
               <>
                 <p>
                   {t.rich('courier', {
-                    courier: order.shipping.courier,
+                    courier: order.shipping.courier.toUpperCase(),
                     strong: (chunks) => (
                       <span className="font-medium text-foreground">{chunks}</span>
                     ),
                   })}
                 </p>
-                <p>
-                  {t.rich('service', {
-                    service: order.shipping.service,
-                    strong: (chunks) => (
-                      <span className="font-medium text-foreground">{chunks}</span>
-                    ),
-                  })}
-                </p>
+                {order.shipping.service ? (
+                  <p>
+                    {t.rich('service', {
+                      service: order.shipping.service,
+                      strong: (chunks) => (
+                        <span className="font-medium text-foreground">{chunks}</span>
+                      ),
+                    })}
+                  </p>
+                ) : null}
                 {order.shipping.trackingNumber ? (
                   <p>
                     {t.rich('trackingNumber', {
@@ -383,7 +401,7 @@ export default function OrderConfirmationPage() {
                 </div>
               </>
             ) : (
-              <p>{t('shippingPending')}</p>
+              <p>{t(isStopped ? 'shippingNone' : 'shippingPending')}</p>
             )}
           </div>
         </section>
@@ -426,6 +444,7 @@ export default function OrderConfirmationPage() {
                   )}
                   <div className="flex-1 space-y-1">
                     <p className="font-medium text-foreground">{item.productTitle}</p>
+                    <LineItemVariant slug={item.productSlug} variantId={item.variantId} />
                     <p className="text-xs text-muted-foreground">
                       {t('qtyPrice', {
                         qty: item.qty,
@@ -440,9 +459,11 @@ export default function OrderConfirmationPage() {
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/products/${item.productSlug}`}>{t('viewProduct')}</Link>
                     </Button>
-                    <Button asChild variant="ghost" size="sm">
-                      <Link href={`/products/${item.productSlug}#reviews`}>{t('review')}</Link>
-                    </Button>
+                    {normalizedStatus === 'delivered' ? (
+                      <Button asChild variant="ghost" size="sm">
+                        <Link href={`/products/${item.productSlug}#reviews`}>{t('review')}</Link>
+                      </Button>
+                    ) : null}
                   </div>
                 </li>
               ))}
@@ -452,13 +473,13 @@ export default function OrderConfirmationPage() {
       </div>
 
       <div className="flex flex-wrap justify-center gap-4">
-        {canCancel ? (
-          <Button variant="destructive" onClick={() => setCancelOpen(true)}>
+        {isPendingPayment ? (
+          <Button variant="outline" onClick={() => setCancelOpen(true)}>
             {t('cancelOrder')}
           </Button>
         ) : null}
         {isInvoiceIssuable(order.status) ? (
-          <InvoiceDownloadButton orderId={order.id} orderNumber={order.orderNumber} />
+          <InvoiceDownloadButton orderId={order.id} orderNumber={reference} />
         ) : null}
         <Button asChild variant="outline">
           <Link href="/account/orders">{t('viewMyOrders')}</Link>
@@ -471,7 +492,7 @@ export default function OrderConfirmationPage() {
         open={isCancelOpen}
         onOpenChange={setCancelOpen}
         isSubmitting={cancelMutation.isPending}
-        onConfirm={async (reason, note) => {
+        onConfirm={async () => {
           try {
             await cancelMutation.mutateAsync();
             toast({

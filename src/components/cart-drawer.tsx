@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { LineItemVariant } from '@/components/line-item-variant';
 import { Price } from '@/components/price';
 import { Button } from '@/components/ui/button';
 import {
@@ -105,6 +106,7 @@ export function CartDrawer() {
                     ) : null}
                     <div>
                       <p className="text-sm font-medium">{item.name}</p>
+                      <LineItemVariant slug={item.slug} variantId={item.variantId} />
                       <p className="text-xs text-muted-foreground">
                         {t('quantity', { quantity: item.quantity })}
                       </p>
@@ -120,7 +122,7 @@ export function CartDrawer() {
           )}
         </div>
         <SheetFooter>
-          {data ? (
+          {data && data.items.length > 0 ? (
             <div className="w-full space-y-3">
               <div className="flex items-center justify-between text-sm">
                 <span>{t('subtotal')}</span>
@@ -129,6 +131,11 @@ export function CartDrawer() {
               <Button asChild className="w-full">
                 <Link href="/checkout" onClick={() => setOpen(false)}>
                   {t('checkout')}
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="w-full">
+                <Link href="/cart" onClick={() => setOpen(false)}>
+                  {t('viewCart')}
                 </Link>
               </Button>
             </div>

@@ -8,6 +8,8 @@ import { persist } from 'zustand/middleware';
  */
 export interface SavedItem {
   productId: string;
+  variantId?: string | null;
+  slug?: string;
   name: string;
   quantity: number;
   price: { amount: number; currency: string };
@@ -17,10 +19,17 @@ export interface SavedItem {
 
 interface SavedForLaterState {
   items: SavedItem[];
-  /** Adds an item, replacing any existing entry for the same product. */
+  /** Adds an item, replacing any existing entry for the same product and variant. */
   save: (item: SavedItem) => void;
-  remove: (productId: string) => void;
+  remove: (item: Pick<SavedItem, 'productId' | 'variantId'>) => void;
   clear: () => void;
+}
+
+function isSameLine(
+  a: Pick<SavedItem, 'productId' | 'variantId'>,
+  b: Pick<SavedItem, 'productId' | 'variantId'>,
+) {
+  return a.productId === b.productId && (a.variantId ?? null) === (b.variantId ?? null);
 }
 
 export const useSavedForLaterStore = create<SavedForLaterState>()(
@@ -30,12 +39,12 @@ export const useSavedForLaterStore = create<SavedForLaterState>()(
 
       save: (item) =>
         set((state) => ({
-          items: [item, ...state.items.filter((entry) => entry.productId !== item.productId)],
+          items: [item, ...state.items.filter((entry) => !isSameLine(entry, item))],
         })),
 
-      remove: (productId) =>
+      remove: (item) =>
         set((state) => ({
-          items: state.items.filter((entry) => entry.productId !== productId),
+          items: state.items.filter((entry) => !isSameLine(entry, item)),
         })),
 
       clear: () => set({ items: [] }),

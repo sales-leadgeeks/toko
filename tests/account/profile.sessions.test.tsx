@@ -62,7 +62,7 @@ describe('account sessions', () => {
     renderPage();
     expect(await screen.findByText('Chrome on macOS')).toBeInTheDocument();
     expect(screen.getByText('Safari on iOS')).toBeInTheDocument();
-    expect(screen.getAllByText(/^Signed in: /)).toHaveLength(2);
+    expect(screen.getAllByText(/^Signed in /)).toHaveLength(2);
     expect(screen.queryByText('This device')).not.toBeInTheDocument();
     expect(
       screen.getByText(
@@ -75,14 +75,14 @@ describe('account sessions', () => {
     renderPage();
     await screen.findByText('Chrome on macOS');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Log out all devices' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out everywhere' }));
     let dialog = await screen.findByRole('dialog', { name: 'Log out of all devices?' });
     expect(dialog).toHaveTextContent('including this device');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(logoutAll).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Log out all devices' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out everywhere' }));
     dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Log out everywhere' }));
 
@@ -101,7 +101,7 @@ describe('account sessions', () => {
     renderPage();
     await screen.findByText('Chrome on macOS');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Log out all devices' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out everywhere' }));
     fireEvent.click(
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Log out everywhere' }),
     );

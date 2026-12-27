@@ -39,7 +39,9 @@ function CustomerGuardWithAuth({
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
+      // Read from the address bar: `useSearchParams` would force every guarded page into Suspense.
+      const target = `${pathname}${window.location.search}`;
+      router.replace(`/login?redirect=${encodeURIComponent(target)}`);
     }
   }, [isAuthenticated, isLoading, pathname, router]);
 

@@ -19,6 +19,7 @@ import {
   useUpdatePrivacyPreferences,
 } from '@/entities/privacy/hooks';
 import type { PrivacyPreferences } from '@/lib/api/services/privacy';
+import { hasApiCapability } from '@/shared/config/api-capabilities';
 import { openConsentDialog } from '@/shared/consent/store';
 import { useErrorMessage } from '@/shared/lib/error-messages';
 import { QueryError } from '@/shared/ui/QueryError';
@@ -119,30 +120,32 @@ function PreferencesForm({ saved }: { saved: PrivacyPreferences }) {
 
   return (
     <>
-      <SettingsCard
-        icon={Mail}
-        title={t('communication.title')}
-        description={t('communication.description')}
-      >
-        <PreferenceRow
-          label={t('communication.marketing')}
-          description={t('communication.marketingDescription')}
-          switchLabel={t('communication.marketingLabel')}
-          {...switchProps('marketingEmails')}
-        />
-        <PreferenceRow
-          label={t('communication.orders')}
-          description={t('communication.ordersDescription')}
-          switchLabel={t('communication.ordersLabel')}
-          {...switchProps('orderUpdates')}
-        />
-        <PreferenceRow
-          label={t('communication.security')}
-          description={t('communication.securityDescription')}
-          switchLabel={t('communication.securityLabel')}
-          {...switchProps('securityAlerts')}
-        />
-      </SettingsCard>
+      {hasApiCapability('emailPreferences') ? (
+        <SettingsCard
+          icon={Mail}
+          title={t('communication.title')}
+          description={t('communication.description')}
+        >
+          <PreferenceRow
+            label={t('communication.marketing')}
+            description={t('communication.marketingDescription')}
+            switchLabel={t('communication.marketingLabel')}
+            {...switchProps('marketingEmails')}
+          />
+          <PreferenceRow
+            label={t('communication.orders')}
+            description={t('communication.ordersDescription')}
+            switchLabel={t('communication.ordersLabel')}
+            {...switchProps('orderUpdates')}
+          />
+          <PreferenceRow
+            label={t('communication.security')}
+            description={t('communication.securityDescription')}
+            switchLabel={t('communication.securityLabel')}
+            {...switchProps('securityAlerts')}
+          />
+        </SettingsCard>
+      ) : null}
 
       <SettingsCard icon={Database} title={t('data.title')} description={t('data.description')}>
         <PreferenceRow

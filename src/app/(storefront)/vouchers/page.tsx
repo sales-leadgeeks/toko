@@ -59,8 +59,12 @@ export default function VouchersPage() {
   }, [t]);
 
   const copyCode = async (code: string) => {
-    await navigator.clipboard.writeText(code);
-    toast({ variant: 'success', description: t('copied', { code }) });
+    try {
+      await navigator.clipboard.writeText(code);
+      toast({ variant: 'success', description: t('copied', { code }) });
+    } catch {
+      toast({ variant: 'destructive', description: t('copyFailed', { code }) });
+    }
   };
 
   if (loading)
@@ -142,7 +146,6 @@ export default function VouchersPage() {
                   {voucherDescription(t, fmt, voucher) || t('termsApply')}
                 </p>
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline">{t('valid')}</Badge>
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Calendar className="h-3 w-3" />
                     {voucher.validTo
@@ -150,7 +153,6 @@ export default function VouchersPage() {
                       : t('noExpiry')}
                   </div>
                 </div>
-                {voucher.combinable && <Badge variant="outline">{t('combinable')}</Badge>}
               </CardContent>
               <CardFooter>
                 <Button
@@ -161,7 +163,7 @@ export default function VouchersPage() {
                       'bg-secondary text-secondary-foreground hover:bg-secondary/80',
                   )}
                 >
-                  <Link href={`/products?promo=${encodeURIComponent(voucher.code)}`}>
+                  <Link href="/products">
                     {t('shopNow')}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
@@ -172,11 +174,11 @@ export default function VouchersPage() {
         </div>
       )}
       <div className="rounded-lg border p-6 text-center">
-        <h3 className="mb-2 font-semibold">{t('helpTitle')}</h3>
+        <h2 className="mb-2 font-semibold">{t('helpTitle')}</h2>
         <p className="mb-4 text-muted-foreground">{t('helpDescription')}</p>
-        <a href="/account/support" className="font-medium text-primary hover:underline">
+        <Link href="/account/support" className="font-medium text-primary hover:underline">
           {t('contactSupport')}
-        </a>
+        </Link>
       </div>
     </div>
   );

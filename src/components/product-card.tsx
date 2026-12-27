@@ -5,18 +5,17 @@ import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
 
 import { Price } from '@/components/price';
 import { CompareToggle } from '@/components/product-compare-toggle';
 import { Rating } from '@/components/rating';
 import { Button } from '@/components/ui/button';
-import { useAddToCartMutation } from '@/entities/cart/hooks';
+import { useAddFromListing } from '@/entities/cart/use-add-from-listing';
+import { productAvailability } from '@/entities/catalog/availability';
 import { FavToggle } from '@/entities/favorites/ui/FavToggle';
 import { Product } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { GuardedButton } from '@/shared/ui/GuardedButton';
-import { useCartStore } from '@/stores/cart-store';
 
 const ProductQuickView = dynamic(
   () => import('@/components/product-quick-view').then((mod) => mod.ProductQuickView),
@@ -33,7 +32,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product, className }: ProductCardProps) {
   const image = product.imageUrl || (product.images && product.images[0]) || '';
-  const isOutOfStock = !product.inStock || product.stock <= 0;
+  const availability = productAvailability(product);
   const hasDiscount =
     (product.discountPercent && product.discountPercent > 0) ||
     (product.originalPrice && product.originalPrice > product.price);
@@ -43,22 +42,12 @@ export function ProductCard({ product, className }: ProductCardProps) {
       ? Math.round((1 - product.price / product.originalPrice) * 100)
       : null);
 
-  const { mutate, isProductInFlight } = useAddToCartMutation();
-  const cartId = useCartStore((state) => state.cartId);
-  const [showQuickView, setShowQuickView] = useState(false);
+  const { add, isAdding, isPickerOpen, openPicker, closePicker } = useAddFromListing({
+    ...product,
+    imageUrl: image || undefined,
+  });
   const t = useTranslations('catalog.card');
-
-  const handleAddToCart = async () => {
-    mutate({
-      productId: product.id,
-      quantity: 1,
-      name: product.title,
-      price: { amount: product.price, currency: product.currency || 'IDR' },
-      image: image,
-      maxQuantity: product.stock,
-      cartId: cartId ?? undefined,
-    });
-  };
+  const tDetail = useTranslations('product.detail');
 
   return (
     <>
@@ -92,7 +81,16 @@ export function ProductCard({ product, className }: ProductCardProps) {
 
           {/* Actions top-right */}
           <div className="absolute right-2 top-2 flex flex-col gap-1.5">
-            <FavToggle productId={product.id} size="sm" />
+            <FavToggle
+              product={{
+                productId: product.id,
+                productName: product.title,
+                productSlug: product.slug,
+                price: product.price,
+                imageUrl: image || undefined,
+              }}
+              size="sm"
+            />
             <CompareToggle productId={product.id} size="sm" />
           </div>
 
@@ -100,18 +98,17 @@ export function ProductCard({ product, className }: ProductCardProps) {
           <Button
             variant="secondary"
             size="sm"
-            className="absolute bottom-2 left-1/2 -translate-x-1/2 gap-1.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
-            onClick={() => setShowQuickView(true)}
+            className="absolute bottom-2 left-1/2 hidden -translate-x-1/2 gap-1.5 opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover:opacity-100 sm:inline-flex"
+            onClick={openPicker}
           >
-            <Eye className="h-3.5 w-3.5" />
+            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             {t('quickView')}
           </Button>
         </div>
 
         {/* Card Body */}
-        <div className="flex flex-1 flex-col gap-3 p-4">
-          {/* Rating */}
-          <Rating value={product.rating ?? 0} reviewCount={product.reviewCount ?? 0} />
+        <div className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
+          <Rating value={product.rating} reviewCount={product.reviewCount} />
 
           {/* Title */}
           <Link
@@ -125,16 +122,17 @@ export function ProductCard({ product, className }: ProductCardProps) {
           </Link>
 
           {/* Price + CTA */}
-          <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-3">
+          <div className="flex flex-col gap-2 border-t border-border/50 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div>
               {product.originalPrice && product.originalPrice > product.price ? (
-                <div className="text-xs text-muted-foreground line-through">
+                <s className="block text-xs text-muted-foreground">
+                  <span className="sr-only">{tDetail('originalPrice')} </span>
                   <Price
                     amount={product.originalPrice}
                     currency={product.currency || 'IDR'}
                     className="text-xs font-normal text-muted-foreground line-through"
                   />
-                </div>
+                </s>
               ) : null}
               <Price
                 amount={product.price}
@@ -142,33 +140,35 @@ export function ProductCard({ product, className }: ProductCardProps) {
                 className="text-base font-extrabold tracking-tight text-foreground"
               />
             </div>
-            <GuardedButton
-              size="sm"
-              onClick={handleAddToCart}
-              disabled={isOutOfStock}
-              isLoading={isProductInFlight(product.id)}
-              loadingLabel="..."
-              className="shrink-0 gap-1.5 transition-transform duration-150 active:scale-[0.97]"
-            >
-              {isOutOfStock ? (
-                t('outOfStock')
-              ) : (
-                <>
-                  <ShoppingCart className="h-4 w-4" />
-                  {t('addToCart')}
-                </>
-              )}
-            </GuardedButton>
+            {availability.status === 'unknown' ? (
+              <Button asChild size="sm" variant="outline" className="shrink-0">
+                <Link href={`/products/${product.slug}`}>{t('viewProduct')}</Link>
+              </Button>
+            ) : (
+              <GuardedButton
+                size="sm"
+                onClick={add}
+                disabled={availability.status === 'sold-out'}
+                isLoading={isAdding}
+                loadingLabel={t('adding')}
+                className="shrink-0 gap-1.5 transition-transform duration-150 active:scale-[0.97]"
+              >
+                {availability.status === 'sold-out' ? (
+                  t('outOfStock')
+                ) : (
+                  <>
+                    <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+                    {t('addToCart')}
+                  </>
+                )}
+              </GuardedButton>
+            )}
           </div>
         </div>
       </div>
 
-      {showQuickView ? (
-        <ProductQuickView
-          slug={product.slug}
-          isOpen={showQuickView}
-          onClose={() => setShowQuickView(false)}
-        />
+      {isPickerOpen ? (
+        <ProductQuickView slug={product.slug} isOpen={isPickerOpen} onClose={closePicker} />
       ) : null}
     </>
   );

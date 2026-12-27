@@ -29,6 +29,9 @@ export default defineConfig({
       },
     },
     globals: true,
+    // Form tests drive a full dialog in jsdom; with coverage on a busy CI runner that takes longer than
+    // the default 5 seconds. The limit only has to catch a test that hangs.
+    testTimeout: 20_000,
     hookTimeout: 10_000,
     setupFiles: ['./vitest.setup.ts'],
     exclude: ['tests/e2e/**', 'node_modules/**', '.next/**'],

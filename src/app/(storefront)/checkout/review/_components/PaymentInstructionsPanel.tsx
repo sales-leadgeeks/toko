@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { ApiClientError, NetworkError } from '@/lib/api/apiClient';
 import { paymentApi } from '@/lib/api/services/payment';
 import type { PaymentInstructions } from '@/lib/api/services/payment';
+import { paymentMethodLabel } from '@/shared/i18n/status';
 import { useErrorMessage } from '@/shared/lib/error-messages';
 import { ACCEPTED_IMAGE_TYPES, validateFile } from '@/shared/lib/fileValidation';
 
@@ -100,6 +101,8 @@ export function PaymentInstructionsPanel({
 }) {
   const t = useTranslations('checkout.review.instructions');
   const errorMessage = useErrorMessage();
+  const tAccount = useTranslations('account');
+  const method = paymentMethodLabel(tAccount, instructions.channel ?? '');
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploaded, setUploaded] = useState(false);
@@ -176,10 +179,7 @@ export function PaymentInstructionsPanel({
     <section className="space-y-4 rounded-lg border bg-card p-6">
       <div>
         <h2 className="text-lg font-semibold">{t('title')}</h2>
-        <p className="text-sm text-muted-foreground">
-          {instructions.provider || t('providerFallback')}
-          {instructions.channel ? ` • ${instructions.channel}` : ''}
-        </p>
+        {method ? <p className="text-sm text-muted-foreground">{method}</p> : null}
       </div>
       <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
         {instructions.steps.map((step) => (
