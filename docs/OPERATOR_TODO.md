@@ -51,3 +51,24 @@ code around each step is finished and has a safe default.
 - **Setting:** `UPDATE tenants SET timezone = 'Asia/Jakarta' WHERE id = '<tenant id>';`
 - **Verify:** `/admin/reports` names Asia/Jakarta next to the date range.
 - **Roll back:** set it to `UTC` again.
+
+## OP-06 Business identity and legal texts
+
+- **What:** the legal name, address, support contact and opening hours are not in the repository, so
+  `/about` and `/contact` name none and send customers to the help center. Someone responsible must
+  also review `/terms`, `/privacy` and `/shipping`.
+- **Why:** customers and Indonesian consumer rules expect to know who runs the shop.
+- **Setting:** edit `common.info` and `common.legal` in `messages/id.json` and `messages/en.json`.
+- **Verify:** open the five pages in both languages.
+- **Roll back:** revert the commit.
+
+## OP-07 Decide whether guests may open the cart
+
+- **What:** the cart page and its links ask visitors to sign in, since the August redesign. Guests can
+  add products, but see them only after signing in.
+- **Why:** shops usually let guests see their cart, and ask for an account at checkout. It is a
+  product decision, so it was left as it is.
+- **Setting:** remove `CustomerGuard` from `src/app/(storefront)/cart/page.tsx` and `requiresAuth` from the
+  cart entries in `navbar.tsx` and `mobile-bottom-nav.tsx`. The API already supports guest carts.
+- **Verify:** add a product without signing in and open `/cart`.
+- **Roll back:** revert the commit.

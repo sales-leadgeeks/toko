@@ -114,7 +114,7 @@ test.describe('Payment continuation flow', () => {
       await goToOrderConfirmation(page, 'order-paid-789');
 
       // Verify status is shown correctly
-      await expect(page.getByText('Pembayaran Berhasil')).toBeVisible();
+      await expect(page.getByText('Pembayaran berhasil')).toBeVisible();
 
       // Verify "Bayar Sekarang" button is NOT visible
       const payNowButton = page.getByRole('link', { name: 'Bayar Sekarang' });
@@ -163,9 +163,10 @@ test.describe('Payment continuation flow', () => {
       // Still shows pending status
       await expect(page.getByRole('heading', { name: 'Menunggu Pembayaran' })).toBeVisible();
 
-      // Payment button should still be visible (backend handles expiry)
-      const payNowButton = page.getByRole('link', { name: 'Bayar Sekarang' });
-      await expect(payNowButton).toBeVisible();
+      // The old payment link is dead, so the page offers a new payment instead.
+      await expect(page.getByText(/Batas waktu pembayaran sudah lewat/)).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Coba bayar lagi' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Bayar Sekarang' })).toHaveCount(0);
     });
   });
 
@@ -212,7 +213,7 @@ test.describe('Payment continuation flow', () => {
   test.describe('Order status transitions', () => {
     const statusCases = [
       { status: 'pending_payment', label: 'Menunggu Pembayaran', hasPayButton: true },
-      { status: 'paid', label: 'Pembayaran Berhasil', hasPayButton: false },
+      { status: 'paid', label: 'Pembayaran berhasil', hasPayButton: false },
       { status: 'packed', label: 'Sedang Dikemas', hasPayButton: false },
       { status: 'shipped', label: 'Dalam Pengiriman', hasPayButton: false },
       { status: 'out_for_delivery', label: 'Sedang Diantar', hasPayButton: false },

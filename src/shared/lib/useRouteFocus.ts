@@ -35,13 +35,12 @@ function focusElement(element: FocusTarget) {
  */
 export function useRouteFocus() {
   const pathname = usePathname();
-  const hasMountedRef = useRef(false);
+  // The first page keeps the browser's own focus order, which starts at the skip link.
+  const focusedPathRef = useRef(pathname);
 
   useEffect(() => {
-    if (!hasMountedRef.current) {
-      hasMountedRef.current = true;
-      return;
-    }
+    if (focusedPathRef.current === pathname) return;
+    focusedPathRef.current = pathname;
 
     const timeout = window.setTimeout(() => {
       const mainContent = document.getElementById('main-content');

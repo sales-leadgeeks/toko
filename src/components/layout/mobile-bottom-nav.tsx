@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { Container } from '@/components/layout/container';
+import { useAuth } from '@/components/providers/AuthProvider';
 import { useCartQuery } from '@/entities/cart/hooks';
 import { cn } from '@/lib/utils';
 import { useCartStore } from '@/stores/cart-store';
@@ -18,6 +19,7 @@ const navItems: {
   labelKey: MobileNavKey;
   icon: typeof Home;
   showBadge?: boolean;
+  requiresAuth?: boolean;
 }[] = [
   { href: '/' as Route, labelKey: 'home', icon: Home },
   { href: '/products' as Route, labelKey: 'products', icon: ShoppingBag },
@@ -26,6 +28,7 @@ const navItems: {
     labelKey: 'cart',
     icon: ShoppingCart,
     showBadge: true,
+    requiresAuth: true,
   },
   { href: '/favorites' as Route, labelKey: 'favorites', icon: Heart },
   { href: '/account' as Route, labelKey: 'account', icon: User },
@@ -47,6 +50,8 @@ export function MobileBottomNav() {
   const cartId = useCartStore((state) => state.cartId);
   const { data } = useCartQuery(cartId || undefined);
   const itemCount = data?.itemCount ?? 0;
+  const { isAuthenticated } = useAuth();
+  const items = navItems.filter((item) => !item.requiresAuth || isAuthenticated);
 
   if (hiddenPrefixes.some((prefix) => pathname.startsWith(prefix))) {
     return null;
@@ -56,7 +61,7 @@ export function MobileBottomNav() {
     <nav className="fixed bottom-0 left-0 right-0 z-40 border-t bg-background/95 backdrop-blur md:hidden">
       <Container>
         <div className="flex items-center justify-between gap-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2">
-          {navItems.map((item) => {
+          {items.map((item) => {
             const isActive = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
             const Icon = item.icon;
             const badge = item.showBadge && itemCount > 0 ? itemCount : null;

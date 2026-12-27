@@ -12,6 +12,8 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   typedRoutes: true,
+  // Upgrades come from Dependabot; without this `next dev` adds its own section to AGENTS.md.
+  experimental: { agentUpgrade: false },
   turbopack: {},
   images: {
     formats: ['image/avif', 'image/webp'],

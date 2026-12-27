@@ -71,7 +71,7 @@ maxPrice?, inStock?, sort? }, alertEnabled, createdAt, lastNotifiedAt }`, with f
     expected.
 - **Until then:** the client follows the handlers.
 
-### REQ-020 Order items name their variant
+### REQ-020 Order and cart items name their variant
 
 - **State:** open
 - **Need:** `variantId` and `variantName` (or `attributes`) on the items of `GET /orders/{orderId}` and
@@ -256,3 +256,21 @@ variant } } }`, evaluated per tenant and per visitor (`X-Visitor-ID`), cacheable
 - **Need:** `timezone` readable and writable in the store settings. Reports group days by it, and it
   defaults to `UTC`.
 - **Until then:** an operator sets it in the database (OP-05).
+
+### REQ-029 Product lists that say what can be bought
+
+- **State:** open
+- **Need:**
+  - `GET /products`: a filter and a sort for discounted products, `variantCount` (also on flash sale
+    items), and `inStock` computed from the stock of the variants.
+  - recommendations and favorites: `stock`, `reviewCount` and `compareAt`, as in the product list.
+  - product detail: `rating` and `reviewCount`.
+- **Until then:** the "Diskon" tab looks at the 100 newest products, "add to cart" on a card first reads
+  the product to learn about its variants, and unknown stock is shown as a link to the product.
+
+### REQ-030 Notifications in the customer's language
+
+- **State:** open
+- **Need:** in-app notifications carry a type and its values (order number, amount), or are written in
+  the locale of the account. Today the text is always Indonesian.
+- **Until then:** the text is shown as it arrives.

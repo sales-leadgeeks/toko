@@ -80,4 +80,14 @@ describe('saved for later store', () => {
     expect(selectIsSaved('p1')(useSavedForLaterStore.getState())).toBe(true);
     expect(selectIsSaved('p2')(useSavedForLaterStore.getState())).toBe(false);
   });
+
+  it('keeps two variants of one product apart', () => {
+    const { save, remove } = useSavedForLaterStore.getState();
+    save(item({ variantId: 'size-m' }));
+    save(item({ variantId: 'size-l' }));
+    expect(useSavedForLaterStore.getState().items).toHaveLength(2);
+
+    remove({ productId: 'p1', variantId: 'size-m' });
+    expect(useSavedForLaterStore.getState().items.map((i) => i.variantId)).toEqual(['size-l']);
+  });
 });

@@ -78,7 +78,7 @@ test.describe('Cart regressions', () => {
 
     const responseSettled = waitForMatchingResponse(page, '/items/', 'DELETE');
     await removeButton.click();
-    const toast = page.getByRole('status').filter({ hasText: /Gagal menghapus item/i });
+    const toast = page.getByRole('status').filter({ hasText: /Gagal menghapus barang/i });
     await expect(toast).toBeVisible();
     const restoredRow = page.locator('ul li').filter({ hasText: itemName }).first();
     await expect(restoredRow).toBeVisible();

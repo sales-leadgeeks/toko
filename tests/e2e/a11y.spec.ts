@@ -102,7 +102,6 @@ test.describe('keyboard', () => {
   test('the skip link jumps over the navigation', async ({ page }) => {
     await page.goto('/products');
     await expect(page.getByTestId('product-card').first()).toBeVisible();
-    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await page.keyboard.press('Tab');
     const skipLink = page.getByRole('link', { name: 'Lewati ke konten utama' });
     await expect(skipLink).toBeFocused();
@@ -114,10 +113,15 @@ test.describe('keyboard', () => {
     await prepare(page, 'light', 'mock-access-token-12345');
     await page.goto('/cart');
     const trigger = page.getByRole('button', { name: /^Buka keranjang/ });
-    await trigger.focus();
-    await page.keyboard.press('Enter');
     const drawer = page.getByRole('dialog', { name: 'Keranjang Anda' });
-    await expect(drawer).toBeVisible();
+    // The button is in the server's HTML; the key does nothing until React attaches.
+    await expect(async () => {
+      if (!(await drawer.isVisible())) {
+        await trigger.focus();
+        await page.keyboard.press('Enter');
+      }
+      await expect(drawer).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
     for (let step = 0; step < 8; step += 1) {
       await page.keyboard.press('Tab');
       expect(await drawer.evaluate((node) => node.contains(document.activeElement))).toBe(true);
@@ -129,7 +133,7 @@ test.describe('keyboard', () => {
 
   test('every focused control on the product page shows its focus', async ({ page }) => {
     await page.goto('/products/macbook-pro-14-m3');
-    await expect(page.getByTestId('add-to-cart')).toBeVisible();
+    await expect(page.getByTestId('add-to-cart').filter({ visible: true })).toHaveCount(1);
     const reject = page.getByRole('button', { name: 'Tolak Semua' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
     for (let step = 0; step < 25; step += 1) {
