@@ -1,4 +1,5 @@
 export const notificationsKeys = {
-  list: (page?: number) => ['notifications', 'list', page] as const,
+  // The bell and the page ask for lists of different length, so the length is part of the key.
+  list: (page: number, limit: number) => ['notifications', 'list', page, limit] as const,
   unreadCount: ['notifications', 'unreadCount'] as const,
 };

@@ -13,14 +13,14 @@ import {
 } from '@/stores/compare-store';
 
 interface CompareToggleProps {
-  productId: string;
+  slug: string;
   size?: 'sm' | 'md';
   className?: string;
 }
 
-export function CompareToggle({ productId, size = 'md', className }: CompareToggleProps) {
-  const isComparing = useCompareStore(selectIsComparing(productId));
-  const isFull = useCompareStore(selectIsCompareFull(productId));
+export function CompareToggle({ slug, size = 'md', className }: CompareToggleProps) {
+  const isComparing = useCompareStore(selectIsComparing(slug));
+  const isFull = useCompareStore(selectIsCompareFull(slug));
   const toggle = useCompareStore((state) => state.toggle);
   const t = useTranslations('catalog.compare');
 
@@ -28,8 +28,8 @@ export function CompareToggle({ productId, size = 'md', className }: CompareTogg
     if (isFull) {
       return;
     }
-    toggle(productId);
-  }, [isFull, productId, toggle]);
+    toggle(slug);
+  }, [isFull, slug, toggle]);
 
   const disabled = isFull;
   const label = isComparing

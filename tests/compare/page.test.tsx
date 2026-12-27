@@ -21,7 +21,8 @@ const products: Product[] = [
     rating: 4.5,
     reviewCount: 12,
     brandName: 'Brand A',
-    categoryName: 'Electronics',
+    categoryPath: ['electronics'],
+    specs: [{ key: 'Warna', value: 'Hitam' }],
     stock: 10,
     inStock: true,
     description: 'Alpha description text',
@@ -42,11 +43,30 @@ const products: Product[] = [
   },
 ];
 
-function productsResponse() {
-  return HttpResponse.json({
-    data: products,
-    pagination: { page: 1, perPage: 20, totalItems: products.length },
-  });
+/** `GET /products/:slug` as the API answers it, or 404. */
+function serveProducts() {
+  server.use(
+    http.get(apiPath('/products/:slug'), ({ params }) => {
+      const product = products.find(({ slug }) => slug === params.slug);
+      return product
+        ? HttpResponse.json({ data: product })
+        : HttpResponse.json({ error: { code: 'NOT_FOUND' } }, { status: 404 });
+    }),
+    http.get(apiPath('/products/:id/reviews/stats'), () =>
+      HttpResponse.json({
+        total_reviews: 14,
+        average_rating: 4.5,
+        count_5_star: 7,
+        count_4_star: 7,
+        count_3_star: 0,
+        count_2_star: 0,
+        count_1_star: 0,
+      }),
+    ),
+    http.get(apiPath('/categories'), () =>
+      HttpResponse.json({ data: [{ id: 'c1', name: 'Elektronik', slug: 'electronics' }] }),
+    ),
+  );
 }
 
 function createQueryClient() {
@@ -63,7 +83,7 @@ function renderWithClient(ui: React.ReactElement) {
 describe('compare page', () => {
   beforeEach(() => {
     (globalThis as { React?: typeof React }).React = React;
-    useCompareStore.setState({ productIds: [] });
+    useCompareStore.setState({ slugs: [] });
   });
 
   it('renders the empty state with a CTA when nothing is selected', () => {
@@ -80,12 +100,12 @@ describe('compare page', () => {
 
   it('shows a loading message while products are being fetched', () => {
     server.use(
-      http.get(apiPath('/products'), async () => {
+      http.get(apiPath('/products/:slug'), async () => {
         await delay(10_000);
-        return productsResponse();
+        return HttpResponse.json({});
       }),
     );
-    useCompareStore.setState({ productIds: ['p1'] });
+    useCompareStore.setState({ slugs: ['product-alpha'] });
 
     renderWithClient(<ComparePage />);
 
@@ -94,8 +114,8 @@ describe('compare page', () => {
   });
 
   it('renders the comparison table with product details', async () => {
-    server.use(http.get(apiPath('/products'), productsResponse));
-    useCompareStore.setState({ productIds: ['p1', 'p2'] });
+    serveProducts();
+    useCompareStore.setState({ slugs: ['product-alpha', 'product-beta'] });
 
     renderWithClient(<ComparePage />);
 
@@ -114,9 +134,12 @@ describe('compare page', () => {
     );
 
     // Row labels
-    for (const label of ['Harga', 'Rating', 'Merek', 'Kategori', 'Stok']) {
+    for (const label of ['Harga', 'Rating', 'Merek', 'Kategori', 'Stok', 'Warna', 'Hitam']) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
+
+    expect(await screen.findByText('Elektronik')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByText('(14)')).toHaveLength(2));
 
     // Stock status
     expect(screen.getByText(/Tersedia/i)).toBeInTheDocument();
@@ -124,8 +147,8 @@ describe('compare page', () => {
   });
 
   it('removes a product when its remove button is clicked', async () => {
-    server.use(http.get(apiPath('/products'), productsResponse));
-    useCompareStore.setState({ productIds: ['p1', 'p2'] });
+    serveProducts();
+    useCompareStore.setState({ slugs: ['product-alpha', 'product-beta'] });
 
     renderWithClient(<ComparePage />);
 
@@ -136,12 +159,12 @@ describe('compare page', () => {
       screen.getByRole('button', { name: /hapus product alpha dari perbandingan/i }),
     );
 
-    expect(useCompareStore.getState().productIds).toEqual(['p2']);
+    expect(useCompareStore.getState().slugs).toEqual(['product-beta']);
   });
 
   it('clears all products when the clear button is clicked', async () => {
-    server.use(http.get(apiPath('/products'), productsResponse));
-    useCompareStore.setState({ productIds: ['p1', 'p2'] });
+    serveProducts();
+    useCompareStore.setState({ slugs: ['product-alpha', 'product-beta'] });
 
     renderWithClient(<ComparePage />);
 
@@ -150,6 +173,15 @@ describe('compare page', () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: /kosongkan perbandingan/i }));
 
-    expect(useCompareStore.getState().productIds).toEqual([]);
+    expect(useCompareStore.getState().slugs).toEqual([]);
+  });
+
+  it('drops a product the store no longer sells and keeps the others', async () => {
+    serveProducts();
+    useCompareStore.setState({ slugs: ['gone', 'product-alpha'] });
+    renderWithClient(<ComparePage />);
+
+    expect(await screen.findByText('Product Alpha')).toBeInTheDocument();
+    await waitFor(() => expect(useCompareStore.getState().slugs).toEqual(['product-alpha']));
   });
 });

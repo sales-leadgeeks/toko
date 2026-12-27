@@ -4,7 +4,7 @@ import { HttpResponse, http } from 'msw';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { useOrderQuery, useOrdersQuery } from '@/entities/orders/api/hooks';
+import { useOrderQuery, useOrderHistoryQuery } from '@/entities/orders/api/hooks';
 import { server } from '@/mocks/server';
 
 type WrapperProps = { children: React.ReactNode };
@@ -47,12 +47,7 @@ describe('orders hooks', () => {
           fulfillmentStatus: 'SHIPPED',
         },
       ],
-      meta: {
-        page: 2,
-        limit: 5,
-        total: 15,
-        totalPages: 3,
-      },
+      pagination: { page: 1, perPage: 5, totalItems: 15 },
     } as const;
 
     const detailResponse = {
@@ -106,9 +101,8 @@ describe('orders hooks', () => {
     server.use(
       http.get('http://localhost:8080/api/v1/orders', ({ request }) => {
         const url = new URL(request.url);
-        expect(url.searchParams.get('page')).toBe('2');
+        expect(url.searchParams.get('page')).toBe('1');
         expect(url.searchParams.get('limit')).toBe('5');
-        expect(url.searchParams.get('status')).toBe('paid');
         return HttpResponse.json(listResponse);
       }),
       http.get('http://localhost:8080/api/v1/orders/:orderId', ({ params }) => {
@@ -123,21 +117,12 @@ describe('orders hooks', () => {
       return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
     }
 
-    const { result: listResult } = renderHook(
-      () => useOrdersQuery({ page: 2, limit: 5, status: 'paid' }),
-      { wrapper: Wrapper },
-    );
+    const { result: listResult } = renderHook(() => useOrderHistoryQuery(5), { wrapper: Wrapper });
 
     await waitFor(() => {
       expect(listResult.current.data).toBeDefined();
-      expect(listResult.current.data?.data).toHaveLength(1);
-      expect(listResult.current.data?.data[0].id).toBe('order-001');
-      expect(listResult.current.data?.meta).toMatchObject({
-        page: 2,
-        limit: 5,
-        total: 15,
-        totalPages: 3,
-      });
+      expect(listResult.current.data?.pages[0].data.map(({ id }) => id)).toEqual(['order-001']);
+      expect(listResult.current.hasNextPage).toBe(true);
     });
 
     const { result: detailResult } = renderHook(() => useOrderQuery('order-001'), {

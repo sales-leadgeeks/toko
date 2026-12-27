@@ -35,6 +35,7 @@ export const productSchema = z.object({
   reviewCount: z.number().int().nonnegative().optional(),
   tags: z.array(z.string()).optional().default([]),
   specs: z.array(z.object({ key: z.string(), value: z.string() })).optional(),
+  categoryPath: z.array(z.string()).optional(),
   createdAt: z.string().optional(),
   variants: z
     .array(

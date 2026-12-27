@@ -1,17 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 import * as z from 'zod';
 
 import { ordersKeys } from '../keys';
-import {
-  OrderDetailSchema,
-  OrderListItemSchema,
-  type OrderDetail,
-  type OrderListItem,
-} from '../schemas';
+import { OrderDetailSchema, OrderListItemSchema, type OrderDetail } from '../schemas';
 
 import { apiClient, ApiClientError } from '@/lib/api/apiClient';
 import { queryKeys } from '@/lib/api/queryKeys';
+import { apiArraySchema } from '@/lib/api/schemas';
 import { ordersApi } from '@/lib/api/services';
 import { type ApiResponse } from '@/lib/api/types';
 import {
@@ -20,68 +16,24 @@ import {
   useIdempotencyKey,
 } from '@/shared/lib/idempotency';
 
-const ordersQueryParamsSchema = z.object({
-  status: z.string().optional(),
-  page: z.number().int().positive().optional(),
-  limit: z.number().int().positive().optional(),
-  empty: z.string().optional(),
-  error: z.string().optional(),
+const orderPageSchema = z.object({
+  data: apiArraySchema(OrderListItemSchema),
+  pagination: z.object({ totalItems: z.number().int().nonnegative() }),
 });
 
-const ordersListResponseSchema = z
-  .object({
-    data: z.array(OrderListItemSchema),
-    meta: z
-      .object({
-        page: z.number().int().nonnegative().default(1),
-        limit: z.number().int().positive().default(10),
-        total: z.number().int().nonnegative().optional(),
-        totalPages: z.number().int().nonnegative().optional(),
-      })
-      .optional(),
-    // Support legacy 'pagination' field too
-    pagination: z
-      .object({
-        page: z.number().int().nonnegative().default(1),
-        perPage: z.number().int().positive().default(10),
-        totalItems: z.number().int().nonnegative().optional(),
-      })
-      .optional(),
-  })
-  .passthrough();
-
-export type OrdersQueryParams = z.infer<typeof ordersQueryParamsSchema>;
-export type OrdersListResponse = z.infer<typeof ordersListResponseSchema>;
-
-export function useOrdersQuery(params?: OrdersQueryParams) {
-  // Extract primitive values for stable query key
-  const status = params?.status ?? 'all';
-  const page = params?.page ?? 1;
-  const limit = params?.limit ?? 20;
-  const queryKey = ['orders', status, page, limit];
-
-  return useQuery<OrdersListResponse, ApiClientError>({
-    queryKey,
-    queryFn: async () => {
-      const filters = ordersQueryParamsSchema.parse(params ?? {});
-      const searchParams = new URLSearchParams();
-
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
-          searchParams.set(key, String(value));
-        }
-      });
-
-      const queryString = searchParams.toString();
-      const response = await apiClient<ApiResponse<any>>(
-        queryString ? `/orders?${queryString}` : '/orders',
-        { requiresAuth: true },
-      );
-
-      // Map API response to our schema structure if needed, or parse directly
-      // Contract says response is { data: [...], pagination: {...} }
-      return ordersListResponseSchema.parse(response);
-    },
+/** The order history, one page after another. */
+export function useOrderHistoryQuery(limit = 20) {
+  return useInfiniteQuery({
+    queryKey: ordersKeys.history(limit),
+    queryFn: async ({ pageParam }) =>
+      orderPageSchema.parse(
+        await apiClient<unknown>(`/orders?page=${pageParam}&limit=${limit}`, {
+          requiresAuth: true,
+        }),
+      ),
+    initialPageParam: 1,
+    getNextPageParam: ({ pagination }, _pages, page) =>
+      page * limit < pagination.totalItems ? page + 1 : undefined,
   });
 }
 

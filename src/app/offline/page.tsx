@@ -47,7 +47,7 @@ export default function OfflinePage() {
         </div>
         <div className="flex flex-col gap-3">
           <Button onClick={() => window.location.reload()} className="w-full" size="lg">
-            <RefreshCw className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+            <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
             {t('retry')}
           </Button>
           <Button variant="outline" asChild className="w-full" size="lg">

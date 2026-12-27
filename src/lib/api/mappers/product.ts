@@ -45,6 +45,7 @@ export function mapApiProductToProduct(apiProduct: ApiProduct | Product): Produc
     rating: asAny.rating || undefined,
     reviewCount: asAny.reviewCount,
     specs: Array.isArray(asAny.specs) && asAny.specs.length > 0 ? asAny.specs : undefined,
+    categoryPath: Array.isArray(asAny.categoryPath) ? asAny.categoryPath : undefined,
     tags: asAny.tags || asAny.badges || [],
     createdAt: asAny.createdAt,
     variants: Array.isArray(asAny.variants) ? asAny.variants : undefined,

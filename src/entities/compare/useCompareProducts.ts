@@ -1,48 +1,46 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useQueries } from '@tanstack/react-query';
+import { useEffect } from 'react';
 
-import { useProducts } from '@/entities/catalog/hooks';
+import { catalogKeys } from '@/entities/catalog/keys';
+import { ApiClientError } from '@/lib/api/apiClient';
+import { catalogApi } from '@/lib/api/services/catalog';
 import type { Product } from '@/lib/api/types';
 import { useCompareStore } from '@/stores/compare-store';
 
 export interface UseCompareProductsResult {
-  /** Selected products, in the order they were added. Unknown ids are skipped. */
+  /** The selected products that could be loaded, in the order they were added. */
   products: Product[];
-  productIds: string[];
   isLoading: boolean;
   isError: boolean;
   refetch: () => void;
 }
 
-/**
- * Resolves the ids held in the compare store to full Product objects using the
- * already-cached product catalogue, preserving selection order.
- */
+/** Loads the products selected for comparison and drops those the store no longer sells. */
 export function useCompareProducts(): UseCompareProductsResult {
-  const productIds = useCompareStore((state) => state.productIds);
-  // The compare bar is mounted on every storefront page: only fetch the
-  // catalogue once something is selected, so pages do not pay for it (and
-  // server-hydrated pages like /products make no extra product request).
-  const {
-    data: rawProductsData,
-    isLoading,
-    isError,
-    refetch,
-  } = useProducts(undefined, {
-    enabled: productIds.length > 0,
+  const slugs = useCompareStore((state) => state.slugs);
+  const remove = useCompareStore((state) => state.remove);
+  const queries = useQueries({
+    queries: slugs.map((slug) => ({
+      queryKey: catalogKeys.product(slug),
+      queryFn: () => catalogApi.getProduct(slug),
+      staleTime: 60 * 1000,
+    })),
   });
-  const catalogue = rawProductsData?.data;
 
-  const products = useMemo(() => {
-    if (!catalogue) {
-      return [];
-    }
-    const byId = new Map(catalogue.map((product) => [product.id, product]));
-    return productIds
-      .map((id) => byId.get(id))
-      .filter((product): product is Product => Boolean(product));
-  }, [catalogue, productIds]);
+  const goneSlug = slugs.find((_, index) => {
+    const error = queries[index]?.error;
+    return error instanceof ApiClientError && error.status === 404;
+  });
+  useEffect(() => {
+    if (goneSlug) remove(goneSlug);
+  }, [goneSlug, remove]);
 
-  return { products, productIds, isLoading, isError, refetch: () => void refetch() };
+  return {
+    products: queries.flatMap(({ data }) => (data ? [data] : [])),
+    isLoading: queries.some((query) => query.isLoading),
+    isError: queries.some((query) => query.isError),
+    refetch: () => queries.forEach((query) => query.isError && void query.refetch()),
+  };
 }

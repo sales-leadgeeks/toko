@@ -154,7 +154,7 @@ test.describe('Order history page', () => {
         });
       });
 
-      await page.goto('/account/orders?error=500');
+      await page.goto('/account/orders');
 
       await expect(page.getByText('Gagal memuat riwayat pesanan')).toBeVisible();
     });
@@ -167,7 +167,7 @@ test.describe('Order history page', () => {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         await route.fulfill({
           status: 200,
-          body: JSON.stringify({ data: [], meta: { total: 0 } }),
+          body: JSON.stringify({ data: [], pagination: { page: 1, perPage: 20, totalItems: 0 } }),
           headers: { 'content-type': 'application/json' },
         });
       });

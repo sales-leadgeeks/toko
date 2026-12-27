@@ -403,7 +403,10 @@ export async function mockOrdersListResponse(page: Page, orders: Partial<MockOrd
     if (route.request().method() === 'GET') {
       await route.fulfill({
         status: 200,
-        body: JSON.stringify({ data: fullOrders, meta: { total: fullOrders.length } }),
+        body: JSON.stringify({
+          data: fullOrders,
+          pagination: { page: 1, perPage: 20, totalItems: fullOrders.length },
+        }),
         headers: { 'content-type': 'application/json' },
       });
     } else {

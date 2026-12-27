@@ -24,12 +24,12 @@ export function CompareBar() {
   const tPage = useTranslations('catalog.comparePage');
   const pathname = usePathname();
   const { products } = useCompareProducts();
-  const productIds = useCompareStore((state) => state.productIds);
+  const slugs = useCompareStore((state) => state.slugs);
   const remove = useCompareStore((state) => state.remove);
   const clear = useCompareStore((state) => state.clear);
 
   // Only where a shopper browses: it repeats /compare and covers the order steps.
-  if (productIds.length === 0 || HIDDEN_ON.test(pathname ?? '')) {
+  if (slugs.length === 0 || HIDDEN_ON.test(pathname ?? '')) {
     return null;
   }
 
@@ -40,7 +40,7 @@ export function CompareBar() {
           <GitCompare className="h-4 w-4" aria-hidden="true" />
           <span>
             {t.rich('label', {
-              count: productIds.length,
+              count: slugs.length,
               max: MAX_COMPARE_ITEMS,
               strong: (chunks) => <span className="text-foreground">{chunks}</span>,
             })}
@@ -65,7 +65,7 @@ export function CompareBar() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => remove(product.id)}
+                  onClick={() => remove(product.slug)}
                   aria-label={tPage('remove', { title: product.title })}
                   className="absolute -right-1.5 -top-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
@@ -80,7 +80,7 @@ export function CompareBar() {
           <Button type="button" variant="ghost" size="sm" onClick={clear}>
             {t('clearAll')}
           </Button>
-          {productIds.length < 2 ? (
+          {slugs.length < 2 ? (
             <Button type="button" size="sm" disabled title={t('minHint')}>
               {t('compare')}
             </Button>

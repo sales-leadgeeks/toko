@@ -2,15 +2,13 @@
 
 import { ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React, { useState } from 'react';
 
 import { Price } from '@/components/price';
 import { ProductImage } from '@/components/product-image';
 import { PullToRefresh } from '@/components/pull-to-refresh';
 import { Button } from '@/components/ui/button';
-import { useOrdersQuery } from '@/entities/orders/api/hooks';
+import { useOrderHistoryQuery } from '@/entities/orders/api/hooks';
 import { orderReference } from '@/entities/orders/reference';
 import type { OrderListItem } from '@/entities/orders/schemas';
 import { OrderStatusBadge } from '@/entities/orders/ui/OrderStatusBadge';
@@ -18,72 +16,26 @@ import { useFormat } from '@/shared/i18n/use-format';
 import { useErrorMessage } from '@/shared/lib/error-messages';
 import { emptyOrders } from '@/shared/ui/empty-presets';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { QueryError } from '@/shared/ui/QueryError';
 import { BaseSkeleton } from '@/shared/ui/skeletons/BaseSkeleton';
 
-const PAGE_SIZE = 20;
-const EMPTY_ORDERS: OrderListItem[] = [];
-
 export default function OrderHistoryPage() {
-  return (
-    <React.Suspense fallback={<BaseSkeleton className="h-64 w-full" />}>
-      <OrderHistoryContent />
-    </React.Suspense>
-  );
-}
-
-function OrderHistoryContent() {
   const t = useTranslations('account.orders');
   const errorMessage = useErrorMessage();
   const tEmpty = useTranslations('common.empty');
   const tCommon = useTranslations('common');
-  const searchParams = useSearchParams();
-  const emptyParam = searchParams.get('empty') || undefined;
-  const errorParam = searchParams.get('error') || undefined;
+  const { data, isLoading, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
+    useOrderHistoryQuery();
 
-  const [page, setPage] = useState(1);
-  const [allOrders, setAllOrders] = useState<OrderListItem[]>([]);
-  const [hasMore, setHasMore] = useState(true);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  // An order placed meanwhile shifts the pages, so one can arrive twice.
+  const orders = [
+    ...new Map(data?.pages.flatMap((page) => page.data.map((order) => [order.id, order]))).values(),
+  ];
 
-  // Use useMemo for stable params object to prevent infinite re-fetch
-  const queryParams = React.useMemo(
-    () => ({
-      page,
-      limit: PAGE_SIZE,
-      empty: emptyParam,
-      error: errorParam,
-    }),
-    [page, emptyParam, errorParam],
-  );
-
-  const { data, isLoading, error, refetch } = useOrdersQuery(queryParams);
-
-  const orders = data?.data ?? EMPTY_ORDERS;
-
-  React.useEffect(() => {
-    if (page === 1) {
-      setAllOrders(orders);
-    } else {
-      setAllOrders((prev) => [...prev, ...orders]);
-    }
-    const total = data?.pagination?.totalItems;
-    setHasMore(total === undefined ? orders.length >= PAGE_SIZE : page * PAGE_SIZE < total);
-    setIsLoadingMore(false);
-  }, [data?.pagination?.totalItems, orders, page]);
-
-  const handleLoadMore = () => {
-    if (hasMore && !isLoadingMore && orders.length > 0) {
-      setIsLoadingMore(true);
-      setPage((p) => p + 1);
-    }
-  };
-
-  if (isLoading && page === 1) {
+  if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">{t('title')}</h1>
-        </div>
+        <h1 className="text-2xl font-bold">{t('title')}</h1>
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
             <div key={i} className="rounded-lg border p-4">
@@ -96,19 +48,19 @@ function OrderHistoryContent() {
     );
   }
 
-  if (error) {
+  if (error && !data) {
     return (
       <div className="space-y-3 rounded-xl border border-border bg-card p-8 text-center">
         <h1 className="font-semibold text-foreground">{t('loadFailed')}</h1>
         <p className="text-sm text-muted-foreground">{errorMessage(error)}</p>
-        <Button variant="outline" size="sm" onClick={() => refetch()}>
+        <Button variant="outline" size="sm" onClick={() => void refetch()}>
           {t('retry')}
         </Button>
       </div>
     );
   }
 
-  if (allOrders.length === 0) {
+  if (orders.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <EmptyState
@@ -121,14 +73,7 @@ function OrderHistoryContent() {
   }
 
   return (
-    <PullToRefresh
-      onRefresh={() => {
-        refetch();
-        setPage(1);
-        setAllOrders([]);
-      }}
-      className="space-y-6"
-    >
+    <PullToRefresh onRefresh={() => refetch()} className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold">{t('title')}</h1>
@@ -137,23 +82,25 @@ function OrderHistoryContent() {
       </div>
 
       <div className="grid gap-4">
-        {allOrders.map((order) => (
+        {orders.map((order) => (
           <OrderCard key={order.id} order={order} />
         ))}
       </div>
 
-      {hasMore && (
+      {error ? (
+        <QueryError title={t('loadFailed')} error={error} onRetry={() => void fetchNextPage()} />
+      ) : hasNextPage ? (
         <div className="text-center">
           <Button
             variant="outline"
-            onClick={handleLoadMore}
-            disabled={isLoadingMore}
+            onClick={() => void fetchNextPage()}
+            disabled={isFetchingNextPage}
             className="w-full sm:w-auto"
           >
-            {isLoadingMore ? tCommon('loading') : t('loadMore')}
+            {isFetchingNextPage ? tCommon('loading') : t('loadMore')}
           </Button>
         </div>
-      )}
+      ) : null}
     </PullToRefresh>
   );
 }

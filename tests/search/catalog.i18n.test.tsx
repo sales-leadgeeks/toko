@@ -98,7 +98,7 @@ describe('catalog listing in English', () => {
   beforeEach(() => {
     searchState.params = new URLSearchParams();
     searchState.products = { data: [], pagination: { totalItems: 0 } };
-    useCompareStore.setState({ productIds: [] });
+    useCompareStore.setState({ slugs: [] });
   });
 
   it('product card translates its actions and toggles', () => {

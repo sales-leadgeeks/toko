@@ -235,9 +235,6 @@ describe('mock API route golden responses', () => {
       ['default', {}],
       ['status paid', { status: 'paid' }],
       ['status all', { status: 'all' }],
-      ['status empty', { status: 'empty' }],
-      ['empty flag', { empty: 'true' }],
-      ['error 500', { error: '500' }],
       ['paged', { page: '2', limit: '2' }],
     ];
 

@@ -52,14 +52,14 @@ export default defineConfig({
         '**/*.d.ts',
         'src/app/**/loading.tsx',
       ],
-      // Ratchet: measured baseline minus 2, floored (2026-10-12: statements/lines 53.89,
-      // branches 72.5, functions 62.59). Thresholds only move up; raise them in the PR that lifts
+      // Ratchet: measured baseline minus 2, floored (2026-12-27: statements/lines 83.64,
+      // branches 83.1, functions 80.29). Thresholds only move up; raise them in the PR that lifts
       // coverage by >= 2 points and never lower them without an ADR note (see README).
       thresholds: {
-        statements: 51,
-        branches: 70,
-        functions: 60,
-        lines: 51,
+        statements: 81,
+        branches: 81,
+        functions: 78,
+        lines: 81,
       },
     },
   },

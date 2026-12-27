@@ -4,60 +4,60 @@ import { persist } from 'zustand/middleware';
 export const MAX_COMPARE_ITEMS = 3;
 
 interface CompareState {
-  /** Selected product ids, in insertion order, capped at MAX_COMPARE_ITEMS. */
-  productIds: string[];
-  add: (productId: string) => void;
-  remove: (productId: string) => void;
-  toggle: (productId: string) => void;
+  /** Slugs of the selected products (the API finds a product by slug), in insertion order, capped at MAX_COMPARE_ITEMS. */
+  slugs: string[];
+  add: (slug: string) => void;
+  remove: (slug: string) => void;
+  toggle: (slug: string) => void;
   clear: () => void;
 }
 
 export const useCompareStore = create<CompareState>()(
   persist(
     (set, get) => ({
-      productIds: [],
+      slugs: [],
 
-      add: (productId) =>
+      add: (slug) =>
         set((state) => {
-          if (
-            state.productIds.includes(productId) ||
-            state.productIds.length >= MAX_COMPARE_ITEMS
-          ) {
+          if (state.slugs.includes(slug) || state.slugs.length >= MAX_COMPARE_ITEMS) {
             return state;
           }
-          return { productIds: [...state.productIds, productId] };
+          return { slugs: [...state.slugs, slug] };
         }),
 
-      remove: (productId) =>
+      remove: (slug) =>
         set((state) => ({
-          productIds: state.productIds.filter((id) => id !== productId),
+          slugs: state.slugs.filter((selected) => selected !== slug),
         })),
 
-      toggle: (productId) => {
-        const { productIds, add, remove } = get();
-        if (productIds.includes(productId)) {
-          remove(productId);
+      toggle: (slug) => {
+        const { slugs, add, remove } = get();
+        if (slugs.includes(slug)) {
+          remove(slug);
         } else {
-          add(productId);
+          add(slug);
         }
       },
 
-      clear: () => set({ productIds: [] }),
+      clear: () => set({ slugs: [] }),
     }),
     {
       name: 'compare-storage',
-      partialize: (state) => ({ productIds: state.productIds }),
+      // Version 0 stored product ids, which the API cannot look up.
+      version: 1,
+      migrate: () => ({ slugs: [] }),
+      partialize: (state) => ({ slugs: state.slugs }),
     },
   ),
 );
 
 /** True when the product is currently selected for comparison. */
-export function selectIsComparing(productId: string) {
-  return (state: CompareState) => state.productIds.includes(productId);
+export function selectIsComparing(slug: string) {
+  return (state: CompareState) => state.slugs.includes(slug);
 }
 
 /** True when the comparison slots are full (and this product is not already in). */
-export function selectIsCompareFull(productId: string) {
+export function selectIsCompareFull(slug: string) {
   return (state: CompareState) =>
-    state.productIds.length >= MAX_COMPARE_ITEMS && !state.productIds.includes(productId);
+    state.slugs.length >= MAX_COMPARE_ITEMS && !state.slugs.includes(slug);
 }

@@ -8,7 +8,7 @@ import {
 } from '@/stores/compare-store';
 
 function reset() {
-  useCompareStore.setState({ productIds: [] });
+  useCompareStore.setState({ slugs: [] });
 }
 
 describe('compare store', () => {
@@ -17,38 +17,38 @@ describe('compare store', () => {
   it('adds products in insertion order', () => {
     useCompareStore.getState().add('a');
     useCompareStore.getState().add('b');
-    expect(useCompareStore.getState().productIds).toEqual(['a', 'b']);
+    expect(useCompareStore.getState().slugs).toEqual(['a', 'b']);
   });
 
   it('ignores duplicate adds', () => {
     useCompareStore.getState().add('a');
     useCompareStore.getState().add('a');
-    expect(useCompareStore.getState().productIds).toEqual(['a']);
+    expect(useCompareStore.getState().slugs).toEqual(['a']);
   });
 
   it(`caps the selection at ${MAX_COMPARE_ITEMS} items`, () => {
     ['a', 'b', 'c', 'd'].forEach((id) => useCompareStore.getState().add(id));
-    expect(useCompareStore.getState().productIds).toHaveLength(MAX_COMPARE_ITEMS);
-    expect(useCompareStore.getState().productIds).toEqual(['a', 'b', 'c']);
+    expect(useCompareStore.getState().slugs).toHaveLength(MAX_COMPARE_ITEMS);
+    expect(useCompareStore.getState().slugs).toEqual(['a', 'b', 'c']);
   });
 
   it('toggle adds when absent and removes when present', () => {
     useCompareStore.getState().toggle('a');
-    expect(useCompareStore.getState().productIds).toEqual(['a']);
+    expect(useCompareStore.getState().slugs).toEqual(['a']);
     useCompareStore.getState().toggle('a');
-    expect(useCompareStore.getState().productIds).toEqual([]);
+    expect(useCompareStore.getState().slugs).toEqual([]);
   });
 
   it('remove takes a specific id out', () => {
     ['a', 'b'].forEach((id) => useCompareStore.getState().add(id));
     useCompareStore.getState().remove('a');
-    expect(useCompareStore.getState().productIds).toEqual(['b']);
+    expect(useCompareStore.getState().slugs).toEqual(['b']);
   });
 
   it('clear empties the selection', () => {
     ['a', 'b'].forEach((id) => useCompareStore.getState().add(id));
     useCompareStore.getState().clear();
-    expect(useCompareStore.getState().productIds).toEqual([]);
+    expect(useCompareStore.getState().slugs).toEqual([]);
   });
 
   it('selectIsComparing reflects membership', () => {

@@ -2,7 +2,7 @@
 
 import { Check, Home, MapPin, Phone, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { memo, useCallback } from 'react';
+import { memo, useCallback } from 'react';
 
 import type { Address } from '../types';
 
@@ -43,33 +43,16 @@ export const AddressCard = memo(function AddressCard({
     }
   }, [address, disableActions, onSelect, selectable]);
 
-  const handleKeyDown = useCallback(
-    (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (!selectable || disableActions) {
-        return;
-      }
-
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        onSelect?.(address);
-      }
-    },
-    [address, disableActions, onSelect, selectable],
-  );
-
   const actionDisabled = disableActions;
   const deleteBlocked = disableDelete || actionDisabled;
 
   return (
     <article
       data-address-item=""
-      role={selectable ? 'radio' : undefined}
-      aria-checked={selectable ? Boolean(isSelected) : undefined}
-      tabIndex={selectable ? 0 : undefined}
+      // A larger target for the pointer; the keyboard and screen readers use the button below.
       onClick={handleSelect}
-      onKeyDown={handleKeyDown}
       className={cn(
-        'relative flex h-full flex-col rounded-lg border border-border px-4 py-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+        'relative flex h-full flex-col rounded-lg border border-border px-4 py-5 transition-colors',
         selectable
           ? isSelected
             ? 'border-primary shadow-sm'

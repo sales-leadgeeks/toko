@@ -286,6 +286,8 @@ export interface Product {
   reviewCount?: number;
   tags?: string[];
   specs?: Array<{ key: string; value: string }>;
+  /** Category slugs from the root down; product detail only. */
+  categoryPath?: string[];
   createdAt?: string;
   variants?: ProductVariant[];
 }

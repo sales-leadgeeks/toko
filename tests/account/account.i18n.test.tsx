@@ -74,7 +74,7 @@ describe('account and storefront pages in English', () => {
   });
 
   it('renders the compare empty state in English', () => {
-    useCompareStore.setState({ productIds: [] });
+    useCompareStore.setState({ slugs: [] });
     renderWithIntl(<ComparePage />, { locale: 'en', wrapper: Providers });
 
     expect(screen.getByText('No products to compare yet')).toBeInTheDocument();

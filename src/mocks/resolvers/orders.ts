@@ -54,7 +54,7 @@ export function resolveOrderInvoice(orderId: string): MockResult {
 const INVOICE_PATH = /^orders\/([^/]+)\/invoice$/;
 
 /**
- * Order history (`status`, `page`, `limit`, plus `empty`/`error` test switches), detail and
+ * Order history (`status`, `page`, `limit`), detail and
  * cancel (`Idempotency-Key` is accepted and ignored, as the API treats it as optional).
  */
 export const resolveOrders: MockResolver = ({ path, method, searchParams }) => {
@@ -66,19 +66,12 @@ export const resolveOrders: MockResolver = ({ path, method, searchParams }) => {
     const page = parseInt(searchParams.get('page') || '1', 10);
     const limit = parseInt(searchParams.get('limit') || '20', 10);
 
-    if (searchParams.get('error') === '500') {
-      return { status: 500, error: { message: 'Internal server error' } };
-    }
-    if (searchParams.get('empty') === 'true' || status === 'empty') {
-      return { data: [], meta: { page, limit, total: 0, totalPages: 0 } };
-    }
-
     const all = buildOrderList();
     const filtered = status && status !== 'all' ? all.filter((o) => o.status === status) : all;
     const start = (page - 1) * limit;
     return {
       data: filtered.slice(start, start + limit),
-      meta: { page, limit, total: filtered.length, totalPages: Math.ceil(filtered.length / limit) },
+      pagination: { page, perPage: limit, totalItems: filtered.length },
     };
   }
 

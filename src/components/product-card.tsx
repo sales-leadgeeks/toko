@@ -95,7 +95,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
               }}
               size="sm"
             />
-            <CompareToggle productId={product.id} size="sm" />
+            <CompareToggle slug={product.slug} size="sm" />
           </div>
 
           {/* Quick View on hover */}

@@ -9,7 +9,9 @@ import { ProductImage } from '@/components/product-image';
 import { Rating } from '@/components/rating';
 import { Button } from '@/components/ui/button';
 import { productAvailability } from '@/entities/catalog/availability';
+import { useCategories } from '@/entities/catalog/hooks';
 import { useCompareProducts } from '@/entities/compare/useCompareProducts';
+import { useReviewStatsQuery } from '@/entities/reviews/hooks';
 import type { Product } from '@/lib/api/types';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { useCompareStore } from '@/stores/compare-store';
@@ -34,20 +36,15 @@ const rows: CompareRow[] = [
   },
   {
     labelKey: 'rating',
-    render: (product) =>
-      product.rating ? (
-        <Rating value={product.rating} reviewCount={product.reviewCount} />
-      ) : (
-        <span className="text-muted-foreground">—</span>
-      ),
+    render: (product) => <ProductRating product={product} />,
   },
   {
     labelKey: 'brand',
-    render: (product) => product.brandName || <span className="text-muted-foreground">—</span>,
+    render: (product) => product.brandName || <NoValue />,
   },
   {
     labelKey: 'category',
-    render: (product) => product.categoryName || <span className="text-muted-foreground">—</span>,
+    render: (product) => <CategoryName product={product} />,
   },
   {
     labelKey: 'stock',
@@ -67,13 +64,38 @@ const rows: CompareRow[] = [
   },
 ];
 
+function NoValue() {
+  return <span className="text-muted-foreground">—</span>;
+}
+
+/** The product detail has no rating, so it comes from the review statistics. */
+function ProductRating({ product }: { product: Product }) {
+  const { data } = useReviewStatsQuery(product.id);
+  const rating = data?.averageRating || product.rating;
+  if (!rating) return <NoValue />;
+  return <Rating value={rating} reviewCount={data?.totalCount ?? product.reviewCount} />;
+}
+
+/** The product detail names its categories by slug only. */
+function CategoryName({ product }: { product: Product }) {
+  const { data: categories } = useCategories();
+  const slug = product.categoryPath?.at(-1);
+  const name = product.categoryName ?? categories?.find((category) => category.slug === slug)?.name;
+  return name || <NoValue />;
+}
+
 export default function ComparePage() {
   const t = useTranslations('catalog.comparePage');
-  const { products, productIds, isLoading, isError, refetch } = useCompareProducts();
+  const { products, isLoading, isError, refetch } = useCompareProducts();
+  const slugs = useCompareStore((state) => state.slugs);
+  // The union of all specifications, in the order the products list them.
+  const specs = [
+    ...new Set(products.flatMap((product) => product.specs?.map(({ key }) => key) ?? [])),
+  ];
   const remove = useCompareStore((state) => state.remove);
   const clear = useCompareStore((state) => state.clear);
 
-  if (productIds.length === 0) {
+  if (slugs.length === 0) {
     return (
       <EmptyState
         icon={<GitCompare className="h-8 w-8" aria-hidden="true" />}
@@ -154,7 +176,7 @@ export default function ComparePage() {
                         ) : null}
                         <button
                           type="button"
-                          onClick={() => remove(product.id)}
+                          onClick={() => remove(product.slug)}
                           aria-label={t('remove', { title: product.title })}
                           className="absolute right-1 top-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background/90 text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
@@ -185,6 +207,21 @@ export default function ComparePage() {
                 {products.map((product) => (
                   <td key={product.id} className="p-3 align-top">
                     {row.render(product, t)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+            {specs.map((key) => (
+              <tr key={`spec-${key}`} className="border-t">
+                <th
+                  scope="row"
+                  className="p-3 text-left align-top font-medium text-muted-foreground"
+                >
+                  {key}
+                </th>
+                {products.map((product) => (
+                  <td key={product.id} className="p-3 align-top">
+                    {product.specs?.find((spec) => spec.key === key)?.value || <NoValue />}
                   </td>
                 ))}
               </tr>

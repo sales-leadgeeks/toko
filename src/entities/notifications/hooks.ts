@@ -10,7 +10,7 @@ export function useNotifications(
   options?: { enabled?: boolean },
 ) {
   return useQuery({
-    queryKey: notificationsKeys.list(page),
+    queryKey: notificationsKeys.list(page, limit),
     queryFn: () => notificationsApi.list(page, limit),
     enabled: options?.enabled ?? true,
     staleTime: 30 * 1000, // 30 seconds
