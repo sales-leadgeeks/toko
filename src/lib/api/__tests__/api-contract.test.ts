@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { z } from 'zod';
+import * as z from 'zod';
 
 import { ApiClientError } from '../apiClient';
 import { userSchema } from '../schemas';

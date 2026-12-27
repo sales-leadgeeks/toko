@@ -57,7 +57,7 @@ const rows: CompareRow[] = [
         return <span className="text-destructive">{t('outOfStock')}</span>;
       }
       return (
-        <span className="text-emerald-700 dark:text-emerald-400">
+        <span className="text-success">
           {availability.quantity === null
             ? t('available')
             : t('inStock', { count: availability.quantity })}

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 /**
  * Response normalization utilities for handling inconsistent backend envelopes.

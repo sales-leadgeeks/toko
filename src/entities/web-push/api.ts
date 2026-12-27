@@ -1,4 +1,4 @@
-import { z, type ZodType } from 'zod';
+import * as z from 'zod';
 
 import { PUSH_PREFERENCE_TYPES, type PushPreferences, type PushSubscriptionInput } from './types';
 
@@ -6,7 +6,7 @@ import { apiClient } from '@/lib/api/apiClient';
 
 const vapidPublicKeySchema = z.object({ publicKey: z.string() });
 
-const pushPreferencesSchema: ZodType<PushPreferences> = z.object({
+const pushPreferencesSchema: z.ZodType<PushPreferences> = z.object({
   enabled: z.boolean(),
   types: z.record(z.enum(PUSH_PREFERENCE_TYPES), z.boolean()),
 });

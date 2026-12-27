@@ -40,11 +40,11 @@ const FUNNEL: {
   key: 'pendingOrders' | 'paidOrders' | 'shippedOrders' | 'deliveredOrders' | 'cancelledOrders';
   className: string;
 }[] = [
-  { status: 'PENDING_PAYMENT', key: 'pendingOrders', className: 'bg-yellow-500' },
-  { status: 'PAID', key: 'paidOrders', className: 'bg-green-500' },
-  { status: 'SHIPPED', key: 'shippedOrders', className: 'bg-purple-500' },
-  { status: 'DELIVERED', key: 'deliveredOrders', className: 'bg-emerald-500' },
-  { status: 'CANCELLED', key: 'cancelledOrders', className: 'bg-red-500' },
+  { status: 'PENDING_PAYMENT', key: 'pendingOrders', className: 'bg-primary' },
+  { status: 'PAID', key: 'paidOrders', className: 'bg-primary' },
+  { status: 'SHIPPED', key: 'shippedOrders', className: 'bg-primary' },
+  { status: 'DELIVERED', key: 'deliveredOrders', className: 'bg-primary' },
+  { status: 'CANCELLED', key: 'cancelledOrders', className: 'bg-danger' },
 ];
 
 export default function AnalyticsPage() {

@@ -171,7 +171,7 @@ export default function RegisterPage() {
             <input
               type="checkbox"
               {...register('acceptTerms')}
-              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
+              className="mt-0.5 h-4 w-4 rounded border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
             />
             <span className="text-muted-foreground">
               {t.rich('terms', {

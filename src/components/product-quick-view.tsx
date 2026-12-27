@@ -163,7 +163,7 @@ function QuickViewBody({
           ) : isSoldOut ? (
             <p className="text-sm text-destructive">{t('outOfStock')}</p>
           ) : (
-            <p className="text-sm text-green-700 dark:text-green-400">
+            <p className="text-sm text-success">
               {stock === undefined ? t('available') : t('inStock', { count: stock })}
             </p>
           )}

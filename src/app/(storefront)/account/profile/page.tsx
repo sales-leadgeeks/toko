@@ -192,14 +192,14 @@ export default function ProfilePage() {
           'space-y-3 rounded-lg border p-4 text-sm',
           user.emailVerified
             ? 'border-border bg-card'
-            : 'border-amber-200 bg-amber-50 text-amber-900',
+            : 'border-warning-line bg-warning-soft text-warning',
         )}
       >
         <div className="flex items-start gap-3">
           {user.emailVerified ? (
-            <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+            <CheckCircle2 className="h-5 w-5 text-success" aria-hidden="true" />
           ) : (
-            <MailWarning className="h-5 w-5 text-amber-600" aria-hidden="true" />
+            <MailWarning className="h-5 w-5 text-warning" aria-hidden="true" />
           )}
           <div className="space-y-1">
             <p className="font-medium">
@@ -219,7 +219,7 @@ export default function ProfilePage() {
           </div>
         ) : null}
         {resendSuccess ? (
-          <p className="text-sm text-emerald-700" role="status" aria-live="polite">
+          <p className="text-sm text-success" role="status" aria-live="polite">
             {resendSuccess}
           </p>
         ) : null}
@@ -345,7 +345,7 @@ export default function ProfilePage() {
                     <p className="font-medium text-foreground">
                       {deviceLabel(session.device)}
                       {session.current ? (
-                        <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                        <span className="ml-2 rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
                           {t('security.thisDevice')}
                         </span>
                       ) : null}

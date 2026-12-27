@@ -1,6 +1,6 @@
 import { createTranslator } from 'next-intl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { z } from 'zod';
+import * as z from 'zod';
 
 import { TEST_MESSAGES } from '../utils/next-intl-mock';
 

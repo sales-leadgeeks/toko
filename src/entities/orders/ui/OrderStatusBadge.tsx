@@ -6,10 +6,10 @@ import { cn } from '@/lib/utils';
 import { humanizeStatus, orderStatusLabel } from '@/shared/i18n/status';
 
 const TONES = {
-  waiting: 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200',
-  progress: 'bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-200',
-  done: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200',
-  stopped: 'bg-red-100 text-red-900 dark:bg-red-900/40 dark:text-red-200',
+  waiting: 'bg-warning-soft text-warning',
+  progress: 'bg-info-soft text-info',
+  done: 'bg-success-soft text-success',
+  stopped: 'bg-danger-soft text-danger',
   unknown: 'bg-muted text-foreground',
 } as const;
 

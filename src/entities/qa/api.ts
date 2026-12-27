@@ -1,4 +1,4 @@
-import { z, type ZodType } from 'zod';
+import * as z from 'zod';
 
 import {
   mapApiQuestionListResponse,
@@ -29,7 +29,7 @@ const DEFAULT_PAGE_SIZE = 10;
 const productIdSchema = z.string().min(1, 'productId is required');
 const questionIdSchema = z.string().min(1, 'questionId is required');
 
-const apiQuestionSchema: ZodType<ApiQuestion> = z.object({
+const apiQuestionSchema: z.ZodType<ApiQuestion> = z.object({
   id: z.string(),
   product_id: z.string(),
   user_id: z.string(),
@@ -58,7 +58,7 @@ const apiQuestionListSchema = z.union([
   }),
 ]);
 
-const apiQuestionVoteSchema: ZodType<ApiQuestionVote> = z.object({
+const apiQuestionVoteSchema: z.ZodType<ApiQuestionVote> = z.object({
   helpfulCount: z.number().int().nonnegative(),
   myVote: z.union([z.object({ hasVoted: z.boolean() }), z.literal('up')]).nullish(),
 });

@@ -158,7 +158,7 @@ export function SelectedAddressSummary({
           <p className="text-sm text-muted-foreground">{address.phone}</p>
         </div>
         {address.isDefault ? (
-          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+          <span className="rounded-full border border-success-line bg-success-soft px-3 py-1 text-xs font-semibold text-success">
             {t('primary')}
           </span>
         ) : null}

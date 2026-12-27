@@ -94,7 +94,7 @@ export default function VouchersPage() {
         <h1 className="text-2xl font-bold">{t('title')}</h1>
         <p className="text-muted-foreground">{t('description')}</p>
       </div>
-      <div className="rounded-lg border bg-amber-50 p-4 text-sm text-amber-900">
+      <div className="rounded-lg border bg-warning-soft p-4 text-sm text-warning">
         <p className="font-medium">{t('howToTitle')}</p>
         <p className="mt-1">{t('howTo')}</p>
       </div>

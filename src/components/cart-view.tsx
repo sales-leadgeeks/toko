@@ -226,14 +226,14 @@ export function CartView() {
                 />
               </div>
               {data.totals?.discount ? (
-                <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
+                <div className="flex items-center justify-between text-success">
                   <span>{tSummary('discount')}</span>
                   <span className="font-bold">
                     -
                     <Price
                       amount={data.totals.discount}
                       currency={data.subtotal.currency}
-                      className="font-bold text-emerald-600 dark:text-emerald-400"
+                      className="font-bold text-success"
                     />
                   </span>
                 </div>

@@ -187,8 +187,7 @@ export function useToast() {
 
 const variantStyles: Record<ToastVariant, string> = {
   default: 'border-border bg-background text-foreground',
-  success:
-    'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100',
+  success: 'border-success-line bg-success-soft text-success',
   destructive:
     'border-destructive/40 bg-destructive/10 text-destructive dark:border-destructive dark:bg-destructive/20 dark:text-destructive-foreground',
 };

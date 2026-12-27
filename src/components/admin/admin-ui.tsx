@@ -178,13 +178,13 @@ export function AdminPagination({
 
 /** Tailwind classes per order status, kept in one place so tables agree. */
 const ORDER_STATUS_CLASSES: Record<AdminOrderStatus, string> = {
-  PENDING_PAYMENT: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-  PAID: 'bg-green-100 text-green-800 border-green-200',
-  PACKED: 'bg-blue-100 text-blue-800 border-blue-200',
-  SHIPPED: 'bg-purple-100 text-purple-800 border-purple-200',
-  OUT_FOR_DELIVERY: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-  DELIVERED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-  CANCELLED: 'bg-red-100 text-red-800 border-red-200',
+  PENDING_PAYMENT: 'bg-warning-soft text-warning border-warning-line',
+  PAID: 'bg-info-soft text-info border-info-line',
+  PACKED: 'bg-info-soft text-info border-info-line',
+  SHIPPED: 'bg-info-soft text-info border-info-line',
+  OUT_FOR_DELIVERY: 'bg-info-soft text-info border-info-line',
+  DELIVERED: 'bg-success-soft text-success border-success-line',
+  CANCELLED: 'bg-danger-soft text-danger border-danger-line',
   EXPIRED: 'bg-muted text-muted-foreground border-border',
 };
 
@@ -209,7 +209,9 @@ export function ActiveBadge({ active }: { active: boolean }) {
       variant="outline"
       className={cn(
         'font-medium',
-        active ? 'bg-green-100 text-green-800 border-green-200' : 'bg-muted text-muted-foreground',
+        active
+          ? 'bg-success-soft text-success border-success-line'
+          : 'bg-muted text-muted-foreground',
       )}
     >
       {active ? t('active') : t('inactive')}

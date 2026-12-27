@@ -78,7 +78,7 @@ function StatusBadge({ status }: { status: StaffMember['status'] }) {
       className={cn(
         'font-medium',
         status === 'ACTIVE'
-          ? 'border-green-200 bg-green-100 text-green-800'
+          ? 'border-success-line bg-success-soft text-success'
           : 'bg-muted text-muted-foreground',
       )}
     >
@@ -528,7 +528,7 @@ export default function StaffPage() {
             </div>
           ) : null}
           {isSelf(changeTarget?.member) ? (
-            <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="rounded-md border border-warning-line bg-warning-soft p-3 text-sm text-warning">
               {t('confirmChange.selfWarning')}
             </p>
           ) : null}
@@ -568,7 +568,7 @@ export default function StaffPage() {
             </DialogDescription>
           </DialogHeader>
           {isSelf(revokeTarget) ? (
-            <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="rounded-md border border-warning-line bg-warning-soft p-3 text-sm text-warning">
               {t('confirmRevoke.selfWarning')}
             </p>
           ) : null}

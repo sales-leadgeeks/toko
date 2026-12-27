@@ -87,9 +87,7 @@ function CheckoutSuccessContent() {
         <Icon
           aria-hidden="true"
           className={
-            outcome === 'paid'
-              ? 'mx-auto h-14 w-14 text-emerald-600 dark:text-emerald-400'
-              : 'mx-auto h-14 w-14 text-amber-600 dark:text-amber-400'
+            outcome === 'paid' ? 'mx-auto h-14 w-14 text-success' : 'mx-auto h-14 w-14 text-warning'
           }
         />
         <h1 className="text-3xl font-bold">{t(`success.${outcome}.title`)}</h1>

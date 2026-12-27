@@ -58,10 +58,10 @@ export default function ForgotPasswordPage() {
         <div
           role="status"
           aria-live="polite"
-          className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
+          className="rounded-lg border border-success-line bg-success-soft p-4 text-sm text-success"
         >
           <div className="flex items-start gap-3">
-            <MailCheck className="mt-0.5 h-5 w-5 text-emerald-600" aria-hidden="true" />
+            <MailCheck className="mt-0.5 h-5 w-5 text-success" aria-hidden="true" />
             <div className="space-y-1">
               <p className="font-medium">{t('sentTitle')}</p>
               <p>

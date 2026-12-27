@@ -42,6 +42,14 @@ const TEXT: [foreground: string, backgrounds: string[]][] = [
   ['popover-foreground', ['popover']],
   ['destructive', ['background', 'card']],
   ['destructive-foreground', ['destructive']],
+  ['success', ['background', 'card', 'success-soft']],
+  ['background', ['success']],
+  ['warning', ['background', 'card', 'warning-soft']],
+  ['background', ['warning']],
+  ['info', ['background', 'card', 'info-soft']],
+  ['background', ['info']],
+  ['danger', ['background', 'card', 'danger-soft']],
+  ['background', ['danger']],
 ];
 const CONTROLS: typeof TEXT = [
   ['ring', ['background', 'card']],

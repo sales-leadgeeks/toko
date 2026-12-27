@@ -1,4 +1,4 @@
-import { z, type ZodType } from 'zod';
+import * as z from 'zod';
 
 import { mapApiReviewStatsToReviewStats, mapApiReviewToReview } from './mappers';
 import { reviewCreateInputSchema } from './types';
@@ -23,7 +23,7 @@ const reviewIdSchema = z.string().min(1, 'reviewId is required');
 
 // Rows are raw snake_case database columns. `author_name`, `helpful_count` and
 // `my_vote` are requested (REQ-003) and optional until the API sends them.
-const apiReviewSchema: ZodType<ApiReview> = z.object({
+const apiReviewSchema: z.ZodType<ApiReview> = z.object({
   id: z.string(),
   product_id: z.string(),
   user_id: z.string(),
@@ -36,7 +36,7 @@ const apiReviewSchema: ZodType<ApiReview> = z.object({
   my_vote: z.literal('up').nullish(),
 });
 
-const apiReviewStatsSchema: ZodType<ApiReviewStats> = z.object({
+const apiReviewStatsSchema: z.ZodType<ApiReviewStats> = z.object({
   total_reviews: z.number().int().nonnegative(),
   average_rating: z.number().min(0).max(5),
   count_5_star: z.number().int().nonnegative(),

@@ -26,23 +26,23 @@ const TRANSACTION_TYPE_STYLES: Record<
   { color: string; icon: React.ReactNode }
 > = {
   earned: {
-    color: 'text-green-600 bg-green-50 border-green-100',
+    color: 'text-success bg-success-soft border-success-line',
     icon: <ArrowUp className="h-3 w-3" />,
   },
   redeemed: {
-    color: 'text-purple-600 bg-purple-50 border-purple-100',
+    color: 'text-info bg-info-soft border-info-line',
     icon: <ArrowDown className="h-3 w-3" />,
   },
   expired: {
-    color: 'text-red-600 bg-red-50 border-red-100',
+    color: 'text-danger bg-danger-soft border-danger-line',
     icon: <Minus className="h-3 w-3" />,
   },
   adjusted: {
-    color: 'text-blue-600 bg-blue-50 border-blue-100',
+    color: 'text-info bg-info-soft border-info-line',
     icon: <Plus className="h-3 w-3" />,
   },
   bonus: {
-    color: 'text-amber-600 bg-amber-50 border-amber-100',
+    color: 'text-warning bg-warning-soft border-warning-line',
     icon: <Plus className="h-3 w-3" />,
   },
 };
@@ -168,7 +168,7 @@ export function TransactionHistory({ className }: TransactionHistoryProps) {
                     <TableCell
                       className={cn(
                         'text-right text-sm font-medium tabular-nums',
-                        isPositive ? 'text-green-600' : 'text-red-600',
+                        isPositive ? 'text-success' : 'text-danger',
                       )}
                     >
                       {isPositive ? '+' : ''}

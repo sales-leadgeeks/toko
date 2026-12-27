@@ -5,12 +5,12 @@
  * toko-api `docs/contracts/notifications.md`. All endpoints are tenant-scoped
  * and require a Bearer token.
  */
-import { z, type ZodType } from 'zod';
+import * as z from 'zod';
 
 import { apiClient } from '../apiClient';
 import type { Notification, PaginatedResponse, UnreadCountResponse } from '../types';
 
-const notificationSchema: ZodType<Notification> = z.object({
+const notificationSchema: z.ZodType<Notification> = z.object({
   id: z.string(),
   type: z.string(),
   title: z.string(),
@@ -30,7 +30,7 @@ const apiNotificationListSchema = z.object({
   }),
 });
 
-const unreadCountResponseSchema: ZodType<UnreadCountResponse> = z.object({
+const unreadCountResponseSchema: z.ZodType<UnreadCountResponse> = z.object({
   unread: z.number().int().nonnegative(),
 });
 

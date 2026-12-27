@@ -159,7 +159,7 @@ export function AdminNav({
                     <span>{t(`items.${labelKey}`)}</span>
                     {badge && badge.count > 0 ? (
                       <span
-                        className="ml-auto min-w-5 rounded-full bg-amber-100 px-1.5 py-0.5 text-center text-xs font-semibold tabular-nums text-amber-900"
+                        className="ml-auto min-w-5 rounded-full bg-warning-soft px-1.5 py-0.5 text-center text-xs font-semibold tabular-nums text-warning"
                         data-testid={`admin-nav-badge-${labelKey}`}
                       >
                         <span aria-hidden="true">{badge.count > 99 ? '99+' : badge.count}</span>

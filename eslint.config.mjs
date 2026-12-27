@@ -67,6 +67,13 @@ const eslintConfig = [
       'react-hooks/incompatible-library': 'off',
       // ADR-007: React Query hooks live in src/entities/<domain>/. The legacy
       // src/lib/api/hooks* modules were removed; keep them from coming back.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "ImportDeclaration[source.value='zod'] > ImportSpecifier[imported.name='z']",
+          message: "Use `import * as z from 'zod'`: the named `z` pulls in every zod locale.",
+        },
+      ],
       'no-restricted-imports': [
         'error',
         {

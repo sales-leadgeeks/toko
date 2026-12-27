@@ -38,7 +38,7 @@ export function UserHome() {
         <div className="flex flex-col justify-between gap-6 rounded-[2rem] border border-border/80 bg-card p-6 shadow-[0_18px_45px_-36px_rgba(43,32,22,0.5)] sm:p-8 lg:col-span-2">
           <div className="space-y-3">
             {user?.emailVerified ? (
-              <p className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+              <p className="inline-flex items-center gap-1.5 text-sm font-medium text-success">
                 <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                 {t('verified')}
               </p>

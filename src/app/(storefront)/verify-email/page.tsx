@@ -119,7 +119,7 @@ function VerifyEmailContent() {
         aria-live="polite"
       >
         <div className="flex items-center justify-center">
-          <div className="rounded-full bg-emerald-100 p-4 text-emerald-700">
+          <div className="rounded-full bg-success-soft p-4 text-success">
             <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
           </div>
         </div>
@@ -143,15 +143,15 @@ function VerifyEmailContent() {
         <p className="text-sm text-muted-foreground">{t('description')}</p>
       </div>
       <div className="space-y-3">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="rounded-lg border border-warning-line bg-warning-soft p-4 text-sm text-warning">
           <div className="flex items-start gap-3">
-            <MailWarning className="mt-0.5 h-5 w-5 text-amber-600" aria-hidden="true" />
+            <MailWarning className="mt-0.5 h-5 w-5 text-warning" aria-hidden="true" />
             <p>{statusMessage ?? t('invalidLink')}</p>
           </div>
         </div>
         {resendMessage ? (
           <div
-            className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900"
+            className="rounded-lg border border-success-line bg-success-soft p-3 text-sm text-success"
             role="status"
             aria-live="polite"
           >

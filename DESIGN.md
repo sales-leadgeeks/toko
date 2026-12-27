@@ -11,6 +11,7 @@ Toko uses a shadcn/ui-inspired component architecture: unstyled Radix UI primiti
 - **CSS custom properties** define the color palette (background, foreground, primary, secondary, muted, accent, destructive, etc.)
 - **Dark mode**: supported via `ThemeProvider` using `next-themes` with `class` strategy
 - Colors are referenced as Tailwind utilities mapped to CSS variables (e.g., `bg-primary`, `text-muted-foreground`)
+- **Status tones**: `success`, `warning`, `info` and `danger`, each with `text-<tone>`, `bg-<tone>-soft` and `border-<tone>-line`. They work in both themes and meet 4.5:1 (`tests/ui/theme-contrast.test.ts`). Do not use raw Tailwind colors such as `green-600` for a status
 - **Chart colors**: `--chart-1..3` (`bg-chart-1` …) are categorical data-viz slots (blue, orange, aqua), assigned in fixed order and never cycled; a single-series chart uses `bg-primary`. Charts are plain Tailwind/HTML (no chart library): every multi-series chart has a legend and a table view, and values stay in text tokens, never the series color.
 
 ### Typography

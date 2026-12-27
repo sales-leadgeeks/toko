@@ -24,7 +24,7 @@ function QuestionStatusBadge({ status }: { status: Question['status'] }) {
   const t = useTranslations('product.qa.item.status');
   if (status === 'answered') {
     return (
-      <span className="inline-flex items-center rounded-full border border-green-200 bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">
+      <span className="inline-flex items-center rounded-full border border-success-line bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
         <Check className="mr-1 h-3 w-3" aria-hidden="true" />
         {t('answered')}
       </span>
@@ -34,7 +34,7 @@ function QuestionStatusBadge({ status }: { status: Question['status'] }) {
   const label = status === 'pending' ? t('pending') : t('rejected');
   const styles =
     status === 'pending'
-      ? 'border-amber-200 bg-amber-50 text-amber-700'
+      ? 'border-warning-line bg-warning-soft text-warning'
       : 'border-destructive/40 bg-destructive/10 text-destructive';
 
   return (

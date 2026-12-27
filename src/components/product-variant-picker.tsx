@@ -74,9 +74,7 @@ export const ProductVariantPicker = forwardRef<HTMLDivElement, ProductVariantPic
                 <span
                   className={cn(
                     'text-xs',
-                    isLowStock
-                      ? 'font-semibold text-amber-700 dark:text-amber-400'
-                      : 'text-muted-foreground',
+                    isLowStock ? 'font-semibold text-warning' : 'text-muted-foreground',
                   )}
                 >
                   {isSoldOut

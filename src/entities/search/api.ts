@@ -1,4 +1,4 @@
-import { z, type ZodType } from 'zod';
+import * as z from 'zod';
 
 import type { SavedSearch, SearchFacet, SearchFilters } from './types';
 
@@ -37,7 +37,7 @@ function createCatalogFacet(
   };
 }
 
-const savedSearchSchema: ZodType<SavedSearch> = z.object({
+const savedSearchSchema: z.ZodType<SavedSearch> = z.object({
   id: z.string(),
   name: z.string(),
   filters: z.record(z.string(), z.unknown()),

@@ -40,11 +40,11 @@ const PAGE_SIZE = 25;
 const ALL = 'all';
 
 const STATUS_CLASSES: Record<DeliveryStatus, string> = {
-  PENDING: 'border-yellow-200 bg-yellow-100 text-yellow-800',
-  DELIVERING: 'border-blue-200 bg-blue-100 text-blue-800',
-  DELIVERED: 'border-green-200 bg-green-100 text-green-800',
-  FAILED: 'border-orange-200 bg-orange-100 text-orange-800',
-  DLQ: 'border-red-200 bg-red-100 text-red-800',
+  PENDING: 'border-warning-line bg-warning-soft text-warning',
+  DELIVERING: 'border-info-line bg-info-soft text-info',
+  DELIVERED: 'border-success-line bg-success-soft text-success',
+  FAILED: 'border-warning-line bg-warning-soft text-warning',
+  DLQ: 'border-danger-line bg-danger-soft text-danger',
 };
 
 export function DeliveriesCard({ endpoints }: { endpoints: AdminWebhookEndpoint[] }) {

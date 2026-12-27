@@ -133,7 +133,7 @@ function NewTicketForm() {
             {createTicket.isPending ? t('sending') : t('create')}
           </Button>
           {createTicket.isSuccess ? (
-            <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">
+            <p role="status" className="text-sm text-success">
               {t('created')}
             </p>
           ) : null}

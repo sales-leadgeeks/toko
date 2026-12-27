@@ -18,11 +18,11 @@ import type { ImportAction, ImportResult, ImportRowError } from '@/entities/admi
 import { cn } from '@/lib/utils';
 
 const ACTION_CLASSES: Record<ImportAction, string> = {
-  create: 'bg-blue-100 text-blue-800 border-blue-200',
-  create_variant: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-  update: 'bg-green-100 text-green-800 border-green-200',
+  create: 'bg-info-soft text-info border-info-line',
+  create_variant: 'bg-info-soft text-info border-info-line',
+  update: 'bg-success-soft text-success border-success-line',
   unchanged: 'bg-muted text-muted-foreground',
-  reject: 'bg-red-100 text-red-800 border-red-200',
+  reject: 'bg-danger-soft text-danger border-danger-line',
 };
 
 const SUMMARY_KEYS = [

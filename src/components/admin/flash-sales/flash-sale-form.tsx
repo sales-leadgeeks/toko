@@ -299,7 +299,7 @@ export function FlashSaleForm({
             {endIsPast && !errors.endsAt ? (
               <p
                 role="status"
-                className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+                className="rounded-md border border-warning-line bg-warning-soft p-3 text-sm text-warning"
                 data-testid="schedule-past-warning"
               >
                 {t('form.endIsPast')}

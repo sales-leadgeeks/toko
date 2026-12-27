@@ -5,12 +5,12 @@ import { cn } from '@/lib/utils';
 
 /** `payment_status` values of the API. */
 const PAYMENT_CLASSES: Record<string, string> = {
-  PAID: 'border-green-200 bg-green-100 text-green-800',
-  PENDING: 'border-yellow-200 bg-yellow-100 text-yellow-800',
-  FAILED: 'border-red-200 bg-red-100 text-red-800',
-  EXPIRED: 'border-red-200 bg-red-100 text-red-800',
-  REFUNDED: 'border-blue-200 bg-blue-100 text-blue-800',
-  PARTIALLY_REFUNDED: 'border-blue-200 bg-blue-100 text-blue-800',
+  PAID: 'border-success-line bg-success-soft text-success',
+  PENDING: 'border-warning-line bg-warning-soft text-warning',
+  FAILED: 'border-danger-line bg-danger-soft text-danger',
+  EXPIRED: 'border-danger-line bg-danger-soft text-danger',
+  REFUNDED: 'border-info-line bg-info-soft text-info',
+  PARTIALLY_REFUNDED: 'border-info-line bg-info-soft text-info',
 };
 
 /** An empty status means the order has no payment yet. */

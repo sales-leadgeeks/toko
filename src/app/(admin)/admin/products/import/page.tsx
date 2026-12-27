@@ -249,7 +249,7 @@ export default function ProductImportPage() {
           <CardHeader>
             <CardTitle as="h2" className="flex items-center gap-2">
               {committed ? (
-                <CheckCircle2 className="h-5 w-5 text-green-600" aria-hidden="true" />
+                <CheckCircle2 className="h-5 w-5 text-success" aria-hidden="true" />
               ) : null}
               {committed ? t('committedTitle') : t('previewTitle')}
             </CardTitle>

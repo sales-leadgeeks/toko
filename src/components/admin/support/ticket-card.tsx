@@ -33,10 +33,10 @@ export const TICKET_STATUSES: TicketStatus[] = [
 ];
 
 const STATUS_CLASSES: Record<TicketStatus, string> = {
-  OPEN: 'border-yellow-200 bg-yellow-100 text-yellow-800',
-  PENDING_AGENT: 'border-yellow-200 bg-yellow-100 text-yellow-800',
-  PENDING_CUSTOMER: 'border-blue-200 bg-blue-100 text-blue-800',
-  RESOLVED: 'border-green-200 bg-green-100 text-green-800',
+  OPEN: 'border-warning-line bg-warning-soft text-warning',
+  PENDING_AGENT: 'border-warning-line bg-warning-soft text-warning',
+  PENDING_CUSTOMER: 'border-info-line bg-info-soft text-info',
+  RESOLVED: 'border-success-line bg-success-soft text-success',
   CLOSED: 'bg-muted text-muted-foreground',
 };
 

@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { NextResponse } from 'next/server';
-import type { z } from 'zod';
+import type * as z from 'zod';
 
 /**
  * Shared plumbing of the two geocoding routes. They are a transitional same-origin proxy: the

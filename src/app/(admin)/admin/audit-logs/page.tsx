@@ -58,9 +58,9 @@ const ALL = 'all';
 const EMPTY_FILTERS: AuditLogFilters = { text: '', from: '', to: '' };
 
 function statusClass(status: number): string {
-  if (status >= 500) return 'border-red-200 bg-red-100 text-red-800';
-  if (status >= 400) return 'border-yellow-200 bg-yellow-100 text-yellow-800';
-  return 'border-green-200 bg-green-100 text-green-800';
+  if (status >= 500) return 'border-danger-line bg-danger-soft text-danger';
+  if (status >= 400) return 'border-warning-line bg-warning-soft text-warning';
+  return 'border-success-line bg-success-soft text-success';
 }
 
 export default function AuditLogsPage() {

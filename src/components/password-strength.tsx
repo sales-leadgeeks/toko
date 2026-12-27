@@ -84,16 +84,16 @@ function calculatePasswordStrength(password: string): StrengthResult {
 
   if (score <= 2) {
     level = 'weak';
-    color = 'bg-red-500';
+    color = 'bg-danger';
   } else if (score <= 4) {
     level = 'fair';
-    color = 'bg-orange-500';
+    color = 'bg-warning';
   } else if (score <= 5) {
     level = 'good';
-    color = 'bg-yellow-500';
+    color = 'bg-warning';
   } else {
     level = 'strong';
-    color = 'bg-green-500';
+    color = 'bg-success';
   }
 
   return { level, score, missing, color };
@@ -158,7 +158,7 @@ function RequirementItem({ met, text }: { met: boolean; text: string }) {
       <div
         className={cn(
           'flex h-4 w-4 items-center justify-center rounded-full text-[10px]',
-          met ? 'bg-green-500 text-white' : 'bg-muted text-muted-foreground',
+          met ? 'bg-success text-background' : 'bg-muted text-muted-foreground',
         )}
       >
         {met ? (

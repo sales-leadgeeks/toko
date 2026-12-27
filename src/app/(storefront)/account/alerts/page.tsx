@@ -190,8 +190,8 @@ export default function AlertsPage() {
                     className={cn(
                       'rounded-full px-2.5 py-0.5 text-xs font-medium',
                       alert.status === 'active'
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-slate-100 text-slate-700',
+                        ? 'bg-success-soft text-success'
+                        : 'bg-muted text-muted-foreground',
                     )}
                   >
                     {alert.status === 'active'

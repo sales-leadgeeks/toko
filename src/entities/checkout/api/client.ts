@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 import { apiClient, ApiClientError } from '@/lib/api/apiClient';
 import { getApiBaseUrl } from '@/shared/config/env';

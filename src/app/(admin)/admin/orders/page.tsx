@@ -299,7 +299,7 @@ function OrdersPageContent() {
                           {needsRefund(order) ? (
                             <Badge
                               variant="outline"
-                              className="border-amber-200 bg-amber-100 font-medium text-amber-900"
+                              className="border-warning-line bg-warning-soft font-medium text-warning"
                             >
                               {t('refundNeeded.badge')}
                             </Badge>

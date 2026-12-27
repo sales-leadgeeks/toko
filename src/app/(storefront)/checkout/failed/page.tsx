@@ -59,7 +59,7 @@ function CheckoutFailedContent() {
   return (
     <div className="space-y-8">
       <div className="space-y-2 text-center">
-        <XCircle className="mx-auto h-14 w-14 text-red-600 dark:text-red-400" aria-hidden="true" />
+        <XCircle className="mx-auto h-14 w-14 text-danger" aria-hidden="true" />
         <h1 className="text-3xl font-bold">{t('failed.title')}</h1>
         <p className="text-muted-foreground">
           {statusLabel

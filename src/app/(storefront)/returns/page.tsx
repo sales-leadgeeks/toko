@@ -163,9 +163,7 @@ function ReturnForm() {
           <p
             role={notice.tone === 'error' ? 'alert' : 'status'}
             className={
-              notice.tone === 'error'
-                ? 'text-sm text-destructive'
-                : 'text-sm text-emerald-800 dark:text-emerald-300'
+              notice.tone === 'error' ? 'text-sm text-destructive' : 'text-sm text-success'
             }
           >
             {notice.text}

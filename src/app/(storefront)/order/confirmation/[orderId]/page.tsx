@@ -40,43 +40,43 @@ type StatusKey =
 const STATUS_CONFIG: Record<string, { icon: React.ElementType; color: string; bgColor: string }> = {
   pending_payment: {
     icon: Clock,
-    color: 'text-amber-600',
-    bgColor: 'bg-amber-100',
+    color: 'text-warning',
+    bgColor: 'bg-warning-soft',
   },
   paid: {
     icon: CheckCircle2,
-    color: 'text-green-600',
-    bgColor: 'bg-green-100',
+    color: 'text-success',
+    bgColor: 'bg-success-soft',
   },
   packed: {
     icon: Clock,
-    color: 'text-blue-600',
-    bgColor: 'bg-blue-100',
+    color: 'text-info',
+    bgColor: 'bg-info-soft',
   },
   shipped: {
     icon: CheckCircle2,
-    color: 'text-purple-600',
-    bgColor: 'bg-purple-100',
+    color: 'text-info',
+    bgColor: 'bg-info-soft',
   },
   out_for_delivery: {
     icon: CheckCircle2,
-    color: 'text-purple-600',
-    bgColor: 'bg-purple-100',
+    color: 'text-info',
+    bgColor: 'bg-info-soft',
   },
   delivered: {
     icon: CheckCircle2,
-    color: 'text-green-600',
-    bgColor: 'bg-green-100',
+    color: 'text-success',
+    bgColor: 'bg-success-soft',
   },
   cancelled: {
     icon: XCircle,
-    color: 'text-red-600',
-    bgColor: 'bg-red-100',
+    color: 'text-danger',
+    bgColor: 'bg-danger-soft',
   },
   expired: {
     icon: XCircle,
-    color: 'text-red-600',
-    bgColor: 'bg-red-100',
+    color: 'text-danger',
+    bgColor: 'bg-danger-soft',
   },
 };
 
@@ -89,8 +89,8 @@ function getStatusConfig(t: ConfirmationTranslator, status: string) {
   }
   return {
     icon: Clock,
-    color: 'text-slate-600',
-    bgColor: 'bg-slate-100',
+    color: 'text-muted-foreground',
+    bgColor: 'bg-muted',
     label: humanizeStatus(status),
     message: t('status.fallbackMessage'),
   };
@@ -194,8 +194,8 @@ function OrderConfirmation() {
   if (!orderId) {
     return (
       <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center p-4 text-center">
-        <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-slate-100">
-          <XCircle className="h-12 w-12 text-slate-500" />
+        <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-muted">
+          <XCircle className="h-12 w-12 text-muted-foreground" />
         </div>
         <h1 className="mb-2 text-3xl font-bold">{t('notFoundTitle')}</h1>
         <p className="mb-8 text-muted-foreground">{t('notFoundDescription')}</p>
@@ -271,7 +271,7 @@ function OrderConfirmation() {
         </div>
         {isPendingPayment ? (
           <div className="space-y-3 border-t pt-4">
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <div className="rounded-lg border border-warning-line bg-warning-soft p-3 text-sm text-warning">
               <p className="font-medium">{t('completePayment')}</p>
               {countdownLabel && !paymentExpired ? (
                 <p className="mt-1">
@@ -286,12 +286,12 @@ function OrderConfirmation() {
                 <p className="mt-1">{t('payPrompt')}</p>
               )}
               {order.payment?.paymentExpiry ? (
-                <p className="mt-1 text-xs text-amber-800">
+                <p className="mt-1 text-xs text-warning">
                   {t('validUntil', { date: fmt.dateTime(order.payment.paymentExpiry) })}
                 </p>
               ) : null}
               {paymentExpired ? null : (
-                <p className="mt-2 text-xs text-amber-800">{t('autoCancel')}</p>
+                <p className="mt-2 text-xs text-warning">{t('autoCancel')}</p>
               )}
             </div>
             {order.payment?.paymentUrl && !paymentExpired ? (

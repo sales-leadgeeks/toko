@@ -81,7 +81,7 @@ export function NewsletterSignup() {
             disabled={!ENABLE_NEWSLETTER || status === 'loading' || status === 'success'}
             className={cn(
               'min-w-[100px]',
-              status === 'success' && 'bg-green-600 hover:bg-green-600',
+              status === 'success' && 'bg-success text-background hover:bg-success',
             )}
           >
             {status === 'loading' ? (
@@ -99,7 +99,7 @@ export function NewsletterSignup() {
 
         {message && (
           <p
-            className={cn('text-sm', status === 'success' ? 'text-green-600' : 'text-destructive')}
+            className={cn('text-sm', status === 'success' ? 'text-success' : 'text-destructive')}
             role="alert"
           >
             {message}

@@ -140,7 +140,7 @@ export function PaymentMethodPanel({
           </p>
         ) : null}
         {countdownLabel ? (
-          <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          <div className="rounded-md border border-warning-line bg-warning-soft p-3 text-xs text-warning">
             {paymentExpired ? (
               <p>{t('expired')}</p>
             ) : (
@@ -151,7 +151,7 @@ export function PaymentMethodPanel({
                 })}
               </p>
             )}
-            <p className="mt-1 text-[11px] text-amber-800">{t('deadlineHint')}</p>
+            <p className="mt-1 text-[11px] text-warning">{t('deadlineHint')}</p>
             {pendingTooLong ? (
               <p className="mt-2">
                 <Link href={supportLink} className="font-medium underline">
@@ -179,7 +179,7 @@ export function PaymentMethodPanel({
       ) : null}
       {refundPending ? (
         <div
-          className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+          className="rounded border border-warning-line bg-warning-soft p-3 text-sm text-warning"
           role="status"
         >
           {t('refundPending')}

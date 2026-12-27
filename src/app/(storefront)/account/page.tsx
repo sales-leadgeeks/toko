@@ -94,9 +94,9 @@ export default function AccountPage() {
         <h1 className="break-words text-2xl font-bold">{t('welcome', { name: user.name })}</h1>
         <p className="text-sm text-muted-foreground">{user.email}</p>
         {user.emailVerified === false ? (
-          <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          <div className="mt-3 rounded-lg border border-warning-line bg-warning-soft p-3 text-sm text-warning">
             {t('unverified')}{' '}
-            <Link href="/verify-email" className="font-medium text-amber-700 underline">
+            <Link href="/verify-email" className="font-medium text-warning underline">
               {t('verifyNow')}
             </Link>
           </div>

@@ -51,7 +51,7 @@ export function ShippingOptions({ options, selectedId, onChange, disabled }: Shi
                 <p className="text-sm font-medium">
                   {option.courier.toUpperCase()} {option.service}
                 </p>
-                <span className="mt-1 inline-flex w-fit rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                <span className="mt-1 inline-flex w-fit rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-medium text-success">
                   {etaLabel}
                 </span>
               </div>

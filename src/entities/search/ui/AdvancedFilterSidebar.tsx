@@ -136,7 +136,7 @@ function FacetRadioGroup({
           name={name}
           checked={!selected}
           onChange={() => onSelect(undefined)}
-          className="h-4 w-4 border-gray-300 text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
+          className="h-4 w-4 border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
         />
         <span className="flex-1 truncate text-sm">{allLabel}</span>
       </label>
@@ -148,7 +148,7 @@ function FacetRadioGroup({
             value={option.value}
             checked={!!selected && matchesOption(option, selected)}
             onChange={() => onSelect(option.value)}
-            className="h-4 w-4 border-gray-300 text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            className="h-4 w-4 border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
           />
           <span className="flex-1 truncate text-sm">{option.label}</span>
           <FacetCount count={option.count} />
@@ -193,7 +193,7 @@ function PriceBucketGroup({
           name={name}
           checked={!hasPriceFilter(value)}
           onChange={() => onChange(undefined)}
-          className="h-4 w-4 border-gray-300 text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
+          className="h-4 w-4 border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
         />
         <span className="flex-1 truncate text-sm">{t('allPrices')}</span>
       </label>
@@ -205,7 +205,7 @@ function PriceBucketGroup({
             value={bucket.min}
             checked={isPriceBucketSelected(bucket, value)}
             onChange={() => onChange(priceRangeForBucket(bucket))}
-            className="h-4 w-4 border-gray-300 text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            className="h-4 w-4 border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
           />
           {/* Wraps instead of truncating: the upper bound must stay readable in w-64/w-72. */}
           <span className="min-w-0 flex-1 break-words text-sm">{rangeLabel(bucket)}</span>
@@ -220,7 +220,7 @@ function PriceBucketGroup({
             value="custom"
             checked
             readOnly
-            className="h-4 w-4 border-gray-300 text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            className="h-4 w-4 border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
           />
           <span className="min-w-0 flex-1 break-words text-sm">{rangeLabel(customRange)}</span>
         </label>
@@ -361,7 +361,7 @@ export function AdvancedFilterSidebar({
               type="checkbox"
               checked={filters.inStockOnly ?? false}
               onChange={(e) => onFiltersChange({ inStockOnly: e.target.checked })}
-              className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
+              className="h-4 w-4 rounded border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
             />
             <span className="flex-1 text-sm">{t('inStockOnly')}</span>
             <FacetCount count={serverFacets.inStock.true} />
@@ -384,7 +384,7 @@ export function AdvancedFilterSidebar({
                       name="rating"
                       checked={filters.rating === Number(value)}
                       onChange={() => onFiltersChange({ rating: Number(value) })}
-                      className="h-4 w-4 border-gray-300 text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                      className="h-4 w-4 border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
                     />
                     <div className="flex items-center gap-1">
                       {Array.from({ length: 5 }, (_, i) => (
@@ -393,7 +393,7 @@ export function AdvancedFilterSidebar({
                           className={cn(
                             'h-4 w-4',
                             i < Number(value)
-                              ? 'fill-yellow-400 text-yellow-400'
+                              ? 'fill-yellow-400 text-yellow-500'
                               : 'text-muted-foreground',
                           )}
                         />
@@ -409,7 +409,7 @@ export function AdvancedFilterSidebar({
                     name="rating"
                     checked={filters.rating === null || filters.rating === undefined}
                     onChange={() => onFiltersChange({ rating: null })}
-                    className="h-4 w-4 border-gray-300 text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                    className="h-4 w-4 border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
                   />
                   <span className="text-sm">{t('allRatings')}</span>
                 </label>
@@ -437,7 +437,7 @@ export function AdvancedFilterSidebar({
                             [filterKey]: e.target.checked,
                           } as Partial<SearchFilters>)
                         }
-                        className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                        className="h-4 w-4 rounded border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
                       />
                       <span className="text-sm">{label}</span>
                       <span className="text-xs text-muted-foreground">({count})</span>
@@ -471,7 +471,7 @@ export function AdvancedFilterSidebar({
                           attributes: { ...filters.attributes, [facet.name]: newValues },
                         });
                       }}
-                      className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                      className="h-4 w-4 rounded border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
                     />
                     <span className="text-sm">{label}</span>
                     <span className="text-xs text-muted-foreground">({count})</span>

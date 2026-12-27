@@ -64,11 +64,11 @@ const STATUSES: ReturnStatus[] = [
 ];
 
 const STATUS_CLASSES: Record<ReturnStatus, string> = {
-  REQUESTED: 'border-yellow-200 bg-yellow-100 text-yellow-800',
-  APPROVED: 'border-blue-200 bg-blue-100 text-blue-800',
-  RECEIVED: 'border-purple-200 bg-purple-100 text-purple-800',
-  REFUNDED: 'border-green-200 bg-green-100 text-green-800',
-  REJECTED: 'border-red-200 bg-red-100 text-red-800',
+  REQUESTED: 'border-warning-line bg-warning-soft text-warning',
+  APPROVED: 'border-info-line bg-info-soft text-info',
+  RECEIVED: 'border-info-line bg-info-soft text-info',
+  REFUNDED: 'border-success-line bg-success-soft text-success',
+  REJECTED: 'border-danger-line bg-danger-soft text-danger',
   CANCELLED: 'bg-muted text-muted-foreground',
 };
 
@@ -140,7 +140,7 @@ export default function AdminReturnsPage() {
         className={cn(
           'text-sm',
           state === 'failed' && 'text-destructive',
-          state === 'unfinished' && 'text-amber-900 dark:text-amber-200',
+          state === 'unfinished' && 'text-warning',
           state === 'done' && 'text-muted-foreground',
         )}
         data-testid="admin-return-refund-state"
@@ -255,7 +255,7 @@ export default function AdminReturnsPage() {
                             ) : null}
                           </div>
                           {isRunning ? (
-                            <p role="status" className="text-xs text-amber-900 dark:text-amber-200">
+                            <p role="status" className="text-xs text-warning">
                               {t('refundWait')}
                             </p>
                           ) : refundable && !canRefund ? (

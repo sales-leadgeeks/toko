@@ -27,7 +27,7 @@ export function DisabledHint({
       data-disabled-hint
       className={cn(
         'mt-2 text-xs leading-relaxed',
-        tone === 'warning' ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground',
+        tone === 'warning' ? 'text-warning' : 'text-muted-foreground',
         className,
       )}
     >

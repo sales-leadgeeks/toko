@@ -57,10 +57,10 @@ import { useToast } from '@/shared/ui/toast';
 const PAGE_SIZE = 20;
 
 const STATUS_CLASSES: Record<VoucherStatus, string> = {
-  active: 'border-green-200 bg-green-100 text-green-800',
-  scheduled: 'border-blue-200 bg-blue-100 text-blue-800',
+  active: 'border-success-line bg-success-soft text-success',
+  scheduled: 'border-info-line bg-info-soft text-info',
   ended: 'bg-muted text-muted-foreground',
-  exhausted: 'border-amber-200 bg-amber-100 text-amber-900',
+  exhausted: 'border-warning-line bg-warning-soft text-warning',
 };
 
 export default function VouchersPage() {

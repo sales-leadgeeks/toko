@@ -1,4 +1,4 @@
-import { z, type ZodType } from 'zod';
+import * as z from 'zod';
 
 import { mapApiFavoriteToFavorite } from './mappers';
 import type { ApiFavoriteItem, FavoriteItem, ToggleFavoriteResponse } from './types';
@@ -6,7 +6,7 @@ import type { ApiFavoriteItem, FavoriteItem, ToggleFavoriteResponse } from './ty
 import { apiClient } from '@/lib/api/apiClient';
 import { apiArraySchema } from '@/lib/api/schemas';
 
-const apiFavoriteItemSchema: ZodType<ApiFavoriteItem> = z.object({
+const apiFavoriteItemSchema: z.ZodType<ApiFavoriteItem> = z.object({
   product_id: z.string(),
   product_name: z.string(),
   product_slug: z.string(),
@@ -17,7 +17,7 @@ const apiFavoriteItemSchema: ZodType<ApiFavoriteItem> = z.object({
 
 const apiFavoriteListSchema = apiArraySchema(apiFavoriteItemSchema);
 
-const toggleFavoriteResponseSchema: ZodType<ToggleFavoriteResponse> = z.object({
+const toggleFavoriteResponseSchema: z.ZodType<ToggleFavoriteResponse> = z.object({
   favorited: z.boolean(),
 });
 

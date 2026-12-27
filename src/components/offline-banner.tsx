@@ -45,7 +45,7 @@ export function OfflineBanner() {
     <div
       className={cn(
         'fixed left-0 right-0 top-0 z-50 px-4 py-3 text-center text-sm font-medium transition-all',
-        isOnline ? 'bg-green-600 text-white' : 'bg-yellow-600 text-white',
+        isOnline ? 'bg-success text-background' : 'bg-warning text-background',
       )}
       role="alert"
     >

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 /**
  * Validation messages of the auth schemas, keyed by their `auth.validation` catalog key.

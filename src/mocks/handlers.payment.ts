@@ -1,5 +1,5 @@
 import { HttpResponse, http } from 'msw';
-import { z } from 'zod';
+import * as z from 'zod';
 
 import { paymentInstructions } from './resolvers/payments';
 import { apiPath } from './utils';

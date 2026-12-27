@@ -1,7 +1,7 @@
-import { z, type ZodType } from 'zod';
+import * as z from 'zod';
 
 /** A list from the API. Go encodes an empty slice as `null`, which means "no items". */
-export function apiArraySchema<T>(item: ZodType<T>) {
+export function apiArraySchema<T>(item: z.ZodType<T>) {
   return z
     .array(item)
     .nullable()

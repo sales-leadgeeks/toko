@@ -120,7 +120,7 @@ export function IdleTimeoutWarning({
     <Dialog open onOpenChange={(open) => !open && extend()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <AlertCircle className="mx-auto h-12 w-12 text-amber-500" aria-hidden="true" />
+          <AlertCircle className="mx-auto h-12 w-12 text-warning" aria-hidden="true" />
           <DialogTitle className="text-center">{t('title')}</DialogTitle>
           <DialogDescription className="text-center">
             {t.rich('description', {

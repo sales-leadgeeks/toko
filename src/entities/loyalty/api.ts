@@ -1,4 +1,4 @@
-import { z, type ZodType } from 'zod';
+import * as z from 'zod';
 
 import { mapApiLoyaltyProfile, mapApiLoyaltyTransaction } from './mappers';
 import {
@@ -19,7 +19,7 @@ import { idempotencyHeaders } from '@/shared/lib/idempotency';
 
 const DEFAULT_PAGE_SIZE = 10;
 
-const apiLoyaltyProfileSchema: ZodType<ApiLoyaltyProfile> = z.object({
+const apiLoyaltyProfileSchema: z.ZodType<ApiLoyaltyProfile> = z.object({
   points: z.number().int().nonnegative(),
   tier: z.enum(TIER_ORDER),
   tier_progress: z.number().min(0).max(100),
@@ -28,7 +28,7 @@ const apiLoyaltyProfileSchema: ZodType<ApiLoyaltyProfile> = z.object({
   next_tier_name: z.string().nullish(),
 });
 
-const apiLoyaltyTransactionSchema: ZodType<ApiLoyaltyTransaction> = z.object({
+const apiLoyaltyTransactionSchema: z.ZodType<ApiLoyaltyTransaction> = z.object({
   id: z.string(),
   type: z.enum(['earned', 'redeemed', 'expired', 'adjusted', 'bonus']),
   points: z.number().int(),
@@ -47,7 +47,7 @@ const apiLoyaltyTransactionListSchema = z.object({
   }),
 });
 
-const loyaltyRewardSchema: ZodType<LoyaltyReward> = z.object({
+const loyaltyRewardSchema: z.ZodType<LoyaltyReward> = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string().nullish(),

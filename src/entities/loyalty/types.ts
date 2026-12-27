@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 /** Lowest first. The names are proper names, the same in every language. */
 export const TIER_ORDER = ['bronze', 'silver', 'gold', 'platinum'] as const;

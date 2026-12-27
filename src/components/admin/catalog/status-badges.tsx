@@ -7,15 +7,15 @@ import type { AdminProductStatus, AdminStockStatus } from '@/entities/admin/type
 import { cn } from '@/lib/utils';
 
 const PRODUCT_STATUS_CLASSES: Record<AdminProductStatus, string> = {
-  published: 'bg-green-100 text-green-800 border-green-200',
+  published: 'bg-success-soft text-success border-success-line',
   draft: 'bg-muted text-muted-foreground',
-  archived: 'bg-slate-200 text-slate-700 border-slate-300',
+  archived: 'bg-muted text-muted-foreground border-border',
 };
 
 const STOCK_STATUS_CLASSES: Record<AdminStockStatus, string> = {
-  in: 'bg-green-100 text-green-800 border-green-200',
-  low: 'bg-amber-100 text-amber-800 border-amber-200',
-  out: 'bg-red-100 text-red-800 border-red-200',
+  in: 'bg-success-soft text-success border-success-line',
+  low: 'bg-warning-soft text-warning border-warning-line',
+  out: 'bg-danger-soft text-danger border-danger-line',
 };
 
 export function ProductStatusBadge({ status }: { status: AdminProductStatus }) {

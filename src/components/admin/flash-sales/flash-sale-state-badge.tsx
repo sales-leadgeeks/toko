@@ -7,8 +7,8 @@ import { cn } from '@/lib/utils';
 
 const STATE_CLASSES: Record<FlashSaleState, string> = {
   draft: 'bg-muted text-muted-foreground',
-  upcoming: 'border-blue-200 bg-blue-100 text-blue-800',
-  live: 'border-green-200 bg-green-100 text-green-800',
+  upcoming: 'border-info-line bg-info-soft text-info',
+  live: 'border-success-line bg-success-soft text-success',
   ended: 'bg-muted text-muted-foreground',
 };
 

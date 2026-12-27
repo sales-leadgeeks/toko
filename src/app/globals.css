@@ -31,6 +31,20 @@
   --destructive: 0 72% 42%;
   --destructive-foreground: 0 0% 100%;
 
+  /* Status tones: text, its soft surface, and the edge of that surface. */
+  --success: 152 60% 22%;
+  --success-soft: 146 42% 90%;
+  --success-line: 146 28% 72%;
+  --warning: 28 78% 26%;
+  --warning-soft: 42 82% 88%;
+  --warning-line: 40 55% 66%;
+  --info: 214 58% 32%;
+  --info-soft: 212 58% 92%;
+  --info-line: 212 38% 76%;
+  --danger: 0 66% 36%;
+  --danger-soft: 4 72% 94%;
+  --danger-line: 4 50% 80%;
+
   --ring: 35 46% 42%;
 
   --radius: 1rem;
@@ -70,6 +84,19 @@
 
   --destructive: 0 80% 70%;
   --destructive-foreground: 24 18% 8%;
+
+  --success: 148 45% 72%;
+  --success-soft: 150 30% 15%;
+  --success-line: 150 24% 29%;
+  --warning: 40 78% 72%;
+  --warning-soft: 35 40% 15%;
+  --warning-line: 35 32% 31%;
+  --info: 210 72% 79%;
+  --info-soft: 214 34% 18%;
+  --info-line: 214 28% 34%;
+  --danger: 4 82% 81%;
+  --danger-soft: 2 34% 18%;
+  --danger-line: 2 30% 34%;
 
   --ring: 35 50% 60%;
 

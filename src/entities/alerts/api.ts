@@ -1,4 +1,4 @@
-import { z, type ZodType } from 'zod';
+import * as z from 'zod';
 
 import type {
   AlertListParams,
@@ -9,7 +9,7 @@ import type {
 
 import { apiClient } from '@/lib/api/apiClient';
 
-const alertSubscriptionSchema: ZodType<AlertSubscription> = z.object({
+const alertSubscriptionSchema: z.ZodType<AlertSubscription> = z.object({
   id: z.string(),
   productId: z.string(),
   variantId: z.string().nullable(),
@@ -35,7 +35,7 @@ const alertSubscriptionSchema: ZodType<AlertSubscription> = z.object({
     .optional(),
 });
 
-const alertListResponseSchema: ZodType<AlertListResponse> = z.object({
+const alertListResponseSchema: z.ZodType<AlertListResponse> = z.object({
   data: z.array(alertSubscriptionSchema),
   pagination: z.object({
     page: z.number(),

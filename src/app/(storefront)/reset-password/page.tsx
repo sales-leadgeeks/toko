@@ -67,7 +67,7 @@ function ResetPasswordContent() {
     return (
       <div className="mx-auto w-full max-w-md space-y-6 text-center">
         <div className="flex items-center justify-center">
-          <div className="rounded-full bg-amber-100 p-4 text-amber-700">
+          <div className="rounded-full bg-warning-soft p-4 text-warning">
             <KeyRound className="h-7 w-7" aria-hidden="true" />
           </div>
         </div>
@@ -90,7 +90,7 @@ function ResetPasswordContent() {
         aria-live="polite"
       >
         <div className="flex items-center justify-center">
-          <div className="rounded-full bg-emerald-100 p-4 text-emerald-700">
+          <div className="rounded-full bg-success-soft p-4 text-success">
             <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
           </div>
         </div>
