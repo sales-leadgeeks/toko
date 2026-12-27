@@ -34,6 +34,10 @@ import type {
   AdminProductStatus,
   AdminProductVariantInput,
 } from '@/entities/admin/types';
+import {
+  formatVariantAttributes,
+  parseVariantAttributes,
+} from '@/entities/admin/variant-attributes';
 import { isFormDirty, useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 
 /** Sentinel for "no category/brand", since Radix Select cannot hold an empty value. */
@@ -53,7 +57,7 @@ interface VariantRow {
   sku: string;
   price: number;
   stock: number;
-  /** Free-form JSON, validated on submit. */
+  /** `size: L, color: Black`, or a JSON object; validated on submit. */
   attributes: string;
 }
 
@@ -115,15 +119,15 @@ export function productToFormValues(product: AdminProductDetail): ProductFormVal
       sku: variant.sku ?? '',
       price: variant.price,
       stock: variant.stock,
-      attributes: JSON.stringify(variant.attributes ?? {}, null, 0),
+      attributes: formatVariantAttributes(variant.attributes),
     })),
   };
 }
 
-/** A variant (1-based `index`) carries attributes that are not a JSON object. */
+/** A variant (1-based `index`) carries attributes that cannot be read. */
 export class VariantAttributesError extends Error {
   constructor(readonly index: number) {
-    super(`Variant ${index}: attributes must be a JSON object`);
+    super(`Variant ${index}: attributes cannot be read`);
     this.name = 'VariantAttributesError';
   }
 }
@@ -134,22 +138,11 @@ export function isValidLowStockThreshold(value: string): boolean {
   return trimmed === '' || (/^\d+$/.test(trimmed) && Number(trimmed) <= MAX_LOW_STOCK_THRESHOLD);
 }
 
-/** Throws `VariantAttributesError` when a variant carries unparseable JSON attributes. */
+/** Throws `VariantAttributesError` when a variant carries unreadable attributes. */
 export function formValuesToInput(values: ProductFormValues): AdminProductInput {
   const variants: AdminProductVariantInput[] = values.variants.map((variant, index) => {
-    let attributes: Record<string, unknown> = {};
-    const raw = variant.attributes.trim();
-    if (raw) {
-      try {
-        const parsed: unknown = JSON.parse(raw);
-        if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          throw new Error('not an object');
-        }
-        attributes = parsed as Record<string, unknown>;
-      } catch {
-        throw new VariantAttributesError(index + 1);
-      }
-    }
+    const attributes = parseVariantAttributes(variant.attributes);
+    if (attributes === null) throw new VariantAttributesError(index + 1);
     return {
       id: variant.id,
       sku: variant.sku.trim() || null,
@@ -519,7 +512,7 @@ export function ProductForm({
             onClick={() =>
               update('variants', [
                 ...values.variants,
-                { sku: '', price: values.price, stock: 0, attributes: '{}' },
+                { sku: '', price: values.price, stock: 0, attributes: '' },
               ])
             }
           >
@@ -602,9 +595,15 @@ export function ProductForm({
                         next[index] = { ...variant, attributes: event.target.value };
                         update('variants', next);
                       }}
-                      placeholder='{"color":"black","size":"L"}'
-                      className="font-mono text-xs"
+                      placeholder={t('attributesPlaceholder')}
+                      aria-describedby={`variant-attributes-hint-${index}`}
                     />
+                    <p
+                      id={`variant-attributes-hint-${index}`}
+                      className="text-xs text-muted-foreground"
+                    >
+                      {t('attributesHint')}
+                    </p>
                   </div>
                 </div>
               </div>

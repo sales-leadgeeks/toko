@@ -1952,15 +1952,14 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.productForm.removeVariant': ['Hapus varian X', { index: 'X' }],
     'admin.productForm.sku': 'SKU',
     'admin.productForm.stock': 'Stok',
-    'admin.productForm.attributes': 'Atribut (JSON)',
     'admin.productForm.errors.titleRequired': 'Judul wajib diisi',
     'admin.productForm.errors.invalid': 'Isian formulir tidak valid',
-    'admin.productForm.errors.variantAttributes': [
-      'Varian X: atribut harus berupa objek JSON',
-      { index: 'X' },
-    ],
     'admin.productForm.errors.lowStockThreshold':
       'Batas stok menipis harus bilangan bulat dari 0 sampai 1.000.000.',
+    'admin.productForm.errors.variantAttributes': [
+      'Varian 2: tulis atribut seperti "size: L, color: Hitam".',
+      { index: 2 },
+    ],
     'admin.productForm.status': 'Status',
     'admin.productForm.statusHint':
       'Hanya produk berstatus terbit yang tampil dan dapat dibeli di toko.',
@@ -1968,6 +1967,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.productForm.lowStockPlaceholder': 'Bawaan toko',
     'admin.productForm.lowStockHint':
       'Kosongkan untuk memakai bawaan toko. 0 menonaktifkan peringatan stok menipis untuk produk ini.',
+    'admin.productForm.attributes': 'Atribut',
+    'admin.productForm.attributesPlaceholder': 'size: L, color: Hitam',
+    'admin.productForm.attributesHint':
+      'Tulis nama dan nilai dipisah titik dua, lalu koma di antara atribut.',
     'admin.taxonomy.name': 'Nama',
     'admin.taxonomy.slug': 'Slug',
     'admin.taxonomy.nameRequired': 'Nama wajib diisi',
@@ -5295,15 +5298,14 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.productForm.removeVariant': ['Remove variant X', { index: 'X' }],
     'admin.productForm.sku': 'SKU',
     'admin.productForm.stock': 'Stock',
-    'admin.productForm.attributes': 'Attributes (JSON)',
     'admin.productForm.errors.titleRequired': 'Title is required',
     'admin.productForm.errors.invalid': 'Invalid form values',
-    'admin.productForm.errors.variantAttributes': [
-      'Variant X: attributes must be a JSON object',
-      { index: 'X' },
-    ],
     'admin.productForm.errors.lowStockThreshold':
       'Low-stock threshold must be a whole number from 0 to 1,000,000.',
+    'admin.productForm.errors.variantAttributes': [
+      'Variant 2: write attributes like "size: L, color: Black".',
+      { index: 2 },
+    ],
     'admin.productForm.status': 'Status',
     'admin.productForm.statusHint':
       'Only published products are visible and purchasable in the store.',
@@ -5311,6 +5313,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.productForm.lowStockPlaceholder': 'Store default',
     'admin.productForm.lowStockHint':
       'Leave empty to use the store default. 0 turns low-stock alerts off for this product.',
+    'admin.productForm.attributes': 'Attributes',
+    'admin.productForm.attributesPlaceholder': 'size: L, color: Black',
+    'admin.productForm.attributesHint':
+      'Write name and value separated by a colon, with commas between attributes.',
     'admin.taxonomy.name': 'Name',
     'admin.taxonomy.slug': 'Slug',
     'admin.taxonomy.nameRequired': 'Name is required',

@@ -186,6 +186,20 @@ describe('Staff page', () => {
     await waitFor(() => expect(refreshUser).toHaveBeenCalledTimes(1));
   });
 
+  it('refreshes /auth/me after revoking your own access', async () => {
+    const refreshUser = signInAs('admin');
+    renderPage();
+    fireEvent.click(
+      within(await rowFor('john.doe@example.com')).getByRole('button', {
+        name: 'Revoke staff access for John Doe',
+      }),
+    );
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Revoke access' }),
+    );
+    await waitFor(() => expect(refreshUser).toHaveBeenCalledTimes(1));
+  });
+
   it('steps back a page when the last row of a later page is revoked', async () => {
     signInAs('owner');
     // 21 staff: the last one sits alone on page 2 until it is revoked.

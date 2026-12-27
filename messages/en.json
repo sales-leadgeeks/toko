@@ -2503,18 +2503,20 @@
       "removeVariant": "Remove variant {index}",
       "sku": "SKU",
       "stock": "Stock",
-      "attributes": "Attributes (JSON)",
+      "attributes": "Attributes",
       "errors": {
         "titleRequired": "Title is required",
         "invalid": "Invalid form values",
-        "variantAttributes": "Variant {index}: attributes must be a JSON object",
+        "variantAttributes": "Variant {index}: write attributes like \"size: L, color: Black\".",
         "lowStockThreshold": "Low-stock threshold must be a whole number from 0 to 1,000,000."
       },
       "status": "Status",
       "statusHint": "Only published products are visible and purchasable in the store.",
       "lowStockThreshold": "Low-stock threshold",
       "lowStockPlaceholder": "Store default",
-      "lowStockHint": "Leave empty to use the store default. 0 turns low-stock alerts off for this product."
+      "lowStockHint": "Leave empty to use the store default. 0 turns low-stock alerts off for this product.",
+      "attributesPlaceholder": "size: L, color: Black",
+      "attributesHint": "Write name and value separated by a colon, with commas between attributes."
     },
     "taxonomy": {
       "name": "Name",

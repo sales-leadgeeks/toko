@@ -2503,18 +2503,20 @@
       "removeVariant": "Hapus varian {index}",
       "sku": "SKU",
       "stock": "Stok",
-      "attributes": "Atribut (JSON)",
+      "attributes": "Atribut",
       "errors": {
         "titleRequired": "Judul wajib diisi",
         "invalid": "Isian formulir tidak valid",
-        "variantAttributes": "Varian {index}: atribut harus berupa objek JSON",
+        "variantAttributes": "Varian {index}: tulis atribut seperti \"size: L, color: Hitam\".",
         "lowStockThreshold": "Batas stok menipis harus bilangan bulat dari 0 sampai 1.000.000."
       },
       "status": "Status",
       "statusHint": "Hanya produk berstatus terbit yang tampil dan dapat dibeli di toko.",
       "lowStockThreshold": "Batas stok menipis",
       "lowStockPlaceholder": "Bawaan toko",
-      "lowStockHint": "Kosongkan untuk memakai bawaan toko. 0 menonaktifkan peringatan stok menipis untuk produk ini."
+      "lowStockHint": "Kosongkan untuk memakai bawaan toko. 0 menonaktifkan peringatan stok menipis untuk produk ini.",
+      "attributesPlaceholder": "size: L, color: Hitam",
+      "attributesHint": "Tulis nama dan nilai dipisah titik dua, lalu koma di antara atribut."
     },
     "taxonomy": {
       "name": "Nama",
