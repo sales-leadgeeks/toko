@@ -10,26 +10,8 @@ import { Skeleton } from '@/components/ui/skeleton';
  */
 
 // Heavy components that can be lazy-loaded
-export const LazyProductImageGallery = lazy(() =>
-  import('@/components/product-image-gallery').then((mod) => ({
-    default: mod.ProductImageGallery,
-  })),
-);
-
-export const LazyLocationPicker = lazy(() =>
-  import('@/components/ui/location-picker').then((mod) => ({ default: mod.LocationPicker })),
-);
-
-export const LazyProductQuickView = lazy(() =>
-  import('@/components/product-quick-view').then((mod) => ({ default: mod.ProductQuickView })),
-);
-
 export const LazySearchAutocomplete = lazy(() =>
   import('@/components/search-autocomplete').then((mod) => ({ default: mod.SearchAutocomplete })),
-);
-
-export const LazyProductQASection = lazy(() =>
-  import('@/entities/qa/ui/ProductQASection').then((mod) => ({ default: mod.ProductQASection })),
 );
 
 export const LazyLoyaltyDashboard = lazy(() =>
@@ -50,40 +32,12 @@ export const LazyPushNotificationBanner = lazy(() =>
   })),
 );
 
-export const LazyAdvancedFilterSidebar = lazy(() =>
-  import('@/entities/search/ui/AdvancedFilterSidebar').then((mod) => ({
-    default: mod.AdvancedFilterSidebar,
-  })),
-);
-
-export const LazyAdvancedSearchResults = lazy(() =>
-  import('@/entities/search/ui/AdvancedSearchResults').then((mod) => ({
-    default: mod.AdvancedSearchResults,
-  })),
-);
-
 export const LazyNotificationBell = lazy(() =>
   import('@/components/notification-bell').then((mod) => ({ default: mod.NotificationBell })),
 );
 
 export const LazyCartDrawer = lazy(() =>
   import('@/components/cart-drawer').then((mod) => ({ default: mod.CartDrawer })),
-);
-
-export const LazyCompareBar = lazy(() =>
-  import('@/components/product-compare-bar').then((mod) => ({ default: mod.CompareBar })),
-);
-
-export const LazyFrequentlyBoughtTogether = lazy(() =>
-  import('@/components/frequently-bought-together').then((mod) => ({
-    default: mod.FrequentlyBoughtTogether,
-  })),
-);
-
-export const LazyCustomersAlsoViewed = lazy(() =>
-  import('@/components/customers-also-viewed').then((mod) => ({
-    default: mod.CustomersAlsoViewed,
-  })),
 );
 
 // Landing page components
@@ -115,68 +69,6 @@ export const LazyLatestProducts = lazy(() =>
 
 export const LazyLandingCTA = lazy(() =>
   import('@/components/landing/landing-cta').then((mod) => ({ default: mod.LandingCTA })),
-);
-
-// User dashboard components
-export const LazyUserHome = lazy(() =>
-  import('@/components/user-home').then((mod) => ({ default: mod.UserHome })),
-);
-
-// Admin components
-export const LazyAdminProducts = lazy(() =>
-  import('@/app/(admin)/admin/products/page').then((mod) => ({ default: mod.default })),
-);
-
-export const LazyAdminOrders = lazy(() =>
-  import('@/app/(admin)/admin/orders/page').then((mod) => ({ default: mod.default })),
-);
-
-export const LazyAdminCustomers = lazy(() =>
-  import('@/app/(admin)/admin/customers/page').then((mod) => ({ default: mod.default })),
-);
-
-export const LazyAdminAnalytics = lazy(() =>
-  import('@/app/(admin)/admin/analytics/page').then((mod) => ({ default: mod.default })),
-);
-
-export const LazyAdminInventory = lazy(() =>
-  import('@/app/(admin)/admin/inventory/page').then((mod) => ({ default: mod.default })),
-);
-
-export const LazyAdminVouchers = lazy(() =>
-  import('@/app/(admin)/admin/vouchers/page').then((mod) => ({ default: mod.default })),
-);
-
-export const LazyAdminWebhooks = lazy(() =>
-  import('@/app/(admin)/admin/webhooks/page').then((mod) => ({ default: mod.default })),
-);
-
-export const LazyAdminSettings = lazy(() =>
-  import('@/app/(admin)/admin/settings/page').then((mod) => ({ default: mod.default })),
-);
-
-export const LazyAdminReturns = lazy(() =>
-  import('@/app/(admin)/admin/returns/page').then((mod) => ({ default: mod.default })),
-);
-
-export const LazyAdminSupport = lazy(() =>
-  import('@/app/(admin)/admin/support/page').then((mod) => ({ default: mod.default })),
-);
-
-export const LazyAdminBrands = lazy(() =>
-  import('@/app/(admin)/admin/brands/page').then((mod) => ({ default: mod.default })),
-);
-
-export const LazyAdminCategories = lazy(() =>
-  import('@/app/(admin)/admin/categories/page').then((mod) => ({ default: mod.default })),
-);
-
-export const LazyAdminFlashSales = lazy(() =>
-  import('@/app/(admin)/admin/flash-sales/page').then((mod) => ({ default: mod.default })),
-);
-
-export const LazyAdminAuditLogs = lazy(() =>
-  import('@/app/(admin)/admin/audit-logs/page').then((mod) => ({ default: mod.default })),
 );
 
 /**
