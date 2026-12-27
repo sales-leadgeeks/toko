@@ -4,7 +4,18 @@ import { adminApi } from '../api';
 import { adminKeys } from '../keys';
 import type { AdminTaxonomyInput } from '../types';
 
+import { invalidateCatalog } from './catalog-ops';
 import { ADMIN_STALE_TIME as STALE_TIME } from './shared';
+
+type TaxonomyUpdate = { id: string; data: AdminTaxonomyInput };
+
+/** Products carry the name and the id of their category and brand, so both sides are refreshed. */
+function useTaxonomyMutation<TVariables, TData>(
+  mutationFn: (variables: TVariables) => Promise<TData>,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({ mutationFn, onSuccess: () => invalidateCatalog(queryClient) });
+}
 
 export function useAdminCategories() {
   return useQuery({
@@ -15,34 +26,15 @@ export function useAdminCategories() {
 }
 
 export function useCreateAdminCategory() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (data: AdminTaxonomyInput) => adminApi.createCategory(data),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.categories() });
-    },
-  });
+  return useTaxonomyMutation((data: AdminTaxonomyInput) => adminApi.createCategory(data));
 }
 
 export function useUpdateAdminCategory() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: AdminTaxonomyInput }) =>
-      adminApi.updateCategory(id, data),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.categories() });
-    },
-  });
+  return useTaxonomyMutation(({ id, data }: TaxonomyUpdate) => adminApi.updateCategory(id, data));
 }
 
 export function useDeleteAdminCategory() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => adminApi.deleteCategory(id),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.categories() });
-    },
-  });
+  return useTaxonomyMutation((id: string) => adminApi.deleteCategory(id));
 }
 
 export function useAdminBrands() {
@@ -54,32 +46,13 @@ export function useAdminBrands() {
 }
 
 export function useCreateAdminBrand() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (data: AdminTaxonomyInput) => adminApi.createBrand(data),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.brands() });
-    },
-  });
+  return useTaxonomyMutation((data: AdminTaxonomyInput) => adminApi.createBrand(data));
 }
 
 export function useUpdateAdminBrand() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: AdminTaxonomyInput }) =>
-      adminApi.updateBrand(id, data),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.brands() });
-    },
-  });
+  return useTaxonomyMutation(({ id, data }: TaxonomyUpdate) => adminApi.updateBrand(id, data));
 }
 
 export function useDeleteAdminBrand() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => adminApi.deleteBrand(id),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.brands() });
-    },
-  });
+  return useTaxonomyMutation((id: string) => adminApi.deleteBrand(id));
 }

@@ -274,3 +274,23 @@ variant } } }`, evaluated per tenant and per visitor (`X-Visitor-ID`), cacheable
 - **Need:** in-app notifications carry a type and its values (order number, amount), or are written in
   the locale of the account. Today the text is always Indonesian.
 - **Until then:** the text is shown as it arrives.
+
+### REQ-031 Product updates: remove a variant, empty its SKU, keep the stock flag right
+
+- **State:** open
+- **Need:**
+  - a way to remove a variant (`DELETE /admin/products/{id}/variants/{variantId}`, refused while it is
+    in an open order), or to archive it.
+  - `sku: null` on an existing variant empties the SKU; today it keeps the old one.
+  - `inStock` recomputed when a product update changes the stock of a variant, as
+    `PATCH /admin/inventory/{variantId}` already does.
+  - variant `attributes` left out of an update keep their value; today they are emptied.
+- **Until then:** the form offers to remove unsaved variants only and tells staff to set the stock to 0,
+  and it sends `inStock` and the attributes itself.
+
+### REQ-032 Payment instructions by code
+
+- **State:** open
+- **Need:** `GET /payments/{orderId}/instructions` keeps `channel`, `bank` and `qrUrl`; `steps` can go,
+  because they are fixed texts in one language.
+- **Until then:** the client shows its own translated steps, chosen by `channel`.

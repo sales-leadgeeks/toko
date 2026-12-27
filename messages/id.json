@@ -400,7 +400,8 @@
       "recent": "Pencarian Terakhir",
       "clearRecent": "Hapus semua",
       "removeRecent": "Hapus {term} dari riwayat pencarian",
-      "popular": "Pencarian Populer"
+      "searching": "Mencari produk...",
+      "failed": "Pencarian gagal. Tekan Enter untuk mencoba lagi."
     },
     "shortcuts": {
       "title": "Pintasan Keyboard",
@@ -1222,7 +1223,19 @@
         "proofPreviewAlt": "Pratinjau bukti pembayaran",
         "proofErrorUnauthorized": "Sesi Anda telah berakhir. Masuk kembali, lalu unggah bukti pembayaran.",
         "proofErrorNotFound": "Pesanan ini tidak ditemukan. Muat ulang halaman lalu coba lagi.",
-        "proofErrorRejected": "File tidak diterima. Pilih file lain lalu coba lagi."
+        "proofErrorRejected": "File tidak diterima. Pilih file lain lalu coba lagi.",
+        "steps": {
+          "gateway": {
+            "first": "Lanjutkan ke halaman pembayaran untuk memilih bank, e-wallet, atau kartu.",
+            "second": "Selesaikan pembayaran di halaman penyedia pembayaran.",
+            "third": "Jika Anda membayar dengan cara lain, unggah bukti pembayaran di bawah."
+          },
+          "manual": {
+            "first": "Gunakan detail di bawah dan bayar tepat sesuai total pesanan.",
+            "second": "Simpan bukti pembayaran setelah transaksi berhasil.",
+            "third": "Unggah bukti pembayaran di halaman ini agar tim kami dapat memeriksanya."
+          }
+        }
       },
       "orderNumber": "Pesanan {number}",
       "closed": {
@@ -2661,7 +2674,9 @@
       "lowStockPlaceholder": "Bawaan toko",
       "lowStockHint": "Kosongkan untuk memakai bawaan toko. 0 menonaktifkan peringatan stok menipis untuk produk ini.",
       "attributesPlaceholder": "size: L, color: Hitam",
-      "attributesHint": "Tulis nama dan nilai dipisah titik dua, lalu koma di antara atribut."
+      "attributesHint": "Tulis nama dan nilai dipisah titik dua, lalu koma di antara atribut.",
+      "priceHint": "Varian dengan harga yang sama ikut berubah. Pelanggan membayar harga varian.",
+      "savedVariantsHint": "Varian yang sudah tersimpan tidak bisa dihapus. Isi stok 0 untuk berhenti menjualnya."
     },
     "taxonomy": {
       "name": "Nama",

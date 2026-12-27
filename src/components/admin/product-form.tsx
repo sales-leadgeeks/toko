@@ -1,9 +1,7 @@
 /**
- * Shared create/edit form for admin products.
- *
- * The backend treats `images`, `specs` and `variants` as full replacements when
- * the key is present in the payload, so the form always sends the complete
- * collections rather than a diff.
+ * Shared create/edit form for admin products. An edit sends only what staff changed: stock keeps
+ * moving while the form is open, and an unchanged number must not undo a sale. The API replaces
+ * `images` and `specs` as a whole, and updates or adds `variants` but never removes one (REQ-031).
  */
 'use client';
 
@@ -59,6 +57,8 @@ interface VariantRow {
   stock: number;
   /** `size: L, color: Black`, or a JSON object; validated on submit. */
   attributes: string;
+  /** Costs the same as the product, so it moves with the product's price until edited itself. */
+  followsPrice: boolean;
 }
 
 export interface ProductFormValues {
@@ -120,6 +120,7 @@ export function productToFormValues(product: AdminProductDetail): ProductFormVal
       price: variant.price,
       stock: variant.stock,
       attributes: formatVariantAttributes(variant.attributes),
+      followsPrice: variant.price === product.price,
     })),
   };
 }
@@ -138,8 +139,10 @@ export function isValidLowStockThreshold(value: string): boolean {
   return trimmed === '' || (/^\d+$/.test(trimmed) && Number(trimmed) <= MAX_LOW_STOCK_THRESHOLD);
 }
 
+type CompleteInput = Required<AdminProductInput>;
+
 /** Throws `VariantAttributesError` when a variant carries unreadable attributes. */
-export function formValuesToInput(values: ProductFormValues): AdminProductInput {
+function completeInput(values: ProductFormValues): CompleteInput {
   const variants: AdminProductVariantInput[] = values.variants.map((variant, index) => {
     const attributes = parseVariantAttributes(variant.attributes);
     if (attributes === null) throw new VariantAttributesError(index + 1);
@@ -157,7 +160,8 @@ export function formValuesToInput(values: ProductFormValues): AdminProductInput 
     slug: values.slug.trim() || slugify(values.title),
     price: Math.max(0, Math.round(values.price)),
     compareAt: values.compareAt === '' ? null : Math.max(0, Math.round(Number(values.compareAt))),
-    inStock: values.inStock,
+    // The cart sells variants, so a product with variants is in stock when one of them is.
+    inStock: variants.length > 0 ? variants.some(({ stock }) => (stock ?? 0) > 0) : values.inStock,
     thumbnail: values.thumbnail.trim() || null,
     badges: values.badges
       .split(',')
@@ -176,6 +180,57 @@ export function formValuesToInput(values: ProductFormValues): AdminProductInput 
       .filter((spec) => spec.key !== ''),
     variants,
   };
+}
+
+const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+function changedVariants(next: CompleteInput, previous: CompleteInput): AdminProductVariantInput[] {
+  return next.variants.flatMap((variant) => {
+    const before = previous.variants.find(({ id }) => id && id === variant.id);
+    if (!before) return [variant];
+    if (isSame(variant, before)) return [];
+    const { id, attributes } = variant;
+    // Attributes always go along: the API empties them when they are missing.
+    return [
+      {
+        id,
+        attributes,
+        ...(variant.sku !== before.sku ? { sku: variant.sku } : {}),
+        ...(variant.price !== before.price ? { price: variant.price } : {}),
+        ...(variant.stock !== before.stock ? { stock: variant.stock } : {}),
+      },
+    ];
+  });
+}
+
+/**
+ * The request body: everything for a new product, only the changes for one loaded as `initial`.
+ * Throws `VariantAttributesError` when a variant carries unreadable attributes.
+ */
+export function formValuesToInput(
+  values: ProductFormValues,
+  initial?: ProductFormValues,
+): AdminProductInput {
+  const next = completeInput(values);
+  if (!initial) return next;
+  const previous = completeInput(initial);
+  const changes = Object.fromEntries(
+    Object.entries(next).filter(
+      ([key, value]) =>
+        key !== 'variants' &&
+        key !== 'inStock' &&
+        !isSame(value, previous[key as keyof CompleteInput]),
+    ),
+  ) as AdminProductInput;
+
+  const variants = changedVariants(next, previous);
+  if (variants.length > 0) changes.variants = variants;
+  // The stored flag can disagree with the variants, so state it whenever their stock is touched.
+  const stockChanged = variants.some(({ stock }) => stock !== undefined);
+  if (next.variants.length > 0 ? stockChanged : next.inStock !== initial.inStock) {
+    changes.inStock = next.inStock;
+  }
+  return changes;
 }
 
 export interface ProductFormProps {
@@ -225,7 +280,7 @@ export function ProductForm({
     }
     let input: AdminProductInput;
     try {
-      input = formValuesToInput(values);
+      input = formValuesToInput(values, initialValues && baseline);
     } catch (error) {
       onError(
         error instanceof VariantAttributesError
@@ -285,9 +340,24 @@ export function ProductForm({
                 type="number"
                 min={0}
                 value={values.price}
-                onChange={(event) => update('price', Number(event.target.value))}
+                onChange={(event) => {
+                  const price = Number(event.target.value);
+                  setValues((current) => ({
+                    ...current,
+                    price,
+                    variants: current.variants.map((variant) =>
+                      variant.followsPrice ? { ...variant, price } : variant,
+                    ),
+                  }));
+                }}
+                aria-describedby={values.variants.length > 0 ? 'product-price-hint' : undefined}
                 required
               />
+              {values.variants.length > 0 ? (
+                <p id="product-price-hint" className="text-xs text-muted-foreground">
+                  {t('priceHint')}
+                </p>
+              ) : null}
             </div>
             <div className="space-y-2">
               <Label htmlFor="product-compare-at">{t('compareAt')}</Label>
@@ -401,16 +471,19 @@ export function ProductForm({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Switch
-              id="product-in-stock"
-              aria-label={t('inStock')}
-              data-testid="product-form-in-stock"
-              checked={values.inStock}
-              onCheckedChange={(checked) => update('inStock', checked)}
-            />
-            <Label htmlFor="product-in-stock">{t('inStock')}</Label>
-          </div>
+          {/* With variants, their stock decides. */}
+          {values.variants.length === 0 ? (
+            <div className="flex items-center gap-3">
+              <Switch
+                id="product-in-stock"
+                aria-label={t('inStock')}
+                data-testid="product-form-in-stock"
+                checked={values.inStock}
+                onCheckedChange={(checked) => update('inStock', checked)}
+              />
+              <Label htmlFor="product-in-stock">{t('inStock')}</Label>
+            </div>
+          ) : null}
 
           <div className="space-y-2">
             <Label htmlFor="product-description">{t('description')}</Label>
@@ -512,7 +585,13 @@ export function ProductForm({
             onClick={() =>
               update('variants', [
                 ...values.variants,
-                { sku: '', price: values.price, stock: 0, attributes: '' },
+                {
+                  sku: '',
+                  price: values.price,
+                  stock: 0,
+                  attributes: '',
+                  followsPrice: true,
+                },
               ])
             }
           >
@@ -521,6 +600,9 @@ export function ProductForm({
           </Button>
         </CardHeader>
         <CardContent className="space-y-4">
+          {values.variants.some(({ id }) => id) ? (
+            <p className="text-sm text-muted-foreground">{t('savedVariantsHint')}</p>
+          ) : null}
           {values.variants.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t('noVariants')}</p>
           ) : (
@@ -528,20 +610,22 @@ export function ProductForm({
               <div key={variant.id ?? `new-${index}`} className="rounded-lg border p-4">
                 <div className="mb-3 flex items-center justify-between">
                   <p className="text-sm font-medium">{t('variant', { index: index + 1 })}</p>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t('removeVariant', { index: index + 1 })}
-                    onClick={() =>
-                      update(
-                        'variants',
-                        values.variants.filter((_, i) => i !== index),
-                      )
-                    }
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  {variant.id ? null : (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t('removeVariant', { index: index + 1 })}
+                      onClick={() =>
+                        update(
+                          'variants',
+                          values.variants.filter((_, i) => i !== index),
+                        )
+                      }
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
                 </div>
                 <div className="grid gap-3 md:grid-cols-2">
                   <div className="space-y-2">
@@ -555,6 +639,10 @@ export function ProductForm({
                         update('variants', next);
                       }}
                       placeholder="PRD-001-BLK"
+                      // The API keeps the old SKU when it is emptied (REQ-031).
+                      required={Boolean(
+                        variant.id && baseline.variants.find(({ id }) => id === variant.id)?.sku,
+                      )}
                     />
                   </div>
                   <div className="space-y-2">
@@ -566,7 +654,11 @@ export function ProductForm({
                       value={variant.price}
                       onChange={(event) => {
                         const next = [...values.variants];
-                        next[index] = { ...variant, price: Number(event.target.value) };
+                        next[index] = {
+                          ...variant,
+                          price: Number(event.target.value),
+                          followsPrice: false,
+                        };
                         update('variants', next);
                       }}
                     />

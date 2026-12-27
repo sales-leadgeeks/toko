@@ -25,6 +25,8 @@ export function useAdminProduct(id: string | undefined) {
     queryFn: () => adminApi.getProduct(id as string),
     enabled: Boolean(id),
     staleTime: STALE_TIME,
+    // Fills the edit form, which must start from the current stock and prices.
+    refetchOnMount: 'always',
   });
 }
 

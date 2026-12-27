@@ -185,8 +185,10 @@ function InventoryPageContent() {
       scroll: false,
     });
   };
-  const setFilter = (next: AdminStockStatus | undefined) =>
+  const setFilter = (next: AdminStockStatus | undefined) => {
+    setPage(1);
     replaceUrl({ stockStatus: next, q: search.trim() });
+  };
 
   useEffect(() => {
     if (debouncedSearch.trim() !== urlQuery) {

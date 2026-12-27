@@ -31,8 +31,15 @@ export default function EditProductPage() {
   const handleSubmit = async (input: AdminProductInput): Promise<boolean> => {
     if (!productId) return false;
     try {
-      await updateProduct.mutateAsync({ id: productId, data: input });
-      toast({ title: t('toast.updated'), description: input.title, variant: 'success' });
+      // Nothing changed: nothing to send.
+      if (Object.keys(input).length > 0) {
+        await updateProduct.mutateAsync({ id: productId, data: input });
+      }
+      toast({
+        title: t('toast.updated'),
+        description: input.title ?? query.data?.title,
+        variant: 'success',
+      });
       router.push('/admin/products' as never);
       return true;
     } catch (error) {
@@ -64,9 +71,10 @@ export default function EditProductPage() {
         />
       </div>
 
-      {query.isLoading ? (
+      {/* The form is filled once, so it must not start from an old answer in the cache. */}
+      {!query.isFetchedAfterMount ? (
         <AdminLoading label={t('edit.loading')} />
-      ) : query.isError ? (
+      ) : query.isError && !query.data ? (
         <AdminError error={query.error} onRetry={() => void query.refetch()} />
       ) : query.data ? (
         <ProductForm

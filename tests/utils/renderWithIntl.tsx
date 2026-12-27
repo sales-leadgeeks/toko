@@ -11,6 +11,8 @@ import { FORMATS, TIME_ZONE } from '@/i18n/formats';
 interface RenderWithIntlOptions extends Omit<RenderOptions, 'wrapper'> {
   locale?: Locale;
   wrapper?: (props: { children: ReactNode }) => ReactElement;
+  /** Fills the query cache before the first render. */
+  prepare?: (queryClient: QueryClient) => void;
 }
 
 /**
@@ -20,9 +22,10 @@ interface RenderWithIntlOptions extends Omit<RenderOptions, 'wrapper'> {
  */
 export function renderWithIntl(
   ui: ReactElement,
-  { locale = 'id', wrapper: Wrapper, ...options }: RenderWithIntlOptions = {},
+  { locale = 'id', wrapper: Wrapper, prepare, ...options }: RenderWithIntlOptions = {},
 ) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  prepare?.(queryClient);
   function IntlWrapper({ children }: { children: ReactNode }) {
     const content = Wrapper ? <Wrapper>{children}</Wrapper> : children;
     return (

@@ -4,6 +4,8 @@ import { adminApi } from '../api';
 import { adminKeys } from '../keys';
 import type { AdminInventoryParams } from '../types';
 
+import { invalidateCatalog } from './catalog-ops';
+
 export function useAdminInventory(
   params: AdminInventoryParams = {},
   options: { enabled?: boolean } = {},
@@ -21,12 +23,6 @@ export function useUpdateAdminInventory() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: { stock?: number; delta?: number } }) =>
       adminApi.updateInventory(id, data),
-    onSuccess: () => {
-      // Prefix keys: adminKeys.inventory()/products() end in `undefined`, which
-      // does not prefix-match keys that carry filter params.
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'inventory'] });
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'analytics'] });
-    },
+    onSuccess: () => invalidateCatalog(queryClient),
   });
 }

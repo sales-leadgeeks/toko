@@ -14,8 +14,8 @@ import type {
 } from '../types';
 
 /**
- * Catalog writes change list rows, product details, inventory rows and the
- * dashboard low-stock counts, so refresh all of them. Prefix keys are used on
+ * Catalog writes, categories and brands included, change list rows, product details, inventory
+ * rows, product counts and the dashboard low-stock counts, so refresh all of them. Prefix keys are used on
  * purpose: `adminKeys.products()` carries a trailing `undefined` that does not
  * prefix-match `['admin', 'products', params]`.
  */
@@ -25,6 +25,9 @@ export function invalidateCatalog(queryClient: QueryClient) {
     ['admin', 'product'],
     ['admin', 'inventory'],
     ['admin', 'analytics'],
+    // Their product counts, and the names shown on products.
+    ['admin', 'categories'],
+    ['admin', 'brands'],
   ]) {
     void queryClient.invalidateQueries({ queryKey });
   }

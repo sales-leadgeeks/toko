@@ -220,8 +220,6 @@ describe('product form low-stock threshold and status', () => {
     await userEvent.clear(threshold);
     await userEvent.type(threshold, '8');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ lowStockThreshold: 8, status: 'published' }),
-    );
+    expect(onSubmit).toHaveBeenCalledWith({ lowStockThreshold: 8 });
   });
 });

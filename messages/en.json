@@ -400,7 +400,8 @@
       "recent": "Recent Searches",
       "clearRecent": "Clear all",
       "removeRecent": "Remove {term} from search history",
-      "popular": "Popular Searches"
+      "searching": "Searching products...",
+      "failed": "The search failed. Press Enter to try again."
     },
     "shortcuts": {
       "title": "Keyboard Shortcuts",
@@ -1222,7 +1223,19 @@
         "proofPreviewAlt": "Payment proof preview",
         "proofErrorUnauthorized": "Your session has ended. Sign in again, then upload the proof.",
         "proofErrorNotFound": "We could not find this order. Refresh the page and try again.",
-        "proofErrorRejected": "The file was not accepted. Choose another file and try again."
+        "proofErrorRejected": "The file was not accepted. Choose another file and try again.",
+        "steps": {
+          "gateway": {
+            "first": "Continue to the payment page to choose a bank, e-wallet or card.",
+            "second": "Complete the payment on the payment provider's page.",
+            "third": "If you paid in another way, upload your proof of payment below."
+          },
+          "manual": {
+            "first": "Use the details below and pay exactly the order total.",
+            "second": "Keep the proof of payment once the transaction succeeds.",
+            "third": "Upload the proof on this page so our team can check it."
+          }
+        }
       },
       "orderNumber": "Order {number}",
       "closed": {
@@ -2661,7 +2674,9 @@
       "lowStockPlaceholder": "Store default",
       "lowStockHint": "Leave empty to use the store default. 0 turns low-stock alerts off for this product.",
       "attributesPlaceholder": "size: L, color: Black",
-      "attributesHint": "Write name and value separated by a colon, with commas between attributes."
+      "attributesHint": "Write name and value separated by a colon, with commas between attributes.",
+      "priceHint": "Variants with the same price change along. Customers pay the variant's price.",
+      "savedVariantsHint": "A saved variant cannot be removed. Set its stock to 0 to stop selling it."
     },
     "taxonomy": {
       "name": "Name",

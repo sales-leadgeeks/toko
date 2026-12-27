@@ -595,6 +595,18 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.review.instructions.uploading': 'Mengunggah...',
     'checkout.review.instructions.upload': 'Unggah bukti',
     'checkout.review.instructions.uploadFailed': 'Bukti pembayaran gagal diunggah.',
+    'checkout.review.instructions.steps.gateway.first':
+      'Lanjutkan ke halaman pembayaran untuk memilih bank, e-wallet, atau kartu.',
+    'checkout.review.instructions.steps.gateway.second':
+      'Selesaikan pembayaran di halaman penyedia pembayaran.',
+    'checkout.review.instructions.steps.gateway.third':
+      'Jika Anda membayar dengan cara lain, unggah bukti pembayaran di bawah.',
+    'checkout.review.instructions.steps.manual.first':
+      'Gunakan detail di bawah dan bayar tepat sesuai total pesanan.',
+    'checkout.review.instructions.steps.manual.second':
+      'Simpan bukti pembayaran setelah transaksi berhasil.',
+    'checkout.review.instructions.steps.manual.third':
+      'Unggah bukti pembayaran di halaman ini agar tim kami dapat memeriksanya.',
     'checkout.success.missing.title': 'Pesanan tidak ditemukan',
     'checkout.success.missing.description':
       'Tautan ini tidak menyebutkan pesanan mana pun. Semua pesanan Anda ada di halaman Pesanan.',
@@ -1577,7 +1589,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'nav.search.recent': 'Pencarian Terakhir',
     'nav.search.clearRecent': 'Hapus semua',
     'nav.search.removeRecent': ['Hapus laptop dari riwayat pencarian', { term: 'laptop' }],
-    'nav.search.popular': 'Pencarian Populer',
+    'nav.search.searching': 'Mencari produk...',
+    'nav.search.failed': 'Pencarian gagal. Tekan Enter untuk mencoba lagi.',
     'nav.shortcuts.title': 'Pintasan Keyboard',
     'nav.shortcuts.description': 'Gunakan pintasan berikut untuk berpindah dengan cepat.',
     'nav.shortcuts.groups.navigation': 'Navigasi',
@@ -1918,6 +1931,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.productForm.lowStockPlaceholder': 'Bawaan toko',
     'admin.productForm.lowStockHint':
       'Kosongkan untuk memakai bawaan toko. 0 menonaktifkan peringatan stok menipis untuk produk ini.',
+    'admin.productForm.priceHint':
+      'Varian dengan harga yang sama ikut berubah. Pelanggan membayar harga varian.',
+    'admin.productForm.savedVariantsHint':
+      'Varian yang sudah tersimpan tidak bisa dihapus. Isi stok 0 untuk berhenti menjualnya.',
     'admin.taxonomy.name': 'Nama',
     'admin.taxonomy.slug': 'Slug',
     'admin.taxonomy.nameRequired': 'Nama wajib diisi',
@@ -4044,6 +4061,18 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.review.instructions.uploading': 'Uploading...',
     'checkout.review.instructions.upload': 'Upload proof',
     'checkout.review.instructions.uploadFailed': 'Failed to upload the proof of payment.',
+    'checkout.review.instructions.steps.gateway.first':
+      'Continue to the payment page to choose a bank, e-wallet or card.',
+    'checkout.review.instructions.steps.gateway.second':
+      "Complete the payment on the payment provider's page.",
+    'checkout.review.instructions.steps.gateway.third':
+      'If you paid in another way, upload your proof of payment below.',
+    'checkout.review.instructions.steps.manual.first':
+      'Use the details below and pay exactly the order total.',
+    'checkout.review.instructions.steps.manual.second':
+      'Keep the proof of payment once the transaction succeeds.',
+    'checkout.review.instructions.steps.manual.third':
+      'Upload the proof on this page so our team can check it.',
     'checkout.success.missing.title': 'Order not found',
     'checkout.success.missing.description':
       'This link does not name an order. All of your orders are on the Orders page.',
@@ -5015,7 +5044,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'nav.search.recent': 'Recent Searches',
     'nav.search.clearRecent': 'Clear all',
     'nav.search.removeRecent': ['Remove laptop from search history', { term: 'laptop' }],
-    'nav.search.popular': 'Popular Searches',
+    'nav.search.searching': 'Searching products...',
+    'nav.search.failed': 'The search failed. Press Enter to try again.',
     'nav.shortcuts.title': 'Keyboard Shortcuts',
     'nav.shortcuts.description': 'Use these shortcuts to get around quickly.',
     'nav.shortcuts.groups.navigation': 'Navigation',
@@ -5346,6 +5376,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.productForm.lowStockPlaceholder': 'Store default',
     'admin.productForm.lowStockHint':
       'Leave empty to use the store default. 0 turns low-stock alerts off for this product.',
+    'admin.productForm.priceHint':
+      "Variants with the same price change along. Customers pay the variant's price.",
+    'admin.productForm.savedVariantsHint':
+      'A saved variant cannot be removed. Set its stock to 0 to stop selling it.',
     'admin.taxonomy.name': 'Name',
     'admin.taxonomy.slug': 'Slug',
     'admin.taxonomy.nameRequired': 'Name is required',

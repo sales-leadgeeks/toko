@@ -270,7 +270,8 @@ describe('ProductForm images', () => {
     await user.click(screen.getByTestId('product-form-submit'));
 
     const input = onSubmit.mock.calls[0][0];
-    expect(input.thumbnail).toBe('https://cdn.test/thumb.jpg');
+    // An edit sends only what changed, so the thumbnail stays as it is.
+    expect(input).not.toHaveProperty('thumbnail');
     expect(input.images?.[0]).toBe('https://cdn.test/b.jpg');
   });
 
@@ -308,8 +309,7 @@ describe('ProductForm images', () => {
 
     await user.click(screen.getByTestId('product-form-submit'));
     const input = onSubmit.mock.calls[0][0];
-    expect(input.thumbnail).toBe('https://cdn.test/a.jpg');
-    expect(input.images).toEqual(['https://cdn.test/a.jpg', 'https://cdn.test/b.jpg']);
+    expect(input).toEqual({ thumbnail: 'https://cdn.test/a.jpg' });
   });
 
   it('does not badge a first image added to a product that only has a thumbnail', async () => {
@@ -329,8 +329,7 @@ describe('ProductForm images', () => {
 
     await user.click(screen.getByTestId('product-form-submit'));
     const input = onSubmit.mock.calls[0][0];
-    expect(input.thumbnail).toBe('https://cdn.test/thumb.jpg');
-    expect(input.images).toEqual(['/img/a.jpg']);
+    expect(input).toEqual({ images: ['/img/a.jpg'] });
   });
 
   it('keeps the thumbnail on the first image while its URL is corrected', async () => {
@@ -421,10 +420,11 @@ describe('ProductForm images', () => {
 
   it('badges the first image that will be saved, skipping empty rows', async () => {
     const user = userEvent.setup();
-    const { onSubmit } = renderForm(undefined, {
-      ...VALUES,
-      images: ['', 'https://cdn.test/b.jpg'],
-    });
+    const { onSubmit } = renderForm(undefined, { ...VALUES, images: [] });
+    for (const url of ['', 'https://cdn.test/b.jpg']) {
+      await user.click(screen.getByRole('button', { name: 'Tambah gambar' }));
+      if (url) await user.type(screen.getByRole('textbox', { name: 'URL gambar 2' }), url);
+    }
 
     const rows = screen.getAllByTestId('product-form-image-row');
     expect(within(rows[0]).queryByTestId('product-form-image-primary')).not.toBeInTheDocument();
