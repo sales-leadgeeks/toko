@@ -79,6 +79,7 @@ describe('not-found files', () => {
   it('admin product edit does not call notFound() for other errors', () => {
     adminProductQuery.current = {
       isLoading: false,
+      isFetchedAfterMount: true,
       isError: true,
       error: new ApiClientError('Boom', 'SERVER', 500),
       refetch: vi.fn(),

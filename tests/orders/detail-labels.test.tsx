@@ -12,6 +12,10 @@ import { apiPath } from '@/mocks/utils';
 
 const ORDER_ID = '713fe408-07c2-46ac-9ea6-a151bb6e3005';
 
+// Offers push notifications from its own data; not part of this page's behaviour.
+vi.mock('@/entities/web-push/ui/PushNotificationBanner', () => ({
+  PushNotificationBanner: () => null,
+}));
 vi.mock('next/navigation', () => ({
   useParams: () => ({ orderId: ORDER_ID }),
   usePathname: () => '/order/confirmation',

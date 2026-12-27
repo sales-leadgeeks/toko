@@ -8,6 +8,10 @@ import { ApiClientError } from '@/lib/api/apiClient';
 const mockMutateAsync = vi.fn();
 const mockToast = vi.fn();
 
+// Offers push notifications from its own data; not part of this page's behaviour.
+vi.mock('@/entities/web-push/ui/PushNotificationBanner', () => ({
+  PushNotificationBanner: () => null,
+}));
 vi.mock('next/navigation', () => ({
   useParams: () => ({ orderId: 'order-1' }),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
