@@ -1,4 +1,4 @@
-import type { Product, ProductVariant } from '@/lib/api/types';
+import type { Product, ProductDetail, ProductVariant } from '@/lib/api/types';
 
 export type ProductAvailability =
   /** `quantity` is null when the API says "in stock" without a count. */
@@ -24,4 +24,9 @@ export function variantLabel(variant: ProductVariant): string {
 /** False for the unnamed variant of a product that is sold in one form only. */
 export function hasVariantName(variant: ProductVariant): boolean {
   return Object.keys(variant.attributes).length > 0;
+}
+
+/** What a variant costs outside a flash sale. */
+export function regularPriceOf(product: ProductDetail, variantId?: string | null): number {
+  return product.variants?.find(({ id }) => id === variantId)?.price ?? product.price;
 }

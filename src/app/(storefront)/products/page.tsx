@@ -4,13 +4,14 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { catalogKeys } from '@/entities/catalog/keys';
+import { promoKeys } from '@/entities/promo/keys';
 import {
   productApiParamsFromSearchParams,
   toUrlSearchParams,
 } from '@/entities/search/lib/apiParams';
 import { AdvancedSearchResults } from '@/entities/search/ui/AdvancedSearchResults';
 import { localizedPath } from '@/i18n/config';
-import { serverCatalogApi } from '@/lib/api/server-catalog';
+import { serverCatalogApi, serverFlashSales } from '@/lib/api/server-catalog';
 import { getQueryClient } from '@/lib/query/get-query-client';
 import { JsonLd } from '@/shared/seo/JsonLd';
 import { breadcrumbJsonLd } from '@/shared/seo/jsonld';
@@ -61,10 +62,14 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   // island falls back to fetching on the client.
   const apiParams = productApiParamsFromSearchParams(toUrlSearchParams(await searchParams));
   const queryClient = getQueryClient();
-  await queryClient.prefetchQuery({
-    queryKey: catalogKeys.products(apiParams),
-    queryFn: () => serverCatalogApi.getProducts(apiParams),
-  });
+  await Promise.all([
+    queryClient.prefetchQuery({
+      queryKey: catalogKeys.products(apiParams),
+      queryFn: () => serverCatalogApi.getProducts(apiParams),
+    }),
+    // The cards show the price of a running sale.
+    queryClient.prefetchQuery({ queryKey: promoKeys.flashSales, queryFn: serverFlashSales }),
+  ]);
   if (process.env.NODE_ENV !== 'production') {
     const error = queryClient.getQueryState(catalogKeys.products(apiParams))?.error;
     if (error) console.warn('[products] server prefetch failed', error);

@@ -3,8 +3,7 @@ import { useState } from 'react';
 
 import { useAddToCartMutation } from './hooks';
 
-import { catalogKeys } from '@/entities/catalog/keys';
-import { catalogApi } from '@/lib/api/services/catalog';
+import { productQuery } from '@/entities/catalog/hooks';
 import type { Product } from '@/lib/api/types';
 import { useCartStore } from '@/stores/cart-store';
 
@@ -36,11 +35,7 @@ export function useAddFromListing(product: ListedProduct, campaign?: ListingCamp
     if (isChecking) return;
     setIsChecking(true);
     try {
-      const detail = await queryClient.fetchQuery({
-        queryKey: catalogKeys.product(product.slug),
-        queryFn: () => catalogApi.getProduct(product.slug),
-        staleTime: 60 * 1000,
-      });
+      const detail = await queryClient.fetchQuery(productQuery(product.slug));
       const variants = detail.variants ?? [];
       if (variants.length > 1) {
         setPickerOpen(true);
@@ -50,7 +45,8 @@ export function useAddFromListing(product: ListedProduct, campaign?: ListingCamp
       mutate({
         productId: product.id,
         variantId: variant?.id ?? null,
-        campaignId: campaign?.id ?? null,
+        campaignId: campaign?.id,
+        slug: product.slug,
         quantity: 1,
         name: product.title,
         price: {

@@ -178,3 +178,66 @@ test('an order holds only what the customer has seen, and leaves the cart comple
   await page.goto('/cart');
   await expect(page.getByRole('heading', { name: 'Keranjang belanja kosong' })).toBeVisible();
 });
+
+test('a running flash sale counts on every way into the cart, and only while it runs', async ({
+  page,
+  request,
+}) => {
+  const product = await createProduct(owner, 'Teko', 20);
+  const now = Date.now();
+  const sale = await owner<{ id: string }>('POST', '/admin/flash-sales', {
+    name: `E2E Obral ${unique()}`,
+    slug: `e2e-obral-${unique()}`,
+    status: 'ACTIVE',
+    startsAt: new Date(now - 3_600_000).toISOString(),
+    endsAt: new Date(now + 3_600_000).toISOString(),
+    items: [{ productId: product.id, salePrice: 75_000 }],
+  });
+  const endSale = () => owner('PATCH', `/admin/flash-sales/${sale.id}`, { status: 'ENDED' });
+
+  try {
+    const customer = await newCustomer(page, request, 'sale');
+
+    // The card in the list. The server may show sales that are half a minute old.
+    const card = page.getByTestId('product-card').filter({ hasText: product.title });
+    await expect(async () => {
+      await page.goto(`/products?q=${encodeURIComponent(product.title)}`);
+      await expect(card).toContainText('Rp 75.000', { timeout: 5_000 });
+    }).toPass({ timeout: 90_000 });
+    await expect(card).toContainText('-25%');
+    await card.getByRole('button', { name: 'Keranjang' }).click();
+    await expect(page.getByText('Ditambahkan ke keranjang').first()).toBeVisible();
+    await page.goto('/cart');
+    await expect(cartLines(page)).toContainText('75.000');
+
+    // Parked and taken back.
+    await cartLines(page).getByRole('button', { name: 'Simpan Nanti' }).click();
+    const saved = page.getByTestId('saved-item');
+    await expect(saved).toContainText('75.000');
+    await saved.getByRole('button', { name: 'Pindahkan ke keranjang' }).click();
+    await expect(saved).toBeHidden();
+    await expect(cartLines(page)).toContainText('75.000');
+
+    // Ordered, and ordered again.
+    await page.goto('/checkout');
+    await expect(payButton(page)).toBeEnabled();
+    await payButton(page).click();
+    await expect(page).not.toHaveURL(/\/checkout$/);
+    const [order] = await customer<{ id: string }[]>('GET', '/orders');
+    await page.goto(`/order/confirmation/${order.id}`);
+    await page.getByRole('button', { name: 'Beli lagi' }).click();
+    await expect(page).toHaveURL(/\/cart$/);
+    await expect(cartLines(page)).toContainText('75.000');
+
+    // After the sale the same steps cost the regular price, and the page says so.
+    await cartLines(page).getByRole('button', { name: 'Simpan Nanti' }).click();
+    await expect(saved).toBeVisible();
+    await endSale();
+    await page.reload();
+    await expect(saved).toContainText('100.000');
+    await saved.getByRole('button', { name: 'Pindahkan ke keranjang' }).click();
+    await expect(cartLines(page)).toContainText('100.000');
+  } finally {
+    await endSale();
+  }
+});

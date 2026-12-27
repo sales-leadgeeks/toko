@@ -5,6 +5,7 @@ import { useCallback, useMemo, useReducer, useRef } from 'react';
 
 import { getCartQueryKey, patchCartItems, readCartCache, writeCartCache } from './cache';
 import { getCartRefusal, useCartRefusalText } from './refusal';
+import { findRunningSale } from './running-sale';
 
 import { promoKeys } from '@/entities/promo/keys';
 import { apiClient, ApiClientError } from '@/lib/api/apiClient';
@@ -27,7 +28,12 @@ const DEFAULT_MAX_QUANTITY = 99;
 type AddCartItemVariables = {
   productId: string;
   variantId?: string | null;
+  /**
+   * The flash sale the page shows, or null when it found none. Left out, the running sale is
+   * looked up, which needs the `slug`.
+   */
   campaignId?: string | null;
+  slug?: string;
   quantity: number;
   name: string;
   price: CartViewItem['price'];
@@ -227,9 +233,18 @@ export function useAddToCartMutation() {
     (variables) =>
       `add:${variables.productId}:${variables.variantId ?? 'base'}:${variables.campaignId ?? 'regular'}`,
     {
-      mutationFn: async ({ productId, variantId, campaignId, quantity, cartId }) => {
+      mutationFn: async ({ productId, variantId, campaignId, slug, quantity, cartId }) => {
+        const sale =
+          campaignId === undefined && slug
+            ? await findRunningSale(queryClient, { productId, variantId, slug, quantity })
+            : undefined;
         const body = JSON.stringify(
-          addToCartInputSchema.parse({ productId, variantId, campaignId, qty: quantity }),
+          addToCartInputSchema.parse({
+            productId,
+            variantId,
+            campaignId: campaignId ?? sale?.id,
+            qty: quantity,
+          }),
         );
         const addTo = async (id: string) => {
           const response = await apiClient<ApiResponse<ApiCart>>(`/carts/${id}/items`, {
