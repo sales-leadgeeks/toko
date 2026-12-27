@@ -1,4 +1,4 @@
-import { onCLS, onFCP, onINP, onLCP, onTTFB, type Metric } from 'web-vitals';
+import type { Metric } from 'web-vitals';
 
 export type WebVitalMetric = Metric & {
   rating?: 'good' | 'needs-improvement' | 'poor';
@@ -23,7 +23,8 @@ const dispatchMetric = (metric: Metric) => {
   });
 };
 
-const startListening = () => {
+/** The library replays metrics that were recorded before it loaded. */
+const startListening = async () => {
   if (started) {
     return;
   }
@@ -31,6 +32,7 @@ const startListening = () => {
   started = true;
 
   try {
+    const { onCLS, onFCP, onINP, onLCP, onTTFB } = await import('web-vitals');
     onCLS(dispatchMetric);
     onINP(dispatchMetric);
     onLCP(dispatchMetric);
@@ -60,10 +62,8 @@ export const subscribeToWebVitals = (handler: WebVitalHandler): (() => void) => 
     };
 
     if (!globalScope.__TOKO_RUM_WEB_VITALS_STARTED__) {
-      startListening();
-      if (started) {
-        globalScope.__TOKO_RUM_WEB_VITALS_STARTED__ = true;
-      }
+      void startListening();
+      globalScope.__TOKO_RUM_WEB_VITALS_STARTED__ = true;
     } else {
       started = true;
     }

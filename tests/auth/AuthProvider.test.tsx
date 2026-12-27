@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import userEvent from '@testing-library/user-event';
+import { useState, type ReactNode } from 'react';
 
 import { AuthProvider, useAuth } from '@/components/providers/AuthProvider';
 import { adminKeys } from '@/entities/admin/keys';
@@ -14,6 +15,8 @@ import {
   setAccessToken,
 } from '@/lib/api/apiClient';
 import { authApi, cartApi } from '@/lib/api/services';
+import { endSession } from '@/lib/api/session';
+import { useSavedForLaterStore } from '@/stores/saved-for-later-store';
 
 vi.mock('@/lib/api/services', () => ({
   authApi: {
@@ -282,5 +285,107 @@ describe('AuthProvider session actions', () => {
     await act(() => result.current.logout());
 
     expect(queryClient.getQueryData(adminKeys.categories())).toBeUndefined();
+  });
+
+  it('signs out locally even when the API cannot be reached, and revokes the session later', async () => {
+    vi.mocked(authApi.getCurrentUser).mockResolvedValue(loginUser);
+    vi.mocked(authApi.logout).mockRejectedValueOnce(new NetworkError('Offline'));
+    const { result } = await signedIn();
+
+    await act(() => result.current.logout());
+    expect(result.current.user).toBeNull();
+    expect(getAccessToken()).toBeNull();
+
+    vi.mocked(authApi.logout).mockResolvedValue(undefined);
+    await act(async () => {
+      window.dispatchEvent(new Event('online'));
+    });
+    expect(authApi.logout).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      window.dispatchEvent(new Event('online'));
+    });
+    expect(authApi.logout).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves nothing of the user behind on sign-out, but keeps device choices', async () => {
+    vi.mocked(authApi.getCurrentUser).mockResolvedValue(loginUser);
+    vi.mocked(authApi.logout).mockResolvedValue(undefined);
+    const { result } = await signedIn();
+    queryClient.setQueryData(['anything', 'personal'], { phone: '0812' });
+    useSavedForLaterStore.setState({ items: [{ productId: 'p1' } as never] });
+    localStorage.setItem('toko:addresses:guest', '[{}]');
+    localStorage.setItem('theme', 'dark');
+    sessionStorage.setItem('checkout:step:c1', '{}');
+
+    await act(() => result.current.logout());
+
+    expect(queryClient.getQueryCache().getAll()).toEqual([]);
+    expect(useSavedForLaterStore.getState().items).toEqual([]);
+    expect(sessionStorage).toHaveLength(0);
+    expect(localStorage.getItem('toko:addresses:guest')).toBeNull();
+    expect(JSON.stringify({ ...localStorage })).not.toContain('jane');
+    expect(localStorage.getItem('theme')).toBe('dark');
+  });
+
+  it("clears an expired session's data when somebody else signs in", async () => {
+    localStorage.setItem('toko:last-user', 'somebody-else');
+    useSavedForLaterStore.setState({ items: [{ productId: 'theirs' } as never] });
+    vi.mocked(authApi.getCurrentUser).mockResolvedValue(loginUser);
+
+    await signedIn();
+
+    expect(useSavedForLaterStore.getState().items).toEqual([]);
+    expect(getAccessToken()).toBe('fresh-token');
+    expect(localStorage.getItem('toko:last-user')).toBe('u1');
+  });
+});
+
+describe('expired session', () => {
+  const user = { id: 'u1', name: 'Jane', email: 'jane@shop.id', createdAt: '2026-01-01' };
+
+  function NoteForm() {
+    const { user: current, isLoading } = useAuth();
+    const [note, setNote] = useState('');
+    if (isLoading) return null;
+    if (!current) return <p>guest</p>;
+    return <input aria-label="note" value={note} onChange={(e) => setNote(e.target.value)} />;
+  }
+
+  beforeEach(async () => {
+    localStorage.clear();
+    setAccessToken('persisted-token');
+    vi.mocked(cartApi.getActiveCart).mockResolvedValue(null as never);
+    vi.mocked(authApi.getCurrentUser).mockResolvedValue(user);
+    renderProvider(<NoteForm />);
+    await userEvent.type(await screen.findByLabelText('note'), 'typed text');
+    act(() => endSession('expired'));
+  });
+
+  afterEach(() => {
+    setAccessToken(null);
+    vi.clearAllMocks();
+  });
+
+  it('asks for the password on the same page and keeps what was typed', async () => {
+    expect(await screen.findByRole('dialog', { name: 'Sesi Anda telah berakhir' })).toBeVisible();
+    expect(screen.getByLabelText('Email')).toHaveValue('jane@shop.id');
+
+    vi.mocked(authApi.login).mockRejectedValueOnce(
+      new AuthError('invalid email or password', 'INVALID_CREDENTIALS', 401),
+    );
+    await userEvent.type(screen.getByLabelText('Password'), 'wrong');
+    await userEvent.click(screen.getByRole('button', { name: 'Masuk kembali' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Email atau password salah.');
+
+    vi.mocked(authApi.login).mockResolvedValueOnce({ user, accessToken: 'fresh' });
+    await userEvent.click(screen.getByRole('button', { name: 'Masuk kembali' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByLabelText('note')).toHaveValue('typed text');
+  });
+
+  it('can be left by signing out', async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Keluar' }));
+    expect(await screen.findByText('guest')).toBeVisible();
   });
 });

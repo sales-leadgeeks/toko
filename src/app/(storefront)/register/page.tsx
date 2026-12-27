@@ -20,7 +20,7 @@ import { Input } from '@/components/ui/input';
 import { useAuthErrorMessage } from '@/entities/auth/hooks';
 import type { RegisterInput } from '@/entities/auth/schemas';
 import { registerInputSchema } from '@/entities/auth/schemas';
-import { getErrorMessage } from '@/lib/api/utils';
+import { errorMessage } from '@/shared/lib/error-messages';
 import {
   readRedirectParam,
   useRedirectParam,
@@ -69,7 +69,7 @@ export default function RegisterPage() {
         router.push('/login?registered=1');
         return;
       }
-      const message = getErrorMessage(error, tErrors);
+      const message = errorMessage(error, tErrors);
       setError('root', { message });
     }
   };

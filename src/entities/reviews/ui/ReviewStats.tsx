@@ -6,6 +6,7 @@ import { useReviewStatsQuery } from '../hooks';
 import type { ReviewRating } from '../types';
 
 import { cn } from '@/lib/utils';
+import { QueryError } from '@/shared/ui/QueryError';
 import { BaseSkeleton } from '@/shared/ui/skeletons/BaseSkeleton';
 
 const RATING_VALUES: ReviewRating[] = [5, 4, 3, 2, 1];
@@ -17,7 +18,7 @@ export interface ReviewStatsProps {
 
 export function ReviewStats({ productId, className }: ReviewStatsProps) {
   const t = useTranslations('product.reviews.stats');
-  const { data, isLoading, error } = useReviewStatsQuery(productId);
+  const { data, isLoading, error, refetch } = useReviewStatsQuery(productId);
 
   if (isLoading) {
     return (
@@ -29,11 +30,12 @@ export function ReviewStats({ productId, className }: ReviewStatsProps) {
 
   if (error) {
     return (
-      <section className={cn('rounded-lg border border-destructive/30 p-4', className)}>
-        <p className="text-sm text-destructive">
-          {t('loadError', { message: (error as Error).message })}
-        </p>
-      </section>
+      <QueryError
+        className={className}
+        title={t('loadError')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
     );
   }
 

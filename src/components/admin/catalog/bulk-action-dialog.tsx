@@ -43,6 +43,7 @@ import type {
 } from '@/entities/admin/types';
 import { useAdminFormat } from '@/entities/admin/use-admin-format';
 import { cn } from '@/lib/utils';
+import { useAdminErrorText } from '@/shared/lib/error-messages';
 import { useToast } from '@/shared/ui/toast';
 
 export type BulkKind = 'price' | 'stock' | 'status';
@@ -225,6 +226,7 @@ export function BulkActionDialog({
     }
   };
 
+  const errorText = useAdminErrorText();
   const describeRow = (row: BulkRowError) =>
     t.has(`rowErrors.${row.code}` as never) ? t(`rowErrors.${row.code}` as never) : row.message;
 
@@ -281,7 +283,7 @@ export function BulkActionDialog({
       } else {
         setFailure({
           type: 'error',
-          message: error instanceof Error ? error.message : tCommon('unknownError'),
+          message: errorText(error, tCommon('unknownError')),
         });
       }
     }

@@ -1,0 +1,66 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # New advisories appear without a commit.
+    - cron: '17 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4 # version comes from package.json "packageManager"
+
+      - name: Use Node.js 22.13.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.x'
+
+      - name: Audit production dependencies
+        # Reads the lockfile only. Fails on high and critical advisories: upgrade the package, or
+        # pin a transitive one under `overrides` in pnpm-workspace.yaml.
+        run: pnpm audit --prod --audit-level high
+
+      - name: Audit development dependencies
+        # These never reach a visitor, so they warn instead of blocking a fix elsewhere.
+        run: pnpm audit --dev --audit-level high || echo "::warning title=Dependency audit::development dependencies have high or critical advisories"
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # The whole history: a secret stays public after the commit that removes it.
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+
+      - name: Scan the history
+        # Findings are redacted, because this log is public. Reads .gitleaks.toml.
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --verbose .'

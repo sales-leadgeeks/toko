@@ -1,7 +1,8 @@
 import { HttpResponse, http } from 'msw';
 
 import { mockFaker as faker } from './factories/faker';
-import { apiPath } from './utils';
+import { resolvePrivacy } from './resolvers/privacy';
+import { apiPath, resolveWith } from './utils';
 
 import type { AdminRefundNeededPayment } from '@/entities/admin/types';
 
@@ -135,22 +136,9 @@ function messageResponse(ticketId: string, message: string, authorType: MockMess
 }
 
 export const customerOperationsHandlers = [
-  http.get(apiPath('/users/me/data-export'), () =>
-    HttpResponse.json({
-      data: {
-        profile: {
-          id: mockUserId,
-          name: 'Toko Demo',
-          email: 'demo@toko.test',
-          phone: '+628123456789',
-          createdAt: new Date(Date.now() - 365 * 86400000).toISOString(),
-        },
-        orders: [],
-        exportedAt: new Date().toISOString(),
-      },
-    }),
-  ),
-  http.delete(apiPath('/users/me'), () => new HttpResponse(null, { status: 204 })),
+  http.all(apiPath('/users/me/privacy'), ({ request }) => resolveWith(resolvePrivacy, request)),
+  http.get(apiPath('/users/me/data-export'), ({ request }) => resolveWith(resolvePrivacy, request)),
+  http.delete(apiPath('/users/me'), ({ request }) => resolveWith(resolvePrivacy, request)),
 
   http.get(apiPath('/returns'), () => HttpResponse.json({ data: mockReturns })),
   http.get(apiPath('/returns/:returnId'), ({ params }) => {

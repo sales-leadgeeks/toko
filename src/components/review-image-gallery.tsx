@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import { cn } from '@/lib/utils';
+import { safeHttpUrl } from '@/shared/lib/safe-url';
 
 interface ReviewImageProps {
   src: string;
@@ -11,9 +12,9 @@ interface ReviewImageProps {
 function ReviewImage({ src, alt, className }: ReviewImageProps) {
   const t = useTranslations('product.reviews.item');
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- user-uploaded review images come from arbitrary hosts not in images.remotePatterns
+    // eslint-disable-next-line @next/next/no-img-element -- review images are not resized; the CSP limits them to the configured image hosts
     <img
-      src={src}
+      src={safeHttpUrl(src)}
       alt={alt || t('imageAlt')}
       className={cn('rounded-lg object-cover', className)}
       loading="lazy"

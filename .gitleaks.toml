@@ -1,0 +1,11 @@
+# Secret scanning (.github/workflows/security.yml). Run it locally with `gitleaks git --redact .`
+title = "toko"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up credentials of the mock API and the test database seed"
+condition = "AND"
+paths = ['''^(tests|src/mocks|scripts/ci)/''', '''/__tests__/''']
+regexes = ['''^mock-''', '''^Password123!$''']

@@ -20,6 +20,18 @@ vi.mock('next-intl/server', async (importOriginal) => {
   return createNextIntlServerMock(await importOriginal<typeof import('next-intl/server')>(), core);
 });
 
+// `normalizeError` reads the translator the root layout registers.
+beforeAll(async () => {
+  const [{ registerErrorTranslator }, { createTranslator }, messages] = await Promise.all([
+    import('./src/shared/lib/error-messages'),
+    vi.importActual<typeof import('next-intl')>('next-intl'),
+    import('./messages/id.json'),
+  ]);
+  registerErrorTranslator(
+    createTranslator({ locale: 'id', messages: messages.default, namespace: 'errors' }),
+  );
+});
+
 // Unmount any rendered React trees after every test. Without this, a component
 // rendered by one test lingers in the shared jsdom document and its text can be
 // matched by a later test — a subtle, order-dependent source of failures.

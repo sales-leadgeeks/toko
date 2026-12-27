@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 
 import { CookieConsentBanner } from '@/components/CookieConsentBanner';
-import { IdleTimeoutWarning } from '@/components/IdleTimeoutWarning';
 import { KeyboardShortcuts } from '@/components/keyboard-shortcuts';
 import { Container } from '@/components/layout/container';
 import { Footer } from '@/components/layout/footer';
@@ -32,7 +31,6 @@ export default function StorefrontLayout({ children }: { children: ReactNode }) 
       <BackToTop />
       <Footer />
       <KeyboardShortcuts />
-      <IdleTimeoutWarning />
       <CookieConsentBanner />
     </div>
   );

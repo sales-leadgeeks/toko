@@ -48,7 +48,8 @@ function useCurrentLanguage(languages: Language[]) {
 }
 
 function switchLocale(locale: Locale) {
-  document.cookie = `${LOCALE_COOKIE}=${locale}; Path=/; Max-Age=${LOCALE_COOKIE_MAX_AGE}; SameSite=Lax`;
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${LOCALE_COOKIE}=${locale}; Path=/; Max-Age=${LOCALE_COOKIE_MAX_AGE}; SameSite=Lax${secure}`;
   document.documentElement.lang = locale;
   window.location.href = localizedPath(locale, window.location.pathname) + window.location.search;
 }

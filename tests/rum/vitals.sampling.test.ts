@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { saveConsentChoices, setAccountConsent } from '@/shared/consent/store';
+
 const capturePosthogEvent = vi.fn();
 
 vi.mock('@/shared/telemetry/posthog', () => ({
@@ -9,7 +11,6 @@ vi.mock('@/shared/telemetry/posthog', () => ({
 
 vi.mock('@/shared/telemetry/sentry', () => ({
   captureSentryMessage: vi.fn(),
-  getSentryUser: vi.fn(() => undefined),
 }));
 
 describe('RUM sampling', () => {
@@ -18,6 +19,8 @@ describe('RUM sampling', () => {
   const originalSessionStorage = window.sessionStorage;
 
   beforeEach(() => {
+    saveConsentChoices({ analytics: true, personalization: false });
+    setAccountConsent(null);
     vi.stubEnv('NODE_ENV', 'production');
     process.env.NEXT_PUBLIC_POSTHOG_KEY = 'ph-key';
     process.env.NEXT_PUBLIC_RUM_DEST = 'posthog';

@@ -1,75 +1,27 @@
 import { withSerwist } from '@serwist/turbopack';
 import createNextIntlPlugin from 'next-intl/plugin';
 
+import { imageHosts } from './src/shared/config/image-hosts.mjs';
+
 // Locale comes from the proxy header/cookie, not a [locale] segment (ADR-010).
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
-
-function configuredRemotePattern(raw) {
-  if (!raw || raw === 'mock') return null;
-
-  try {
-    const url = new URL(raw);
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
-
-    return {
-      protocol: url.protocol.slice(0, -1),
-      hostname: url.hostname,
-      ...(url.port ? { port: url.port } : {}),
-      pathname: '/**',
-    };
-  } catch {
-    return null;
-  }
-}
-
-const configuredImagePatterns = [
-  configuredRemotePattern(process.env.NEXT_PUBLIC_API_URL),
-  configuredRemotePattern(process.env.NEXT_PUBLIC_CDN_URL),
-].filter(Boolean);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   reactStrictMode: true,
+  poweredByHeader: false,
   typedRoutes: true,
   turbopack: {},
   images: {
     formats: ['image/avif', 'image/webp'],
-    remotePatterns: [
-      ...configuredImagePatterns,
-      // ── Production / mock CDNs ──────────────────────────────────────────
-      {
-        protocol: 'https',
-        hostname: 'loremflickr.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'cdn.example',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-        pathname: '/**',
-      },
-      // ── Local development (real API running on localhost) ───────────────
-      {
-        protocol: 'http',
-        hostname: 'localhost',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'localhost',
-        pathname: '/**',
-      },
-    ],
+    remotePatterns: imageHosts(),
   },
   async headers() {
     return [
       {
-        // Baseline security headers for every document and route response.
+        // Baseline security headers for every document and route response. The Content Security
+        // Policy needs a nonce per request, so src/proxy.ts sends it.
         source: '/:path*',
         headers: [
           {
@@ -78,7 +30,7 @@ const nextConfig = {
           },
           {
             key: 'X-Frame-Options',
-            value: 'SAMEORIGIN',
+            value: 'DENY',
           },
           {
             key: 'Referrer-Policy',
@@ -86,7 +38,11 @@ const nextConfig = {
           },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=(self)',
+            value: 'camera=(), microphone=(), payment=(), usb=(), geolocation=(self)',
+          },
+          {
+            key: 'Cross-Origin-Opener-Policy',
+            value: 'same-origin',
           },
           ...(process.env.NODE_ENV === 'production'
             ? [
@@ -113,6 +69,16 @@ const nextConfig = {
           {
             key: 'Cache-Control',
             value: 'public, max-age=31536000, immutable, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
+        // An SVG opened on its own is a document and could run scripts.
+        source: '/:path*\\.svg',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: "default-src 'none'; style-src 'unsafe-inline'; sandbox",
           },
         ],
       },

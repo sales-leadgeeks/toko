@@ -20,6 +20,7 @@ import {
 } from '@/entities/admin/access';
 import type { AdminPermission, StaffRole } from '@/entities/admin/types';
 import { useAdminAccess } from '@/entities/admin/use-admin-access';
+import { isConnectionError, useAdminErrorText } from '@/shared/lib/error-messages';
 
 type PermissionLabelKey =
   | 'catalogRead'
@@ -155,6 +156,7 @@ export function useAdminErrorMessage({
 }: { preferFallback?: boolean } = {}) {
   const t = useTranslations('admin.access');
   const permissionLabel = usePermissionLabel();
+  const errorText = useAdminErrorText();
   return useCallback(
     (error: unknown, fallback: string): string => {
       const info = forbiddenInfo(error);
@@ -167,9 +169,8 @@ export function useAdminErrorMessage({
         }
         return t('actionForbiddenGeneric');
       }
-      if (!preferFallback && error instanceof Error && error.message) return error.message;
-      return fallback;
+      return preferFallback && !isConnectionError(error) ? fallback : errorText(error, fallback);
     },
-    [t, permissionLabel, preferFallback],
+    [t, permissionLabel, preferFallback, errorText],
   );
 }

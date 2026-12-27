@@ -1,179 +1,127 @@
-import * as Sentry from '@sentry/nextjs';
+import type * as SentryBrowser from '@sentry/browser';
 
+import { createLazySdk } from './lazy-sdk';
 import { recordBreadcrumb } from './qa-channel';
+import { scrubData, scrubText } from './scrub';
 
-type MinimalSentryClient = Pick<
-  typeof Sentry,
-  'addBreadcrumb' | 'captureException' | 'captureMessage'
->;
+type Sentry = typeof SentryBrowser;
+type SentryClient = Pick<Sentry, 'addBreadcrumb' | 'captureException' | 'captureMessage'>;
 
-let initialized = false;
-let qaClient: MinimalSentryClient | null = null;
+function scrubEvent(event: SentryBrowser.ErrorEvent): SentryBrowser.ErrorEvent {
+  return {
+    ...event,
+    user: undefined,
+    message: event.message && scrubText(event.message),
+    request: event.request && { url: event.request.url && scrubText(event.request.url) },
+    extra: scrubData(event.extra),
+    contexts: event.contexts && {
+      browser: event.contexts.browser,
+      os: event.contexts.os,
+      trace: event.contexts.trace,
+    },
+    breadcrumbs: event.breadcrumbs?.map(scrubBreadcrumb),
+    exception: event.exception && {
+      values: event.exception.values?.map((value) => ({
+        ...value,
+        value: value.value && scrubText(value.value),
+      })),
+    },
+  };
+}
 
-const canUseSentry = () => {
-  if (process.env.NODE_ENV === 'test') {
-    return false;
-  }
+function scrubBreadcrumb(breadcrumb: SentryBrowser.Breadcrumb): SentryBrowser.Breadcrumb {
+  return {
+    ...breadcrumb,
+    message: breadcrumb.message && scrubText(breadcrumb.message),
+    data: scrubData(breadcrumb.data),
+  };
+}
 
-  return Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN);
-};
-
-const getQAClient = (): MinimalSentryClient => {
-  if (qaClient) {
-    return qaClient;
-  }
-
-  const addBreadcrumb: MinimalSentryClient['addBreadcrumb'] = (breadcrumb) => {
-    recordBreadcrumb({
-      category: breadcrumb?.category,
-      message: breadcrumb?.message,
-      level: breadcrumb?.level,
-      data: breadcrumb?.data as Record<string, unknown> | undefined,
-      type: breadcrumb?.type,
+const sdk = createLazySdk<Sentry>({
+  start: async () => {
+    const sentry = await import('@sentry/browser');
+    sentry.init({
+      dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+      environment: process.env.NEXT_PUBLIC_VERCEL_ENV ?? process.env.NODE_ENV,
+      release: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA,
+      sendDefaultPii: false,
+      // Errors only. Sessions would send a request on every visit; traces record request URLs.
+      integrations: (defaults) => defaults.filter(({ name }) => name !== 'BrowserSession'),
+      beforeSend: scrubEvent,
+      // Console output can hold anything.
+      beforeBreadcrumb: (breadcrumb) =>
+        breadcrumb.category === 'console' ? null : scrubBreadcrumb(breadcrumb),
     });
-  };
+    return sentry;
+  },
+  stop: (sentry) => {
+    const client = sentry.getClient();
+    if (client) client.getOptions().enabled = false;
+    sentry.getIsolationScope().clear();
+    sentry.getCurrentScope().clear();
+  },
+  resume: (sentry) => {
+    const client = sentry.getClient();
+    if (client) client.getOptions().enabled = true;
+  },
+});
 
-  const captureException: MinimalSentryClient['captureException'] = (exception, captureContext) => {
-    recordBreadcrumb({
-      category: 'exception',
-      level:
-        (typeof captureContext === 'object' && captureContext && 'level' in captureContext
-          ? captureContext.level
-          : undefined) ?? 'error',
-      message: (exception instanceof Error && exception.message) || 'Unknown exception',
-      data: {
-        context:
-          typeof captureContext === 'object' && captureContext && 'extra' in captureContext
-            ? captureContext.extra
-            : undefined,
-        name: exception instanceof Error ? exception.name : undefined,
-      },
-      type: 'exception',
-    });
-    return 'qa-mode-event-id';
-  };
-
-  const captureMessage: MinimalSentryClient['captureMessage'] = (message, captureContext) => {
-    recordBreadcrumb({
-      category: 'message',
-      level:
-        (typeof captureContext === 'object' && captureContext && 'level' in captureContext
-          ? (captureContext.level as string)
-          : undefined) ?? 'info',
-      message: typeof message === 'string' ? message : JSON.stringify(message),
-      data: {
-        context: (typeof captureContext === 'object' && captureContext && 'extra' in captureContext
-          ? captureContext.extra
-          : undefined) as Record<string, unknown> | undefined,
-      },
-      type: 'message',
-    });
-    return 'qa-mode-event-id';
-  };
-
-  qaClient = {
-    addBreadcrumb,
-    captureException,
-    captureMessage,
-  };
-
-  return qaClient;
-};
+const isEnabled = () =>
+  Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN) && process.env.NODE_ENV !== 'test';
 
 export const initSentry = () => {
-  if (initialized) {
-    return Sentry;
-  }
-
-  if (typeof window === 'undefined') {
-    return null;
-  }
-
-  if (!canUseSentry()) {
-    return null;
-  }
-
-  Sentry.init({
-    dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
-    environment: process.env.NEXT_PUBLIC_APP_NAME ?? 'toko',
-    tracesSampleRate: 0.1,
-    replaysSessionSampleRate: 0,
-    replaysOnErrorSampleRate: 0,
-    enabled: true,
-  });
-
-  initialized = true;
-
-  return Sentry;
+  if (isEnabled()) sdk.init();
 };
 
-export const getSentry = () => {
-  if (!initialized) {
-    initSentry();
-  }
+function contextOf(captureContext: unknown): {
+  level?: string;
+  extra?: Record<string, unknown>;
+} {
+  return typeof captureContext === 'object' && captureContext !== null ? captureContext : {};
+}
 
-  if (initialized) {
-    return Sentry;
-  }
-
-  if (typeof window === 'undefined') {
-    return null;
-  }
-
-  return getQAClient();
+const run = (call: (sentry: Sentry) => void) => {
+  if (isEnabled()) sdk.run(call);
 };
 
-export const captureSentryException = (
-  exception: Parameters<typeof Sentry.captureException>[0],
-  captureContext?: Parameters<typeof Sentry.captureException>[1],
-) => {
-  recordBreadcrumb({
-    category: 'exception',
-    level:
-      (typeof captureContext === 'object' && captureContext && 'level' in captureContext
-        ? captureContext.level
-        : undefined) ?? 'error',
-    message: exception instanceof Error ? exception.message : String(exception),
-    data: (typeof captureContext === 'object' && captureContext && 'extra' in captureContext
-      ? captureContext.extra
-      : undefined) as Record<string, unknown> | undefined,
-    type: 'exception',
-  });
-  const client = getSentry();
-
-  if (!client) {
-    return undefined;
-  }
-
-  client.captureException?.(exception, captureContext);
+/** Calls go to Sentry once it is allowed and loaded; until then they are queued or dropped. */
+const client: SentryClient = {
+  addBreadcrumb: (breadcrumb, hint) => {
+    recordBreadcrumb({
+      category: breadcrumb.category,
+      message: breadcrumb.message,
+      level: breadcrumb.level,
+      data: breadcrumb.data,
+      type: breadcrumb.type,
+    });
+    run((sentry) => sentry.addBreadcrumb(breadcrumb, hint));
+  },
+  captureException: (exception, captureContext) => {
+    const { level = 'error', extra } = contextOf(captureContext);
+    recordBreadcrumb({
+      category: 'exception',
+      level,
+      message: exception instanceof Error ? exception.message : String(exception),
+      data: extra,
+      type: 'exception',
+    });
+    run((sentry) => sentry.captureException(exception, captureContext));
+    return '';
+  },
+  captureMessage: (message, captureContext) => {
+    const { level = 'info', extra } = contextOf(captureContext);
+    recordBreadcrumb({ category: 'message', level, message, data: extra, type: 'message' });
+    run((sentry) => sentry.captureMessage(message, captureContext));
+    return '';
+  },
 };
 
-export const captureSentryMessage = (
-  message: Parameters<typeof Sentry.captureMessage>[0],
-  captureContext?: Parameters<typeof Sentry.captureMessage>[1],
-) => {
-  recordBreadcrumb({
-    category: 'message',
-    level:
-      (typeof captureContext === 'object' && captureContext && 'level' in captureContext
-        ? (captureContext.level as string)
-        : undefined) ?? 'info',
-    message: typeof message === 'string' ? message : String(message),
-    data: (typeof captureContext === 'object' && captureContext && 'extra' in captureContext
-      ? captureContext.extra
-      : undefined) as Record<string, unknown> | undefined,
-    type: 'message',
-  });
-  const client = getSentry();
+export const getSentry = (): SentryClient => client;
 
-  if (!client) {
-    return undefined;
-  }
-
-  client.captureMessage?.(message, captureContext);
+export const captureSentryException = (...args: Parameters<SentryClient['captureException']>) => {
+  client.captureException(...args);
 };
 
-export { Sentry };
-
-export const getSentryUser = (): { id?: string; username?: string; email?: string } | undefined =>
-  undefined;
+export const captureSentryMessage = (...args: Parameters<SentryClient['captureMessage']>) => {
+  client.captureMessage(...args);
+};

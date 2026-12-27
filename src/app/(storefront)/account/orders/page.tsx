@@ -15,6 +15,7 @@ import type { OrderListItem } from '@/entities/orders/schemas';
 import { cn } from '@/lib/utils';
 import { humanizeStatus, orderStatusLabel } from '@/shared/i18n/status';
 import { useFormat } from '@/shared/i18n/use-format';
+import { useErrorMessage } from '@/shared/lib/error-messages';
 import { emptyOrders } from '@/shared/ui/empty-presets';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { BaseSkeleton } from '@/shared/ui/skeletons/BaseSkeleton';
@@ -31,6 +32,7 @@ export default function OrderHistoryPage() {
 
 function OrderHistoryContent() {
   const t = useTranslations('account.orders');
+  const errorMessage = useErrorMessage();
   const tEmpty = useTranslations('common.empty');
   const tCommon = useTranslations('common');
   const searchParams = useSearchParams();
@@ -106,7 +108,7 @@ function OrderHistoryContent() {
     return (
       <div className="space-y-3 rounded-xl border border-border bg-card p-8 text-center">
         <p className="font-semibold text-foreground">{t('loadFailed')}</p>
-        <p className="text-sm text-muted-foreground">{error.message}</p>
+        <p className="text-sm text-muted-foreground">{errorMessage(error)}</p>
         <Button variant="outline" size="sm" onClick={() => refetch()}>
           {t('retry')}
         </Button>

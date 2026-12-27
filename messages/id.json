@@ -9,39 +9,33 @@
       "title": "Sesi akan berakhir",
       "description": "Anda tidak aktif selama beberapa menit. Sesi Anda akan berakhir dalam <strong>{countdown}</strong>. Klik “Lanjutkan” untuk tetap masuk.",
       "logout": "Keluar",
-      "extend": "Lanjutkan",
-      "processing": "Memproses..."
+      "extend": "Lanjutkan"
     },
     "cookieConsent": {
       "openPreferences": "Preferensi cookie",
       "bannerTitle": "Kami menghargai privasi Anda",
-      "bannerDescription": "Kami menggunakan cookie untuk meningkatkan pengalaman Anda, menganalisis lalu lintas, dan mempersonalisasi konten.",
+      "bannerDescription": "Cookie wajib membuat toko ini berfungsi. Dengan izin Anda, kami juga mengukur penggunaan situs dan menyesuaikan rekomendasi.",
       "privacyPolicy": "Kebijakan Privasi",
-      "termsOfService": "Ketentuan Layanan",
       "acceptAll": "Terima Semua",
       "rejectAll": "Tolak Semua",
       "customize": "Sesuaikan",
       "savePreferences": "Simpan Preferensi",
       "dialogTitle": "Preferensi Cookie",
-      "dialogDescription": "Atur cookie dan teknologi pelacakan yang boleh kami gunakan.",
-      "footnote": "Anda dapat mengubah preferensi kapan saja dengan mengklik ikon cookie.",
+      "dialogDescription": "Pilih apa yang boleh kami lakukan di browser ini.",
+      "footnote": "Anda dapat mengubah pilihan ini kapan saja lewat ikon cookie.",
       "necessary": {
-        "label": "Cookie wajib",
-        "description": "Diperlukan agar situs berfungsi dengan baik. Tidak dapat dinonaktifkan.",
-        "switchLabel": "Cookie wajib (selalu aktif)"
+        "label": "Wajib",
+        "description": "Untuk masuk akun, keranjang, keamanan, bahasa, dan tampilan. Selalu aktif."
       },
       "analytics": {
-        "label": "Cookie analitik",
-        "description": "Membantu kami memahami cara pengunjung berinteraksi dengan situs kami."
+        "label": "Analitik dan pemantauan",
+        "description": "Mengukur penggunaan dan kecepatan situs, serta mencatat error, tanpa nama, email, atau alamat Anda."
       },
-      "marketing": {
-        "label": "Cookie pemasaran",
-        "description": "Digunakan untuk menampilkan iklan yang dipersonalisasi dan mengukur performa iklan."
+      "personalization": {
+        "label": "Personalisasi",
+        "description": "Menyesuaikan rekomendasi produk untuk Anda. Tanpa ini, Anda melihat produk yang sedang tren."
       },
-      "preferences": {
-        "label": "Cookie preferensi",
-        "description": "Mengingat preferensi Anda seperti bahasa, tema, dan wilayah."
-      }
+      "accountRefuses": "Tetap nonaktif karena <link>pengaturan privasi akun</link> Anda tidak mengizinkannya."
     },
     "loading": "Memuat...",
     "pullToRefresh": {
@@ -796,7 +790,7 @@
         "title": "Ulasan pelanggan",
         "subtitle": "Baca pengalaman pembeli lainnya.",
         "pageStatus": "Menampilkan halaman {page} dari {total}",
-        "loadError": "Gagal memuat ulasan: {message}",
+        "loadError": "Gagal memuat ulasan",
         "emptyTitle": "Belum ada ulasan",
         "emptyDescription": "Jadilah yang pertama membagikan pengalaman Anda dengan produk ini.",
         "previousLabel": "Halaman sebelumnya",
@@ -807,7 +801,7 @@
         "refreshing": "Memperbarui ulasan…"
       },
       "stats": {
-        "loadError": "Gagal memuat statistik ulasan: {message}",
+        "loadError": "Gagal memuat statistik ulasan",
         "title": "Penilaian produk",
         "subtitle": "Rata-rata dari pelanggan toko.",
         "count": "{count} ulasan",
@@ -1540,6 +1534,13 @@
     "guard": {
       "title": "Menyiapkan akun Anda",
       "description": "Mohon tunggu sebentar."
+    },
+    "sessionExpired": {
+      "title": "Sesi Anda telah berakhir",
+      "description": "Masuk kembali untuk melanjutkan. Isian di halaman ini tetap tersimpan.",
+      "submit": "Masuk kembali",
+      "submitting": "Sedang masuk...",
+      "signOut": "Keluar"
     }
   },
   "account": {
@@ -1806,17 +1807,6 @@
         "securityDescription": "Notifikasi login mencurigakan, perubahan password, dll.",
         "securityLabel": "Peringatan keamanan"
       },
-      "visibility": {
-        "title": "Visibilitas Profil",
-        "description": "Atur siapa yang bisa melihat informasi profil Anda.",
-        "question": "Siapa yang bisa melihat profil Anda?",
-        "public": "Publik",
-        "publicDescription": "Semua orang bisa melihat nama, avatar, dan riwayat ulasan Anda.",
-        "friends": "Hanya Teman",
-        "friendsDescription": "Hanya pengguna yang Anda ikuti yang bisa melihat profil lengkap.",
-        "private": "Pribadi",
-        "privateDescription": "Hanya Anda yang bisa melihat profil Anda. Nama tetap terlihat di ulasan."
-      },
       "data": {
         "title": "Pengolahan Data",
         "description": "Kelola bagaimana data Anda diproses dan disimpan.",
@@ -1824,19 +1814,19 @@
         "essentialDescription": "Diperlukan untuk menyediakan layanan inti (pesanan, pembayaran, pengiriman). Tidak dapat dinonaktifkan.",
         "essentialLabel": "Data esensial",
         "analytics": "Analitik & Peningkatan Layanan",
-        "analyticsDescription": "Bantu kami meningkatkan produk dengan data penggunaan anonim.",
+        "analyticsDescription": "Bantu kami meningkatkan toko dengan data penggunaan dan laporan error, tanpa nama atau kontak Anda.",
         "analyticsLabel": "Analitik",
         "personalization": "Personalisasi & Rekomendasi",
-        "personalizationDescription": "Gunakan riwayat belanja untuk menampilkan produk yang relevan.",
+        "personalizationDescription": "Gunakan riwayat Anda di toko ini untuk menampilkan produk yang relevan.",
         "personalizationLabel": "Personalisasi"
       },
       "rights": {
         "title": "Hak Data Anda",
         "description": "Kelola data pribadi Anda sesuai regulasi perlindungan data.",
         "export": "Unduh Data Saya",
-        "exportDescription": "Dapatkan salinan semua data akun Anda (JSON/CSV)",
+        "exportDescription": "Profil dan ringkasan pesanan Anda dalam file JSON",
         "delete": "Hapus Akun",
-        "deleteDescription": "Hapus permanen akun dan semua data terkait",
+        "deleteDescription": "Hapus akun beserta data pribadi Anda secara permanen",
         "listTitle": "Hak Anda:",
         "access": "Akses data pribadi yang kami simpan",
         "rectify": "Minta koreksi data yang tidak akurat",
@@ -1847,26 +1837,23 @@
       },
       "cookies": {
         "title": "Cookie & Pelacakan",
-        "description": "Kelola preferensi cookie dan teknologi pelacakan.",
-        "essential": "Cookie Esensial",
-        "essentialDescription": "Diperlukan untuk fungsi situs (login, keranjang, keamanan). Selalu aktif.",
-        "functional": "Cookie Fungsional",
-        "functionalDescription": "Mengingat preferensi (bahasa, mata uang, tampilan).",
-        "analytics": "Cookie Analitik",
-        "analyticsDescription": "Mengukur performa situs dan perilaku pengguna anonim.",
-        "marketing": "Cookie Pemasaran",
-        "marketingDescription": "Menampilkan iklan relevan dan mengukur efektivitas kampanye.",
-        "manage": "Kelola Detail Cookie"
+        "description": "Pilihan cookie berlaku untuk browser ini. Jika berbeda dengan pengaturan akun di atas, yang lebih ketat yang berlaku.",
+        "manage": "Atur cookie"
       },
       "saving": "Menyimpan...",
       "save": "Simpan Perubahan",
       "deleteDialog": {
-        "title": "Hapus Akun Permanen",
-        "description": "Tindakan ini tidak dapat dibatalkan. Semua data Anda termasuk riwayat pesanan, alamat, favorit, dan preferensi akan dihapus permanen dalam 30 hari.",
+        "title": "Hapus akun secara permanen?",
+        "description": "Tindakan ini langsung berlaku dan tidak dapat dibatalkan.",
         "cancel": "Batal",
         "deleting": "Menghapus...",
-        "confirm": "Hapus Akun Saya"
-      }
+        "confirm": "Hapus Akun Saya",
+        "removed": "Profil, alamat, favorit, dan preferensi Anda dihapus.",
+        "orders": "Catatan pesanan disimpan untuk pembukuan tanpa nama dan alamat Anda, dan tidak dapat Anda lihat lagi.",
+        "export": "Unduh data Anda lebih dulu jika masih membutuhkannya.",
+        "typeEmail": "Ketik {email} untuk mengonfirmasi"
+      },
+      "loadFailed": "Gagal memuat preferensi privasi"
     },
     "profile": {
       "title": "Profil",
@@ -2154,22 +2141,42 @@
     "boundary": {
       "reload": "Muat Ulang"
     },
-    "unknown": "Terjadi kesalahan yang tidak diketahui",
+    "unknown": "Terjadi kesalahan. Silakan coba lagi.",
     "api": {
-      "UNAUTHORIZED": "Sesi Anda telah berakhir. Silakan login kembali.",
-      "FORBIDDEN": "Anda tidak memiliki akses ke resource ini.",
+      "UNAUTHORIZED": "Sesi Anda telah berakhir. Silakan masuk kembali.",
+      "FORBIDDEN": "Anda tidak memiliki akses untuk tindakan ini.",
       "NOT_FOUND": "Data yang Anda cari tidak ditemukan.",
-      "BAD_REQUEST": "Permintaan tidak valid. Periksa kembali data Anda.",
-      "VALIDATION_ERROR": "Data yang Anda masukkan tidak valid.",
-      "INTERNAL": "Terjadi kesalahan pada server. Silakan coba lagi nanti.",
+      "BAD_REQUEST": "Permintaan tidak dapat diproses. Periksa kembali data Anda.",
+      "VALIDATION_ERROR": "Ada data yang belum benar. Periksa kembali isian Anda.",
+      "INTERNAL": "Terjadi gangguan di server kami. Silakan coba lagi nanti.",
       "UNAVAILABLE": "Layanan sedang tidak tersedia. Silakan coba lagi nanti.",
       "CART_EXPIRED": "Keranjang Anda telah kedaluwarsa. Silakan mulai belanja lagi.",
-      "OUT_OF_STOCK": "Maaf, produk tidak tersedia atau stok tidak mencukupi.",
+      "OUT_OF_STOCK": "Maaf, stok produk tidak mencukupi.",
       "VOUCHER_INVALID": "Kode voucher tidak valid atau sudah kedaluwarsa.",
       "VOUCHER_MIN_SPEND": "Belum memenuhi minimum pembelian untuk menggunakan voucher ini.",
       "VOUCHER_ALREADY_USED": "Anda sudah menggunakan voucher ini sebelumnya.",
-      "RATE_LIMIT_EXCEEDED": "Terlalu banyak percobaan. Silakan tunggu sebentar.",
-      "EMAIL_ALREADY_USED": "Email ini sudah terdaftar. Silakan login atau gunakan email lain."
+      "RATE_LIMIT_EXCEEDED": "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.",
+      "EMAIL_ALREADY_USED": "Email ini sudah terdaftar. Silakan masuk atau gunakan email lain.",
+      "CONFLICT": "Data ini baru saja berubah. Muat ulang lalu coba lagi.",
+      "PAYLOAD_TOO_LARGE": "File terlalu besar. Pilih file yang lebih kecil.",
+      "UNSUPPORTED_FILE": "Format file ini tidak didukung.",
+      "RATE_LIMIT_WAIT": "Terlalu banyak percobaan. Coba lagi dalam {seconds} detik.",
+      "OFFLINE": "Anda sedang offline. Periksa koneksi internet, lalu coba lagi.",
+      "NETWORK": "Tidak dapat terhubung ke server. Periksa koneksi Anda, lalu coba lagi.",
+      "TIMEOUT": "Server terlalu lama merespons. Silakan coba lagi.",
+      "SECURITY_CHECK": "Pemeriksaan keamanan gagal. Muat ulang halaman, lalu coba lagi.",
+      "IN_PROGRESS": "Permintaan ini sedang atau sudah diproses. Muat ulang untuk melihat hasilnya.",
+      "ALREADY_EXISTS": "Data ini sudah ada.",
+      "INVALID_CREDENTIALS": "Email atau password salah.",
+      "WEAK_PASSWORD": "Password minimal 8 karakter.",
+      "INVALID_TOKEN": "Tautan ini tidak valid atau sudah kedaluwarsa.",
+      "REGISTERED_LOGIN_FAILED": "Akun berhasil dibuat, silakan masuk.",
+      "PRODUCT_UNAVAILABLE": "Produk ini sedang tidak tersedia.",
+      "SHIPPING_UNAVAILABLE": "Pengiriman ini tidak tersedia. Pilih layanan lain atau coba lagi.",
+      "SHIPPING_COST_CHANGED": "Ongkos kirim berubah. Periksa kembali pilihan pengiriman Anda.",
+      "ORDER_STATUS_CHANGED": "Status pesanan sudah berubah. Muat ulang untuk melihat yang terbaru.",
+      "PAYMENT_NOT_CONFIGURED": "Pembayaran belum tersedia di toko ini.",
+      "INSUFFICIENT_POINTS": "Poin Anda tidak mencukupi."
     }
   },
   "notFound": {

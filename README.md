@@ -60,7 +60,7 @@ The development server runs at [http://localhost:3000](http://localhost:3000). M
 | `pnpm test:coverage`       | Run Vitest with coverage (fails below the coverage thresholds)   |
 | `pnpm test:watch`          | Run Vitest in watch mode                                         |
 | `pnpm e2e`                 | Run Playwright end-to-end tests                                  |
-| `pnpm e2e:prod`            | Run the service-worker E2E on a mock production build            |
+| `pnpm e2e:prod`            | Run the service-worker and CSP E2E on a mock production build    |
 | `pnpm format`              | Format the repository with Prettier                              |
 | `pnpm deployment:validate` | Validate deployment environment variables                        |
 | `pnpm analyze`             | Write a Turbopack bundle analysis to `.next/diagnostics/analyze` |
@@ -150,7 +150,8 @@ Rules:
 
 GitHub Actions workflows run on every push and pull request to `main`:
 
-- [**CI**](.github/workflows/ci.yml) — install → lint (ESLint, i18n parity, docs links) → api:check → api:paths → typecheck → test with coverage thresholds (lcov uploaded) → build → e2e, plus a **lighthouse** job (after `build`)
+- [**CI**](.github/workflows/ci.yml) — install → lint (ESLint, i18n parity, docs links) → api:check → api:paths → typecheck → test with coverage thresholds (lcov uploaded) → build → e2e (development and production build), plus a **lighthouse** job (after `build`)
+- [**Security**](.github/workflows/security.yml) — audits dependencies and scans the git history for secrets ([`.gitleaks.toml`](.gitleaks.toml)); also runs weekly
 - [**Production Validation**](.github/workflows/production-validation.yml) — builds with production-shaped variables (no real API credentials required)
 
 ### Lighthouse CI

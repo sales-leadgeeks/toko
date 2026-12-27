@@ -2,12 +2,14 @@ import { File as NodeFile } from 'node:buffer';
 
 import { describe, expect, it } from 'vitest';
 
+import { setAccessToken } from '@/lib/api/apiClient';
 import { customerOperationsApi, adminOperationsApi } from '@/lib/api/services/customerOperations';
 import { paymentApi } from '@/lib/api/services/payment';
 import { privacyApi } from '@/lib/api/services/privacy';
 
 describe('new storefront flow MSW parity', () => {
   it('supports privacy export and account deletion', async () => {
+    setAccessToken('mock-access-token');
     const exported = await privacyApi.exportData();
 
     expect(exported.profile).toHaveProperty('email');

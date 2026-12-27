@@ -76,7 +76,7 @@ Organized by business domain, each entity folder contains:
 
 ### `src/lib/` — API & Utilities
 
-- **`api/apiClient.ts`** — Central fetch-based HTTP client with JWT token refresh, tenant headers, Zod validation, and error normalization
+- **`api/apiClient.ts`** — Central fetch-based HTTP client: tenant headers, CSRF, time limits, Zod validation. The session and its shared token refresh are in `api/session.ts` (ADR-011)
 - **`api/hooks.admin.ts`** / **`api/hooks.react-query.ts`** — TanStack React Query hooks for admin and storefront data fetching
 - **`api/services/`** — Low-level service functions grouped by domain
 - **`api/generated/schema.d.ts`** — TypeScript types auto-generated from `openapi.yaml` via `openapi-typescript`
@@ -90,7 +90,8 @@ Organized by business domain, each entity folder contains:
 - **`config/env.ts`** — Environment variable parsing, deployment detection, production validation
 - **`rum/`** — Real User Monitoring transport (custom beacon-based telemetry)
 - **`seo/`** — JSON-LD generators for structured data
-- **`telemetry/`** — PostHog and Sentry integration wrappers
+- **`telemetry/`** — PostHog and Sentry wrappers; the SDKs load only after consent (`consent/`) and get scrubbed data
+- **`security/`** — Content Security Policy sent by `src/proxy.ts` (ADR-012)
 - **`ui/`** — Shared UI primitives (toast system)
 
 ### `src/stores/` — Client State (Zustand)

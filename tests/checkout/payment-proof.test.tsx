@@ -204,7 +204,7 @@ describe('payment proof upload', () => {
     expect(screen.getByRole('alert')).not.toHaveTextContent('payment proof must be');
   });
 
-  it("falls back to the server's text only for codes it does not recognise", async () => {
+  it("never shows the server's English text for codes it does not recognise", async () => {
     const user = userEvent.setup();
     uploadProof.mockRejectedValue(
       new ApiClientError('Payment window has closed', 'PAYMENT_CLOSED', 409),
@@ -215,11 +215,11 @@ describe('payment proof upload', () => {
     await user.click(screen.getByRole('button', { name: 'Upload proof' }));
 
     await waitFor(() =>
-      expect(screen.getByRole('alert')).toHaveTextContent('Payment window has closed'),
+      expect(screen.getByRole('alert')).toHaveTextContent('This was changed a moment ago. Reload'),
     );
   });
 
-  it('falls back to the generic message on network errors', async () => {
+  it('says that the server could not be reached on network errors', async () => {
     const user = userEvent.setup();
     uploadProof.mockRejectedValue(new NetworkError());
     renderPanel();
@@ -228,7 +228,7 @@ describe('payment proof upload', () => {
     await user.click(screen.getByRole('button', { name: 'Upload proof' }));
 
     await waitFor(() =>
-      expect(screen.getByRole('alert')).toHaveTextContent('Failed to upload the proof of payment.'),
+      expect(screen.getByRole('alert')).toHaveTextContent('We could not reach the server.'),
     );
   });
 });

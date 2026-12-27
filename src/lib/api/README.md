@@ -252,30 +252,6 @@ Currency and date formatting is locale-aware and lives outside this module: comp
 plain code uses `formatCurrency(amount, locale)`/`formatDate(date, locale)` from
 `@/shared/i18n/format` (`Rp 12.000.000` in `id`, `IDR 12,000,000` in `en`).
 
-```typescript
-import { getErrorMessage } from '@/lib/api';
-
-// Get user-friendly error messages
-try {
-  await api.addToCart(...);
-} catch (error) {
-  toast.error(getErrorMessage(error));
-}
-```
-
-## Constants
-
-```typescript
-import { ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS, PRODUCT_SORT_OPTIONS } from '@/lib/api';
-
-// Display order status
-const status = ORDER_STATUS_LABELS[order.status];
-// { label: 'Dikirim', color: 'purple', icon: 'truck' }
-
-// Payment method label
-PAYMENT_METHOD_LABELS['bank_transfer']; // "Transfer Bank"
-```
-
 ## Environment Variables
 
 Add to `.env.local`:
@@ -293,7 +269,7 @@ NEXT_PUBLIC_API_URL=https://api.toko.com/api/v1
 The API client provides comprehensive error handling:
 
 ```typescript
-import { ApiClientError, getErrorMessage } from '@/lib/api';
+import { ApiClientError } from '@/lib/api';
 
 try {
   await cartApi.addItem(cartId, data);
@@ -302,13 +278,20 @@ try {
     // Access error details
     console.log(error.code); // 'OUT_OF_STOCK'
     console.log(error.status); // 400
-    console.log(error.message); // 'Product is out of stock'
   }
-
-  // Get localized error message
-  toast.error(getErrorMessage(error));
 }
 ```
+
+Never show `error.message`: it is English and technical. `useErrorMessage()` (components) and
+`normalizeError()` (callbacks) from `@/shared/lib` turn any error into text in the active locale.
+
+| Error            | Meaning                                                                      |
+| ---------------- | ---------------------------------------------------------------------------- |
+| `ApiClientError` | The API answered non-2xx; `retryAfterMs` comes from `Retry-After`            |
+| `AuthError`      | 401 or 403. An expired session has already been refreshed or ended (ADR-011) |
+| `NetworkError`   | No answer arrived, so a write may or may not have happened                   |
+| `TimeoutError`   | A `NetworkError`: the limit passed (`REQUEST_TIMEOUT_MS`, or `timeoutMs`)    |
+| `AbortError`     | The caller cancelled                                                         |
 
 ## Type Safety
 

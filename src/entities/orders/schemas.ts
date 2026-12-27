@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { safeHttpUrl } from '@/shared/lib/safe-url';
+
 // Helper for robust number parsing provided by backend often as strings or different field names
 const robustNumber = z.preprocess((val) => {
   if (typeof val === 'string') return parseFloat(val);
@@ -155,7 +157,7 @@ export const OrderDetailSchema = z.preprocess(
       .object({
         method: z.string(),
         status: z.string(),
-        paymentUrl: z.string().optional().nullish(),
+        paymentUrl: z.string().nullish().transform(safeHttpUrl),
         paymentExpiry: z.string().optional().nullish(),
       })
       .optional()

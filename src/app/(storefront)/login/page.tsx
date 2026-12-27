@@ -20,7 +20,7 @@ import { Input } from '@/components/ui/input';
 import { useAuthErrorMessage } from '@/entities/auth/hooks';
 import type { LoginInput } from '@/entities/auth/schemas';
 import { loginInputSchema } from '@/entities/auth/schemas';
-import { getErrorMessage } from '@/lib/api/utils';
+import { errorMessage } from '@/shared/lib/error-messages';
 import {
   readRedirectParam,
   useRedirectParam,
@@ -64,7 +64,7 @@ export default function LoginPage() {
       // alerts); read at submit time so the page needs no Suspense boundary.
       router.push(readRedirectParam() as Route);
     } catch (error) {
-      const message = getErrorMessage(error, tErrors);
+      const message = errorMessage(error, tErrors);
       setError('root', { message });
     }
   };

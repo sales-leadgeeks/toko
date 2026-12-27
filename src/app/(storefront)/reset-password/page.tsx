@@ -15,7 +15,7 @@ import { useAuthErrorMessage } from '@/entities/auth/hooks';
 import type { ResetPasswordInput } from '@/entities/auth/schemas';
 import { resetPasswordInputSchema } from '@/entities/auth/schemas';
 import { authApi } from '@/lib/api/services';
-import { getErrorMessage } from '@/lib/api/utils';
+import { errorMessage } from '@/shared/lib/error-messages';
 import { fieldA11y } from '@/shared/ui/forms/accessibility';
 
 function ResetPasswordContent() {
@@ -52,7 +52,7 @@ function ResetPasswordContent() {
       setIsComplete(true);
       setTimeout(() => router.push('/login'), 1800);
     } catch (error) {
-      setError('root', { message: getErrorMessage(error, tErrors) });
+      setError('root', { message: errorMessage(error, tErrors) });
     } finally {
       setIsSubmitting(false);
     }

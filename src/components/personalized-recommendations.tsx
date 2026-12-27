@@ -5,21 +5,25 @@ import { useTranslations } from 'next-intl';
 import { ProductCard } from '@/components/product-card';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { Skeleton } from '@/components/ui/skeleton';
-import { usePersonalizedRecommendations } from '@/entities/catalog/hooks';
+import { usePersonalizedRecommendations, useTrendingProducts } from '@/entities/catalog/hooks';
+import { useCanPersonalize } from '@/entities/catalog/use-can-personalize';
 
+/** Recommendations for the signed-in user; trending products when they refused personalisation. */
 export function PersonalizedRecommendations({ limit = 4 }: { limit?: number }) {
-  const t = useTranslations('product.recommendations.forYou');
+  const t = useTranslations('product.recommendations');
   const { isAuthenticated } = useAuth();
-  const { data, isLoading } = usePersonalizedRecommendations(limit, {
-    enabled: isAuthenticated,
-  });
+  const canPersonalize = useCanPersonalize();
+  const personalized = usePersonalizedRecommendations(limit, { enabled: canPersonalize });
+  const trending = useTrendingProducts(limit, { enabled: isAuthenticated && !canPersonalize });
+  const { data, isLoading } = canPersonalize ? personalized : trending;
+  const title = canPersonalize ? t('forYou.title') : t('trending.title');
 
   if (!isAuthenticated) return null;
 
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold tracking-tight">{t('title')}</h2>
+        <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:grid-cols-4">
           {[...Array(limit)].map((_, i) => (
             <div key={i} className="flex flex-col space-y-3">
@@ -39,7 +43,7 @@ export function PersonalizedRecommendations({ limit = 4 }: { limit?: number }) {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold tracking-tight">{t('title')}</h2>
+      <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:grid-cols-4">
         {data.map((product) => (
           <ProductCard key={product.id} product={product} />

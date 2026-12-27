@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { useDownloadAdminReportCsv } from '@/entities/admin/hooks';
 import type { AdminReportKind, AdminReportRangeParams } from '@/entities/admin/types';
+import { useAdminErrorText } from '@/shared/lib/error-messages';
 import { useToast } from '@/shared/ui/toast';
 
 /** Downloads one report as CSV for the current range (and category filter, if any). */
@@ -24,6 +25,7 @@ export function ReportExportButton({
 }) {
   const t = useTranslations('admin.reports.export');
   const tCommon = useTranslations('admin.common');
+  const errorText = useAdminErrorText();
   const { toast } = useToast();
   const download = useDownloadAdminReportCsv();
 
@@ -35,7 +37,7 @@ export function ReportExportButton({
     } catch (error) {
       toast({
         title: t('failed'),
-        description: error instanceof Error ? error.message : tCommon('unknownError'),
+        description: errorText(error, tCommon('unknownError')),
         variant: 'destructive',
       });
     }
