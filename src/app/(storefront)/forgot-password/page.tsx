@@ -13,7 +13,7 @@ import { useAuthErrorMessage } from '@/entities/auth/hooks';
 import type { ForgotPasswordInput } from '@/entities/auth/schemas';
 import { forgotPasswordInputSchema } from '@/entities/auth/schemas';
 import { authApi } from '@/lib/api/services';
-import { getErrorMessage } from '@/lib/api/utils';
+import { errorMessage } from '@/shared/lib/error-messages';
 import { fieldA11y } from '@/shared/ui/forms/accessibility';
 
 export default function ForgotPasswordPage() {
@@ -38,8 +38,8 @@ export default function ForgotPasswordPage() {
       setSentEmail(values.email);
       setResendError(null);
     } catch (error) {
-      setError('root', { message: getErrorMessage(error, tErrors) });
-      setResendError(getErrorMessage(error, tErrors));
+      setError('root', { message: errorMessage(error, tErrors) });
+      setResendError(errorMessage(error, tErrors));
     } finally {
       setIsSubmitting(false);
     }

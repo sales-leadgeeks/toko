@@ -60,6 +60,7 @@ import { PromoField } from '@/entities/promo/ui/PromoField';
 import { queryKeys } from '@/lib/api/queryKeys';
 import type { PaymentMethod } from '@/lib/api/types';
 import { useFormat } from '@/shared/i18n/use-format';
+import { useErrorMessage } from '@/shared/lib/error-messages';
 import { emptyCart } from '@/shared/ui/empty-presets';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { CheckoutSkeleton } from '@/shared/ui/skeletons/CheckoutSkeleton';
@@ -84,6 +85,7 @@ const EMPTY_ADDRESSES: SavedAddress[] = [];
 export default function CheckoutPage() {
   const tEmpty = useTranslations('common.empty');
   const t = useTranslations('checkout');
+  const errorMessage = useErrorMessage();
   const tPromo = useTranslations('cart.promo');
   const queryClient = useQueryClient();
   const fmt = useFormat();
@@ -356,7 +358,9 @@ export default function CheckoutPage() {
     ? t(`errors.${checkoutErrorKey}`)
     : voucherErrorKey
       ? tPromo(`errors.${voucherErrorKey}`)
-      : checkoutMutation.error?.message;
+      : checkoutMutation.error
+        ? errorMessage(checkoutMutation.error)
+        : undefined;
 
   const handleCheckout = async () => {
     if (!selectedAddress || !selectedPaymentMethod || !draft || !hasCurrentDraft) {
@@ -371,6 +375,7 @@ export default function CheckoutPage() {
       paymentMethod: selectedPaymentMethod,
       notes: orderNotes,
       checkoutDraftKey,
+      isSignedIn: Boolean(user),
     });
 
     const errorKey = getCheckoutErrorKey(error);
@@ -446,7 +451,7 @@ export default function CheckoutPage() {
             selectedAddressId={selectedAddressId}
             isAddressLoading={isAddressLoading}
             isQuotePending={isShippingQuotePending}
-            quoteErrorMessage={shippingQuoteError?.message}
+            quoteErrorMessage={shippingQuoteError ? errorMessage(shippingQuoteError) : null}
             announcement={addressAnnouncement}
             onManage={() => setAddressManagerOpen(true)}
             onSelect={(address) => void handleAddressSelection(address)}

@@ -149,7 +149,7 @@ describe('VerifyEmailPage', () => {
     renderWithClient(<VerifyEmailPage />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Data yang Anda masukkan tidak valid\./i)).toBeInTheDocument();
+      expect(screen.getByText(/Ada data yang belum benar\./i)).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: /Verifikasi email/i })).toBeInTheDocument();
       expect(screen.getByLabelText(/Email/i)).toBeInTheDocument();
     });

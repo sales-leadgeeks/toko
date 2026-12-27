@@ -160,8 +160,6 @@ describe('ForgotPasswordPage', () => {
     await user.type(emailInput, 'notfound@example.com');
     await user.click(submitButton);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      /Data yang Anda masukkan tidak valid\./i,
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Ada data yang belum benar\./i);
   });
 });

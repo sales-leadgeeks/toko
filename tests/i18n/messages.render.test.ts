@@ -26,32 +26,28 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'common.idleTimeout.processing': 'Memproses...',
     'common.cookieConsent.openPreferences': 'Preferensi cookie',
     'common.cookieConsent.bannerTitle': 'Kami menghargai privasi Anda',
-    'common.cookieConsent.bannerDescription':
-      'Kami menggunakan cookie untuk meningkatkan pengalaman Anda, menganalisis lalu lintas, dan mempersonalisasi konten.',
     'common.cookieConsent.privacyPolicy': 'Kebijakan Privasi',
-    'common.cookieConsent.termsOfService': 'Ketentuan Layanan',
     'common.cookieConsent.acceptAll': 'Terima Semua',
     'common.cookieConsent.rejectAll': 'Tolak Semua',
     'common.cookieConsent.customize': 'Sesuaikan',
     'common.cookieConsent.savePreferences': 'Simpan Preferensi',
     'common.cookieConsent.dialogTitle': 'Preferensi Cookie',
-    'common.cookieConsent.dialogDescription':
-      'Atur cookie dan teknologi pelacakan yang boleh kami gunakan.',
-    'common.cookieConsent.footnote':
-      'Anda dapat mengubah preferensi kapan saja dengan mengklik ikon cookie.',
-    'common.cookieConsent.necessary.label': 'Cookie wajib',
+    'common.cookieConsent.necessary.label': 'Wajib',
     'common.cookieConsent.necessary.description':
-      'Diperlukan agar situs berfungsi dengan baik. Tidak dapat dinonaktifkan.',
-    'common.cookieConsent.necessary.switchLabel': 'Cookie wajib (selalu aktif)',
-    'common.cookieConsent.analytics.label': 'Cookie analitik',
+      'Untuk masuk akun, keranjang, keamanan, bahasa, dan tampilan. Selalu aktif.',
+    'common.cookieConsent.analytics.label': 'Analitik dan pemantauan',
     'common.cookieConsent.analytics.description':
-      'Membantu kami memahami cara pengunjung berinteraksi dengan situs kami.',
-    'common.cookieConsent.marketing.label': 'Cookie pemasaran',
-    'common.cookieConsent.marketing.description':
-      'Digunakan untuk menampilkan iklan yang dipersonalisasi dan mengukur performa iklan.',
-    'common.cookieConsent.preferences.label': 'Cookie preferensi',
-    'common.cookieConsent.preferences.description':
-      'Mengingat preferensi Anda seperti bahasa, tema, dan wilayah.',
+      'Mengukur penggunaan dan kecepatan situs, serta mencatat error, tanpa nama, email, atau alamat Anda.',
+    'common.cookieConsent.bannerDescription':
+      'Cookie wajib membuat toko ini berfungsi. Dengan izin Anda, kami juga mengukur penggunaan situs dan menyesuaikan rekomendasi.',
+    'common.cookieConsent.dialogDescription': 'Pilih apa yang boleh kami lakukan di browser ini.',
+    'common.cookieConsent.footnote':
+      'Anda dapat mengubah pilihan ini kapan saja lewat ikon cookie.',
+    'common.cookieConsent.personalization.label': 'Personalisasi',
+    'common.cookieConsent.personalization.description':
+      'Menyesuaikan rekomendasi produk untuk Anda. Tanpa ini, Anda melihat produk yang sedang tren.',
+    'common.cookieConsent.accountRefuses':
+      'Tetap nonaktif karena pengaturan privasi akun Anda tidak mengizinkannya.',
     'nav.language.label': 'Pilih bahasa',
     'nav.language.options.id': 'Bahasa Indonesia',
     'nav.language.options.en': 'English',
@@ -376,10 +372,6 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'product.reviews.list.title': 'Ulasan pelanggan',
     'product.reviews.list.subtitle': 'Baca pengalaman pembeli lainnya.',
     'product.reviews.list.pageStatus': ['Menampilkan halaman 2 dari 5', { page: 2, total: 5 }],
-    'product.reviews.list.loadError': [
-      'Gagal memuat ulasan: Network error',
-      { message: 'Network error' },
-    ],
     'product.reviews.list.emptyTitle': 'Belum ada ulasan',
     'product.reviews.list.emptyDescription':
       'Jadilah yang pertama membagikan pengalaman Anda dengan produk ini.',
@@ -389,15 +381,13 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'product.reviews.list.nextLabel': 'Halaman berikutnya',
     'product.reviews.list.next': 'Selanjutnya',
     'product.reviews.list.refreshing': 'Memperbarui ulasan…',
-    'product.reviews.stats.loadError': [
-      'Gagal memuat statistik ulasan: Network error',
-      { message: 'Network error' },
-    ],
+    'product.reviews.list.loadError': 'Gagal memuat ulasan',
     'product.reviews.stats.title': 'Penilaian produk',
     'product.reviews.stats.subtitle': 'Rata-rata dari pelanggan toko.',
     'product.reviews.stats.count': ['3 ulasan', { count: 3 }],
     'product.reviews.stats.distribution': 'Distribusi rating',
     'product.reviews.stats.empty': 'Belum ada ulasan yang dipublikasikan untuk produk ini.',
+    'product.reviews.stats.loadError': 'Gagal memuat statistik ulasan',
     'product.reviews.toast.you': 'Anda',
     'product.reviews.toast.created.title': 'Ulasan dikirim',
     'product.reviews.toast.createFailed': 'Gagal mengirim ulasan',
@@ -978,6 +968,12 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'auth.passwordStrength.requirements.special': 'Satu karakter khusus',
     'auth.guard.title': 'Menyiapkan akun Anda',
     'auth.guard.description': 'Mohon tunggu sebentar.',
+    'auth.sessionExpired.title': 'Sesi Anda telah berakhir',
+    'auth.sessionExpired.description':
+      'Masuk kembali untuk melanjutkan. Isian di halaman ini tetap tersimpan.',
+    'auth.sessionExpired.submit': 'Masuk kembali',
+    'auth.sessionExpired.submitting': 'Sedang masuk...',
+    'auth.sessionExpired.signOut': 'Keluar',
     'account.breadcrumb.home': 'Beranda',
     'account.breadcrumb.account': 'Akun',
     'account.breadcrumb.orders': 'Pesanan',
@@ -1172,18 +1168,6 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'account.privacy.communication.securityDescription':
       'Notifikasi login mencurigakan, perubahan password, dll.',
     'account.privacy.communication.securityLabel': 'Peringatan keamanan',
-    'account.privacy.visibility.title': 'Visibilitas Profil',
-    'account.privacy.visibility.description': 'Atur siapa yang bisa melihat informasi profil Anda.',
-    'account.privacy.visibility.question': 'Siapa yang bisa melihat profil Anda?',
-    'account.privacy.visibility.public': 'Publik',
-    'account.privacy.visibility.publicDescription':
-      'Semua orang bisa melihat nama, avatar, dan riwayat ulasan Anda.',
-    'account.privacy.visibility.friends': 'Hanya Teman',
-    'account.privacy.visibility.friendsDescription':
-      'Hanya pengguna yang Anda ikuti yang bisa melihat profil lengkap.',
-    'account.privacy.visibility.private': 'Pribadi',
-    'account.privacy.visibility.privateDescription':
-      'Hanya Anda yang bisa melihat profil Anda. Nama tetap terlihat di ulasan.',
     'account.privacy.data.title': 'Pengolahan Data',
     'account.privacy.data.description': 'Kelola bagaimana data Anda diproses dan disimpan.',
     'account.privacy.data.essential': 'Pemrosesan Data Esensial',
@@ -1191,20 +1175,18 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
       'Diperlukan untuk menyediakan layanan inti (pesanan, pembayaran, pengiriman). Tidak dapat dinonaktifkan.',
     'account.privacy.data.essentialLabel': 'Data esensial',
     'account.privacy.data.analytics': 'Analitik & Peningkatan Layanan',
-    'account.privacy.data.analyticsDescription':
-      'Bantu kami meningkatkan produk dengan data penggunaan anonim.',
     'account.privacy.data.analyticsLabel': 'Analitik',
     'account.privacy.data.personalization': 'Personalisasi & Rekomendasi',
-    'account.privacy.data.personalizationDescription':
-      'Gunakan riwayat belanja untuk menampilkan produk yang relevan.',
     'account.privacy.data.personalizationLabel': 'Personalisasi',
+    'account.privacy.data.analyticsDescription':
+      'Bantu kami meningkatkan toko dengan data penggunaan dan laporan error, tanpa nama atau kontak Anda.',
+    'account.privacy.data.personalizationDescription':
+      'Gunakan riwayat Anda di toko ini untuk menampilkan produk yang relevan.',
     'account.privacy.rights.title': 'Hak Data Anda',
     'account.privacy.rights.description':
       'Kelola data pribadi Anda sesuai regulasi perlindungan data.',
     'account.privacy.rights.export': 'Unduh Data Saya',
-    'account.privacy.rights.exportDescription': 'Dapatkan salinan semua data akun Anda (JSON/CSV)',
     'account.privacy.rights.delete': 'Hapus Akun',
-    'account.privacy.rights.deleteDescription': 'Hapus permanen akun dan semua data terkait',
     'account.privacy.rights.listTitle': 'Hak Anda:',
     'account.privacy.rights.access': 'Akses data pribadi yang kami simpan',
     'account.privacy.rights.rectify': 'Minta koreksi data yang tidak akurat',
@@ -1212,29 +1194,30 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'account.privacy.rights.restrict': 'Batasi atau tolak pemrosesan data tertentu',
     'account.privacy.rights.portability': 'Portabilitas data - pindah ke layanan lain',
     'account.privacy.rights.complaint': 'Keluhan ke otoritas perlindungan data',
+    'account.privacy.rights.exportDescription': 'Profil dan ringkasan pesanan Anda dalam file JSON',
+    'account.privacy.rights.deleteDescription':
+      'Hapus akun beserta data pribadi Anda secara permanen',
     'account.privacy.cookies.title': 'Cookie & Pelacakan',
-    'account.privacy.cookies.description': 'Kelola preferensi cookie dan teknologi pelacakan.',
-    'account.privacy.cookies.essential': 'Cookie Esensial',
-    'account.privacy.cookies.essentialDescription':
-      'Diperlukan untuk fungsi situs (login, keranjang, keamanan). Selalu aktif.',
-    'account.privacy.cookies.functional': 'Cookie Fungsional',
-    'account.privacy.cookies.functionalDescription':
-      'Mengingat preferensi (bahasa, mata uang, tampilan).',
-    'account.privacy.cookies.analytics': 'Cookie Analitik',
-    'account.privacy.cookies.analyticsDescription':
-      'Mengukur performa situs dan perilaku pengguna anonim.',
-    'account.privacy.cookies.marketing': 'Cookie Pemasaran',
-    'account.privacy.cookies.marketingDescription':
-      'Menampilkan iklan relevan dan mengukur efektivitas kampanye.',
-    'account.privacy.cookies.manage': 'Kelola Detail Cookie',
+    'account.privacy.cookies.description':
+      'Pilihan cookie berlaku untuk browser ini. Jika berbeda dengan pengaturan akun di atas, yang lebih ketat yang berlaku.',
+    'account.privacy.cookies.manage': 'Atur cookie',
     'account.privacy.saving': 'Menyimpan...',
     'account.privacy.save': 'Simpan Perubahan',
-    'account.privacy.deleteDialog.title': 'Hapus Akun Permanen',
-    'account.privacy.deleteDialog.description':
-      'Tindakan ini tidak dapat dibatalkan. Semua data Anda termasuk riwayat pesanan, alamat, favorit, dan preferensi akan dihapus permanen dalam 30 hari.',
     'account.privacy.deleteDialog.cancel': 'Batal',
     'account.privacy.deleteDialog.deleting': 'Menghapus...',
     'account.privacy.deleteDialog.confirm': 'Hapus Akun Saya',
+    'account.privacy.deleteDialog.title': 'Hapus akun secara permanen?',
+    'account.privacy.deleteDialog.description':
+      'Tindakan ini langsung berlaku dan tidak dapat dibatalkan.',
+    'account.privacy.deleteDialog.removed': 'Profil, alamat, favorit, dan preferensi Anda dihapus.',
+    'account.privacy.deleteDialog.orders':
+      'Catatan pesanan disimpan untuk pembukuan tanpa nama dan alamat Anda, dan tidak dapat Anda lihat lagi.',
+    'account.privacy.deleteDialog.export': 'Unduh data Anda lebih dulu jika masih membutuhkannya.',
+    'account.privacy.deleteDialog.typeEmail': [
+      'Ketik jane@shop.id untuk mengonfirmasi',
+      { email: 'jane@shop.id' },
+    ],
+    'account.privacy.loadFailed': 'Gagal memuat preferensi privasi',
     'account.profile.title': 'Profil',
     'account.profile.guestDescription': 'Silakan login untuk melihat profil.',
     'account.profile.description': 'Kelola informasi akun Anda.',
@@ -1724,23 +1707,50 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'nav.shortcuts.items.help': 'Tampilkan pintasan keyboard',
     'nav.shortcuts.items.close': 'Tutup dialog',
     'errors.boundary.reload': 'Muat Ulang',
-    'errors.unknown': 'Terjadi kesalahan yang tidak diketahui',
-    'errors.api.UNAUTHORIZED': 'Sesi Anda telah berakhir. Silakan login kembali.',
-    'errors.api.FORBIDDEN': 'Anda tidak memiliki akses ke resource ini.',
-    'errors.api.NOT_FOUND': 'Data yang Anda cari tidak ditemukan.',
-    'errors.api.BAD_REQUEST': 'Permintaan tidak valid. Periksa kembali data Anda.',
-    'errors.api.VALIDATION_ERROR': 'Data yang Anda masukkan tidak valid.',
-    'errors.api.INTERNAL': 'Terjadi kesalahan pada server. Silakan coba lagi nanti.',
-    'errors.api.UNAVAILABLE': 'Layanan sedang tidak tersedia. Silakan coba lagi nanti.',
-    'errors.api.CART_EXPIRED': 'Keranjang Anda telah kedaluwarsa. Silakan mulai belanja lagi.',
-    'errors.api.OUT_OF_STOCK': 'Maaf, produk tidak tersedia atau stok tidak mencukupi.',
     'errors.api.VOUCHER_INVALID': 'Kode voucher tidak valid atau sudah kedaluwarsa.',
     'errors.api.VOUCHER_MIN_SPEND':
       'Belum memenuhi minimum pembelian untuk menggunakan voucher ini.',
     'errors.api.VOUCHER_ALREADY_USED': 'Anda sudah menggunakan voucher ini sebelumnya.',
-    'errors.api.RATE_LIMIT_EXCEEDED': 'Terlalu banyak percobaan. Silakan tunggu sebentar.',
+    'errors.api.UNAUTHORIZED': 'Sesi Anda telah berakhir. Silakan masuk kembali.',
+    'errors.api.FORBIDDEN': 'Anda tidak memiliki akses untuk tindakan ini.',
+    'errors.api.NOT_FOUND': 'Data yang Anda cari tidak ditemukan.',
+    'errors.api.BAD_REQUEST': 'Permintaan tidak dapat diproses. Periksa kembali data Anda.',
+    'errors.api.VALIDATION_ERROR': 'Ada data yang belum benar. Periksa kembali isian Anda.',
+    'errors.api.CONFLICT': 'Data ini baru saja berubah. Muat ulang lalu coba lagi.',
+    'errors.api.PAYLOAD_TOO_LARGE': 'File terlalu besar. Pilih file yang lebih kecil.',
+    'errors.api.UNSUPPORTED_FILE': 'Format file ini tidak didukung.',
+    'errors.api.RATE_LIMIT_EXCEEDED': 'Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.',
+    'errors.api.RATE_LIMIT_WAIT': [
+      'Terlalu banyak percobaan. Coba lagi dalam 30 detik.',
+      { seconds: 30 },
+    ],
+    'errors.api.INTERNAL': 'Terjadi gangguan di server kami. Silakan coba lagi nanti.',
+    'errors.api.UNAVAILABLE': 'Layanan sedang tidak tersedia. Silakan coba lagi nanti.',
+    'errors.api.OFFLINE': 'Anda sedang offline. Periksa koneksi internet, lalu coba lagi.',
+    'errors.api.NETWORK': 'Tidak dapat terhubung ke server. Periksa koneksi Anda, lalu coba lagi.',
+    'errors.api.TIMEOUT': 'Server terlalu lama merespons. Silakan coba lagi.',
+    'errors.api.SECURITY_CHECK': 'Pemeriksaan keamanan gagal. Muat ulang halaman, lalu coba lagi.',
+    'errors.api.IN_PROGRESS':
+      'Permintaan ini sedang atau sudah diproses. Muat ulang untuk melihat hasilnya.',
+    'errors.api.ALREADY_EXISTS': 'Data ini sudah ada.',
+    'errors.api.INVALID_CREDENTIALS': 'Email atau password salah.',
+    'errors.api.WEAK_PASSWORD': 'Password minimal 8 karakter.',
+    'errors.api.INVALID_TOKEN': 'Tautan ini tidak valid atau sudah kedaluwarsa.',
     'errors.api.EMAIL_ALREADY_USED':
-      'Email ini sudah terdaftar. Silakan login atau gunakan email lain.',
+      'Email ini sudah terdaftar. Silakan masuk atau gunakan email lain.',
+    'errors.api.REGISTERED_LOGIN_FAILED': 'Akun berhasil dibuat, silakan masuk.',
+    'errors.api.CART_EXPIRED': 'Keranjang Anda telah kedaluwarsa. Silakan mulai belanja lagi.',
+    'errors.api.OUT_OF_STOCK': 'Maaf, stok produk tidak mencukupi.',
+    'errors.api.PRODUCT_UNAVAILABLE': 'Produk ini sedang tidak tersedia.',
+    'errors.api.SHIPPING_UNAVAILABLE':
+      'Pengiriman ini tidak tersedia. Pilih layanan lain atau coba lagi.',
+    'errors.api.SHIPPING_COST_CHANGED':
+      'Ongkos kirim berubah. Periksa kembali pilihan pengiriman Anda.',
+    'errors.api.ORDER_STATUS_CHANGED':
+      'Status pesanan sudah berubah. Muat ulang untuk melihat yang terbaru.',
+    'errors.api.PAYMENT_NOT_CONFIGURED': 'Pembayaran belum tersedia di toko ini.',
+    'errors.api.INSUFFICIENT_POINTS': 'Poin Anda tidak mencukupi.',
+    'errors.unknown': 'Terjadi kesalahan. Silakan coba lagi.',
     'product.detail.variants.selectColor': ['Pilih warna Jane Doe', { name: 'Jane Doe' }],
     'checkout.address.map.permissionDenied':
       'Izin lokasi ditolak. Harap izinkan akses lokasi di browser Anda.',
@@ -3054,32 +3064,27 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'common.idleTimeout.processing': 'Processing...',
     'common.cookieConsent.openPreferences': 'Cookie preferences',
     'common.cookieConsent.bannerTitle': 'We value your privacy',
-    'common.cookieConsent.bannerDescription':
-      'We use cookies to enhance your experience, analyze traffic, and personalize content.',
     'common.cookieConsent.privacyPolicy': 'Privacy Policy',
-    'common.cookieConsent.termsOfService': 'Terms of Service',
     'common.cookieConsent.acceptAll': 'Accept All',
     'common.cookieConsent.rejectAll': 'Reject All',
     'common.cookieConsent.customize': 'Customize',
     'common.cookieConsent.savePreferences': 'Save Preferences',
     'common.cookieConsent.dialogTitle': 'Cookie Preferences',
-    'common.cookieConsent.dialogDescription':
-      'Customize which cookies and tracking technologies you allow us to use.',
-    'common.cookieConsent.footnote':
-      'You can change your preferences at any time by clicking the cookie icon.',
-    'common.cookieConsent.necessary.label': 'Necessary cookies',
+    'common.cookieConsent.necessary.label': 'Necessary',
     'common.cookieConsent.necessary.description':
-      'Required for the website to function properly. Cannot be disabled.',
-    'common.cookieConsent.necessary.switchLabel': 'Necessary cookies (always enabled)',
-    'common.cookieConsent.analytics.label': 'Analytics cookies',
+      'For signing in, the cart, security, language and display. Always on.',
+    'common.cookieConsent.analytics.label': 'Analytics and monitoring',
     'common.cookieConsent.analytics.description':
-      'Help us understand how visitors interact with our website.',
-    'common.cookieConsent.marketing.label': 'Marketing cookies',
-    'common.cookieConsent.marketing.description':
-      'Used to deliver personalized advertisements and track ad performance.',
-    'common.cookieConsent.preferences.label': 'Preference cookies',
-    'common.cookieConsent.preferences.description':
-      'Remember your preferences like language, theme, and region.',
+      'Measures how the site is used and how fast it is, and records errors, without your name, email or address.',
+    'common.cookieConsent.bannerDescription':
+      'Necessary cookies make this store work. With your permission, we also measure how the site is used and tailor recommendations.',
+    'common.cookieConsent.dialogDescription': 'Choose what we may do in this browser.',
+    'common.cookieConsent.footnote': 'You can change this at any time with the cookie icon.',
+    'common.cookieConsent.personalization.label': 'Personalisation',
+    'common.cookieConsent.personalization.description':
+      'Tailors product recommendations to you. Without it, you see what is trending.',
+    'common.cookieConsent.accountRefuses':
+      'Stays off because your account privacy settings do not allow it.',
     'nav.language.label': 'Choose language',
     'nav.language.options.id': 'Bahasa Indonesia',
     'nav.language.options.en': 'English',
@@ -3401,10 +3406,6 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'product.reviews.list.title': 'Customer reviews',
     'product.reviews.list.subtitle': 'Read what other shoppers experienced.',
     'product.reviews.list.pageStatus': ['Showing page 2 of 5', { page: 2, total: 5 }],
-    'product.reviews.list.loadError': [
-      'Failed to load reviews: Network error',
-      { message: 'Network error' },
-    ],
     'product.reviews.list.emptyTitle': 'No reviews yet',
     'product.reviews.list.emptyDescription':
       'Be the first to share your experience with this product.',
@@ -3414,15 +3415,13 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'product.reviews.list.nextLabel': 'Next page',
     'product.reviews.list.next': 'Next',
     'product.reviews.list.refreshing': 'Updating reviews…',
-    'product.reviews.stats.loadError': [
-      'Failed to load review statistics: Network error',
-      { message: 'Network error' },
-    ],
+    'product.reviews.list.loadError': 'Failed to load reviews',
     'product.reviews.stats.title': 'Product rating',
     'product.reviews.stats.subtitle': 'Average from toko customers.',
     'product.reviews.stats.count': ['3 reviews', { count: 3 }],
     'product.reviews.stats.distribution': 'Rating distribution',
     'product.reviews.stats.empty': 'No reviews have been published for this product yet.',
+    'product.reviews.stats.loadError': 'Failed to load review statistics',
     'product.reviews.toast.you': 'You',
     'product.reviews.toast.created.title': 'Review submitted',
     'product.reviews.toast.createFailed': 'Failed to submit review',
@@ -3993,6 +3992,12 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'auth.passwordStrength.requirements.special': 'One special character',
     'auth.guard.title': 'Preparing your account',
     'auth.guard.description': 'Please wait a moment.',
+    'auth.sessionExpired.title': 'Your session has expired',
+    'auth.sessionExpired.description':
+      'Sign in again to continue. What you entered on this page is kept.',
+    'auth.sessionExpired.submit': 'Sign in again',
+    'auth.sessionExpired.submitting': 'Signing in...',
+    'auth.sessionExpired.signOut': 'Sign out',
     'account.breadcrumb.home': 'Home',
     'account.breadcrumb.account': 'Account',
     'account.breadcrumb.orders': 'Orders',
@@ -4183,18 +4188,6 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'account.privacy.communication.securityDescription':
       'Notifications about suspicious logins, password changes, etc.',
     'account.privacy.communication.securityLabel': 'Security alerts',
-    'account.privacy.visibility.title': 'Profile Visibility',
-    'account.privacy.visibility.description': 'Control who can see your profile information.',
-    'account.privacy.visibility.question': 'Who can see your profile?',
-    'account.privacy.visibility.public': 'Public',
-    'account.privacy.visibility.publicDescription':
-      'Everyone can see your name, avatar, and review history.',
-    'account.privacy.visibility.friends': 'Friends Only',
-    'account.privacy.visibility.friendsDescription':
-      'Only people you follow can see your full profile.',
-    'account.privacy.visibility.private': 'Private',
-    'account.privacy.visibility.privateDescription':
-      'Only you can see your profile. Your name stays visible on reviews.',
     'account.privacy.data.title': 'Data Processing',
     'account.privacy.data.description': 'Manage how your data is processed and stored.',
     'account.privacy.data.essential': 'Essential Data Processing',
@@ -4202,21 +4195,18 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
       'Required to provide core services (orders, payment, delivery). Cannot be disabled.',
     'account.privacy.data.essentialLabel': 'Essential data',
     'account.privacy.data.analytics': 'Analytics & Service Improvement',
-    'account.privacy.data.analyticsDescription':
-      'Help us improve our products with anonymous usage data.',
     'account.privacy.data.analyticsLabel': 'Analytics',
     'account.privacy.data.personalization': 'Personalization & Recommendations',
-    'account.privacy.data.personalizationDescription':
-      'Use your shopping history to show relevant products.',
     'account.privacy.data.personalizationLabel': 'Personalization',
+    'account.privacy.data.analyticsDescription':
+      'Help us improve the store with usage data and error reports, without your name or contact details.',
+    'account.privacy.data.personalizationDescription':
+      'Use your history in this store to show relevant products.',
     'account.privacy.rights.title': 'Your Data Rights',
     'account.privacy.rights.description':
       'Manage your personal data in line with data protection regulations.',
     'account.privacy.rights.export': 'Download My Data',
-    'account.privacy.rights.exportDescription': 'Get a copy of all your account data (JSON/CSV)',
     'account.privacy.rights.delete': 'Delete Account',
-    'account.privacy.rights.deleteDescription':
-      'Permanently delete your account and all related data',
     'account.privacy.rights.listTitle': 'Your rights:',
     'account.privacy.rights.access': 'Access the personal data we store',
     'account.privacy.rights.rectify': 'Request correction of inaccurate data',
@@ -4224,29 +4214,30 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'account.privacy.rights.restrict': 'Restrict or object to certain processing',
     'account.privacy.rights.portability': 'Data portability - move to another service',
     'account.privacy.rights.complaint': 'Complain to a data protection authority',
+    'account.privacy.rights.exportDescription': 'Your profile and order summary as a JSON file',
+    'account.privacy.rights.deleteDescription': 'Permanently delete your account and personal data',
     'account.privacy.cookies.title': 'Cookies & Tracking',
-    'account.privacy.cookies.description': 'Manage cookie and tracking technology preferences.',
-    'account.privacy.cookies.essential': 'Essential Cookies',
-    'account.privacy.cookies.essentialDescription':
-      'Required for the site to work (login, cart, security). Always on.',
-    'account.privacy.cookies.functional': 'Functional Cookies',
-    'account.privacy.cookies.functionalDescription':
-      'Remember preferences (language, currency, display).',
-    'account.privacy.cookies.analytics': 'Analytics Cookies',
-    'account.privacy.cookies.analyticsDescription':
-      'Measure site performance and anonymous user behavior.',
-    'account.privacy.cookies.marketing': 'Marketing Cookies',
-    'account.privacy.cookies.marketingDescription':
-      'Show relevant ads and measure campaign effectiveness.',
-    'account.privacy.cookies.manage': 'Manage Cookie Details',
+    'account.privacy.cookies.description':
+      'Cookie choices apply to this browser. If they differ from your account settings above, the stricter one applies.',
+    'account.privacy.cookies.manage': 'Manage cookies',
     'account.privacy.saving': 'Saving...',
     'account.privacy.save': 'Save Changes',
-    'account.privacy.deleteDialog.title': 'Delete Account Permanently',
-    'account.privacy.deleteDialog.description':
-      'This cannot be undone. All your data, including order history, addresses, favorites, and preferences, will be permanently deleted within 30 days.',
     'account.privacy.deleteDialog.cancel': 'Cancel',
     'account.privacy.deleteDialog.deleting': 'Deleting...',
     'account.privacy.deleteDialog.confirm': 'Delete My Account',
+    'account.privacy.deleteDialog.title': 'Delete your account permanently?',
+    'account.privacy.deleteDialog.description':
+      'This takes effect immediately and cannot be undone.',
+    'account.privacy.deleteDialog.removed':
+      'Your profile, addresses, favorites and preferences are deleted.',
+    'account.privacy.deleteDialog.orders':
+      'Order records are kept for accounting without your name and address, and you can no longer see them.',
+    'account.privacy.deleteDialog.export': 'Download your data first if you still need it.',
+    'account.privacy.deleteDialog.typeEmail': [
+      'Type jane@shop.id to confirm',
+      { email: 'jane@shop.id' },
+    ],
+    'account.privacy.loadFailed': 'Failed to load privacy preferences',
     'account.profile.title': 'Profile',
     'account.profile.guestDescription': 'Please log in to view your profile.',
     'account.profile.description': 'Manage your account information.',
@@ -4738,22 +4729,45 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'nav.shortcuts.items.help': 'Show keyboard shortcuts',
     'nav.shortcuts.items.close': 'Close dialog',
     'errors.boundary.reload': 'Reload',
-    'errors.unknown': 'An unknown error occurred',
-    'errors.api.UNAUTHORIZED': 'Your session has expired. Please log in again.',
-    'errors.api.FORBIDDEN': 'You do not have access to this resource.',
-    'errors.api.NOT_FOUND': 'The data you are looking for was not found.',
-    'errors.api.BAD_REQUEST': 'Invalid request. Please check your data.',
-    'errors.api.VALIDATION_ERROR': 'The data you entered is invalid.',
-    'errors.api.INTERNAL': 'A server error occurred. Please try again later.',
-    'errors.api.UNAVAILABLE': 'The service is unavailable. Please try again later.',
-    'errors.api.CART_EXPIRED': 'Your cart has expired. Please start shopping again.',
-    'errors.api.OUT_OF_STOCK': 'Sorry, the product is unavailable or out of stock.',
     'errors.api.VOUCHER_INVALID': 'The voucher code is invalid or has expired.',
     'errors.api.VOUCHER_MIN_SPEND': 'You have not reached the minimum spend for this voucher.',
     'errors.api.VOUCHER_ALREADY_USED': 'You have already used this voucher.',
-    'errors.api.RATE_LIMIT_EXCEEDED': 'Too many attempts. Please wait a moment.',
+    'errors.api.UNAUTHORIZED': 'Your session has expired. Please sign in again.',
+    'errors.api.FORBIDDEN': 'You do not have access to do this.',
+    'errors.api.NOT_FOUND': 'We could not find what you were looking for.',
+    'errors.api.BAD_REQUEST': 'We could not process this request. Please check your details.',
+    'errors.api.VALIDATION_ERROR': 'Some details are not valid. Please check what you entered.',
+    'errors.api.CONFLICT': 'This was changed a moment ago. Reload and try again.',
+    'errors.api.PAYLOAD_TOO_LARGE': 'The file is too large. Please choose a smaller one.',
+    'errors.api.UNSUPPORTED_FILE': 'This file format is not supported.',
+    'errors.api.RATE_LIMIT_EXCEEDED': 'Too many attempts. Please wait a moment and try again.',
+    'errors.api.RATE_LIMIT_WAIT': ['Too many attempts. Try again in 30 seconds.', { seconds: 30 }],
+    'errors.api.INTERNAL': 'Something went wrong on our side. Please try again later.',
+    'errors.api.UNAVAILABLE': 'The service is currently unavailable. Please try again later.',
+    'errors.api.OFFLINE': 'You are offline. Check your internet connection and try again.',
+    'errors.api.NETWORK': 'We could not reach the server. Check your connection and try again.',
+    'errors.api.TIMEOUT': 'The server took too long to respond. Please try again.',
+    'errors.api.SECURITY_CHECK': 'A security check failed. Reload the page and try again.',
+    'errors.api.IN_PROGRESS':
+      'This request is being processed or already was. Reload to see the result.',
+    'errors.api.ALREADY_EXISTS': 'This already exists.',
+    'errors.api.INVALID_CREDENTIALS': 'Incorrect email or password.',
+    'errors.api.WEAK_PASSWORD': 'The password must be at least 8 characters.',
+    'errors.api.INVALID_TOKEN': 'This link is invalid or has expired.',
     'errors.api.EMAIL_ALREADY_USED':
-      'This email is already registered. Log in or use another email.',
+      'This email is already registered. Please sign in or use another email.',
+    'errors.api.REGISTERED_LOGIN_FAILED': 'Account created, please sign in.',
+    'errors.api.CART_EXPIRED': 'Your cart has expired. Please start shopping again.',
+    'errors.api.OUT_OF_STOCK': 'Sorry, there is not enough stock.',
+    'errors.api.PRODUCT_UNAVAILABLE': 'This product is currently unavailable.',
+    'errors.api.SHIPPING_UNAVAILABLE':
+      'This shipping option is not available. Choose another one or try again.',
+    'errors.api.SHIPPING_COST_CHANGED':
+      'The shipping cost has changed. Please check your shipping option again.',
+    'errors.api.ORDER_STATUS_CHANGED': 'The order status has changed. Reload to see the latest.',
+    'errors.api.PAYMENT_NOT_CONFIGURED': 'Payment is not available in this store yet.',
+    'errors.api.INSUFFICIENT_POINTS': 'You do not have enough points.',
+    'errors.unknown': 'Something went wrong. Please try again.',
     'product.detail.variants.selectColor': ['Select Jane Doe color', { name: 'Jane Doe' }],
     'checkout.address.map.permissionDenied':
       'Location permission denied. Please allow location access in your browser.',

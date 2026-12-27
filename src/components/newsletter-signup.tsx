@@ -8,12 +8,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { newsletterApi } from '@/lib/api/services';
 import { cn } from '@/lib/utils';
+import { useErrorMessage } from '@/shared/lib/error-messages';
 import { capturePosthogEvent } from '@/shared/telemetry/posthog';
 
 const ENABLE_NEWSLETTER = true; // Enabled with full-stack backend & Resend
 
 export function NewsletterSignup() {
   const t = useTranslations('footer.newsletter');
+  const errorMessage = useErrorMessage();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
@@ -32,12 +34,12 @@ export function NewsletterSignup() {
     setMessage('');
 
     try {
-      const res = await newsletterApi.subscribe(cleanEmail);
+      await newsletterApi.subscribe(cleanEmail);
       // Never send the address itself: analytics events must stay free of PII.
       capturePosthogEvent('newsletter_subscribed', { success: true });
 
       setStatus('success');
-      setMessage(res?.message || t('success'));
+      setMessage(t('success'));
       setEmail('');
 
       setTimeout(() => {
@@ -46,8 +48,7 @@ export function NewsletterSignup() {
       }, 6000);
     } catch (err: unknown) {
       setStatus('error');
-      const errorMsg = err instanceof Error ? err.message : t('error');
-      setMessage(errorMsg);
+      setMessage(errorMessage(err, t('error')));
     }
   };
 

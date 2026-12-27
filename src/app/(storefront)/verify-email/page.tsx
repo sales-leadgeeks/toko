@@ -15,7 +15,7 @@ import { useAuthErrorMessage } from '@/entities/auth/hooks';
 import type { ResendVerificationInput } from '@/entities/auth/schemas';
 import { resendVerificationInputSchema } from '@/entities/auth/schemas';
 import { authApi } from '@/lib/api/services';
-import { getErrorMessage } from '@/lib/api/utils';
+import { errorMessage } from '@/shared/lib/error-messages';
 import { fieldA11y } from '@/shared/ui/forms/accessibility';
 
 type VerificationStatus = 'idle' | 'verifying' | 'success' | 'error';
@@ -68,7 +68,7 @@ function VerifyEmailContent() {
       .catch((error) => {
         if (!active) return;
         setStatus('error');
-        setStatusMessage(getErrorMessage(error, tErrors));
+        setStatusMessage(errorMessage(error, tErrors));
       });
 
     return () => {
@@ -82,7 +82,7 @@ function VerifyEmailContent() {
       const response = await authApi.resendVerification(values);
       setResendMessage(response.message ?? t('resendSuccess'));
     } catch (error) {
-      setError('root', { message: getErrorMessage(error, tErrors) });
+      setError('root', { message: errorMessage(error, tErrors) });
     } finally {
       setIsResending(false);
     }

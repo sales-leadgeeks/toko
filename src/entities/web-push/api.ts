@@ -33,6 +33,7 @@ export const webPushApi = {
     await apiClient(`/push/subscription?endpoint=${encodeURIComponent(endpoint)}`, {
       method: 'DELETE',
       requiresAuth: true,
+      timeoutMs: 8_000,
     });
   },
 

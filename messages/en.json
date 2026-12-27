@@ -15,33 +15,28 @@
     "cookieConsent": {
       "openPreferences": "Cookie preferences",
       "bannerTitle": "We value your privacy",
-      "bannerDescription": "We use cookies to enhance your experience, analyze traffic, and personalize content.",
+      "bannerDescription": "Necessary cookies make this store work. With your permission, we also measure how the site is used and tailor recommendations.",
       "privacyPolicy": "Privacy Policy",
-      "termsOfService": "Terms of Service",
       "acceptAll": "Accept All",
       "rejectAll": "Reject All",
       "customize": "Customize",
       "savePreferences": "Save Preferences",
       "dialogTitle": "Cookie Preferences",
-      "dialogDescription": "Customize which cookies and tracking technologies you allow us to use.",
-      "footnote": "You can change your preferences at any time by clicking the cookie icon.",
+      "dialogDescription": "Choose what we may do in this browser.",
+      "footnote": "You can change this at any time with the cookie icon.",
       "necessary": {
-        "label": "Necessary cookies",
-        "description": "Required for the website to function properly. Cannot be disabled.",
-        "switchLabel": "Necessary cookies (always enabled)"
+        "label": "Necessary",
+        "description": "For signing in, the cart, security, language and display. Always on."
       },
       "analytics": {
-        "label": "Analytics cookies",
-        "description": "Help us understand how visitors interact with our website."
+        "label": "Analytics and monitoring",
+        "description": "Measures how the site is used and how fast it is, and records errors, without your name, email or address."
       },
-      "marketing": {
-        "label": "Marketing cookies",
-        "description": "Used to deliver personalized advertisements and track ad performance."
+      "personalization": {
+        "label": "Personalisation",
+        "description": "Tailors product recommendations to you. Without it, you see what is trending."
       },
-      "preferences": {
-        "label": "Preference cookies",
-        "description": "Remember your preferences like language, theme, and region."
-      }
+      "accountRefuses": "Stays off because your <link>account privacy settings</link> do not allow it."
     },
     "loading": "Loading...",
     "pullToRefresh": {
@@ -796,7 +791,7 @@
         "title": "Customer reviews",
         "subtitle": "Read what other shoppers experienced.",
         "pageStatus": "Showing page {page} of {total}",
-        "loadError": "Failed to load reviews: {message}",
+        "loadError": "Failed to load reviews",
         "emptyTitle": "No reviews yet",
         "emptyDescription": "Be the first to share your experience with this product.",
         "previousLabel": "Previous page",
@@ -807,7 +802,7 @@
         "refreshing": "Updating reviews…"
       },
       "stats": {
-        "loadError": "Failed to load review statistics: {message}",
+        "loadError": "Failed to load review statistics",
         "title": "Product rating",
         "subtitle": "Average from toko customers.",
         "count": "{count, plural, one {# review} other {# reviews}}",
@@ -1540,6 +1535,13 @@
     "guard": {
       "title": "Preparing your account",
       "description": "Please wait a moment."
+    },
+    "sessionExpired": {
+      "title": "Your session has expired",
+      "description": "Sign in again to continue. What you entered on this page is kept.",
+      "submit": "Sign in again",
+      "submitting": "Signing in...",
+      "signOut": "Sign out"
     }
   },
   "account": {
@@ -1806,17 +1808,6 @@
         "securityDescription": "Notifications about suspicious logins, password changes, etc.",
         "securityLabel": "Security alerts"
       },
-      "visibility": {
-        "title": "Profile Visibility",
-        "description": "Control who can see your profile information.",
-        "question": "Who can see your profile?",
-        "public": "Public",
-        "publicDescription": "Everyone can see your name, avatar, and review history.",
-        "friends": "Friends Only",
-        "friendsDescription": "Only people you follow can see your full profile.",
-        "private": "Private",
-        "privateDescription": "Only you can see your profile. Your name stays visible on reviews."
-      },
       "data": {
         "title": "Data Processing",
         "description": "Manage how your data is processed and stored.",
@@ -1824,19 +1815,19 @@
         "essentialDescription": "Required to provide core services (orders, payment, delivery). Cannot be disabled.",
         "essentialLabel": "Essential data",
         "analytics": "Analytics & Service Improvement",
-        "analyticsDescription": "Help us improve our products with anonymous usage data.",
+        "analyticsDescription": "Help us improve the store with usage data and error reports, without your name or contact details.",
         "analyticsLabel": "Analytics",
         "personalization": "Personalization & Recommendations",
-        "personalizationDescription": "Use your shopping history to show relevant products.",
+        "personalizationDescription": "Use your history in this store to show relevant products.",
         "personalizationLabel": "Personalization"
       },
       "rights": {
         "title": "Your Data Rights",
         "description": "Manage your personal data in line with data protection regulations.",
         "export": "Download My Data",
-        "exportDescription": "Get a copy of all your account data (JSON/CSV)",
+        "exportDescription": "Your profile and order summary as a JSON file",
         "delete": "Delete Account",
-        "deleteDescription": "Permanently delete your account and all related data",
+        "deleteDescription": "Permanently delete your account and personal data",
         "listTitle": "Your rights:",
         "access": "Access the personal data we store",
         "rectify": "Request correction of inaccurate data",
@@ -1847,26 +1838,23 @@
       },
       "cookies": {
         "title": "Cookies & Tracking",
-        "description": "Manage cookie and tracking technology preferences.",
-        "essential": "Essential Cookies",
-        "essentialDescription": "Required for the site to work (login, cart, security). Always on.",
-        "functional": "Functional Cookies",
-        "functionalDescription": "Remember preferences (language, currency, display).",
-        "analytics": "Analytics Cookies",
-        "analyticsDescription": "Measure site performance and anonymous user behavior.",
-        "marketing": "Marketing Cookies",
-        "marketingDescription": "Show relevant ads and measure campaign effectiveness.",
-        "manage": "Manage Cookie Details"
+        "description": "Cookie choices apply to this browser. If they differ from your account settings above, the stricter one applies.",
+        "manage": "Manage cookies"
       },
       "saving": "Saving...",
       "save": "Save Changes",
       "deleteDialog": {
-        "title": "Delete Account Permanently",
-        "description": "This cannot be undone. All your data, including order history, addresses, favorites, and preferences, will be permanently deleted within 30 days.",
+        "title": "Delete your account permanently?",
+        "description": "This takes effect immediately and cannot be undone.",
         "cancel": "Cancel",
         "deleting": "Deleting...",
-        "confirm": "Delete My Account"
-      }
+        "confirm": "Delete My Account",
+        "removed": "Your profile, addresses, favorites and preferences are deleted.",
+        "orders": "Order records are kept for accounting without your name and address, and you can no longer see them.",
+        "export": "Download your data first if you still need it.",
+        "typeEmail": "Type {email} to confirm"
+      },
+      "loadFailed": "Failed to load privacy preferences"
     },
     "profile": {
       "title": "Profile",
@@ -2154,22 +2142,42 @@
     "boundary": {
       "reload": "Reload"
     },
-    "unknown": "An unknown error occurred",
+    "unknown": "Something went wrong. Please try again.",
     "api": {
-      "UNAUTHORIZED": "Your session has expired. Please log in again.",
-      "FORBIDDEN": "You do not have access to this resource.",
-      "NOT_FOUND": "The data you are looking for was not found.",
-      "BAD_REQUEST": "Invalid request. Please check your data.",
-      "VALIDATION_ERROR": "The data you entered is invalid.",
-      "INTERNAL": "A server error occurred. Please try again later.",
-      "UNAVAILABLE": "The service is unavailable. Please try again later.",
+      "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+      "FORBIDDEN": "You do not have access to do this.",
+      "NOT_FOUND": "We could not find what you were looking for.",
+      "BAD_REQUEST": "We could not process this request. Please check your details.",
+      "VALIDATION_ERROR": "Some details are not valid. Please check what you entered.",
+      "INTERNAL": "Something went wrong on our side. Please try again later.",
+      "UNAVAILABLE": "The service is currently unavailable. Please try again later.",
       "CART_EXPIRED": "Your cart has expired. Please start shopping again.",
-      "OUT_OF_STOCK": "Sorry, the product is unavailable or out of stock.",
+      "OUT_OF_STOCK": "Sorry, there is not enough stock.",
       "VOUCHER_INVALID": "The voucher code is invalid or has expired.",
       "VOUCHER_MIN_SPEND": "You have not reached the minimum spend for this voucher.",
       "VOUCHER_ALREADY_USED": "You have already used this voucher.",
-      "RATE_LIMIT_EXCEEDED": "Too many attempts. Please wait a moment.",
-      "EMAIL_ALREADY_USED": "This email is already registered. Log in or use another email."
+      "RATE_LIMIT_EXCEEDED": "Too many attempts. Please wait a moment and try again.",
+      "EMAIL_ALREADY_USED": "This email is already registered. Please sign in or use another email.",
+      "CONFLICT": "This was changed a moment ago. Reload and try again.",
+      "PAYLOAD_TOO_LARGE": "The file is too large. Please choose a smaller one.",
+      "UNSUPPORTED_FILE": "This file format is not supported.",
+      "RATE_LIMIT_WAIT": "Too many attempts. Try again in {seconds, plural, one {# second} other {# seconds}}.",
+      "OFFLINE": "You are offline. Check your internet connection and try again.",
+      "NETWORK": "We could not reach the server. Check your connection and try again.",
+      "TIMEOUT": "The server took too long to respond. Please try again.",
+      "SECURITY_CHECK": "A security check failed. Reload the page and try again.",
+      "IN_PROGRESS": "This request is being processed or already was. Reload to see the result.",
+      "ALREADY_EXISTS": "This already exists.",
+      "INVALID_CREDENTIALS": "Incorrect email or password.",
+      "WEAK_PASSWORD": "The password must be at least 8 characters.",
+      "INVALID_TOKEN": "This link is invalid or has expired.",
+      "REGISTERED_LOGIN_FAILED": "Account created, please sign in.",
+      "PRODUCT_UNAVAILABLE": "This product is currently unavailable.",
+      "SHIPPING_UNAVAILABLE": "This shipping option is not available. Choose another one or try again.",
+      "SHIPPING_COST_CHANGED": "The shipping cost has changed. Please check your shipping option again.",
+      "ORDER_STATUS_CHANGED": "The order status has changed. Reload to see the latest.",
+      "PAYMENT_NOT_CONFIGURED": "Payment is not available in this store yet.",
+      "INSUFFICIENT_POINTS": "You do not have enough points."
     }
   },
   "notFound": {

@@ -18,6 +18,7 @@ import type { Notification } from '@/lib/api/types';
 import { cn } from '@/lib/utils';
 import { useFormat } from '@/shared/i18n/use-format';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { QueryError } from '@/shared/ui/QueryError';
 import { BaseSkeleton } from '@/shared/ui/skeletons/BaseSkeleton';
 
 const PAGE_SIZE = 20;
@@ -27,7 +28,7 @@ export default function NotificationsPage() {
   const fmt = useFormat();
   const [page, setPage] = useState(1);
   const router = useRouter();
-  const { data, isLoading, error } = useNotifications(page, PAGE_SIZE);
+  const { data, isLoading, error, refetch } = useNotifications(page, PAGE_SIZE);
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
 
@@ -63,12 +64,7 @@ export default function NotificationsPage() {
   }
 
   if (error) {
-    return (
-      <div className="py-12 text-center text-destructive">
-        <p>{t('loadFailed')}</p>
-        <p className="text-sm">{error.message}</p>
-      </div>
-    );
+    return <QueryError title={t('loadFailed')} error={error} onRetry={() => void refetch()} />;
   }
 
   if (notifications.length === 0) {

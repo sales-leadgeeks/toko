@@ -18,7 +18,8 @@ export function getReviewRoute(orderId: string): Route {
  * redirects (payment gateway URL, or the review page). `shippingCost` is the cost the server
  * quoted in `draft`, sent only as an assertion: if the rate changed since, the API refuses with
  * 409 `SHIPPING_COST_CHANGED` and nothing is ordered. Returns the error so the page can react to
- * its code (re-quote, retry); a 401 sends the user to `/login`.
+ * its code (re-quote, retry). A 401 sends a guest to sign in and back; for an expired session
+ * AuthProvider asks for the password on this page instead.
  */
 export async function submitCheckout({
   mutateAsync,
@@ -28,6 +29,7 @@ export async function submitCheckout({
   paymentMethod,
   notes,
   checkoutDraftKey,
+  isSignedIn,
 }: {
   mutateAsync: (payload: CheckoutPayload) => Promise<CheckoutResponse>;
   router: CheckoutRouter;
@@ -36,6 +38,7 @@ export async function submitCheckout({
   paymentMethod: PaymentMethod;
   notes: string;
   checkoutDraftKey: string | null;
+  isSignedIn: boolean;
 }): Promise<unknown> {
   try {
     const result = await mutateAsync({
@@ -59,8 +62,9 @@ export async function submitCheckout({
   } catch (error: any) {
     // The toast and inline message come from the mutation state.
     console.error('Checkout error', error);
-    if (error?.status === 401 || error?.code === 'UNAUTHORIZED') {
-      router.push('/login');
+    const isUnauthorized = error?.status === 401 || error?.code === 'UNAUTHORIZED';
+    if (isUnauthorized && !isSignedIn) {
+      router.push('/login?redirect=/checkout');
     }
     return error;
   }

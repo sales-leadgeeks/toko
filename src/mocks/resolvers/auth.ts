@@ -178,7 +178,8 @@ export const resolveAuth: MockResolver = ({ path, method, body, headers, session
   }
 
   if (path === 'auth/refresh' && method === 'POST') {
-    return { data: { accessToken: 'mock-access-token' } };
+    // The API sends this one without the `data` envelope.
+    return { accessToken: 'mock-access-token' };
   }
 
   if (path === 'auth/session' && method === 'GET') {
