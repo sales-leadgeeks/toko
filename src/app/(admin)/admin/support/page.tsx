@@ -92,9 +92,11 @@ export default function AdminSupportPage() {
                   expanded={ticket.id === expandedId}
                   onToggle={() => setOpenTicket(ticket.id === expandedId ? null : ticket.id)}
                   draft={drafts[ticket.id] ?? ''}
-                  onDraftChange={(text) =>
-                    setDrafts((current) => ({ ...current, [ticket.id]: text }))
-                  }
+                  onDraftChange={(text) => {
+                    // Stay with this ticket when another one moves to the top.
+                    setOpenTicket(ticket.id);
+                    setDrafts((current) => ({ ...current, [ticket.id]: text }));
+                  }}
                 />
               </li>
             ))}

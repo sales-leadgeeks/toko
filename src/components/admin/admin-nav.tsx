@@ -29,12 +29,12 @@ import {
   Zap,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, type ComponentType } from 'react';
 
 import { requirementForPath, type AdminAccess } from '@/entities/admin/access';
 import { useAdminAccess } from '@/entities/admin/use-admin-access';
+import { useAppPathname } from '@/i18n/use-app-pathname';
 import { cn } from '@/lib/utils';
 
 type NavLabelKey =
@@ -117,7 +117,7 @@ export function AdminNav({
   badges?: AdminNavBadges;
 }) {
   const t = useTranslations('admin.nav');
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const access = useAdminAccess();
   const idPrefix = useId();
   const items = accessibleNavItems(access);

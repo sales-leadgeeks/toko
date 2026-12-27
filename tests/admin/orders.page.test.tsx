@@ -30,6 +30,7 @@ vi.mock('@/shared/ui/toast', () => ({ useToast: () => ({ toast }) }));
 import { signInAs } from '../utils/admin-auth';
 
 import OrdersPage from '@/app/(admin)/admin/orders/page';
+import { adminKeys } from '@/entities/admin/keys';
 import type { AdminOrder, AdminOrderDetail } from '@/entities/admin/types';
 import { ApiClientError } from '@/lib/api/apiClient';
 
@@ -53,8 +54,9 @@ const detail = (): AdminOrderDetail => ({
   ],
 });
 
-function renderPage() {
+function renderPage(prepare?: (client: QueryClient) => void) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  prepare?.(client);
   return render(
     <QueryClientProvider client={client}>
       <OrdersPage />
@@ -248,5 +250,40 @@ describe('admin orders page', () => {
     expect(searchField()).toHaveValue('budi@example.com');
     await waitFor(() => expect(listSearches().at(-1)).toBe('budi@example.com'));
     expect(JSON.stringify(nav.replace.mock.calls)).not.toContain('@');
+  });
+
+  it('asks for the first page of a search by email address', async () => {
+    const user = userEvent.setup();
+    nav.search = 'page=3';
+    renderPage();
+    await screen.findByTestId('admin-order-row');
+    await user.type(searchField(), 'budi@example.com');
+    await waitFor(() => expect(nav.replace).toHaveBeenCalled());
+    expect(nav.replace.mock.calls.at(-1)![0]).not.toMatch(/page=|@/);
+  });
+
+  it('steps back from a page past the end', async () => {
+    const answer = apiClient.getMockImplementation()!;
+    apiClient.mockImplementation(async (path: string, init) =>
+      path.startsWith('/admin/orders?')
+        ? { data: [], pagination: { page: 3, perPage: 20, totalItems: 25 } }
+        : answer(path, init),
+    );
+    nav.search = 'page=3&status=PAID';
+    renderPage();
+    await waitFor(() =>
+      expect(nav.replace.mock.calls.at(-1)?.[0]).toMatch(/status=PAID&page=2|page=2&status=PAID/),
+    );
+  });
+
+  it('keeps the customer in the URL when the customers are already known', async () => {
+    nav.search = 'customer=c1';
+    renderPage((client) =>
+      client.setQueryData(adminKeys.customers(), [
+        { id: 'c1', name: 'Budi', email: 'budi@example.com' },
+      ]),
+    );
+    await waitFor(() => expect(listSearches().at(-1)).toBe('budi@example.com'));
+    expect(nav.replace).not.toHaveBeenCalled();
   });
 });

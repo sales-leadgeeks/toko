@@ -6,7 +6,6 @@
 
 import { ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 
@@ -20,6 +19,7 @@ import {
 } from '@/entities/admin/access';
 import type { AdminPermission, StaffRole } from '@/entities/admin/types';
 import { useAdminAccess } from '@/entities/admin/use-admin-access';
+import { useAppPathname } from '@/i18n/use-app-pathname';
 import { ApiClientError } from '@/lib/api/apiClient';
 import { isConnectionError, useAdminErrorText } from '@/shared/lib/error-messages';
 
@@ -107,7 +107,7 @@ export function AdminForbidden({
   const tNav = useTranslations('admin.nav.items');
   const permissionLabel = usePermissionLabel();
   const access = useAdminAccess();
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   // Never offer a link back to the page that just refused access, and offer
   // none at all when the user lacks a staff role (every admin page needs one).
   const fallback =

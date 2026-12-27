@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/table';
 import { useAdminWebhooks, useDeleteAdminWebhook } from '@/entities/admin/hooks';
 import type { AdminWebhookEndpoint } from '@/entities/admin/types';
+import { useFreshRow } from '@/entities/admin/use-fresh-row';
 import { useToast } from '@/shared/ui/toast';
 
 export default function WebhooksPage() {
@@ -47,6 +48,11 @@ export default function WebhooksPage() {
   const [dialog, setDialog] = useState<AdminWebhookEndpoint | 'new' | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminWebhookEndpoint | null>(null);
   const query = useAdminWebhooks();
+  const fresh = useFreshRow<AdminWebhookEndpoint>(async ({ id }) => {
+    const { data, error } = await query.refetch();
+    if (error) throw error;
+    return data?.find((endpoint) => endpoint.id === id);
+  });
   const deleteWebhook = useDeleteAdminWebhook();
   const endpoints = query.data ?? [];
 
@@ -128,7 +134,8 @@ export default function WebhooksPage() {
                           variant="ghost"
                           size="icon"
                           aria-label={t('editName', { name: endpoint.name })}
-                          onClick={() => setDialog(endpoint)}
+                          aria-busy={fresh.readingId === endpoint.id}
+                          onClick={async () => setDialog(await fresh.read(endpoint))}
                         >
                           <Edit className="h-4 w-4" aria-hidden="true" />
                         </Button>

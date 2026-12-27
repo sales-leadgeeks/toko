@@ -253,8 +253,10 @@ export function rebaseFormValues(
 
   const known = new Set(baseline.variants.map(({ id }) => id));
   const added = current.variants.filter(({ id }) => !known.has(id));
+  // The database returns attributes in an order of its own.
   const identity = ({ sku, attributes, price }: VariantRow) =>
-    sku.trim() || `${attributes.replace(/\s/g, '')}|${price}`;
+    sku.trim() ||
+    JSON.stringify([price, Object.entries(parseVariantAttributes(attributes) ?? {}).sort()]);
 
   const variants = values.variants.map((variant) => {
     if (!variant.id) {
@@ -301,6 +303,8 @@ export function ProductForm({
   const [values, setValues] = useState<ProductFormValues>(initialValues ?? EMPTY_VALUES);
   /** Last saved (or initial) values; the guard compares against these. */
   const [baseline, setBaseline] = useState<ProductFormValues>(values);
+  /** The product exists, so only changes are sent. */
+  const [isStored, setIsStored] = useState(initialValues !== undefined);
   const guard = useUnsavedChangesGuard(isFormDirty(values, baseline));
   // Once the slug is hand-edited, stop deriving it from the title.
   const [slugTouched, setSlugTouched] = useState(Boolean(initialValues?.slug));
@@ -329,7 +333,7 @@ export function ProductForm({
     }
     let input: AdminProductInput;
     try {
-      input = formValuesToInput(values, initialValues && baseline);
+      input = formValuesToInput(values, isStored ? baseline : undefined);
     } catch (error) {
       onError(
         error instanceof VariantAttributesError
@@ -342,6 +346,7 @@ export function ProductForm({
     if (saved === true) {
       setBaseline(values);
     } else if (saved) {
+      setIsStored(true);
       setValues(rebaseFormValues(values, baseline, saved));
       setBaseline(saved);
     }

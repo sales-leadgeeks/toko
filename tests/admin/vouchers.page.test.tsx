@@ -168,4 +168,46 @@ describe('admin vouchers page', () => {
     expect(within(row).queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Buat Voucher' })).not.toBeInTheDocument();
   });
+
+  it('edits and ends a voucher as it is stored now, not as the list showed it', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByTestId('admin-voucher-row');
+    // Meanwhile a colleague lowered the discount and the limit.
+    const answer = apiClient.getMockImplementation()!;
+    apiClient.mockImplementation(async (path: string, init: { method?: string } = {}) =>
+      (init.method ?? 'GET') === 'GET' && !path.endsWith('/stats')
+        ? {
+            data: [{ ...VOUCHER, percentBps: 500, usageLimit: 4 }],
+            pagination: { page: 1, perPage: 20, totalItems: 1 },
+          }
+        : answer(path, init),
+    );
+
+    await user.click(screen.getByRole('button', { name: /Akhiri.*KATEGORI/ }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: /Akhiri/ }),
+    );
+
+    await waitFor(() => expect(sent('PUT').concat(sent('PATCH'))).toHaveLength(1));
+    const [, init] = sent('PUT').concat(sent('PATCH'))[0];
+    expect(JSON.parse(init.body)).toMatchObject({ percentBps: 500, usageLimit: 4 });
+  });
+
+  it('says so when the voucher is gone', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByTestId('admin-voucher-row');
+    apiClient.mockImplementation(async () => ({
+      data: [],
+      pagination: { page: 1, perPage: 20, totalItems: 0 },
+    }));
+    await user.click(screen.getByRole('button', { name: /Edit.*KATEGORI|Ubah.*KATEGORI/ }));
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({ description: expect.stringMatching(/sudah tidak ada/) }),
+      ),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
 });

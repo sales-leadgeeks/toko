@@ -34,6 +34,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { adminApi } from '@/entities/admin/api';
 import { voucherStatus, voucherValueLabel, type VoucherStatus } from '@/entities/admin/format';
 import {
   useAdminVouchers,
@@ -44,6 +45,7 @@ import {
 import type { AdminVoucher } from '@/entities/admin/types';
 import { useAdminAccess } from '@/entities/admin/use-admin-access';
 import { useAdminFormat } from '@/entities/admin/use-admin-format';
+import { useFreshRow } from '@/entities/admin/use-fresh-row';
 import {
   isVoucherScoped,
   voucherApiError,
@@ -79,6 +81,11 @@ export default function VouchersPage() {
   const [dialog, setDialog] = useState<AdminVoucher | 'new' | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminVoucher | null>(null);
   const [endTarget, setEndTarget] = useState<AdminVoucher | null>(null);
+
+  const fresh = useFreshRow<AdminVoucher>(async ({ code }) => {
+    const { data } = await adminApi.getVouchers({ page: 1, limit: 100, search: code });
+    return data.find((voucher) => voucher.code === code);
+  });
 
   const query = useAdminVouchers({
     page,
@@ -121,11 +128,16 @@ export default function VouchersPage() {
   /** Stops a voucher now and keeps it and its usage history. */
   const handleEnd = async () => {
     if (!endTarget) return;
+    const current = await fresh.read(endTarget);
+    if (!current) {
+      setEndTarget(null);
+      return;
+    }
     try {
       await updateVoucher.mutateAsync({
         code: endTarget.code,
         data: {
-          ...voucherFormToInput(voucherToForm(endTarget), endTarget),
+          ...voucherFormToInput(voucherToForm(current), current),
           validTo: new Date().toISOString(),
         },
       });
@@ -298,7 +310,8 @@ export default function VouchersPage() {
                                   variant="ghost"
                                   size="icon"
                                   aria-label={t('editCode', { code: voucher.code })}
-                                  onClick={() => setDialog(voucher)}
+                                  aria-busy={fresh.readingId === voucher.id}
+                                  onClick={async () => setDialog(await fresh.read(voucher))}
                                 >
                                   <Edit className="h-4 w-4" aria-hidden="true" />
                                 </Button>

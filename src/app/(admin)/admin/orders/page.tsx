@@ -3,7 +3,7 @@
 import { Eye, Search, X } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 
 import {
   AdminEmpty,
@@ -111,10 +111,16 @@ function OrdersPageContent() {
     router.replace((query ? `${pathname}?${query}` : pathname) as never, { scroll: false });
   };
 
+  const appliedSearch = useRef(debouncedSearch);
   useEffect(() => {
+    // Still typing, or a customer's address is about to be searched for.
+    if (search !== debouncedSearch) return;
+    const isPrivate = isPrivateSearch(debouncedSearch) || isPrivateSearch(appliedSearch.current);
+    appliedSearch.current = debouncedSearch;
+    if (urlState.customer && debouncedSearch === (seenCustomer ?? '')) return;
     const q = isPrivateSearch(debouncedSearch) ? '' : debouncedSearch;
-    const leavesCustomer = Boolean(seenCustomer) && debouncedSearch !== seenCustomer;
-    if (q !== urlState.q || (urlState.customer && leavesCustomer)) {
+    // The URL does not show a private search, so its first page is asked for here.
+    if (q !== urlState.q || urlState.customer || (isPrivate && page > 1)) {
       replaceUrl({ q, page: 1, customer: undefined });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to the debounced value
@@ -134,6 +140,13 @@ function OrdersPageContent() {
   const orders = query.data?.data ?? [];
   const totalItems = query.data?.pagination.totalItems ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+  // A status change can empty the last page; step back to the last page that has rows.
+  const emptyPastEnd = query.isSuccess && orders.length === 0 && page > 1;
+  useEffect(() => {
+    if (emptyPastEnd && totalPages < page) replaceUrl({ page: totalPages });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to landing on an empty page
+  }, [emptyPastEnd, totalPages, page]);
+
   const hasFilters = Boolean(filters.search || status || from || to);
   const onRefundNeeded = (order: AdminOrder) => setRefundNotice(orderLabel(order));
 
