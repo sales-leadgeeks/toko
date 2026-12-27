@@ -47,23 +47,24 @@ The development server runs at [http://localhost:3000](http://localhost:3000). M
 
 ## Available Scripts
 
-| Command                    | Description                                                      |
-| -------------------------- | ---------------------------------------------------------------- |
-| `pnpm dev`                 | Start the Next.js development server with MSW mocks              |
-| `pnpm build`               | Create an optimized production build                             |
-| `pnpm start`               | Run the production server                                        |
-| `pnpm lint`                | Lint the project with ESLint and check i18n catalog parity       |
-| `pnpm lint:docs`           | Check that relative Markdown links resolve (skips docs/archive)  |
-| `pnpm typecheck`           | Run TypeScript type checking (no emit)                           |
-| `pnpm test`                | Execute Vitest test suites once                                  |
-| `pnpm test:ci`             | Execute Vitest in CI-friendly two-worker forked mode             |
-| `pnpm test:coverage`       | Run Vitest with coverage (fails below the coverage thresholds)   |
-| `pnpm test:watch`          | Run Vitest in watch mode                                         |
-| `pnpm e2e`                 | Run Playwright end-to-end tests                                  |
-| `pnpm e2e:prod`            | Run the service-worker and CSP E2E on a mock production build    |
-| `pnpm format`              | Format the repository with Prettier                              |
-| `pnpm deployment:validate` | Validate deployment environment variables                        |
-| `pnpm analyze`             | Write a Turbopack bundle analysis to `.next/diagnostics/analyze` |
+| Command                    | Description                                                                |
+| -------------------------- | -------------------------------------------------------------------------- |
+| `pnpm dev`                 | Start the Next.js development server with MSW mocks                        |
+| `pnpm build`               | Create an optimized production build                                       |
+| `pnpm start`               | Run the production server                                                  |
+| `pnpm lint`                | Lint the project with ESLint and check i18n catalog parity                 |
+| `pnpm lint:docs`           | Check that relative Markdown links resolve (skips docs/archive)            |
+| `pnpm typecheck`           | Run TypeScript type checking (no emit)                                     |
+| `pnpm test`                | Execute Vitest test suites once                                            |
+| `pnpm test:ci`             | Execute Vitest in CI-friendly two-worker forked mode                       |
+| `pnpm test:coverage`       | Run Vitest with coverage (fails below the coverage thresholds)             |
+| `pnpm test:watch`          | Run Vitest in watch mode                                                   |
+| `pnpm e2e`                 | Run Playwright end-to-end tests                                            |
+| `pnpm e2e:prod`            | Run the service-worker and CSP E2E on a mock production build              |
+| `pnpm e2e:visual`          | Compare screenshots with local baselines (`--update-snapshots` takes them) |
+| `pnpm format`              | Format the repository with Prettier                                        |
+| `pnpm deployment:validate` | Validate deployment environment variables                                  |
+| `pnpm analyze`             | Write a Turbopack bundle analysis to `.next/diagnostics/analyze`           |
 
 ## Project Structure
 
@@ -130,14 +131,14 @@ pnpm lint && pnpm lint:docs && pnpm api:check && pnpm api:paths && pnpm typechec
 
 Vitest coverage (v8, `src/**` minus generated types, mocks, the mock route, the service worker
 and `loading.tsx` files) is enforced by `coverage.thresholds` in `vitest.config.ts`. The baseline
-was set on 2026-10-12 to each measured metric minus 2 points, floored:
+was set on 2026-12-27 to each measured metric minus 2 points, floored:
 
 | Metric     | Measured | Threshold |
 | ---------- | -------- | --------- |
-| Statements | 53.89%   | 51%       |
-| Branches   | 72.50%   | 70%       |
-| Functions  | 62.59%   | 60%       |
-| Lines      | 53.89%   | 51%       |
+| Statements | 83.64%   | 81%       |
+| Branches   | 83.10%   | 81%       |
+| Functions  | 80.29%   | 78%       |
+| Lines      | 83.64%   | 81%       |
 
 Rules:
 
@@ -152,23 +153,25 @@ GitHub Actions workflows run on every push and pull request to `main`:
 
 - [**CI**](.github/workflows/ci.yml) — install → lint (ESLint, i18n parity, docs links) → api:check → api:paths → typecheck → test with coverage thresholds (lcov uploaded) → build → e2e (development and production build), plus a **lighthouse** job (after `build`)
 - [**Security**](.github/workflows/security.yml) — audits dependencies and scans the git history for secrets ([`.gitleaks.toml`](.gitleaks.toml)); also runs weekly
+- [**Real-API E2E**](.github/workflows/real-api-e2e.yml) — the customer, admin and privacy journeys against a real `toko-api`
+- [**Visual regression**](.github/workflows/visual.yml) — compares a pull request with screenshots of `main` taken on the same kind of runner
 - [**Production Validation**](.github/workflows/production-validation.yml) — builds with production-shaped variables (no real API credentials required)
 
 ### Lighthouse CI
 
-The `lighthouse` job builds the app with `pnpm build:mock` and audits `/`, `/products` and
-`/products/macbook-pro-14-m3` (a seeded product) with [Lighthouse CI](lighthouserc.json): desktop
+The `lighthouse` job builds the app with `pnpm build:mock` and audits `/`, `/products`,
+`/products/macbook-pro-14-m3` (a seeded product), `/cart` and `/checkout` with [Lighthouse CI](lighthouserc.json): desktop
 preset, 3 runs per URL, server started with `pnpm start:mock` (in-process mock API, no MSW). Reports
-go to temporary public storage and are uploaded as workflow artifacts.
+are uploaded as workflow artifacts.
 
-| Assertion                      | Level | Threshold |
-| ------------------------------ | ----- | --------- |
-| `categories:accessibility`     | error | ≥ 0.95    |
-| `categories:seo`               | error | ≥ 0.90    |
-| `categories:performance`       | warn  | ≥ 0.80    |
-| `categories:best-practices`    | warn  | ≥ 0.90    |
-| `resource-summary:script:size` | warn  | ≤ 400 KB  |
-| `total-byte-weight`            | warn  | ≤ 1.5 MB  |
+| Assertion                       | Level | Threshold |
+| ------------------------------- | ----- | --------- |
+| `categories:accessibility`      | error | ≥ 0.95    |
+| `categories:seo` (public pages) | error | ≥ 0.90    |
+| `categories:performance`        | error | ≥ 0.90    |
+| `categories:best-practices`     | error | ≥ 0.90    |
+| `resource-summary:script:size`  | error | ≤ 400 KB  |
+| `total-byte-weight`             | warn  | ≤ 1.5 MB  |
 
 Hard thresholds are `min(target, measured baseline − 0.02)` and only ever move up (see ROADMAP).
 Run it locally (needs Chrome; set `CHROME_PATH` to use Playwright's Chromium):

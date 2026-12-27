@@ -22,7 +22,7 @@
       "savePreferences": "Save Preferences",
       "dialogTitle": "Cookie Preferences",
       "dialogDescription": "Choose what we may do in this browser.",
-      "footnote": "You can change this at any time with the cookie icon.",
+      "footnote": "You can change this at any time with “Cookie preferences” at the bottom of the page.",
       "necessary": {
         "label": "Necessary",
         "description": "For signing in, the cart, security, language and display. Always on."

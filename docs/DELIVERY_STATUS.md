@@ -8,49 +8,49 @@ steps in [OPERATOR_TODO.md](OPERATOR_TODO.md).
 
 ## Work items
 
-| ID   | Item                                                          | State            | Evidence                                                                                                                     |
-| ---- | ------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| W0-1 | CSV export test on Node 22                                    | done             | `bd5b838`; the full suite passes on Node 22.13                                                                               |
-| W0-2 | Green CI and deployment on `main`                             | blocked-operator | OP-01, OP-02: the fork has no workflow runs                                                                                  |
-| W0-3 | Reliable `webhooks.unsaved` test                              | done             | one change per field instead of one per key: `tests/admin/webhooks.unsaved.test.tsx`                                         |
-| W0-4 | Contract check for client paths, conformance for every domain | done             | `pnpm api:paths`, `tests/contract/client-paths.test.ts`, `conformance.ts`                                                    |
-| W0-5 | Real-API E2E on pushes to `main`, drift as a warning          | done             | `real-api-e2e.yml`; the first run on GitHub waits for OP-01                                                                  |
-| W1-1 | Checkout idempotency key                                      | awaiting-api     | needs a `live` handoff entry                                                                                                 |
-| W1-2 | Voucher error messages and admin percentage limits            | done             | `tests/promo/promo-field.test.tsx`, `voucher-real-api.spec.ts`, `voucher-form.test.ts`, `tests/admin/vouchers.page.test.tsx` |
-| W1-3 | Loyalty redemption key and pending state                      | done             | `tests/loyalty/loyalty.test.tsx`; the reward list waits for REQ-016                                                          |
-| W1-4 | Refund conflict message and "refund needed" notice            | done             | `tests/admin/refunds.page.test.tsx`, `tests/admin/returns.states.test.tsx`, `refund-needed-notice.tsx`                       |
-| W2-1 | Q&A paths, bodies, response types, helpful count              | done             | `tests/product/qa.contract.test.tsx`, `product-engagement-real-api.spec.ts`                                                  |
-| W2-2 | Q&A answering for staff                                       | awaiting-api     | REQ-002                                                                                                                      |
-| W2-3 | Review helpful vote                                           | awaiting-api     | REQ-003                                                                                                                      |
-| W2-4 | Saved searches, alerts, suggestions, trending                 | awaiting-api     | REQ-004, REQ-005                                                                                                             |
-| W2-5 | Other mismatches found by the contract check                  | done             | vouchers, empty lists, loyalty and push: `tests/{promo,loyalty,push}`                                                        |
-| W3-1 | Token, CSRF, redirect, HTML and upload review; strict CSP     | done             | `src/shared/security/csp`, `src/proxy.ts`, ADR-011, ADR-012, `tests/e2e/csp.spec.ts`                                         |
-| W3-2 | Admin pages and actions follow real permissions               | done             | `tests/admin/role-access.test.tsx` compares every role with the API routes                                                   |
-| W3-3 | Staff two-factor flow                                         | awaiting-api     | REQ-006                                                                                                                      |
-| W3-4 | Consent for analytics; data export; account deletion          | done             | `docs/contracts/privacy.md`, `session-privacy-real-api.spec.ts`                                                              |
-| W3-5 | Consistent network and API error handling                     | done             | request time limits, one shared refresh, localized errors, `QueryError`                                                      |
-| W3-6 | Dependency audit and secret scanning in CI                    | done             | `.github/workflows/security.yml`, Dependabot; the first run on GitHub waits for OP-01                                        |
-| W4-1 | Journey walk-through against the real API                     | done             | `account-real-api.spec.ts`, `order-flow-real-api.spec.ts`, `admin-real-api.spec.ts`; every route walked on phone and desktop |
-| W4-2 | Product image upload                                          | awaiting-api     | REQ-007                                                                                                                      |
-| W4-3 | Typo-tolerant search, facets, no-result states                | awaiting-api     | REQ-008                                                                                                                      |
-| W4-4 | Admin operations                                              | done             | `admin-real-api.spec.ts`, `admin-crud.spec.ts`; low-stock alerts wait for REQ-010, server paging for REQ-026                 |
-| W4-5 | Scheduled campaigns with WIB times                            | done             | `src/entities/admin/schedule.ts`, `flash-sale-form.test.ts`, `voucher-form.test.ts`                                          |
-| W4-6 | Newsletter confirmation and unsubscribe                       | awaiting-api     | REQ-009                                                                                                                      |
-| W5-1 | Live order status                                             | awaiting-api     | REQ-011                                                                                                                      |
-| W5-2 | Live support chat                                             | awaiting-api     | REQ-012                                                                                                                      |
-| W5-3 | Consent-aware recommendations                                 | awaiting-api     | REQ-013                                                                                                                      |
-| W5-4 | Feature flags and experiments                                 | awaiting-api     | REQ-014                                                                                                                      |
-| W5-5 | Notification preferences                                      | awaiting-api     | REQ-015                                                                                                                      |
-| W5-6 | Loyalty tiers and referrals                                   | awaiting-api     | REQ-016                                                                                                                      |
-| W5-7 | Bundles and quantity pricing                                  | awaiting-api     | REQ-017                                                                                                                      |
-| W5-8 | Tenant branding                                               | awaiting-api     | REQ-018                                                                                                                      |
-| W6-1 | Design system pass                                            | doing            | status tones for both themes; screenshots of the merged result next                                                          |
-| W6-2 | Accessibility (WCAG 2.2 AA) with automated checks             | doing            | `tests/e2e/a11y.spec.ts`: 24 pages in light, 5 in dark, keyboard paths                                                       |
-| W6-3 | Performance budgets                                           | doing            | no locale or admin text in the storefront script; catalog answers reused on the server                                       |
-| W6-4 | SEO                                                           | done             | `src/shared/seo/pages.ts`, sitemap of the whole catalog, `tests/seo`                                                         |
-| W6-5 | PWA                                                           | todo             |                                                                                                                              |
-| W6-6 | Coverage of 80%, critical journeys, visual regression         | todo             |                                                                                                                              |
-| W6-7 | Dead code and documentation                                   | todo             |                                                                                                                              |
+| ID   | Item                                                          | State            | Evidence                                                                                                                          |
+| ---- | ------------------------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| W0-1 | CSV export test on Node 22                                    | done             | `bd5b838`; the full suite passes on Node 22.13                                                                                    |
+| W0-2 | Green CI and deployment on `main`                             | blocked-operator | CI runs and passes on the fork since `43182c5`; OP-02: no Vercel deployment is linked to it                                       |
+| W0-3 | Reliable `webhooks.unsaved` test                              | done             | one change per field instead of one per key: `tests/admin/webhooks.unsaved.test.tsx`                                              |
+| W0-4 | Contract check for client paths, conformance for every domain | done             | `pnpm api:paths`, `tests/contract/client-paths.test.ts`, `conformance.ts`                                                         |
+| W0-5 | Real-API E2E on pushes to `main`, drift as a warning          | done             | `real-api-e2e.yml`, green on GitHub for `43182c5`                                                                                 |
+| W1-1 | Checkout idempotency key                                      | awaiting-api     | needs a `live` handoff entry                                                                                                      |
+| W1-2 | Voucher error messages and admin percentage limits            | done             | `tests/promo/promo-field.test.tsx`, `voucher-real-api.spec.ts`, `voucher-form.test.ts`, `tests/admin/vouchers.page.test.tsx`      |
+| W1-3 | Loyalty redemption key and pending state                      | done             | `tests/loyalty/loyalty.test.tsx`; the reward list waits for REQ-016                                                               |
+| W1-4 | Refund conflict message and "refund needed" notice            | done             | `tests/admin/refunds.page.test.tsx`, `tests/admin/returns.states.test.tsx`, `refund-needed-notice.tsx`                            |
+| W2-1 | Q&A paths, bodies, response types, helpful count              | done             | `tests/product/qa.contract.test.tsx`, `product-engagement-real-api.spec.ts`                                                       |
+| W2-2 | Q&A answering for staff                                       | awaiting-api     | REQ-002                                                                                                                           |
+| W2-3 | Review helpful vote                                           | awaiting-api     | REQ-003                                                                                                                           |
+| W2-4 | Saved searches, alerts, suggestions, trending                 | awaiting-api     | REQ-004, REQ-005                                                                                                                  |
+| W2-5 | Other mismatches found by the contract check                  | done             | vouchers, empty lists, loyalty and push: `tests/{promo,loyalty,push}`                                                             |
+| W3-1 | Token, CSRF, redirect, HTML and upload review; strict CSP     | done             | `src/shared/security/csp`, `src/proxy.ts`, ADR-011, ADR-012, `tests/e2e/csp.spec.ts`                                              |
+| W3-2 | Admin pages and actions follow real permissions               | done             | `tests/admin/role-access.test.tsx` compares every role with the API routes                                                        |
+| W3-3 | Staff two-factor flow                                         | awaiting-api     | REQ-006                                                                                                                           |
+| W3-4 | Consent for analytics; data export; account deletion          | done             | `docs/contracts/privacy.md`, `session-privacy-real-api.spec.ts`                                                                   |
+| W3-5 | Consistent network and API error handling                     | done             | request time limits, one shared refresh, localized errors, `QueryError`                                                           |
+| W3-6 | Dependency audit and secret scanning in CI                    | done             | `.github/workflows/security.yml`, green on GitHub; Dependabot                                                                     |
+| W4-1 | Journey walk-through against the real API                     | done             | `account-real-api.spec.ts`, `order-flow-real-api.spec.ts`, `admin-real-api.spec.ts`; every route walked on phone and desktop      |
+| W4-2 | Product image upload                                          | awaiting-api     | REQ-007                                                                                                                           |
+| W4-3 | Typo-tolerant search, facets, no-result states                | awaiting-api     | REQ-008                                                                                                                           |
+| W4-4 | Admin operations                                              | done             | `admin-real-api.spec.ts`, `admin-crud.spec.ts`; low-stock alerts wait for REQ-010, server paging for REQ-026                      |
+| W4-5 | Scheduled campaigns with WIB times                            | done             | `src/entities/admin/schedule.ts`, `flash-sale-form.test.ts`, `voucher-form.test.ts`                                               |
+| W4-6 | Newsletter confirmation and unsubscribe                       | awaiting-api     | REQ-009                                                                                                                           |
+| W5-1 | Live order status                                             | awaiting-api     | REQ-011                                                                                                                           |
+| W5-2 | Live support chat                                             | awaiting-api     | REQ-012                                                                                                                           |
+| W5-3 | Consent-aware recommendations                                 | awaiting-api     | REQ-013                                                                                                                           |
+| W5-4 | Feature flags and experiments                                 | awaiting-api     | REQ-014                                                                                                                           |
+| W5-5 | Notification preferences                                      | awaiting-api     | REQ-015                                                                                                                           |
+| W5-6 | Loyalty tiers and referrals                                   | awaiting-api     | REQ-016                                                                                                                           |
+| W5-7 | Bundles and quantity pricing                                  | awaiting-api     | REQ-017                                                                                                                           |
+| W5-8 | Tenant branding                                               | awaiting-api     | REQ-018                                                                                                                           |
+| W6-1 | Design system pass                                            | done             | status tones, one image placeholder, screenshots of key pages in both themes reviewed                                             |
+| W6-2 | Accessibility (WCAG 2.2 AA) with automated checks             | done             | `tests/e2e/a11y.spec.ts`: 24 pages in light, 5 in dark, keyboard paths; Lighthouse 0.98 to 1.0                                    |
+| W6-3 | Performance budgets                                           | done             | Lighthouse CI (desktop, blocking): 0.94 to 1.0 on the five pages, script 311 to 346 KB; cart and checkout also measured signed in |
+| W6-4 | SEO                                                           | done             | `src/shared/seo/pages.ts`, sitemap of the whole catalog, `tests/seo`                                                              |
+| W6-5 | PWA                                                           | todo             |                                                                                                                                   |
+| W6-6 | Coverage of 80%, critical journeys, visual regression         | done             | 83.6% of statements, thresholds 81/81/78/81; `pnpm e2e:visual`; journeys in `tests/e2e`                                           |
+| W6-7 | Dead code and documentation                                   | todo             |                                                                                                                                   |
 
 ## Decision log
 
@@ -70,3 +70,10 @@ steps in [OPERATOR_TODO.md](OPERATOR_TODO.md).
   "Combinable" of a voucher is kept but not shown, because the cart ignores it.
 - 2026-12-27: the home page renders the landing page on the server. The cookie `toko-signed-in` holds
   no identity; it only decides which placeholder a returning customer sees.
+- 2026-12-27: visual baselines are not committed, because fonts differ between machines. CI compares a
+  pull request with screenshots of `main` from the same kind of runner.
+- 2026-12-27: Lighthouse budgets apply to the desktop preset. On an emulated slow phone the pages score
+  0.71 to 0.93 in this environment, where product photos are blocked; framework start-up dominates.
+- 2026-12-27: the floating cookie button became a footer link, because it covered "add to cart" on
+  phones. The offer to enable push notifications moved from every page to the account and the order
+  confirmation, because it pushed the page down while loading.

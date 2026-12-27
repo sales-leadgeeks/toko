@@ -1,7 +1,7 @@
 'use client';
 
-import { Star } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import type { CSSProperties } from 'react';
 
 import { cn } from '@/lib/utils';
 import { useFormat } from '@/shared/i18n/use-format';
@@ -13,8 +13,6 @@ interface RatingProps {
   reviewCount?: number;
   className?: string;
 }
-
-const STARS = [1, 2, 3, 4, 5];
 
 export function Rating({ value, reviewCount, className }: RatingProps) {
   const t = useTranslations('product.reviews');
@@ -33,19 +31,11 @@ export function Rating({ value, reviewCount, className }: RatingProps) {
       aria-label={label}
       className={cn('flex items-center gap-1 text-sm text-muted-foreground', className)}
     >
-      <span className="relative inline-flex shrink-0">
-        {STARS.map((star) => (
-          <Star key={star} className="h-4 w-4 text-muted-foreground/50" />
-        ))}
-        <span
-          className="absolute inset-y-0 left-0 inline-flex overflow-hidden"
-          style={{ width: `${(Math.min(value, 5) / 5) * 100}%` }}
-        >
-          {STARS.map((star) => (
-            <Star key={star} className="h-4 w-4 shrink-0 fill-yellow-400 text-yellow-500" />
-          ))}
-        </span>
-      </span>
+      {/* One element: a list shows dozens of ratings, and five icons each would be most of its DOM. */}
+      <span
+        className="rating-stars"
+        style={{ '--rating': `${(Math.min(value, 5) / 5) * 100}%` } as CSSProperties}
+      />
       <span>{average}</span>
       {reviewCount ? <span className="text-xs">({format.number(reviewCount)})</span> : null}
     </div>

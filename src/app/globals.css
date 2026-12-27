@@ -135,6 +135,21 @@
 }
 
 @layer components {
+  /* Five stars, filled up to `--rating` (a percentage). */
+  .rating-stars {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 5rem;
+    height: 1rem;
+    background: linear-gradient(
+      to right,
+      #eab308 var(--rating),
+      hsl(var(--muted-foreground) / 0.4) var(--rating)
+    );
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5-4.8-4.6 6.6-.9z'/%3E%3C/svg%3E")
+      0 0 / 1rem 1rem repeat-x;
+  }
+
   /*
    * Admin tables on phones: one block per row, each cell showing its `data-label` before the value,
    * so no column (the row actions least of all) sits outside the viewport.

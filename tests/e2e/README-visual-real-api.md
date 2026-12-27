@@ -6,7 +6,6 @@ This directory contains visual end-to-end tests that capture screenshots of the 
 
 - **`visual-real-api.spec.ts`** - Main visual test suite that captures screenshots of all key user flows
 - **`fixtures/real-api-auth.fixture.ts`** - Test fixture for authenticating with the real API
-- **`fixtures/real-api.fixture.ts`** - Test fixture for real API configuration
 
 ## Running the Tests
 
@@ -48,12 +47,9 @@ For manual startup:
 # Run all visual tests with real API
 pnpm e2e:visual:real-api
 
-# Run specific test file
-pnpm e2e visual-real-api.spec.ts --project=chromium-real-api
-
 # Run with different viewports
-pnpm e2e:mobile      # Mobile Chrome
-pnpm e2e:tablet      # Tablet
+pnpm e2e:visual:real-api --project=mobile-chrome-real-api
+pnpm e2e:visual:real-api --project=tablet-real-api
 ```
 
 ### Automated Script
@@ -191,8 +187,8 @@ spec also gets as `PLAYWRIGHT_MIDTRANS_SERVER_KEY`), waits for `/health/live`, t
   refused unless `ALLOW_LOCAL_PORTS=1`.
 - It exits `2` without doing anything if `API_PORT` or `WEB_PORT` is already listening (for
   example a second run while the first is still up).
-- Next may rewrite `tsconfig.json` and `next-env.d.ts` for a custom `distDir`; the script snapshots
-  both, restores them on exit, and fails if they are still modified afterwards. The API is stopped
+- Next may rewrite `tsconfig.json` for a custom `distDir`; the script snapshots it, restores it on
+  exit, and fails if it is still modified afterwards. The API is stopped
   on exit.
 
 `pnpm api:drift` (`scripts/check-openapi-drift.sh`) fails when `openapi.yaml` differs from

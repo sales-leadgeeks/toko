@@ -164,7 +164,7 @@ jobs:
 
       - name: Lighthouse CI
         # lighthouserc.json starts the server with `pnpm start:mock` and holds
-        # the URLs and assertions (a11y/SEO hard, perf/best-practices warn).
+        # the URLs and assertions.
         uses: treosh/lighthouse-ci-action@v12
         with:
           configPath: ./lighthouserc.json

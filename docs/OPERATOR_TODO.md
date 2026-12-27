@@ -3,15 +3,6 @@
 Steps that need a person with access to an account or a legal decision. Highest priority first. The
 code around each step is finished and has a safe default.
 
-## OP-01 Enable GitHub Actions on the fork
-
-- **What:** the `sales-leadgeeks/toko` fork reports no workflows and no runs. GitHub keeps workflows
-  disabled on a new fork until an admin enables them.
-- **Why:** nothing checks a push to `main` on GitHub. Until this is done, the gates run locally only.
-- **Setting:** repository → **Actions** → "I understand my workflows, go ahead and enable them".
-- **Verify:** push a commit, or run "Real-API E2E" by hand, and see the `CI` jobs finish green.
-- **Roll back:** Settings → Actions → General → Disable actions.
-
 ## OP-02 Confirm which repository Vercel deploys
 
 - **What:** the fork has no GitHub deployments or commit statuses, so its pushes do not appear to

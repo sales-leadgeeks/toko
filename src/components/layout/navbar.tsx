@@ -9,13 +9,9 @@ import { Suspense } from 'react';
 
 import { Container } from '@/components/layout/container';
 import { LanguageSwitcher } from '@/components/layout/language-switcher';
-import {
-  LazyWrapper,
-  LazyCartDrawer,
-  LazySearchAutocomplete,
-  LazyNotificationBell,
-} from '@/components/lazy-components';
+import { LazyWrapper, LazyCartDrawer, LazyNotificationBell } from '@/components/lazy-components';
 import { useAuth } from '@/components/providers/AuthProvider';
+import { SearchAutocomplete } from '@/components/search-autocomplete';
 import { ThemeSelector } from '@/components/ThemeProvider';
 import { Button } from '@/components/ui/button';
 import {
@@ -74,9 +70,7 @@ export function Navbar() {
         </nav>
         <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1 sm:gap-2">
           <Suspense fallback={null}>
-            <LazyWrapper>
-              <LazySearchAutocomplete className="hidden min-w-40 md:block" />
-            </LazyWrapper>
+            <SearchAutocomplete className="hidden min-w-40 md:block" />
             {/* The footer has these on phones, where the header has no room for them. */}
             <div className="hidden items-center gap-1 sm:flex">
               <LanguageSwitcher />
@@ -142,11 +136,9 @@ export function Navbar() {
         </div>
       </Container>
       <div className="border-t bg-muted/30 py-3 md:hidden">
-        <Container>
+        <Container className="min-h-10">
           <Suspense fallback={null}>
-            <LazyWrapper>
-              <LazySearchAutocomplete />
-            </LazyWrapper>
+            <SearchAutocomplete />
           </Suspense>
         </Container>
       </div>

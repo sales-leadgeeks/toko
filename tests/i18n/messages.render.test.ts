@@ -34,8 +34,6 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'common.cookieConsent.savePreferences': 'Simpan Preferensi',
     'common.cookieConsent.dialogTitle': 'Preferensi Cookie',
     'common.cookieConsent.dialogDescription': 'Pilih apa yang boleh kami lakukan di browser ini.',
-    'common.cookieConsent.footnote':
-      'Anda dapat mengubah pilihan ini kapan saja lewat ikon cookie.',
     'common.cookieConsent.personalization.label': 'Personalisasi',
     'common.cookieConsent.personalization.description':
       'Menyesuaikan rekomendasi produk untuk Anda. Tanpa ini, Anda melihat produk yang sedang tren.',
@@ -47,6 +45,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'common.cookieConsent.analytics.label': 'Analitik dan pemantauan',
     'common.cookieConsent.analytics.description':
       'Mengukur penggunaan dan kecepatan situs, serta mencatat error, tanpa nama, email, atau alamat Anda.',
+    'common.cookieConsent.footnote':
+      'Anda dapat mengubah pilihan ini kapan saja lewat “Preferensi cookie” di bagian bawah halaman.',
     'nav.language.label': 'Pilih bahasa',
     'nav.language.options.id': 'Bahasa Indonesia',
     'nav.language.options.en': 'English',
@@ -3492,7 +3492,6 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'common.cookieConsent.savePreferences': 'Save Preferences',
     'common.cookieConsent.dialogTitle': 'Cookie Preferences',
     'common.cookieConsent.dialogDescription': 'Choose what we may do in this browser.',
-    'common.cookieConsent.footnote': 'You can change this at any time with the cookie icon.',
     'common.cookieConsent.personalization.label': 'Personalisation',
     'common.cookieConsent.personalization.description':
       'Tailors product recommendations to you. Without it, you see what is trending.',
@@ -3504,6 +3503,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'common.cookieConsent.analytics.label': 'Analytics and monitoring',
     'common.cookieConsent.analytics.description':
       'Measures how the site is used and how fast it is, and records errors, without your name, email or address.',
+    'common.cookieConsent.footnote':
+      'You can change this at any time with “Cookie preferences” at the bottom of the page.',
     'nav.language.label': 'Choose language',
     'nav.language.options.id': 'Bahasa Indonesia',
     'nav.language.options.en': 'English',

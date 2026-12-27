@@ -21,7 +21,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { LazyWrapper, LazyLoyaltyDashboard } from '@/components/lazy-components';
+import {
+  LazyLoyaltyDashboard,
+  LazyPushNotificationBanner,
+  LazyWrapper,
+} from '@/components/lazy-components';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { RecentOrders } from '@/components/recent-orders';
 import { SignInRequired } from '@/components/sign-in-required';
@@ -123,6 +127,10 @@ export default function AccountPage() {
       </nav>
 
       <RecentOrders limit={5} />
+
+      <LazyWrapper fallback={<></>}>
+        <LazyPushNotificationBanner />
+      </LazyWrapper>
 
       <LazyWrapper>
         <LazyLoyaltyDashboard />

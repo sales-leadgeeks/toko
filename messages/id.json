@@ -22,7 +22,7 @@
       "savePreferences": "Simpan Preferensi",
       "dialogTitle": "Preferensi Cookie",
       "dialogDescription": "Pilih apa yang boleh kami lakukan di browser ini.",
-      "footnote": "Anda dapat mengubah pilihan ini kapan saja lewat ikon cookie.",
+      "footnote": "Anda dapat mengubah pilihan ini kapan saja lewat “Preferensi cookie” di bagian bawah halaman.",
       "necessary": {
         "label": "Wajib",
         "description": "Untuk masuk akun, keranjang, keamanan, bahasa, dan tampilan. Selalu aktif."

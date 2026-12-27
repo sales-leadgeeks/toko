@@ -8,7 +8,6 @@ import { Container } from '@/components/layout/container';
 import { Footer } from '@/components/layout/footer';
 import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
 import { Navbar } from '@/components/layout/navbar';
-import { LazyWrapper, LazyPushNotificationBanner } from '@/components/lazy-components';
 import { OfflineBanner } from '@/components/offline-banner';
 import { CompareBar } from '@/components/product-compare-bar';
 import { BackToTop } from '@/components/ui/back-to-top';
@@ -18,14 +17,10 @@ export default function StorefrontLayout({ children }: { children: ReactNode }) 
     <div className="flex min-h-screen flex-col">
       <OfflineBanner />
       <Navbar />
-      {/* The root layout already renders the page's only <main>. */}
-      <div className="flex-1 py-8 pb-24 md:pb-8">
-        <Container>
-          <LazyWrapper>
-            <LazyPushNotificationBanner />
-          </LazyWrapper>
-          {children}
-        </Container>
+      {/* At least a screen high, so the footer does not jump while a page loads.
+          The root layout already renders the page's only <main>. */}
+      <div className="min-h-screen flex-1 py-8 pb-24 md:pb-8">
+        <Container>{children}</Container>
       </div>
       <MobileBottomNav />
       <CompareBar />

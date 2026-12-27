@@ -1,0 +1,78 @@
+name: Visual regression
+
+# Baselines are screenshots of `main`, taken on this same kind of runner and kept in the Actions
+# cache. A pull request is compared with the latest of them. To accept a wanted change, merge it:
+# the push to `main` takes new baselines.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    env:
+      CI: 'true'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4 # version comes from package.json "packageManager"
+
+      - name: Use Node.js 22.13.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.x'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Take new baselines
+        if: github.event_name == 'push'
+        run: pnpm e2e:visual --update-snapshots
+
+      - name: Keep the baselines
+        if: github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: .visual-baseline
+          key: visual-baseline-${{ github.sha }}
+
+      - name: Get the baselines of main
+        id: baseline
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@v4
+        with:
+          path: .visual-baseline
+          key: visual-baseline-${{ github.event.pull_request.base.sha }}
+          restore-keys: visual-baseline-
+
+      - name: Compare with main
+        if: github.event_name == 'pull_request' && steps.baseline.outputs.cache-matched-key != ''
+        run: pnpm e2e:visual
+
+      - name: No baselines yet
+        if: github.event_name == 'pull_request' && steps.baseline.outputs.cache-matched-key == ''
+        run: echo "::warning::main has no screenshots yet, so nothing was compared"
+
+      - name: Upload the differences
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-report
+          path: playwright-report/
+          retention-days: 14

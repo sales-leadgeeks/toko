@@ -9,6 +9,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 import { CancelOrderModal } from '@/components/cancel-order-modal';
 import { CustomerGuard } from '@/components/customer-guard';
+import { LazyPushNotificationBanner, LazyWrapper } from '@/components/lazy-components';
 import { LineItemVariant } from '@/components/line-item-variant';
 import { ProductImage } from '@/components/product-image';
 import { Button } from '@/components/ui/button';
@@ -488,6 +489,10 @@ function OrderConfirmation() {
           <Link href="/">{t('continueShopping')}</Link>
         </Button>
       </div>
+      <LazyWrapper fallback={<></>}>
+        <LazyPushNotificationBanner />
+      </LazyWrapper>
+
       <CancelOrderModal
         open={isCancelOpen}
         onOpenChange={setCancelOpen}

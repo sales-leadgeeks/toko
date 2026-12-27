@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
-import { CartView } from '@/components/cart-view';
+import { CartView, CartViewSkeleton } from '@/components/cart-view';
 import { CustomerGuard } from '@/components/customer-guard';
 import { localeAlternates } from '@/shared/seo/seo';
 
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function CartPage() {
   return (
-    <CustomerGuard>
+    <CustomerGuard fallback={<CartViewSkeleton />}>
       <CartView />
     </CustomerGuard>
   );

@@ -8,7 +8,13 @@ import type { ReactNode } from 'react';
 
 import { useOptionalAuth } from '@/components/providers/AuthProvider';
 
-export function CustomerGuard({ children }: { children: ReactNode }) {
+interface CustomerGuardProps {
+  children: ReactNode;
+  /** The page's own placeholder while the session is checked, so the page does not jump after it. */
+  fallback?: ReactNode;
+}
+
+export function CustomerGuard({ children, fallback }: CustomerGuardProps) {
   const auth = useOptionalAuth();
 
   // The root app always has AuthProvider. This fallback keeps isolated page
@@ -18,7 +24,11 @@ export function CustomerGuard({ children }: { children: ReactNode }) {
   }
 
   return (
-    <CustomerGuardWithAuth isAuthenticated={auth.isAuthenticated} isLoading={auth.isLoading}>
+    <CustomerGuardWithAuth
+      isAuthenticated={auth.isAuthenticated}
+      isLoading={auth.isLoading}
+      fallback={fallback}
+    >
       {children}
     </CustomerGuardWithAuth>
   );
@@ -26,10 +36,10 @@ export function CustomerGuard({ children }: { children: ReactNode }) {
 
 function CustomerGuardWithAuth({
   children,
+  fallback,
   isAuthenticated,
   isLoading,
-}: {
-  children: ReactNode;
+}: CustomerGuardProps & {
   isAuthenticated: boolean;
   isLoading: boolean;
 }) {
@@ -44,6 +54,8 @@ function CustomerGuardWithAuth({
       router.replace(`/login?redirect=${encodeURIComponent(target)}`);
     }
   }, [isAuthenticated, isLoading, pathname, router]);
+
+  if (isLoading && fallback) return <>{fallback}</>;
 
   if (isLoading || !isAuthenticated) {
     return (

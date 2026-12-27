@@ -16,10 +16,10 @@ const auth = vi.hoisted(() => ({
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
 vi.mock('@/components/providers/AuthProvider', () => ({ useAuth: () => auth.current }));
+vi.mock('@/components/search-autocomplete', () => ({ SearchAutocomplete: () => null }));
 vi.mock('@/components/lazy-components', () => ({
   LazyWrapper: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   LazyCartDrawer: () => null,
-  LazySearchAutocomplete: () => null,
   LazyNotificationBell: () => null,
 }));
 vi.mock('@/components/layout/language-switcher', () => ({ LanguageSwitcher: () => null }));

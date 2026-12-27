@@ -19,9 +19,38 @@ import { DelayedLoader } from '@/shared/ui/DelayedLoader';
 import { emptyCart } from '@/shared/ui/empty-presets';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { GuardedButton } from '@/shared/ui/GuardedButton';
+import { BaseSkeleton } from '@/shared/ui/skeletons/BaseSkeleton';
 import { CartSkeleton } from '@/shared/ui/skeletons/CartSkeleton';
 import { useCartStore } from '@/stores/cart-store';
 import { useSavedForLaterStore } from '@/stores/saved-for-later-store';
+
+function CartHeading() {
+  const t = useTranslations('cart.view');
+  return (
+    <div>
+      <h1 className="font-display text-4xl leading-none text-foreground sm:text-5xl">
+        {t('title')}
+      </h1>
+      <p className="mt-2 text-sm text-muted-foreground">{t('subtitle')}</p>
+    </div>
+  );
+}
+
+/** Same places and sizes as the cart, so nothing moves when it arrives. */
+export function CartViewSkeleton() {
+  return (
+    <div className="space-y-7">
+      <CartHeading />
+      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+        <CartSkeleton items={2} />
+        <div className="space-y-5">
+          <BaseSkeleton className="h-44 w-full rounded-2xl" />
+          <BaseSkeleton className="h-60 w-full rounded-2xl" />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function CartView() {
   const t = useTranslations('cart.view');
@@ -37,7 +66,7 @@ export function CartView() {
   const isMutatingCart = updateItemMutation.isPending || removeItemMutation.isPending;
 
   if (isBusy) {
-    return <CartSkeleton />;
+    return <CartViewSkeleton />;
   }
 
   if (!data || data.items.length === 0) {
@@ -54,12 +83,7 @@ export function CartView() {
   return (
     <div className="space-y-7">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-display text-4xl leading-none text-foreground sm:text-5xl">
-            {t('title')}
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">{t('subtitle')}</p>
-        </div>
+        <CartHeading />
         <DelayedLoader
           active={isMutatingCart}
           label={t('savingChanges')}

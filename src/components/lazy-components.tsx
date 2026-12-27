@@ -9,10 +9,6 @@ import { Skeleton } from '@/components/ui/skeleton';
  * These components are loaded on-demand to reduce initial bundle size
  */
 
-export const LazySearchAutocomplete = lazy(() =>
-  import('@/components/search-autocomplete').then((mod) => ({ default: mod.SearchAutocomplete })),
-);
-
 export const LazyLoyaltyDashboard = lazy(() =>
   import('@/entities/loyalty/ui/LoyaltyDashboard').then((mod) => ({
     default: mod.LoyaltyDashboard,

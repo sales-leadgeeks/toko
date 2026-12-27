@@ -47,17 +47,6 @@ export function CookieConsentBanner() {
 
   return (
     <>
-      {decided ? (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="fixed bottom-20 right-4 z-40 rounded-full bg-primary/90 text-primary-foreground shadow-lg hover:bg-primary md:bottom-4"
-          onClick={() => setIsOpen(true)}
-          aria-label={t('openPreferences')}
-        >
-          <Cookie className="h-5 w-5" aria-hidden="true" />
-        </Button>
-      ) : null}
       {decided === false ? (
         <div
           role="dialog"

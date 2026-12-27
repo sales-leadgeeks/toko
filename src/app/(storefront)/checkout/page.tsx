@@ -9,6 +9,7 @@ import { Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useStat
 
 import { AddressManagerDialog } from './_components/AddressManagerDialog';
 import { ShippingAddressSection } from './_components/AddressSelection';
+import { CheckoutPageSkeleton } from './_components/CheckoutPageSkeleton';
 import {
   CheckoutHeader,
   CheckoutProceedActions,
@@ -64,7 +65,6 @@ import { useFormat } from '@/shared/i18n/use-format';
 import { useErrorMessage } from '@/shared/lib/error-messages';
 import { emptyCart } from '@/shared/ui/empty-presets';
 import { EmptyState } from '@/shared/ui/EmptyState';
-import { CheckoutSkeleton } from '@/shared/ui/skeletons/CheckoutSkeleton';
 import { useCartStore } from '@/stores/cart-store';
 
 const ShippingOptions = lazy(() =>
@@ -85,7 +85,7 @@ const EMPTY_ADDRESSES: SavedAddress[] = [];
 
 export default function CheckoutPage() {
   return (
-    <CustomerGuard>
+    <CustomerGuard fallback={<CheckoutPageSkeleton />}>
       <Checkout />
     </CustomerGuard>
   );
@@ -444,7 +444,7 @@ function Checkout() {
   const isCheckoutLoading = !storageChecked || isCartBusy;
 
   if (isCheckoutLoading) {
-    return <CheckoutSkeleton />;
+    return <CheckoutPageSkeleton />;
   }
 
   if (!activeCartId || !cart || cart.items.length === 0) {
@@ -453,7 +453,7 @@ function Checkout() {
 
   return (
     <div className="space-y-8 pb-[calc(env(safe-area-inset-bottom)+5rem)]">
-      <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
+      <div className="grid gap-8 lg:grid-cols-[2fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-y-6">
         <div className="space-y-6">
           <CheckoutHeader />
           <ShippingAddressSection
@@ -501,7 +501,20 @@ function Checkout() {
           </PaymentMethodSection>
 
           <OrderNotesSection value={orderNotes} onChange={setOrderNotes} disabled={isProcessing} />
-
+        </div>
+        {/* Before the pay button on phones, beside everything from `lg`. */}
+        <aside
+          id={orderSummaryId}
+          className="lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        >
+          <div className="space-y-6">
+            <PromoField cartId={activeCartId} />
+            <Suspense fallback={<OrderSummarySkeleton />}>
+              <CheckoutSummaryPanel state={summaryState} />
+            </Suspense>
+          </div>
+        </aside>
+        <div>
           <CheckoutProceedActions
             errorMessage={checkoutErrorMessage}
             hasOutOfStockItem={hasOutOfStockItem}
@@ -518,14 +531,6 @@ function Checkout() {
             onPrefetch={prefetchReview}
           />
         </div>
-        <aside id={orderSummaryId} className="lg:sticky lg:top-24">
-          <div className="space-y-6">
-            <PromoField cartId={activeCartId} />
-            <Suspense fallback={<OrderSummarySkeleton />}>
-              <CheckoutSummaryPanel state={summaryState} />
-            </Suspense>
-          </div>
-        </aside>
       </div>
       <AddressManagerDialog
         open={isAddressManagerOpen}

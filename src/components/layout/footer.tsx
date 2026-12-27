@@ -2,6 +2,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import { CookiePreferencesButton } from '@/components/cookie-preferences-button';
 import { Container } from '@/components/layout/container';
 import { LanguageSwitcher } from '@/components/layout/language-switcher';
 import { NewsletterSignup } from '@/components/newsletter-signup';
@@ -57,6 +58,11 @@ export function Footer() {
                     </Link>
                   </li>
                 ))}
+                {group.key === 'legal' ? (
+                  <li>
+                    <CookiePreferencesButton className="inline-block py-1 text-left hover:text-foreground" />
+                  </li>
+                ) : null}
               </ul>
             </nav>
           ))}

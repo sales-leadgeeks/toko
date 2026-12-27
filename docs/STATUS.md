@@ -186,32 +186,33 @@ All of it is downloaded and started only with analytics consent.
 
 ## Testing and quality gates
 
-| Layer              | Command                   | Notes                                                                  |
-| ------------------ | ------------------------- | ---------------------------------------------------------------------- |
-| Lint + i18n parity | `pnpm lint`               | ESLint, then `scripts/i18n/check-messages.mjs`                         |
-| Docs links         | `pnpm lint:docs`          | Relative Markdown links must exist (`docs/archive/` excluded)          |
-| Types              | `pnpm typecheck`          | App and service-worker `tsconfig`s                                     |
-| Unit / integration | `pnpm test:ci --coverage` | Vitest + Testing Library; coverage thresholds enforced (ratchet)       |
-| API contract       | `pnpm api:check`          | Generated types match `openapi.yaml`                                   |
-| API paths          | `pnpm api:paths`          | Every client request exists in `openapi.yaml`                          |
-| E2E                | `pnpm e2e`                | Playwright on `pnpm dev:e2e`; storefront, checkout, locale, SSR, admin |
-| Production PWA     | `pnpm e2e:prod`           | Service worker on a `build:mock` build                                 |
-| Lighthouse         | CI `lighthouse` job       | a11y/SEO hard, performance/best-practices warn                         |
+| Layer              | Command                   | Notes                                                              |
+| ------------------ | ------------------------- | ------------------------------------------------------------------ |
+| Lint + i18n parity | `pnpm lint`               | ESLint, then `scripts/i18n/check-messages.mjs`                     |
+| Docs links         | `pnpm lint:docs`          | Relative Markdown links must exist (`docs/archive/` excluded)      |
+| Types              | `pnpm typecheck`          | App and service-worker `tsconfig`s                                 |
+| Unit / integration | `pnpm test:ci --coverage` | Vitest + Testing Library; coverage thresholds enforced (ratchet)   |
+| API contract       | `pnpm api:check`          | Generated types match `openapi.yaml`                               |
+| API paths          | `pnpm api:paths`          | Every client request exists in `openapi.yaml`                      |
+| E2E                | `pnpm e2e`                | Playwright on `pnpm dev`; storefront, checkout, locale, SSR, admin |
+| Production build   | `pnpm e2e:prod`           | Service worker and CSP on a `build:mock` build                     |
+| Lighthouse         | CI `lighthouse` job       | accessibility, SEO, performance, best practices and script size    |
+| Visual regression  | `pnpm e2e:visual`         | Screenshots of key pages in both themes, against `main` in CI      |
+| Accessibility      | `tests/e2e/a11y.spec.ts`  | axe WCAG 2.2 AA in both themes, and keyboard paths                 |
 
 - Contract tests: `src/lib/api/__tests__/api-contract.test.ts` (MSW-backed request/response shapes
   for auth, cart, checkout, orders, shipment tracking) and `tests/e2e/contract-real-api.spec.ts`
   (opt-in against a live API).
 - Admin E2E: `tests/e2e/admin-products.spec.ts` (create, edit, delete) and
-  `tests/e2e/admin-orders.spec.ts` (status transition persists). Other admin pages are covered by
-  unit tests and `tests/e2e/admin-states.spec.ts` (loading/error states), not full CRUD flows.
+  `tests/e2e/admin-orders.spec.ts` (status transition persists), `tests/e2e/admin-crud.spec.ts`
+  (vouchers, flash sales, webhooks) and `tests/e2e/admin-states.spec.ts` (loading/error states).
+  `tests/e2e/admin-real-api.spec.ts` walks the daily work of the staff roles on the real API.
 - Coverage thresholds and the ratchet rule are documented in the
   [README](../README.md#testing--quality-gates).
 
 ## Pending and known gaps
 
 - Manual service-worker checks in Chrome (scope, offline fallback, push) — see above.
-- Lighthouse: confirm the `lighthouse` job passes on two consecutive CI runs after push, then
-  ratchet thresholds (ROADMAP M5).
 - Newsletter endpoint (`POST /newsletter/subscribe`) still missing from the backend `openapi.yaml`;
   it is implemented in toko-api and mocked in both mock layers.
 - Remaining Indonesian-only fallback strings outside the message catalogs.
