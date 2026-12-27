@@ -343,7 +343,7 @@ test.describe('Order flow (real API)', () => {
     const form = page.locator('form').filter({ has: page.getByLabel('Nama penerima') });
     await form.getByLabel('Nama penerima').fill(ADDRESS.receiverName);
     await form.getByLabel('Nomor telepon').fill(ADDRESS.phone);
-    await form.getByLabel('Alamat utama').fill(ADDRESS.addressLine1);
+    await form.getByLabel('Alamat lengkap').fill(ADDRESS.addressLine1);
     await form.getByLabel('Provinsi').fill(ADDRESS.province);
     await form.getByLabel('Kota / Kabupaten').fill(ADDRESS.city);
     await form.getByLabel('Kecamatan').selectOption(ADDRESS.district);

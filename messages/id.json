@@ -1374,7 +1374,7 @@
         "fields": {
           "receiverName": "Nama penerima",
           "phone": "Nomor telepon",
-          "addressLine1": "Alamat utama",
+          "addressLine1": "Alamat lengkap",
           "addressLine2": "Detail alamat",
           "city": "Kota / Kabupaten",
           "province": "Provinsi",

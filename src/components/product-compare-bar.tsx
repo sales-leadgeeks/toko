@@ -3,12 +3,16 @@
 import { GitCompare, X } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { ProductImage } from '@/components/product-image';
 import { Button } from '@/components/ui/button';
 import { useCompareProducts } from '@/entities/compare/useCompareProducts';
 import { MAX_COMPARE_ITEMS, useCompareStore } from '@/stores/compare-store';
+
+const HIDDEN_ON =
+  /^\/(?:compare|cart|checkout|order|account|returns|login|register|(?:forgot|reset)-password|verify-email)(?:\/|$)/;
 
 /**
  * Floating action bar summarising the current comparison selection. Hidden when
@@ -18,13 +22,14 @@ import { MAX_COMPARE_ITEMS, useCompareStore } from '@/stores/compare-store';
 export function CompareBar() {
   const t = useTranslations('catalog.compareBar');
   const tPage = useTranslations('catalog.comparePage');
+  const pathname = usePathname();
   const { products } = useCompareProducts();
   const productIds = useCompareStore((state) => state.productIds);
   const remove = useCompareStore((state) => state.remove);
   const clear = useCompareStore((state) => state.clear);
 
-  // Nothing selected → render nothing (avoids occupying layout space).
-  if (productIds.length === 0) {
+  // Only where a shopper browses: it repeats /compare and covers the order steps.
+  if (productIds.length === 0 || HIDDEN_ON.test(pathname ?? '')) {
     return null;
   }
 

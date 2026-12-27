@@ -393,7 +393,7 @@ export function AdvancedFilterSidebar({
                           className={cn(
                             'h-4 w-4',
                             i < Number(value)
-                              ? 'fill-yellow-400 text-yellow-500'
+                              ? 'fill-yellow-400 text-warning'
                               : 'text-muted-foreground',
                           )}
                         />

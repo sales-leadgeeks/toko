@@ -10,6 +10,15 @@ import { cn } from '@/lib/utils';
 import { DelayedLoader } from '@/shared/ui/DelayedLoader';
 import { BaseSkeleton } from '@/shared/ui/skeletons/BaseSkeleton';
 
+const MAX_QUICK_PICKS = 2;
+
+/** The first few addresses, always with the one the order ships to. */
+function quickPicks(addresses: SavedAddress[], selected: SavedAddress | null): SavedAddress[] {
+  const first = addresses.slice(0, MAX_QUICK_PICKS);
+  if (!selected || first.some((address) => address.id === selected.id)) return first;
+  return [selected, ...first.slice(0, MAX_QUICK_PICKS - 1)];
+}
+
 export function ShippingAddressSection({
   addresses,
   selectedAddress,
@@ -45,8 +54,25 @@ export function ShippingAddressSection({
           </Button>
         </div>
       </div>
-      {selectedAddress ? (
-        <SelectedAddressSummary address={selectedAddress} isLoading={isQuotePending} />
+      {addresses.length > 0 ? (
+        <>
+          <AddressSelectionList
+            addresses={quickPicks(addresses, selectedAddress)}
+            selectedId={selectedAddressId}
+            onSelect={onSelect}
+            isBusy={isQuotePending}
+          />
+          <DelayedLoader
+            active={isQuotePending}
+            label={t('loadingShipping')}
+            className="text-xs text-muted-foreground"
+          />
+          {addresses.length > MAX_QUICK_PICKS ? (
+            <Button type="button" variant="ghost" size="sm" onClick={onManage}>
+              {t('viewAll')}
+            </Button>
+          ) : null}
+        </>
       ) : isAddressLoading ? (
         <AddressSelectorSkeleton />
       ) : (
@@ -59,21 +85,6 @@ export function ShippingAddressSection({
           </div>
         </div>
       )}
-      {addresses.length > 0 ? (
-        <>
-          <AddressSelectionList
-            addresses={addresses.slice(0, 2)}
-            selectedId={selectedAddressId}
-            onSelect={onSelect}
-            isBusy={isQuotePending}
-          />
-          {addresses.length > 2 ? (
-            <Button type="button" variant="ghost" size="sm" onClick={onManage}>
-              {t('viewAll')}
-            </Button>
-          ) : null}
-        </>
-      ) : null}
       {quoteErrorMessage ? <p className="text-sm text-destructive">{quoteErrorMessage}</p> : null}
       <p aria-live="polite" className="sr-only">
         {announcement}
@@ -99,7 +110,7 @@ export function AddressSelectionList({
   }
 
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div role="radiogroup" aria-label={t('title')} className="grid gap-3 md:grid-cols-2">
       {addresses.map((address) => {
         const isActive = selectedId === address.id;
         return (
@@ -126,6 +137,9 @@ export function AddressSelectionList({
               ) : null}
             </div>
             <p className="text-xs text-muted-foreground">{address.phone}</p>
+            {address.isDefault ? (
+              <p className="mt-1 text-xs font-medium text-success">{t('primary')}</p>
+            ) : null}
             <p className="mt-2 text-sm text-muted-foreground">
               {formatAddressText(
                 address.addressLine1,
@@ -138,45 +152,6 @@ export function AddressSelectionList({
           </button>
         );
       })}
-    </div>
-  );
-}
-
-export function SelectedAddressSummary({
-  address,
-  isLoading,
-}: {
-  address: SavedAddress;
-  isLoading: boolean;
-}) {
-  const t = useTranslations('checkout.addressSelection');
-  return (
-    <div className="rounded-lg border border-border/60 bg-muted/10 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="text-base font-semibold">{address.receiverName}</p>
-          <p className="text-sm text-muted-foreground">{address.phone}</p>
-        </div>
-        {address.isDefault ? (
-          <span className="rounded-full border border-success-line bg-success-soft px-3 py-1 text-xs font-semibold text-success">
-            {t('primary')}
-          </span>
-        ) : null}
-      </div>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {formatAddressText(
-          address.addressLine1,
-          address.addressLine2,
-          address.city,
-          address.province,
-          address.postalCode,
-        )}
-      </p>
-      <DelayedLoader
-        active={isLoading}
-        label={t('loadingShipping')}
-        className="mt-2 text-xs text-muted-foreground"
-      />
     </div>
   );
 }

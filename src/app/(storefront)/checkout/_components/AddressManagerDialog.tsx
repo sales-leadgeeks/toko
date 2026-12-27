@@ -35,6 +35,7 @@ export function AddressManagerDialog({
         </DialogHeader>
         <AddressBook
           userIdOrGuestId={ownerId}
+          hideHeading
           selectable
           selectedAddressId={selectedAddressId}
           onSelectAddress={async (address) => {
