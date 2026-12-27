@@ -44,7 +44,7 @@ test('a customer reviews, asks and votes on a product nobody has discussed yet',
   const accept = page.getByRole('button', { name: 'Terima Semua' });
   if (await accept.isVisible().catch(() => false)) await accept.click();
   await expect(page.getByRole('heading', { name: 'Belum ada ulasan' })).toBeVisible();
-  await expect(page.getByTestId('qa-section')).toBeVisible();
+  await expect(page.locator('#main-content').getByTestId('qa-section')).toBeVisible();
   await expect(page.locator('#reviews').getByRole('link', { name: 'Masuk' })).toBeVisible();
 
   await registerWithRealApi(page, {

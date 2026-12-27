@@ -975,7 +975,7 @@ test.describe('Cart of a signed-in customer (real API)', () => {
   const cartLines = () => page.locator('[data-testid="cart-item"]');
   const addToCart = async (product: ApiProduct) => {
     await page.goto(`/products/${product.slug}`);
-    await page.getByTestId('add-to-cart').click();
+    await page.locator('#main-content').getByTestId('add-to-cart').click();
     await expect(page.getByText('Ditambahkan ke keranjang').first()).toBeVisible();
   };
 

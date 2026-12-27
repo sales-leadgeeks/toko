@@ -65,8 +65,8 @@ test.describe('server-rendered catalog', () => {
   test('product detail hydrates without mismatches', async ({ page }) => {
     const hydrationErrors = collectHydrationErrors(page);
     await page.goto(`/products/${SEED_SLUG}`);
-    await expect(page.getByTestId('product-title')).toHaveText(SEED_TITLE);
-    await expect(page.getByTestId('qa-section')).toBeVisible();
+    await expect(page.locator('#main-content').getByTestId('product-title')).toHaveText(SEED_TITLE);
+    await expect(page.locator('#main-content').getByTestId('qa-section')).toBeVisible();
     await page.waitForTimeout(1_000);
     expect(hydrationErrors).toEqual([]);
   });

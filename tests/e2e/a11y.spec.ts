@@ -133,7 +133,7 @@ test.describe('keyboard', () => {
 
   test('every focused control on the product page shows its focus', async ({ page }) => {
     await page.goto('/products/macbook-pro-14-m3');
-    await expect(page.getByTestId('add-to-cart').filter({ visible: true })).toHaveCount(1);
+    await expect(page.locator('#main-content').getByTestId('add-to-cart')).toHaveCount(1);
     const reject = page.getByRole('button', { name: 'Tolak Semua' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
     for (let step = 0; step < 25; step += 1) {

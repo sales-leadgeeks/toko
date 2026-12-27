@@ -9,7 +9,7 @@ async function openQuestions(page: Page, token?: string) {
     await page.addInitScript((value) => localStorage.setItem('accessToken', value), token);
   }
   await page.goto(PRODUCT);
-  const section = page.getByTestId('qa-section');
+  const section = page.locator('#main-content').getByTestId('qa-section');
   await section.scrollIntoViewIfNeeded();
   await expect(section.getByRole('heading', { name: 'Pertanyaan & Jawaban' })).toBeVisible();
   await expect(section.getByTestId('question-item').first()).toBeVisible();

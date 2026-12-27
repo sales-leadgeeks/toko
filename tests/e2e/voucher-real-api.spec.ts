@@ -57,7 +57,7 @@ test('a customer applies, is refused and removes a voucher', async ({ page, requ
   await page.goto(`/products/${product.slug}`);
   const accept = page.getByRole('button', { name: 'Terima Semua' });
   if (await accept.isVisible().catch(() => false)) await accept.click();
-  await page.getByTestId('add-to-cart').click();
+  await page.locator('#main-content').getByTestId('add-to-cart').click();
   await expect(page.getByRole('button', { name: /Buka keranjang berisi 1 barang/ })).toBeVisible();
   await page.goto('/cart');
 
@@ -125,7 +125,7 @@ test('an order that became dearer waits for the customer', async ({ page, reques
   await page.goto(`/products/${products.find(({ stock }) => stock > 0)!.slug}`);
   const accept = page.getByRole('button', { name: 'Terima Semua' });
   if (await accept.isVisible().catch(() => false)) await accept.click();
-  await page.getByTestId('add-to-cart').click();
+  await page.locator('#main-content').getByTestId('add-to-cart').click();
   await expect(page.getByRole('button', { name: /Buka keranjang berisi 1 barang/ })).toBeVisible();
 
   const pay = page.getByRole('button', { name: 'Bayar Sekarang', exact: true });

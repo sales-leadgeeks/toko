@@ -288,9 +288,9 @@ test('a flash sale goes live for customers and can be ended', async ({ page, req
 
   // The product's own page sells at the sale price too, and the API charges it.
   await page.goto(`/products/${product.slug}`);
-  await expect(page.getByTestId('product-price')).toContainText('75.000');
+  await expect(page.locator('#main-content').getByTestId('product-price')).toContainText('75.000');
   const added = page.waitForResponse((response) => /\/carts\/[^/]+\/items$/.test(response.url()));
-  await page.getByTestId('add-to-cart').click();
+  await page.locator('#main-content').getByTestId('add-to-cart').click();
   await added;
   await page.goto('/cart');
   await expect(page.getByTestId('cart-item').filter({ hasText: product.title })).toContainText(

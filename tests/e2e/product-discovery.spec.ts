@@ -22,8 +22,8 @@ test.describe('Product Discovery', () => {
 
     await expect(page).toHaveURL(/\/products\//);
 
-    await expect(page.getByTestId('product-title')).toBeVisible();
-    await expect(page.getByTestId('add-to-cart')).toBeVisible();
-    await expect(page.getByTestId('product-price')).toBeVisible();
+    await expect(page.locator('#main-content').getByTestId('product-title')).toBeVisible();
+    await expect(page.locator('#main-content').getByTestId('add-to-cart')).toBeVisible();
+    await expect(page.locator('#main-content').getByTestId('product-price')).toBeVisible();
   });
 });
