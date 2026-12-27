@@ -163,9 +163,14 @@ test.describe('Content Security Policy', () => {
       document.body.append(inline, remote, holder);
     });
 
-    await expect.poll(() => violations.join('\n')).toContain('https://evil.example/x.js');
-    expect(violations.join('\n')).toContain('script-src-elem blocked inline');
-    expect(violations.join('\n')).toContain('script-src-attr blocked inline');
+    // The browser reports each one on its own, in no fixed order.
+    for (const blocked of [
+      'https://evil.example/x.js',
+      'script-src-elem blocked inline',
+      'script-src-attr blocked inline',
+    ]) {
+      await expect.poll(() => violations.join('\n')).toContain(blocked);
+    }
     expect(await page.evaluate(() => 'injected' in window)).toBe(false);
   });
 });

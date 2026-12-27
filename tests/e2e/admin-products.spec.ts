@@ -31,7 +31,8 @@ test.describe('admin products', () => {
     expect(seededCount).toBeGreaterThan(0);
 
     await page.getByTestId('admin-product-new').click();
-    await expect(page).toHaveURL(/\/admin\/products\/new$/);
+    // The dev server compiles the form on the first visit.
+    await page.waitForURL(/\/admin\/products\/new$/);
     await page.locator('#product-title').fill(title);
     await page.locator('#product-price').fill('125000');
     await page.getByTestId('product-form-submit').click();
