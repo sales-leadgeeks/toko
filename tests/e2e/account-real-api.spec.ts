@@ -19,7 +19,7 @@ const PASSWORD = 'Password123!';
 const RUN_ID = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const EMAIL = `e2e.account.${RUN_ID}@example.com`;
 
-type Product = { id: string; title: string; slug: string };
+type Product = { id: string; title: string; slug: string; stock: number };
 type Variant = { id: string; stock: number };
 
 test.use({ serviceWorkers: 'block' });
@@ -137,7 +137,8 @@ test.describe('Customer account (real API)', () => {
 
   test('keeps favorites in the account', async ({ request }) => {
     const products = await call<Product[]>(request, 'GET', '/products?limit=20&inStock=true');
-    product = products[0];
+    // `inStock` alone is not enough: it is also set for products whose variants are sold out.
+    product = products.find(({ stock }) => stock > 0)!;
 
     await open(page, `/products/${product.slug}`);
     await page.getByRole('button', { name: 'Tambahkan ke favorit' }).first().click();
