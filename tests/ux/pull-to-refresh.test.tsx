@@ -153,12 +153,6 @@ describe('PullToRefresh', () => {
   });
 
   it('stops spinning the indicator when reduced motion is requested', async () => {
-    window.matchMedia = vi.fn().mockReturnValue({
-      matches: true,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }) as unknown as typeof window.matchMedia;
-
     let resolveRefresh: () => void = () => {};
     const onRefresh = vi.fn().mockImplementation(
       () =>
@@ -177,7 +171,8 @@ describe('PullToRefresh', () => {
     await release(wrapper);
 
     await waitFor(() => expect(screen.getByText('Memuat ulang…')).toBeInTheDocument());
-    expect(container.querySelector('.animate-spin')).toBeNull();
+    // The CSS decides, so a change of the setting applies without a reload.
+    expect(container.querySelector('.animate-spin')).toHaveClass('motion-reduce:animate-none');
 
     resolveRefresh();
   });

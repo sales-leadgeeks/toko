@@ -2,7 +2,7 @@
 
 import { Loader2, ArrowDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -19,13 +19,6 @@ interface PullToRefreshProps {
 
 /** Resistance applied to the drag so the sheet trails the finger. */
 const DRAG_RESISTANCE = 0.5;
-
-function prefersReducedMotion() {
-  return (
-    typeof window !== 'undefined' &&
-    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-  );
-}
 
 /**
  * Wraps scrollable content with a touch pull-to-refresh gesture.
@@ -46,11 +39,6 @@ export function PullToRefresh({
   const [pullDistance, setPullDistance] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const startYRef = useRef<number | null>(null);
-  const reducedMotionRef = useRef(false);
-
-  useEffect(() => {
-    reducedMotionRef.current = prefersReducedMotion();
-  }, []);
 
   const reset = useCallback(() => {
     startYRef.current = null;
@@ -122,11 +110,12 @@ export function PullToRefresh({
     >
       <div
         aria-hidden={!showIndicator}
-        className="flex items-center justify-center overflow-hidden"
-        style={{
-          height: showIndicator ? Math.min(pullDistance, threshold * 1.5) : 0,
-          transition: reducedMotionRef.current || pullDistance > 0 ? undefined : 'height 150ms',
-        }}
+        className={cn(
+          'flex items-center justify-center overflow-hidden',
+          // While dragging, the height follows the finger directly.
+          pullDistance === 0 && 'transition-[height] duration-150 motion-reduce:transition-none',
+        )}
+        style={{ height: showIndicator ? Math.min(pullDistance, threshold * 1.5) : 0 }}
       >
         {showIndicator ? (
           <span
@@ -137,7 +126,7 @@ export function PullToRefresh({
             {isRefreshing ? (
               <>
                 <Loader2
-                  className={cn('h-4 w-4', !reducedMotionRef.current && 'animate-spin')}
+                  className="h-4 w-4 animate-spin motion-reduce:animate-none"
                   aria-hidden="true"
                 />
                 {t('refreshing')}
