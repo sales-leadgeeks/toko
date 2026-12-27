@@ -139,7 +139,7 @@ test('an order that became dearer waits for the customer', async ({ page, reques
           .textContent()) ?? ''
       ).replace(/\D/g, ''),
     );
-  /** Applies the voucher at checkout and ends it once the total is on screen. */
+  /** Applies the voucher at checkout and ends it after the customer has ordered. */
   const orderWithLapsedVoucher = async () => {
     await page.goto('/checkout');
     await page.getByLabel('Masukkan kode').fill(code);
@@ -148,13 +148,20 @@ test('an order that became dearer waits for the customer', async ({ page, reques
     await expect(summary.getByText('Diskon', { exact: true })).toBeVisible();
     await expect(pay).toBeEnabled();
     const total = await totalShown();
-    await api('PUT', `/admin/vouchers/${code}`, {
-      token: admin,
-      data: { ...voucher, validTo: '2020-01-01T00:00:00Z' },
+    // Ends while the order is on its way, so no refresh of the page can show it first.
+    await page.route(`${API_URL}/checkout`, async (route) => {
+      if (route.request().method() === 'POST') {
+        await api('PUT', `/admin/vouchers/${code}`, {
+          token: admin,
+          data: { ...voucher, validTo: '2020-01-01T00:00:00Z' },
+        });
+      }
+      await route.continue();
     });
     await pay.click();
     const dialog = page.getByRole('dialog', { name: 'Total pesanan berubah' });
     await expect(dialog).toBeVisible();
+    await page.unroute(`${API_URL}/checkout`);
     await expect(page).toHaveURL(/\/checkout$/);
     return { dialog, total };
   };

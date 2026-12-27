@@ -44,6 +44,7 @@ import { queryKeys } from '@/lib/api/queryKeys';
 import { paymentApi } from '@/lib/api/services/payment';
 import type { PaymentInstructions } from '@/lib/api/services/payment';
 import { getPayNowRule, normalizeDisabledMessage } from '@/shared/lib/disabledRules';
+import { useErrorMessage } from '@/shared/lib/error-messages';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { useToast } from '@/shared/ui/toast';
 
@@ -59,6 +60,7 @@ export default function CheckoutReviewPage() {
 
 function CheckoutReviewContent() {
   const t = useTranslations('checkout');
+  const errorMessage = useErrorMessage();
   const searchParams = useSearchParams();
   const router = useRouter();
   const orderId = searchParams.get('orderId') ?? '';
@@ -185,10 +187,10 @@ function CheckoutReviewContent() {
           setPaymentError(t(`paymentConflict.${conflictKey}`));
           return;
         }
-        setPaymentError(apiError?.error?.message ?? t('review.errors.intentFailed'));
+        setPaymentError(errorMessage(error, t('review.errors.intentFailed')));
       }
     },
-    [createPaymentIntentMutation, orderId, t],
+    [createPaymentIntentMutation, errorMessage, orderId, t],
   );
 
   useEffect(() => {
