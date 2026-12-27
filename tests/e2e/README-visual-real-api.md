@@ -48,8 +48,8 @@ For manual startup:
 pnpm e2e:visual:real-api
 
 # Run with different viewports
-pnpm e2e:visual:real-api --project=mobile-chrome-real-api
-pnpm e2e:visual:real-api --project=tablet-real-api
+pnpm exec playwright test visual-real-api -c playwright.real-api.config.ts --project=mobile-chrome-real-api
+pnpm exec playwright test visual-real-api -c playwright.real-api.config.ts --project=tablet-real-api
 ```
 
 ### Automated Script
@@ -282,16 +282,17 @@ API configuration; replace it with the `PORT` value in `toko-api/.env`.
 
 ### Playwright Projects
 
-The following projects are configured in `playwright.config.ts`:
+These are in `playwright.real-api.config.ts`, which runs every `*real-api.spec.ts`:
 
-| Project                | Description                   |
-| ---------------------- | ----------------------------- |
-| `chromium`             | Standard Chromium tests       |
-| `chromium-visual`      | Visual tests with screenshots |
-| `chromium-real-api`    | Tests against real API        |
-| `mobile-chrome-visual` | Mobile viewport visual tests  |
-| `mobile-safari-visual` | iPhone Safari visual tests    |
-| `tablet-visual`        | iPad visual tests             |
+| Project                  | Device         |
+| ------------------------ | -------------- |
+| `chromium-real-api`      | Desktop Chrome |
+| `mobile-chrome-real-api` | Pixel 5        |
+| `tablet-real-api`        | iPad Pro       |
+
+`pnpm e2e:visual:real-api` runs only `visual-real-api.spec.ts`. `pnpm e2e:real-api` runs all of them unless
+you name some; the cart and admin specs then need a store owner in `E2E_ADMIN_EMAIL` and
+`E2E_ADMIN_PASSWORD`, which `scripts/ci/real-api-e2e.sh` creates.
 
 ## Writing New Visual Tests
 

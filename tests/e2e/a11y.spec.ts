@@ -48,11 +48,14 @@ async function prepare(page: Page, theme: 'light' | 'dark', token: string | null
   );
 }
 
-async function violations(page: Page) {
+/** The rules broken on the settled page, which has to be the one that was asked for. */
+async function violations(page: Page, path: string) {
   // Colours are measured on the settled page, not halfway through an entrance animation.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('h1').first()).toBeVisible();
   await expect(page.locator('[aria-busy="true"], .animate-pulse, .animate-spin')).toHaveCount(0);
+  // A guard that sends everybody away would otherwise have the login page checked every time.
+  expect(new URL(page.url()).pathname).toBe(path);
   const { violations: found } = await new AxeBuilder({ page })
     .withTags(TAGS)
     // Third-party markup and developer overlays.
@@ -84,7 +87,7 @@ for (const theme of ['light', 'dark'] as const) {
         const isGuestPage = path === '/login' || path === '/register';
         await prepare(page, theme, isGuestPage ? null : 'mock-access-token-12345');
         await page.goto(path);
-        expect(await violations(page)).toEqual([]);
+        expect(await violations(page, path)).toEqual([]);
       });
     }
 
@@ -92,7 +95,11 @@ for (const theme of ['light', 'dark'] as const) {
       test(`admin ${path}`, async ({ page }) => {
         await prepare(page, theme, MOCK_ADMIN_TOKEN);
         await page.goto(path);
-        expect(await violations(page)).toEqual([]);
+        const found = await violations(page, path);
+        // Refused pages keep their address, so the staff shell and no refusal must be there.
+        await expect(page.getByTestId('admin-role').first()).toBeVisible();
+        await expect(page.getByTestId('admin-forbidden')).toHaveCount(0);
+        expect(found).toEqual([]);
       });
     }
   });
