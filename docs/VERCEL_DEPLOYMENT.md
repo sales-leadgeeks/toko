@@ -34,6 +34,7 @@ by the deployment.
 | NEXT_PUBLIC_TENANT_ID                            | Optional local/test tenant           | Dedicated non-production tenant    | Live tenant                    |
 | NEXT_PUBLIC_SITE_URL                             | http://localhost:3000                | https://staging.shop.example.com   | https://shop.example.com       |
 | NEXT_PUBLIC_CDN_URL                              | http://localhost:3000/cdn            | Public HTTPS media/CDN origin      | Public HTTPS media/CDN origin  |
+| NEXT_PUBLIC_IMAGE_HOSTS                          | Optional, e.g. media.example.com     | Optional                           | Optional                       |
 | NEXT_PUBLIC_APP_NAME                             | toko                                 | toko                               | toko                           |
 | NEXT_PUBLIC_RUM_DEST / NEXT_PUBLIC_RUM_SAMPLE    | none / 0                             | none / 0                           | none / 0                       |
 | NEXT_PUBLIC_POSTHOG_KEY / NEXT_PUBLIC_SENTRY_DSN | Unset                                | Unset                              | Unset                          |
@@ -51,6 +52,10 @@ limit (`SECURITY_BODY_LIMIT_BYTES`, 1 MiB by default) applies first. Until the
 API raises that limit or exempts the proof route (5 MiB plus multipart
 overhead), files above about 1 MB are rejected with a 413; the storefront then
 says the file is too large without naming a size.
+
+`NEXT_PUBLIC_IMAGE_HOSTS` is a comma-separated list of extra hosts for product images
+(`media.example.com,cdn.supplier.com`). Images load only from the API, the CDN, Unsplash and these
+hosts: the Content Security Policy blocks the rest ([ADR-012](adr/012-content-security-policy.md)).
 
 Preview builds use the real API with the dedicated test tenant. Protect Preview
 deployments with Vercel Deployment Protection. Use the stable staging hostname
@@ -77,7 +82,13 @@ Before assigning the production domain:
    origin; use a parent Domain only if the backend requires sharing across
    subdomains, and never use an overly broad domain for staging or test
    tenants.
-5. Confirm the backend accepts the X-Tenant-ID value for each Vercel scope and
+5. Set SECURITY_CSRF_COOKIE_DOMAIN on the backend to the parent domain
+   (example.com). The storefront has to read that cookie to sign in, register
+   or change a guest cart; a cookie that belongs to api.example.com only is
+   invisible to it, and those requests fail with a security-check error.
+   For the same reason the storefront cannot sign anybody in from an
+   unrelated domain such as \*.vercel.app.
+6. Confirm the backend accepts the X-Tenant-ID value for each Vercel scope and
    that preview accounts cannot reach production tenant data.
 
 The frontend currently keeps address lookup behind `/api/geocode/*` as a
@@ -86,6 +97,8 @@ does not define geocoding endpoints. Production launch must either publish the
 backend-managed geocoding contract and switch `src/lib/geocoding/client.ts`
 to it, or explicitly approve and rate-limit the provider used by the proxy;
 the public Nominatim endpoint is not an implicit production dependency.
+The proxy validates its input, allows 30 lookups a minute per visitor and
+server instance, and keeps addresses out of URLs and logs.
 
 ## CI and local verification
 

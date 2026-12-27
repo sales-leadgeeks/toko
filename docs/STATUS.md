@@ -151,14 +151,31 @@
   `x-default`) are translated; the sitemap lists both locales.
 - Formatting through `useFormatter`/`getFormatter` and `src/shared/i18n/format.ts`: time zone
   `Asia/Jakarta`, `Rp 1.000.000` (id) / `IDR 1,000,000` (en), locale-aware dates and relative times.
-- Known gaps: some non-component fallback strings are still Indonesian-only (API error fallbacks in
-  `src/lib/api/utils.ts` and `src/shared/lib/normalizeError.ts`, label maps in
-  `src/lib/api/constants.ts`). Every route renders dynamically because the locale is read per
-  request (accepted trade-off; ISR is a ROADMAP item).
+- API errors map to `errors.api.*` in both languages (`src/shared/lib/error-messages.ts`); the API's
+  own English text is shown only to staff, for refused input.
+- Every route renders dynamically because the locale and the policy nonce are set per request
+  (accepted trade-off).
+
+## Security and resilience
+
+- **Session (ADR-011):** one shared token refresh for all requests and tabs; an expired session asks
+  for the password on the same page; signing out clears every cache, store and the push subscription.
+  After 30 idle minutes the user is warned and then signed out.
+- **Content Security Policy (ADR-012)** with a nonce per request, checked on a production build by
+  `pnpm e2e:prod` in CI. Further headers are in `next.config.mjs`.
+- **Consent ([privacy.md](contracts/privacy.md)):** analytics, monitoring and personalised
+  recommendations run only when the browser and the account both allow them.
+- **Requests** have time limits; queries retry lost connections and 5xx twice and nothing else; writes
+  are never repeated automatically. Offline requests fail with a message and a retry instead of
+  loading forever, and refetch when the connection returns.
+- **Supply chain:** `security.yml` audits dependencies and scans the history for secrets; Dependabot
+  proposes updates weekly.
 
 ## Observability
 
-- **Sentry** (`src/shared/telemetry/sentry.ts`, DSN-safe): error boundaries and failed loads
+All of it is downloaded and started only with analytics consent.
+
+- **Sentry** (`src/shared/telemetry/sentry.ts`): error boundaries and failed loads
   (for example shipment tracking).
 - **PostHog**: product and failure events (for example `newsletter_subscribed`,
   `shipment_tracking_load_failed`).

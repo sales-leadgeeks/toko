@@ -64,7 +64,7 @@
 - [x] Complete translation coverage for id, en (storefront and admin UI)
   - Note: zh, ja and ko were dropped on 2026-10-04; their URL prefixes now 308-redirect to the unprefixed `id` page.
 - [x] Translate admin strings to Indonesian (admin UI was English-only; now `admin` namespace in both catalogs, done 2026-10-12)
-- [ ] Localize remaining non-catalog fallback strings (API error fallbacks in `src/lib/api/utils.ts` and `src/shared/lib/normalizeError.ts`, label maps in `src/lib/api/constants.ts` are still Indonesian-only)
+- [x] Localize the API error texts (`errors.api.*`, done 2026-12-27)
 - [ ] Re-introduce additional locales if required (add to `LOCALES`, add a catalog passing `i18n:check`, remove from `LEGACY_LOCALES`)
 - [ ] RTL layout support investigation
 - [x] Currency and date format localization (`useFormatter`/`src/shared/i18n/format.ts`: `Rp 1.000.000` / `IDR 1,000,000`, `Asia/Jakarta`)
