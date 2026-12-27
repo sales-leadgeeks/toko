@@ -1,6 +1,6 @@
 # Admin Endpoints
 
-> **Canonical contract:** The authoritative contract lives in the [backend admin documentation](../../../toko-api/docs/contracts/admin.md).
+> The Go handlers decide; see also the [backend admin documentation](../../../toko-api/docs/contracts/admin.md).
 
 > **Last Updated:** 2026-12-27
 

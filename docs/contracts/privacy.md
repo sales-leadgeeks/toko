@@ -1,6 +1,6 @@
 # Privacy & Account
 
-> **Canonical contract:** The authoritative contract lives in the [backend privacy documentation](../../../toko-api/docs/contracts/privacy.md).
+> The Go handlers decide; see also the [backend privacy documentation](../../../toko-api/docs/contracts/privacy.md).
 
 > **Last Updated:** 2026-12-27
 

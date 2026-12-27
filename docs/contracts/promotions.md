@@ -1,6 +1,6 @@
 # Promotions
 
-> **Canonical contract:** The authoritative contract lives in the [backend promotions documentation](../../../toko-api/docs/contracts/promotions.md).
+> The Go handlers decide; see also the [backend promotions documentation](../../../toko-api/docs/contracts/promotions.md).
 
 > **Last Updated:** 2026-12-27
 

@@ -1,6 +1,6 @@
 # Tenant Operations
 
-> **Canonical contract:** the [backend operations documentation](../../../toko-api/docs/contracts/operations.md).
+> The Go handlers decide; see also the [backend operations documentation](../../../toko-api/docs/contracts/operations.md).
 
 > **Last Updated:** 2026-12-27
 

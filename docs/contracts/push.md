@@ -1,121 +1,26 @@
-# Web Push — Frontend Contract
+# Web Push: Frontend Contract
 
-> **Canonical contract:** The authoritative contract lives in the [backend push documentation](../../../toko-api/docs/contracts/push.md).
-
-Frontend consumes web push through the `webPush` entity module. All routes require authentication.
+> **Backend page:** [push](../../../toko-api/docs/contracts/push.md). Where it and the handler (`internal/push`)
+> differ, this page describes the handler.
 
 > **Last Updated:** 2026-12-27
+
+Every call needs a signed-in user. The adapter is `webPushApi` in `src/entities/web-push/api.ts`; payloads are in
+`openapi.yaml`.
 
 The preferences do not tell whether _this browser_ is subscribed: `enabled` is `true` for a new
 customer. The UI reads the browser's own subscription (`usePushSubscription`) and offers push only when
 the server has a VAPID key (`503 PUSH_DISABLED` otherwise). `PATCH /push/preferences` resets omitted
 fields, so the client always sends all of them.
 
-## API Surface
-
-| Method | Path                           | Auth | Frontend Function        |
-| ------ | ------------------------------ | ---- | ------------------------ |
-| GET    | `/push/vapid-key`              | Yes  | `getVapidPublicKey()`    |
-| POST   | `/push/subscription`           | Yes  | `subscribe()`            |
-| DELETE | `/push/subscription?endpoint=` | Yes  | `unsubscribe()`          |
-| GET    | `/push/preferences`            | Yes  | `getPreferences()`       |
-| PATCH  | `/push/preferences`            | Yes  | `updatePreferences()`    |
-| POST   | `/push/send-test`              | Yes  | `sendTestNotification()` |
-
-## Request / Response Contracts
-
-### Get VAPID Public Key
-
-```
-GET /push/vapid-key
-```
-
-**Response:**
-
-```ts
-{
-  publicKey: string; // read by the client
-  public_key: string; // the same value
-}
-```
-
-Used client-side with `navigator.serviceWorker.register()` + `pushManager.subscribe({ applicationServerKey })`.
-
-### Subscribe
-
-```
-POST /push/subscription
-Body: {
-  endpoint: string;
-  keys: { p256dh: string; auth: string };
-}
-```
-
-**Response:**
-
-```ts
-{
-  success: boolean;
-  message: string;
-}
-```
-
-### Unsubscribe
-
-```
-DELETE /push/subscription?endpoint=<browser-endpoint-url>
-```
-
-Without `endpoint` the subscriptions of all the user's devices are removed.
-
-**Response:**
-
-```ts
-{
-  success: boolean;
-  message: string;
-}
-```
-
-### Get Preferences
-
-```
-GET /push/preferences
-```
-
-**Response (`PushPreferences`):**
-
-```ts
-{
-  enabled: boolean;
-  types: Record<string, boolean>; // keys: order_update, promo_updates, stock_updates
-}
-```
-
-### Update Preferences
-
-```
-PATCH /push/preferences
-Body: {
-  enabled?: boolean;
-  types?: {
-    order_update?: boolean;
-    promo_updates?: boolean;
-    stock_updates?: boolean;
-  };
-}
-```
-
-An omitted field is set to `true`, not kept, so the client always sends all of them. Answers the saved
-preferences.
-
-### Send Test Notification
-
-```
-POST /push/send-test
-```
-
-Returns `{ success, message, sent, failed, pruned }`, counted per subscription.
+| Call                                  | Client function          | Notes                                                                        |
+| ------------------------------------- | ------------------------ | ---------------------------------------------------------------------------- |
+| `GET /push/vapid-key`                 | `getVapidPublicKey()`    | `{ publicKey, public_key }`, twice the same value                            |
+| `POST /push/subscription`             | `subscribe()`            | `{ endpoint, keys: { p256dh, auth } }`                                       |
+| `DELETE /push/subscription?endpoint=` | `unsubscribe(endpoint?)` | Without an `endpoint` it removes the subscriptions of all the user's devices |
+| `GET /push/preferences`               | `getPreferences()`       | `{ enabled, types: { order_update, promo_updates, stock_updates } }`         |
+| `PATCH /push/preferences`             | `updatePreferences()`    | The same shape; an omitted field is set to `true`, not kept                  |
+| `POST /push/send-test`                | `sendTestNotification()` | Has a rate limit of its own                                                  |
 
 ## Frontend Hooks
 
@@ -140,8 +45,9 @@ notifications via `self.registration.showNotification()`, and handles
 `getServiceWorkerRegistration()` (`src/entities/web-push/registration.ts`),
 which rejects with a clear error after a timeout when no worker is active.
 
-## Error Handling
+## Errors
 
-- `PUSH_DISABLED` (503): push is not offered
-- `INVALID_ENDPOINT` (400): the browser uses a push service the API does not know
-- Browser `Notification.permission === 'denied'` → show settings prompt (cannot subscribe)
+- `503 PUSH_DISABLED`: the server has no VAPID key, and push is not offered.
+- `400 INVALID_ENDPOINT` (a push service the API does not know), `404 NO_SUBSCRIPTION` and
+  `502 PUSH_SEND_FAILED` (the test notification reached no device) get the general message.
+- When the browser has blocked notifications, the UI explains how to allow them.

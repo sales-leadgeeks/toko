@@ -1,7 +1,6 @@
 # Returns & Support: Frontend Contract
 
-> **Canonical contract:** the [backend customer-operations documentation](../../../toko-api/docs/contracts/customer-operations.md). Where it
-> and the handlers (`internal/platform`) differ, this page describes the handlers.
+> The Go handlers decide; see also the [backend customer-operations documentation](../../../toko-api/docs/contracts/customer-operations.md).
 
 > **Last Updated:** 2026-12-27
 

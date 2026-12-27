@@ -1,6 +1,6 @@
 # Analytics Endpoints
 
-> **Canonical contract:** the [backend analytics documentation](../../../toko-api/docs/contracts/analytics.md).
+> The Go handlers decide; see also the [backend analytics documentation](../../../toko-api/docs/contracts/analytics.md).
 
 > **Last Updated:** 2026-12-27
 

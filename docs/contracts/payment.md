@@ -1,94 +1,56 @@
-# Payment Endpoints
+# Payment: Frontend Contract
 
-> **Canonical contract:** The authoritative contract lives in the [backend payment documentation](../../../toko-api/docs/contracts/payment.md).
+> **Backend page:** [payment](../../../toko-api/docs/contracts/payment.md). Where it, `openapi.yaml` and the
+> handler (`internal/payment`) differ, this page describes the handler.
 
-> **Last Updated:** 2026-08-07
+> **Last Updated:** 2026-12-27
 
-## 6.1 Create or Reuse Payment Intent
+Every call needs a signed-in customer and one of their own orders.
 
-```http
-POST /api/v1/payments/intent
-Content-Type: application/json
-Authorization: Bearer <token>
-```
+| Call                                   | Client function                                                            |
+| -------------------------------------- | -------------------------------------------------------------------------- |
+| `POST /payments/intent`                | `useCreatePaymentIntentMutation()` in `src/entities/payment/api/hooks.tsx` |
+| `GET /payments/{orderId}/status`       | `usePaymentStatusQuery()`                                                  |
+| `GET /payments/{orderId}/instructions` | `paymentApi.getInstructions()` in `src/lib/api/services/payment.ts`        |
+| `POST /payments/{orderId}/proof`       | `paymentApi.uploadProof()`: multipart field `proof`                        |
 
-**Request:**
+## Intent
 
-```json
-{
-  "orderId": "order-uuid",
-  "channel": "snap"
-}
-```
+- The body is `{ orderId, channel? }`. The answer has `provider`, and `token`, `redirectUrl` and `expiresAt`
+  when the provider sends them.
+- A payment that is still open is handed out again instead of making a second one.
+- Every attempt carries an `Idempotency-Key`.
 
-- `orderId` is required and must be a valid order belonging to the authenticated user.
-- `channel` is optional and is passed to the configured payment provider.
+| Answer                                         | Client                                               |
+| ---------------------------------------------- | ---------------------------------------------------- |
+| `409 RESERVATION_EXPIRED`                      | The stock is no longer reserved: order again         |
+| `409 ORDER_NOT_PAYABLE`                        | The order is paid or closed: no retry                |
+| `409 INTENT_IN_PROGRESS`, `IDEMPOTENT_REPLAY`  | Nothing is shown; another attempt is already running |
+| `400 INTENT_FAILED`, or `504` after a time-out | General message and a retry                          |
 
-**Response:** `200 OK`
+`openapi.yaml` lists a `500` for a provider error; the handler answers `INTENT_FAILED`.
 
-```json
-{
-  "data": {
-    "provider": "midtrans",
-    "token": "snap-token-123",
-    "redirectUrl": "https://payment.example.com/pay/xxx",
-    "expiresAt": "2025-12-08T10:00:00Z"
-  }
-}
-```
+## Status
 
-- `provider` is always present (e.g. `midtrans`, `xendit`, or `unknown`).
-- `token`, `redirectUrl`, and `expiresAt` are provider-dependent and may be omitted when not available.
+The status is the one of the newest payment, in uppercase. It does not follow the order: after a cancellation
+it can stay `PENDING` until the time to pay is over, so read the order for its own status.
 
-**Error Response:**
+| Status                           | Meaning                                                               |
+| -------------------------------- | --------------------------------------------------------------------- |
+| `PENDING`                        | Not paid yet                                                          |
+| `PAID`                           | Paid                                                                  |
+| `FAILED`                         | Refused, or a cancelled order that never had a payment                |
+| `EXPIRED`                        | The time to pay is over                                               |
+| `REFUND_PENDING`                 | Paid too late: the order is closed and the store sends the money back |
+| `PARTIALLY_REFUNDED`, `REFUNDED` | Sent back by staff                                                    |
 
-```json
-{
-  "error": {
-    "code": "INTENT_FAILED",
-    "message": "..."
-  }
-}
-```
+The page asks again on the schedule in `src/entities/payment/polling.ts` until the status is final.
 
-Common error codes: `UNAUTHORIZED`, `BAD_REQUEST`, `NOT_FOUND`, `INTENT_FAILED`.
+## Instructions and proof
 
----
-
-## 6.2 Get Consolidated Payment Status
-
-```http
-GET /api/v1/payments/{orderId}/status
-Authorization: Bearer <token>
-```
-
-**Response:** `200 OK`
-
-```json
-{
-  "data": {
-    "status": "PAID"
-  }
-}
-```
-
-**Status values:**
-
-- `PENDING` — no successful payment yet
-- `PAID` — payment settled
-- `FAILED` — payment failed or order was cancelled
-- `EXPIRED` — payment intent expired
-- `REFUNDED` — payment refunded
-
-**Error Response:**
-
-```json
-{
-  "error": {
-    "code": "STATUS_ERROR",
-    "message": "..."
-  }
-}
-```
-
-Common error codes: `UNAUTHORIZED`, `BAD_REQUEST`, `NOT_FOUND`, `STATUS_ERROR`.
+- The instructions are `{ provider, channel, steps, bank, qrUrl }`; `openapi.yaml` has no schema for them.
+  `bank` and `qrUrl` are empty strings when the store has not set them. `steps` is always Indonesian, so the
+  client shows its own (REQ-032 in [API_REQUESTS.md](../API_REQUESTS.md)).
+- A proof is accepted only while the order waits for payment, otherwise `409 INVALID_STATE`. The limit is
+  5 MB, and lower when the API limits request bodies ([VERCEL_DEPLOYMENT.md](../VERCEL_DEPLOYMENT.md)).
+- A proof does not mark the order as paid; staff confirm the payment.

@@ -1,8 +1,7 @@
 # Product Q&A: Frontend Contract
 
-> **Canonical contract:** the [backend Q&A documentation](../../../toko-api/docs/contracts/qa.md). Where it and
-> the handler (`internal/qa`) differ, this page describes the handler. Differences are tracked as
-> REQ-001 and REQ-002 in [API_REQUESTS.md](../API_REQUESTS.md).
+> The Go handlers decide; see also the [backend Q&A documentation](../../../toko-api/docs/contracts/qa.md).
+> Differences are tracked as REQ-001 and REQ-002 in [API_REQUESTS.md](../API_REQUESTS.md).
 
 > **Last Updated:** 2026-12-27
 
