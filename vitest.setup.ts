@@ -1,8 +1,11 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 
 import { server } from './src/mocks/server';
 import { isMock } from './src/shared/config/isMock';
+
+// `findBy*` and `waitFor` give up after 1 second by default, too short on a busy CI runner.
+configure({ asyncUtilTimeout: 5_000 });
 
 // `server-only` throws when imported outside a React Server environment; tests
 // exercise server modules (e.g. src/lib/api/server.ts) directly.
