@@ -88,14 +88,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <AuthProvider>
                   <ThemeProvider>
                     <AppInitializer />
-                    <div
+                    <main
                       id="main-content"
                       tabIndex={-1}
-                      role="main"
                       className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                       {children}
-                    </div>
+                    </main>
                   </ThemeProvider>
                 </AuthProvider>
               </QueryProvider>
