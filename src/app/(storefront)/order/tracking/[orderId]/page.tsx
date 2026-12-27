@@ -70,7 +70,7 @@ function OrderTracking() {
     );
   }
 
-  if (!order || shipmentQuery.isError) {
+  if (!order || (shipmentQuery.isError && !shipmentQuery.data)) {
     return (
       <div role="alert" className="space-y-4 py-16 text-center">
         <h1 className="text-2xl font-bold">{t('loadFailedTitle')}</h1>

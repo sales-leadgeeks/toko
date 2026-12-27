@@ -135,10 +135,10 @@ was set on 2026-12-27 to each measured metric minus 2 points, floored:
 
 | Metric     | Measured | Threshold |
 | ---------- | -------- | --------- |
-| Statements | 83.64%   | 81%       |
-| Branches   | 83.10%   | 81%       |
-| Functions  | 80.29%   | 78%       |
-| Lines      | 83.64%   | 81%       |
+| Statements | 88.43%   | 86%       |
+| Branches   | 85.02%   | 83%       |
+| Functions  | 83.25%   | 81%       |
+| Lines      | 88.43%   | 86%       |
 
 Rules:
 

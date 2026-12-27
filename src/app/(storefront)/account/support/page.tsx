@@ -166,7 +166,7 @@ function TicketList() {
       </h2>
       {isLoading ? (
         <p role="status">{tCommon('loading')}</p>
-      ) : isError ? (
+      ) : isError && !tickets ? (
         <div role="alert" className="space-y-3 rounded-xl border p-6">
           <p className="text-sm text-destructive">{t('loadFailed')}</p>
           <Button variant="outline" size="sm" onClick={() => void refetch()}>
@@ -249,7 +249,7 @@ function Conversation({ ticket }: { ticket: SupportTicket }) {
     <div className="space-y-4 border-t p-5">
       {isLoading ? (
         <p role="status">{tCommon('loading')}</p>
-      ) : isError ? (
+      ) : isError && !messages ? (
         <div role="alert" className="space-y-3">
           <p className="text-sm text-destructive">{t('messagesFailed')}</p>
           <Button variant="outline" size="sm" onClick={() => void refetch()}>

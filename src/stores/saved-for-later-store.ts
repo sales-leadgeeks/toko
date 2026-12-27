@@ -55,8 +55,14 @@ export function followSavedItems(): () => void {
   const onStorage = (event: StorageEvent) => {
     if (event.key === STORAGE_KEY && event.newValue) readSharedList();
   };
+  // The list can have changed while this tab showed another page.
+  readSharedList();
   window.addEventListener('storage', onStorage);
-  return () => window.removeEventListener('storage', onStorage);
+  window.addEventListener('pageshow', readSharedList);
+  return () => {
+    window.removeEventListener('storage', onStorage);
+    window.removeEventListener('pageshow', readSharedList);
+  };
 }
 
 export const useSavedForLaterStore = create<SavedForLaterState>()(
@@ -65,13 +71,16 @@ export const useSavedForLaterStore = create<SavedForLaterState>()(
       items: [],
       moving: [],
 
-      setMoving: (item, isMoving) =>
+      setMoving: (item, isMoving) => {
+        // Every change writes the whole list, this one too.
+        readSharedList();
         set((state) => ({
           moving: [
             ...state.moving.filter((key) => key !== savedItemKey(item)),
             ...(isMoving ? [savedItemKey(item)] : []),
           ],
-        })),
+        }));
+      },
 
       save: (item) => {
         readSharedList();

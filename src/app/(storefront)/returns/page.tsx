@@ -202,7 +202,7 @@ function ReturnList() {
       <CardContent>
         {isLoading ? (
           <p role="status">{tCommon('loading')}</p>
-        ) : isError ? (
+        ) : isError && !returns ? (
           <div role="alert" className="space-y-3">
             <p className="text-sm text-destructive">{t('loadFailed')}</p>
             <Button variant="outline" size="sm" onClick={() => void refetch()}>

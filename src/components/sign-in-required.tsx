@@ -5,6 +5,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
 
 import { useAuth } from '@/components/providers/AuthProvider';
 import { SessionUnknown } from '@/components/session-unknown';
@@ -24,8 +25,9 @@ export function SignInRequired({ title, description }: SignInRequiredProps) {
   const t = useTranslations('auth.guard');
   const pathname = usePathname();
   const { isSessionUnknown } = useAuth();
-  // Shown after the session was checked, so in the browser only.
-  const search = typeof window === 'undefined' ? '' : window.location.search;
+  // After mounting: while a link is being followed, the address bar still shows the page before.
+  const [search, setSearch] = useState('');
+  useEffect(() => setSearch(window.location.search), [pathname]);
   const target = `${pathname ?? '/'}${search}`;
 
   if (isSessionUnknown) return <SessionUnknown />;

@@ -1,4 +1,5 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import type { QueryClient } from '@tanstack/react-query';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -147,5 +148,23 @@ describe('SupportPage', () => {
 
     expect(await screen.findByText('Balasan belum terkirim. Silakan coba lagi.')).toBeVisible();
     expect(reply).toHaveValue('Masih menunggu');
+  });
+
+  it('keeps the reply that is being written when a refresh fails', async () => {
+    const user = userEvent.setup();
+    let client: QueryClient | undefined;
+    renderWithIntl(<SupportPage />, { prepare: (queryClient) => (client = queryClient) });
+    const reply = await screen.findByLabelText('Tulis balasan');
+    await user.type(reply, 'Terima kasih');
+
+    server.use(
+      http.get(apiPath('/support/tickets'), () => HttpResponse.error()),
+      http.get(apiPath('/support/tickets/:id/messages'), () => HttpResponse.error()),
+    );
+    await act(async () => {
+      await client!.refetchQueries();
+    });
+
+    expect(screen.getByLabelText('Tulis balasan')).toHaveValue('Terima kasih');
   });
 });

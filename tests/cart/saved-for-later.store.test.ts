@@ -104,4 +104,16 @@ describe('saved for later store', () => {
     expect(list).toMatchObject([{ productId: 'theirs' }]);
     expect(useSavedForLaterStore.getState().items).toHaveLength(1);
   });
+
+  it('keeps what another tab parked while an item is on its way to the cart', () => {
+    useSavedForLaterStore.getState().save(item({ productId: 'mine' }));
+    const stored = JSON.parse(localStorage.getItem('saved-for-later-storage')!);
+    stored.state.items.unshift(item({ productId: 'theirs' }));
+    localStorage.setItem('saved-for-later-storage', JSON.stringify(stored));
+
+    useSavedForLaterStore.getState().setMoving(item({ productId: 'mine' }), true);
+
+    const list = JSON.parse(localStorage.getItem('saved-for-later-storage')!).state.items;
+    expect(list).toMatchObject([{ productId: 'theirs' }, { productId: 'mine' }]);
+  });
 });

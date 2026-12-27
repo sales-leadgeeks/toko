@@ -112,7 +112,6 @@ pnpm lint
 pnpm api:check
 pnpm typecheck
 pnpm test:ci
-pnpm deployment:validate -- --production
 ```
 
 The Production configuration validation GitHub Actions workflow runs the

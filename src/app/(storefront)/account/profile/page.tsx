@@ -325,7 +325,7 @@ export default function ProfilePage() {
             <BaseSkeleton className="h-10 w-full" />
             <BaseSkeleton className="h-10 w-full" />
           </div>
-        ) : sessionsQuery.error ? (
+        ) : sessionsQuery.error && !sessionsQuery.data ? (
           <div
             className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
             role="alert"

@@ -49,7 +49,7 @@ steps in [OPERATOR_TODO.md](OPERATOR_TODO.md).
 | W6-3 | Performance budgets                                           | done             | Lighthouse CI (desktop, blocking): 0.94 to 1.0 on the five pages, script 311 to 346 KB; cart and checkout also measured signed in                      |
 | W6-4 | SEO                                                           | done             | `src/shared/seo/pages.ts`, sitemap of the whole catalog, `tests/seo`                                                                                   |
 | W6-5 | PWA                                                           | done             | `tests/e2e/pwa.spec.ts` against a production build: worker and precache, offline page, push messages, caching of photos but nothing from the API       |
-| W6-6 | Coverage of 80%, critical journeys, visual regression         | done             | 87% of statements, thresholds 81/81/78/81; `pnpm e2e:visual`; journeys in `tests/e2e`                                                                  |
+| W6-6 | Coverage of 80%, critical journeys, visual regression         | done             | 88% of statements, thresholds 86/83/81/86; `pnpm e2e:visual`; journeys in `tests/e2e`                                                                  |
 | W6-7 | Dead code and documentation                                   | done             | unused files and exports removed (`knip`), contract pages rewritten against the Go handlers, `pnpm lint:docs`                                          |
 
 ## Decision log
