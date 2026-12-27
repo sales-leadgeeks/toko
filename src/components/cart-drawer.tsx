@@ -49,7 +49,7 @@ export function CartDrawer() {
       <SheetTrigger asChild>
         <Button ref={triggerRef} aria-label={cartLabel} variant="ghost" className="relative gap-2">
           <ShoppingCart aria-hidden="true" className="h-5 w-5" />
-          <span aria-hidden="true" className="sr-only sm:not-sr-only">
+          <span aria-hidden="true" className="hidden xl:inline">
             {t('trigger')}
           </span>
           {itemCount > 0 ? (

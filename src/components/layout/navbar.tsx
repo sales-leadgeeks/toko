@@ -44,7 +44,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-xl">
-      <Container className="flex h-[4.5rem] items-center gap-6">
+      <Container className="flex h-[4.5rem] items-center gap-3 lg:gap-6">
         <Link
           href="/"
           className={cn(
@@ -54,7 +54,7 @@ export function Navbar() {
         >
           toko
         </Link>
-        <nav className="hidden items-center gap-4 text-sm font-medium md:flex">
+        <nav className="hidden shrink-0 items-center gap-1 text-sm font-medium md:flex lg:gap-3">
           {navLinks
             .filter((link) => !link.requiresAuth || isAuthenticated)
             .map((link) => (
@@ -72,13 +72,16 @@ export function Navbar() {
               </Link>
             ))}
         </nav>
-        <div className="ml-auto flex flex-1 items-center justify-end gap-3">
+        <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1 sm:gap-2">
           <Suspense fallback={null}>
-            <LanguageSwitcher />
-            <ThemeSelector />
             <LazyWrapper>
-              <LazySearchAutocomplete className="hidden md:flex" />
+              <LazySearchAutocomplete className="hidden min-w-40 md:block" />
             </LazyWrapper>
+            {/* The footer has these on phones, where the header has no room for them. */}
+            <div className="hidden items-center gap-1 sm:flex">
+              <LanguageSwitcher />
+              <ThemeSelector />
+            </div>
           </Suspense>
           {isAuthenticated ? (
             <LazyWrapper>
@@ -94,7 +97,9 @@ export function Navbar() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="flex items-center gap-2">
                     <User aria-hidden="true" className="h-4 w-4" />
-                    <span className="sr-only sm:not-sr-only">{user.name}</span>
+                    <span className="sr-only xl:not-sr-only xl:max-w-32 xl:truncate">
+                      {user.name}
+                    </span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { renderWithIntl } from '../../utils/renderWithIntl';
 
-import { LanguageSwitcher, LanguageSwitcherSimple } from '@/components/layout/language-switcher';
+import { LanguageSwitcher } from '@/components/layout/language-switcher';
 
 describe('LanguageSwitcher with next-intl', () => {
   beforeEach(() => {
@@ -17,7 +17,7 @@ describe('LanguageSwitcher with next-intl', () => {
     renderWithIntl(<LanguageSwitcher />, { locale: 'en' });
 
     const trigger = screen.getByRole('button', { name: 'Choose language' });
-    expect(trigger).toHaveTextContent('English');
+    expect(trigger).toHaveTextContent('en');
     await user.click(trigger);
 
     await waitFor(() => {
@@ -33,10 +33,8 @@ describe('LanguageSwitcher with next-intl', () => {
   });
 
   it('starts from the request locale, not the URL', () => {
-    renderWithIntl(<LanguageSwitcherSimple />, { locale: 'id' });
-    expect(screen.getByRole('button', { name: 'Pilih bahasa' })).toHaveTextContent(
-      'Bahasa Indonesia',
-    );
+    renderWithIntl(<LanguageSwitcher />, { locale: 'id' });
+    expect(screen.getByRole('button', { name: 'Pilih bahasa' })).toHaveTextContent('id');
   });
 
   it('stores the cookie when switching', async () => {

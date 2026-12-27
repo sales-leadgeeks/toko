@@ -5,12 +5,7 @@ import type { MockResolver, MockResult } from './types';
  * Web push endpoints (docs/contracts/push.md), shared by the MSW handlers
  * (`handlers.push.ts`) and the `/api/v1` route. MSW keeps one global state, the
  * route one per mock session.
- *
- * Two responses carry the client's field names next to the contract's, because
- * `src/entities/web-push/api.ts` parses different shapes than openapi.yaml
- * documents: the VAPID key is `public_key` on the wire but read as `publicKey`,
- * and `PATCH push/preferences` returns `PushPreferences` but is parsed as
- * `{ success, message }`. Serving both keeps the mock valid for either side.
+ * The VAPID key is sent under both names, as toko-api does.
  */
 
 /** A syntactically valid (uncompressed P-256, base64url) public key; never used to sign. */
@@ -35,13 +30,7 @@ export function seedPushState(): MockPushState {
 }
 
 function preferencesView(state: MockPushState) {
-  const view: { enabled: boolean; types: Record<string, boolean>; endpoint?: string } = {
-    enabled: state.enabled,
-    types: { ...state.types },
-  };
-  const endpoint = state.endpoints.at(-1);
-  if (endpoint) view.endpoint = endpoint;
-  return view;
+  return { enabled: state.enabled, types: { ...state.types } };
 }
 
 function missingFields(message: string): MockResult {
@@ -72,16 +61,13 @@ export function updatePushPreferences(state: MockPushState, body: unknown): Mock
   return { success: true, message: 'Preferensi notifikasi disimpan', ...preferencesView(state) };
 }
 
-/**
- * `POST push/subscription`. The contract body is `{ endpoint, keys }`; the
- * client sends `{ subscription: { endpoint, keys }, userAgent }`, so both are read.
- */
+/** `POST push/subscription` with `{ endpoint, keys }`. */
 export function subscribePush(state: MockPushState, body: unknown): MockResult {
-  type SubscriptionBody = { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } };
-  const input = (body && typeof body === 'object' ? body : {}) as SubscriptionBody & {
-    subscription?: SubscriptionBody;
+  const input = (body && typeof body === 'object' ? body : {}) as {
+    endpoint?: unknown;
+    keys?: { p256dh?: unknown; auth?: unknown };
   };
-  const { endpoint, keys } = input.subscription ?? input;
+  const { endpoint, keys } = input;
   if (typeof endpoint !== 'string' || !endpoint || !keys?.p256dh || !keys?.auth) {
     return missingFields('endpoint and keys are required');
   }

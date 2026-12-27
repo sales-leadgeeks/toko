@@ -1,11 +1,9 @@
-export function getLoyaltyProfileKey() {
-  return ['loyalty', 'profile'] as const;
-}
+import type { LoyaltyTransactionListParams } from './types';
 
-export function getLoyaltyTransactionsKey(params?: {
-  page?: number;
-  pageSize?: number;
-  type?: string;
-}) {
-  return ['loyalty', 'transactions', params ?? {}] as const;
-}
+export const loyaltyKeys = {
+  all: ['loyalty'] as const,
+  profile: () => [...loyaltyKeys.all, 'profile'] as const,
+  rewards: () => [...loyaltyKeys.all, 'rewards'] as const,
+  transactions: (params?: LoyaltyTransactionListParams) =>
+    [...loyaltyKeys.all, 'transactions', params ?? {}] as const,
+};

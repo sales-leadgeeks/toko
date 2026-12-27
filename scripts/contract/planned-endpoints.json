@@ -1,4 +1,5 @@
 [
   { "method": "POST", "path": "/products/{id}/reviews/{reviewId}/vote", "source": "REQ-003" },
-  { "method": "POST", "path": "/search/saved", "source": "REQ-004" }
+  { "method": "POST", "path": "/search/saved", "source": "REQ-004" },
+  { "method": "GET", "path": "/loyalty/rewards", "source": "REQ-016" }
 ]

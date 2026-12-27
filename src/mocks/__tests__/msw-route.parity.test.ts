@@ -92,12 +92,19 @@ describe('MSW and route mocks agree', () => {
       { method: 'GET', path: 'push/preferences' },
       { method: 'PATCH', path: 'push/preferences', body: { types: { stock_updates: true } } },
       { method: 'POST', path: 'push/send-test' },
-      { method: 'POST', path: 'push/subscription', body: { subscription: {} } },
-      { method: 'POST', path: 'push/subscription', body: { subscription } },
+      { method: 'POST', path: 'push/subscription', body: {} },
+      { method: 'POST', path: 'push/subscription', body: subscription },
       { method: 'GET', path: 'push/preferences' },
       { method: 'POST', path: 'push/send-test' },
       { method: 'DELETE', path: 'push/subscription' },
       { method: 'GET', path: 'push/preferences' },
+    ]);
+  });
+
+  it('serves the same loyalty endpoints', async () => {
+    await expectSameSequence([
+      { method: 'GET', path: 'loyalty/profile' },
+      { method: 'POST', path: 'loyalty/redeem', body: { reward_id: 'x' } },
     ]);
   });
 

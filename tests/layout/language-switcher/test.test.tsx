@@ -37,8 +37,8 @@ describe('LanguageSwitcher', () => {
       expect(screen.getByRole('button', { name: /pilih bahasa/i })).toBeInTheDocument();
     });
 
-    expect(screen.getByText('🇮🇩')).toBeInTheDocument();
-    expect(screen.getByText('Bahasa Indonesia')).toBeInTheDocument();
+    // The header has room for the code only; the menu spells the language out.
+    expect(screen.getByRole('button', { name: /pilih bahasa/i })).toHaveTextContent('id');
   });
 
   it('opens dropdown when clicked', async () => {
@@ -155,15 +155,6 @@ describe('LanguageSwitcher', () => {
 
     await waitFor(() => {
       expect(screen.queryByRole('menuitemradio', { name: /english/i })).not.toBeInTheDocument();
-    });
-  });
-
-  it('renders compact version on mobile', async () => {
-    render(<LanguageSwitcher />, { wrapper: Wrapper });
-
-    await waitFor(() => {
-      expect(screen.getByText('🇮🇩')).toBeInTheDocument();
-      expect(screen.getByText('Bahasa Indonesia')).toBeInTheDocument();
     });
   });
 });

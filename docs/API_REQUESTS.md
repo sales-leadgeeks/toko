@@ -182,14 +182,18 @@ variant } } }`, evaluated per tenant and per visitor (`X-Visitor-ID`), cacheable
   `{ email|push|inApp: { abandonedCart, backInStock, priceDrop, orderUpdates, marketing } }`.
 - **Until then:** only the existing push preferences are shown.
 
-### REQ-016 Loyalty tiers and referrals
+### REQ-016 Loyalty rewards, tiers and referrals
 
 - **State:** open
-- **Need:** `tier`, `nextTier`, `pointsToNextTier` and `benefits` in the loyalty profile, a zero-value
-  profile instead of a 404 for a new customer, `data: []` instead of `null` for empty transactions,
-  a rewards list, and `GET /referrals/me` (`code`, `url`, `stats`) with an optional `referralCode`
-  at registration.
-- **Until then:** a missing profile is shown as zero points.
+- **Need:**
+  - `GET /loyalty/rewards` answering `{ data: [{ id, name, description, pointsCost }] }`. Redeeming
+    needs a reward ID, and nothing lists the rewards.
+  - `POST /loyalty/redeem` honouring `Idempotency-Key` (the client already sends one key per
+    redemption) and accepting the reward `id`.
+  - A zero-point profile instead of a 404 for a new customer; `benefits` per tier.
+  - `GET /referrals/me` (`code`, `url`, `stats`) and an optional `referralCode` at registration.
+- **Until then:** a missing profile is shown as zero points, and rewards, tier benefits and referrals
+  are hidden in production.
 
 ### REQ-017 Bundles and quantity pricing
 

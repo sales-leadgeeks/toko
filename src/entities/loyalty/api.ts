@@ -1,46 +1,43 @@
 import { z, type ZodType } from 'zod';
 
-import { mapApiLoyaltyProfile, mapApiLoyaltyTransactionListResponse } from './mappers';
+import { mapApiLoyaltyProfile, mapApiLoyaltyTransaction } from './mappers';
 import {
+  TIER_ORDER,
   redeemRewardSchema,
+  type ApiLoyaltyProfile,
+  type ApiLoyaltyTransaction,
   type LoyaltyProfile,
-  type LoyaltyTransaction,
+  type LoyaltyReward,
   type LoyaltyTransactionListParams,
   type LoyaltyTransactionListResponse,
   type RedeemRewardInput,
-  type ApiLoyaltyProfile,
-  type ApiLoyaltyTransaction,
 } from './types';
 
-import { apiClient } from '@/lib/api/apiClient';
+import { apiClient, ApiClientError } from '@/lib/api/apiClient';
 import { apiArraySchema } from '@/lib/api/schemas';
+import { idempotencyHeaders } from '@/shared/lib/idempotency';
 
-const userIdSchema = z.string().min(1, 'userId is required');
+const DEFAULT_PAGE_SIZE = 10;
 
 const apiLoyaltyProfileSchema: ZodType<ApiLoyaltyProfile> = z.object({
-  user_id: z.string(),
   points: z.number().int().nonnegative(),
-  tier: z.enum(['bronze', 'silver', 'gold', 'platinum']),
-  tier_progress: z.number().int().min(0).max(100),
+  tier: z.enum(TIER_ORDER),
+  tier_progress: z.number().min(0).max(100),
   lifetime_points: z.number().int().nonnegative(),
-  joined_at: z.string(),
   next_tier_threshold: z.number().int().nonnegative().nullish(),
   next_tier_name: z.string().nullish(),
 });
 
 const apiLoyaltyTransactionSchema: ZodType<ApiLoyaltyTransaction> = z.object({
   id: z.string(),
-  user_id: z.string(),
   type: z.enum(['earned', 'redeemed', 'expired', 'adjusted', 'bonus']),
   points: z.number().int(),
-  balance: z.number().int().nonnegative(),
+  balance: z.number().int(),
   description: z.string(),
-  reference_id: z.string().nullish(),
-  reference_type: z.string().nullish(),
   created_at: z.string(),
 });
 
-const apiLoyaltyTransactionListResponseSchema = z.object({
+const apiLoyaltyTransactionListSchema = z.object({
   data: apiArraySchema(apiLoyaltyTransactionSchema),
   meta: z.object({
     page: z.number().int().positive(),
@@ -50,90 +47,74 @@ const apiLoyaltyTransactionListResponseSchema = z.object({
   }),
 });
 
-const redeemRewardResponseSchema = z.object({
-  success: z.boolean(),
-  message: z.string(),
-  remaining_points: z.number().int().nonnegative(),
-  transaction: apiLoyaltyTransactionSchema.optional(),
+const loyaltyRewardSchema: ZodType<LoyaltyReward> = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string().nullish(),
+  pointsCost: z.number().int().nonnegative(),
 });
 
-function buildTransactionListPath(params?: LoyaltyTransactionListParams) {
-  const searchParams = new URLSearchParams();
-
-  if (params?.page) {
-    searchParams.set('page', String(params.page));
-  }
-
-  if (params?.pageSize) {
-    searchParams.set('limit', String(params.pageSize));
-  }
-
-  if (params?.type) {
-    searchParams.set('type', params.type);
-  }
-
-  const queryString = searchParams.toString();
-  const basePath = `/loyalty/transactions`;
-  return (queryString ? `${basePath}?${queryString}` : basePath) as string;
-}
+/** A customer who never earned points has no profile yet: the API answers 404 (REQ-016). */
+const NEW_MEMBER: LoyaltyProfile = {
+  points: 0,
+  tier: 'bronze',
+  tierProgress: 0,
+  lifetimePoints: 0,
+};
 
 export async function getLoyaltyProfile(): Promise<LoyaltyProfile> {
-  const apiProfile = await apiClient('/loyalty/profile', {
-    method: 'GET',
-    schema: apiLoyaltyProfileSchema,
-    requiresAuth: true,
-  });
-
-  return mapApiLoyaltyProfile(apiProfile);
+  try {
+    const profile = await apiClient('/loyalty/profile', {
+      schema: apiLoyaltyProfileSchema,
+      requiresAuth: true,
+    });
+    return mapApiLoyaltyProfile(profile);
+  } catch (error) {
+    if (error instanceof ApiClientError && error.status === 404) return NEW_MEMBER;
+    throw error;
+  }
 }
 
-export async function getLoyaltyTransactions(
-  params?: LoyaltyTransactionListParams,
-): Promise<LoyaltyTransactionListResponse> {
-  const path = buildTransactionListPath(params);
-
-  const apiResponse = await apiClient(path, {
-    method: 'GET',
-    schema: apiLoyaltyTransactionListResponseSchema,
+export async function getLoyaltyTransactions({
+  page = 1,
+  pageSize = DEFAULT_PAGE_SIZE,
+}: LoyaltyTransactionListParams = {}): Promise<LoyaltyTransactionListResponse> {
+  const query = new URLSearchParams({ page: String(page), limit: String(pageSize) });
+  const { data, meta } = await apiClient(`/loyalty/transactions?${query.toString()}`, {
+    schema: apiLoyaltyTransactionListSchema,
     requiresAuth: true,
   });
-
-  return mapApiLoyaltyTransactionListResponse(apiResponse);
+  return {
+    data: data.map(mapApiLoyaltyTransaction),
+    meta: {
+      page: meta.page,
+      pageSize: meta.limit,
+      total: meta.total,
+      totalPages: meta.total_pages,
+    },
+  };
 }
 
-export async function redeemReward(input: RedeemRewardInput): Promise<{
-  success: boolean;
-  message: string;
-  remainingPoints: number;
-  transaction?: LoyaltyTransaction;
-}> {
-  const parsedInput = redeemRewardSchema.parse(input);
+/** Behind the `loyaltyRewards` capability until the endpoint exists (REQ-016). */
+export async function getLoyaltyRewards(): Promise<LoyaltyReward[]> {
+  const { data } = await apiClient('/loyalty/rewards', {
+    schema: z.object({ data: apiArraySchema(loyaltyRewardSchema) }),
+    requiresAuth: true,
+  });
+  return data;
+}
 
+export async function redeemReward(
+  input: RedeemRewardInput,
+  idempotencyKey?: string,
+): Promise<{ remainingPoints: number }> {
+  const { rewardId } = redeemRewardSchema.parse(input);
   const response = await apiClient('/loyalty/redeem', {
     method: 'POST',
-    body: JSON.stringify({ reward_id: parsedInput.rewardId }),
-    schema: redeemRewardResponseSchema,
+    headers: idempotencyHeaders(idempotencyKey),
+    body: JSON.stringify({ reward_id: rewardId }),
+    schema: z.object({ remaining_points: z.number().int().nonnegative() }),
     requiresAuth: true,
   });
-
-  return {
-    success: response.success,
-    message: response.message,
-    remainingPoints: response.remaining_points,
-    transaction: response.transaction ? mapApiLoyaltyTransaction(response.transaction) : undefined,
-  };
-}
-
-function mapApiLoyaltyTransaction(apiTransaction: ApiLoyaltyTransaction): LoyaltyTransaction {
-  return {
-    id: apiTransaction.id,
-    userId: apiTransaction.user_id,
-    type: apiTransaction.type,
-    points: apiTransaction.points,
-    balance: apiTransaction.balance,
-    description: apiTransaction.description,
-    referenceId: apiTransaction.reference_id ?? undefined,
-    referenceType: apiTransaction.reference_type ?? undefined,
-    createdAt: apiTransaction.created_at,
-  };
+  return { remainingPoints: response.remaining_points };
 }

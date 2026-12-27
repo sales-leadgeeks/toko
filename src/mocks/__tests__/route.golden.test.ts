@@ -361,10 +361,8 @@ describe('mock API route golden responses', () => {
       expect(
         await call('POST', 'push/subscription', {
           body: {
-            subscription: {
-              endpoint: 'https://push.example.com/sub-1',
-              keys: { p256dh: 'p256dh-key', auth: 'auth-key' },
-            },
+            endpoint: 'https://push.example.com/sub-1',
+            keys: { p256dh: 'p256dh-key', auth: 'auth-key' },
           },
           cookie,
         }),
@@ -378,6 +376,25 @@ describe('mock API route golden responses', () => {
         }),
       ).toMatchSnapshot();
       expect(await call('GET', 'push/preferences', { cookie })).toMatchSnapshot();
+    });
+  });
+
+  describe('loyalty', () => {
+    it('profile, rewards, redemption and history', async () => {
+      const cookie = 'mockSessionId=golden-loyalty; X-CSRF-Token=golden-csrf';
+      const headers = { authorization: 'Bearer mock-access-token-12345' };
+      const get = (path: string) => call('GET', path, { headers, cookie });
+      expect(await call('GET', 'loyalty/profile', { cookie })).toMatchSnapshot();
+      expect(await get('loyalty/profile')).toMatchSnapshot();
+      const rewards = await get('loyalty/rewards');
+      expect(rewards).toMatchSnapshot();
+      const [cheap, expensive] = (rewards.body as { data: { id: string }[] }).data;
+      const redeem = (reward_id: string) =>
+        call('POST', 'loyalty/redeem', { body: { reward_id }, headers, cookie });
+      expect(await redeem(cheap.id)).toMatchSnapshot();
+      expect(await redeem(expensive.id)).toMatchSnapshot();
+      expect(await redeem('unknown')).toMatchSnapshot();
+      expect(await get('loyalty/transactions')).toMatchSnapshot();
     });
   });
 

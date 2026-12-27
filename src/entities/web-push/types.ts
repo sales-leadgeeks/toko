@@ -1,94 +1,21 @@
-import { z } from 'zod';
-
-export interface PushSubscriptionKeys {
-  p256dh: string;
-  auth: string;
-}
-
-export interface PushSubscription {
-  endpoint: string;
-  keys: PushSubscriptionKeys;
-}
-
-export interface PushSubscriptionData {
-  subscription: PushSubscription;
-  userAgent?: string;
-}
-
-export interface VapidPublicKeyResponse {
-  publicKey: string;
-}
-
-export interface PushNotificationPayload {
-  title: string;
-  body: string;
-  icon?: string;
-  badge?: string;
-  image?: string;
-  data?: Record<string, unknown>;
-  actions?: Array<{
-    action: string;
-    title: string;
-    icon?: string;
-  }>;
-  requireInteraction?: boolean;
-  silent?: boolean;
-  tag?: string;
-  renotify?: boolean;
-  vibrate?: number[];
-}
-
-export interface PushSubscriptionRecord {
-  id: string;
-  userId: string;
-  endpoint: string;
-  p256dh: string;
-  auth: string;
-  userAgent?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export const pushSubscriptionSchema = z.object({
-  endpoint: z.string().url(),
-  keys: z.object({
-    p256dh: z.string(),
-    auth: z.string(),
-  }),
-  userAgent: z.string().optional(),
-});
-
-export const vapidPublicKeySchema = z.object({
-  publicKey: z.string(),
-});
-
-export type VapidPublicKey = z.infer<typeof vapidPublicKeySchema>;
-
+/** Body of `POST /push/subscription`. */
 export interface PushSubscriptionInput {
-  subscription: PushSubscription;
-  userAgent?: string;
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
 }
 
-export interface PushSubscriptionResponse {
-  success: boolean;
-  message: string;
-}
+/** The notification groups the API lets a customer switch. */
+export const PUSH_PREFERENCE_TYPES = ['order_update', 'promo_updates', 'stock_updates'] as const;
 
-export const PUSH_NOTIFICATION_TYPES = {
-  ORDER_UPDATE: 'order_update',
-  PRICE_DROP: 'price_drop',
-  FLASH_SALE: 'flash_sale',
-  NEW_REVIEW: 'new_review',
-  QA_ANSWERED: 'qa_answered',
-  LOYALTY_REWARD: 'loyalty_reward',
-  GENERAL: 'general',
-} as const;
-
-export type PushNotificationType =
-  (typeof PUSH_NOTIFICATION_TYPES)[keyof typeof PUSH_NOTIFICATION_TYPES];
+export type PushPreferenceType = (typeof PUSH_PREFERENCE_TYPES)[number];
 
 export interface PushPreferences {
   enabled: boolean;
-  types: Record<PushNotificationType, boolean>;
-  endpoint?: string;
+  types: Record<PushPreferenceType, boolean>;
 }
+
+/**
+ * Push in this browser. The preferences do not say it: `enabled` is on for a new
+ * customer who never subscribed.
+ */
+export type PushStatus = 'unsupported' | 'denied' | 'subscribed' | 'unsubscribed';

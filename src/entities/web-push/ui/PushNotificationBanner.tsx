@@ -1,120 +1,66 @@
 'use client';
 
-import { Shield, Zap, Send, Loader2 } from 'lucide-react';
+import { BellRing, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { memo, useEffect, useState } from 'react';
+import { useState } from 'react';
 
-import { usePushPreferencesQuery, usePushSubscription } from '../hooks';
+import { usePushSubscription } from '../hooks';
 
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
-import { Switch } from '@/components/ui/switch';
+import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { useToast } from '@/shared/ui/toast';
+import { GuardedButton } from '@/shared/ui/GuardedButton';
+
+const DISMISSED_KEY = 'push-banner-dismissed';
 
 interface PushBannerProps {
   className?: string;
 }
 
-export const PushNotificationBanner = memo(function PushNotificationBanner({
-  className,
-}: PushBannerProps) {
+/** Offers push to a signed-in customer whose browser can receive it and is not subscribed. */
+export function PushNotificationBanner({ className }: PushBannerProps) {
   const t = useTranslations('account.push');
-  const { data: preferences, isLoading, refetch } = usePushPreferencesQuery();
-  const { subscribe, unsubscribe, isSubscribing, isUnsubscribing } = usePushSubscription();
-  const { toast } = useToast();
-  // Optimistic value while (un)subscribing; otherwise derived from the server preferences.
-  const [pendingEnabled, setPendingEnabled] = useState<boolean | null>(null);
-  const localEnabled = pendingEnabled ?? preferences?.enabled ?? false;
-  const [mounted, setMounted] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const { status, isAvailable, isPending, subscribe } = usePushSubscription();
+  // Safe to read here: nothing renders before the browser's push status is known.
+  const [dismissed, setDismissed] = useState(
+    () => typeof window !== 'undefined' && localStorage.getItem(DISMISSED_KEY) === 'true',
+  );
 
-  useEffect(() => {
-    setMounted(true);
-    const dismissedBanner = localStorage.getItem('push-banner-dismissed');
-    if (dismissedBanner === 'true') {
-      setDismissed(true);
-    }
-  }, []);
-
-  const handleEnableChange = async (enabled: boolean) => {
-    setPendingEnabled(enabled);
-
-    if (enabled) {
-      try {
-        await subscribe();
-        await refetch();
-      } catch {
-        // Failure is surfaced by the switch falling back to the server state.
-      } finally {
-        setPendingEnabled(null);
-      }
-    } else {
-      try {
-        await unsubscribe();
-        await refetch();
-      } catch {
-        // Failure is surfaced by the switch falling back to the server state.
-      } finally {
-        setPendingEnabled(null);
-      }
-    }
-  };
-
-  const handleDismiss = () => {
-    setDismissed(true);
-    localStorage.setItem('push-banner-dismissed', 'true');
-  };
-
-  if (!mounted || isLoading || dismissed || (preferences && preferences.enabled)) {
+  if (dismissed || !isAvailable || status !== 'unsubscribed') {
     return null;
   }
 
-  const isPending = isSubscribing || isUnsubscribing;
-
   return (
-    <Card className={cn('border-primary/20 bg-primary/5 relative overflow-hidden', className)}>
-      <button
-        onClick={handleDismiss}
-        className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded transition-colors hover:bg-muted"
-        aria-label={t('banner.close')}
-      >
-        <span className="text-muted-foreground">×</span>
-      </button>
-      <CardContent className="p-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <div className="flex-shrink-0 rounded-lg bg-primary/10 p-2 text-primary">
-              <Shield className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <CardTitle className="text-base font-semibold">{t('banner.title')}</CardTitle>
-              <CardDescription className="text-sm">{t('banner.description')}</CardDescription>
-            </div>
+    <Card className={cn('relative overflow-hidden border-primary/20 bg-primary/5', className)}>
+      <CardContent className="flex flex-col gap-4 p-4 pr-12 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <div className="shrink-0 rounded-lg bg-primary/10 p-2 text-primary">
+            <BellRing className="h-5 w-5" aria-hidden="true" />
           </div>
-          <div className="flex items-center gap-3 sm:ml-auto">
-            <Switch
-              checked={localEnabled}
-              onCheckedChange={handleEnableChange}
-              disabled={isPending}
-              aria-label={t('card.enableLabel')}
-            />
-            <Button
-              onClick={() => handleEnableChange(true)}
-              disabled={isPending || localEnabled}
-              size="sm"
-              className="gap-1.5"
-            >
-              <Zap className="h-4 w-4" aria-hidden="true" />
-              {t('banner.enable')}
-            </Button>
+          <div>
+            <CardTitle className="text-base font-semibold">{t('banner.title')}</CardTitle>
+            <CardDescription className="text-sm">{t('banner.description')}</CardDescription>
           </div>
         </div>
+        <GuardedButton
+          onClick={subscribe}
+          isLoading={isPending}
+          loadingLabel={t('banner.enabling')}
+          size="sm"
+        >
+          {t('banner.enable')}
+        </GuardedButton>
       </CardContent>
+      <button
+        type="button"
+        onClick={() => {
+          setDismissed(true);
+          localStorage.setItem(DISMISSED_KEY, 'true');
+        }}
+        className="absolute right-1 top-1 inline-flex h-10 w-10 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        aria-label={t('banner.close')}
+      >
+        <X className="h-4 w-4" aria-hidden="true" />
+      </button>
     </Card>
   );
-});
-
-PushNotificationBanner.displayName = 'PushNotificationBanner';
+}

@@ -208,14 +208,14 @@
       }
     },
     "theme": {
-      "toggle": "Ganti tema",
       "light": "Terang",
       "dark": "Gelap",
       "system": "Sistem",
-      "contrastToggle": "Ganti kontras tinggi",
       "normal": "Normal",
       "highContrast": "Kontras Tinggi",
-      "highContrastAaa": "Kontras Tinggi (WCAG AAA)"
+      "label": "Tampilan",
+      "themeTitle": "Tema",
+      "contrastTitle": "Kontras"
     },
     "offlinePage": {
       "title": "Anda sedang offline",
@@ -1581,7 +1581,7 @@
     },
     "loyalty": {
       "title": "Program Loyalitas",
-      "description": "Kelola poin, tier, dan klaim hadiah Anda",
+      "description": "Poin dan tier Anda di toko ini.",
       "table": {
         "date": "Tanggal",
         "type": "Jenis",
@@ -1591,48 +1591,17 @@
       },
       "loadFailed": "Gagal memuat profil loyalitas.",
       "retry": "Coba lagi",
-      "rewardsTab": "Katalog Hadiah",
-      "historyTab": "Riwayat Poin",
       "rewards": {
         "title": "Katalog Hadiah",
-        "notEnoughTitle": "Poin tidak cukup",
-        "notEnoughDescription": "Anda butuh {points} poin lagi untuk hadiah ini.",
-        "signIn": "<link>Masuk</link> untuk menukarkan hadiah",
-        "types": {
-          "voucher": "Voucher",
-          "shipping": "Ongkir",
-          "special": "Khusus"
-        },
-        "exclusive": "Khusus {audience}",
-        "member": "Anggota",
         "redeeming": "Menukarkan...",
         "redeem": "Tukar",
         "notEnough": "Poin tidak cukup",
         "empty": "Belum ada hadiah tersedia.",
         "redeemed": "Hadiah berhasil diklaim",
         "redeemFailed": "Gagal menukarkan hadiah",
-        "items": {
-          "voucher10k": {
-            "name": "Voucher Rp10.000",
-            "description": "Potongan Rp10.000 untuk pembelian minimal Rp50.000"
-          },
-          "voucher25k": {
-            "name": "Voucher Rp25.000",
-            "description": "Potongan Rp25.000 untuk pembelian minimal Rp100.000"
-          },
-          "voucher50k": {
-            "name": "Voucher Rp50.000",
-            "description": "Potongan Rp50.000 untuk pembelian minimal Rp200.000"
-          },
-          "freeShipping": {
-            "name": "Gratis Ongkir",
-            "description": "Gratis biaya pengiriman untuk 1 pesanan"
-          },
-          "birthdayGift": {
-            "name": "Hadiah Ulang Tahun",
-            "description": "Voucher khusus ulang tahun (hanya untuk tier Gold+)"
-          }
-        }
+        "loadFailed": "Gagal memuat hadiah.",
+        "cost": "{points} poin",
+        "missingPoints": "Kurang {points} poin"
       },
       "tier": {
         "yours": "Tier Anda",
@@ -1641,29 +1610,10 @@
         "lifetime": "Total seumur hidup: {points}",
         "progressTo": "Kemajuan ke {tier}",
         "pointsToNext": "Butuh {points} poin lagi untuk {tier}",
-        "top": "🎉 Anda sudah di tier tertinggi!",
-        "benefitsTitle": "Keuntungan tier ini:",
-        "moreBenefits": "+{count} keuntungan lainnya"
-      },
-      "benefits": {
-        "points1x": "1 poin per Rp1.000 belanja",
-        "points125x": "1.25 poin per Rp1.000 belanja",
-        "points15x": "1.5 poin per Rp1.000 belanja",
-        "points2x": "2 poin per Rp1.000 belanja",
-        "basicPromos": "Akses promosi dasar",
-        "freeShippingMin": "Gratis ongkir minimal belanja",
-        "flashSaleAccess": "Akses flash sale eksklusif",
-        "freeShippingNoMin": "Gratis ongkir tanpa minimum",
-        "earlyAccess": "Akses produk baru lebih awal",
-        "prioritySupport": "Support prioritas",
-        "expressShipping": "Gratis ongkir + pengiriman ekspres",
-        "personalShopper": "Asisten belanja pribadi",
-        "birthdayGift": "Hadiah ulang tahun",
-        "exclusiveEvents": "Undangan event eksklusif"
+        "top": "🎉 Anda sudah di tier tertinggi!"
       },
       "history": {
         "types": {
-          "all": "Semua",
           "earned": "Diperoleh",
           "redeemed": "Ditukar",
           "expired": "Kedaluwarsa",
@@ -1672,11 +1622,11 @@
         },
         "loadFailed": "Gagal memuat riwayat.",
         "title": "Riwayat Poin",
-        "filter": "Filter",
         "empty": "Belum ada aktivitas poin.",
-        "reference": "Ref: {type} #{id}",
         "showing": "Menampilkan {from} - {to} dari {total}",
-        "pageOf": "Halaman {page} dari {total}"
+        "pageOf": "Halaman {page} dari {total}",
+        "previousPage": "Halaman sebelumnya",
+        "nextPage": "Halaman berikutnya"
       }
     },
     "notifications": {
@@ -1968,16 +1918,7 @@
       "register": "Daftar",
       "title": "Notifikasi Push",
       "description": "Kelola preferensi notifikasi real-time untuk pembaruan pesanan, promo, dan lainnya.",
-      "settingsTitle": "Pengaturan Notifikasi",
       "settingsDescription": "Terima notifikasi real-time tanpa perlu membuka aplikasi",
-      "aboutTitle": "Tentang Notifikasi Push",
-      "aboutIntro": "Notifikasi push memungkinkan Anda menerima pembaruan instan tentang:",
-      "aboutOrders": "Status pesanan dan pengiriman",
-      "aboutPromos": "Promo flash sale & penurunan harga favorit",
-      "aboutReviews": "Ulasan baru & pertanyaan produk Anda",
-      "aboutLoyalty": "Hadiah loyalitas & poin tersedia",
-      "aboutNews": "Pengumuman & berita penting",
-      "aboutFootnote": "Anda dapat menonaktifkan notifikasi kapan saja. Data preferensi disimpan di server dan disinkronkan di semua perangkat Anda.",
       "backToAccount": "← Kembali ke Akun",
       "toast": {
         "subscribed": "Notifikasi push diaktifkan",
@@ -1987,52 +1928,42 @@
         "preferencesUpdated": "Preferensi notifikasi diperbarui",
         "preferencesFailed": "Gagal memperbarui preferensi",
         "testSent": "Notifikasi tes dikirim",
-        "testFailed": "Gagal mengirim notifikasi tes"
+        "testFailed": "Gagal mengirim notifikasi tes",
+        "permissionDenied": "Izinkan notifikasi untuk situs ini di browser Anda."
       },
       "banner": {
         "close": "Tutup",
         "title": "Aktifkan Notifikasi Push",
         "description": "Terima pembaruan pesanan, promo flash sale, dan penurunan harga secara real-time",
-        "enable": "Aktifkan"
+        "enable": "Aktifkan",
+        "enabling": "Mengaktifkan..."
       },
       "card": {
         "enableLabel": "Aktifkan notifikasi push",
-        "enableType": "Aktifkan notifikasi {label}",
-        "status": "Status",
-        "registered": "Terdaftar",
-        "notRegistered": "Belum terdaftar",
+        "registered": "Browser ini menerima notifikasi.",
+        "notRegistered": "Browser ini belum menerima notifikasi.",
         "sendTest": "Kirim Tes",
-        "endpoint": "Endpoint: {endpoint}...",
         "types": {
           "order_update": {
-            "label": "Pembaruan Pesanan",
-            "description": "Status pengiriman, pengiriman, dll."
+            "label": "Pembaruan pesanan",
+            "description": "Pembayaran, pengiriman, dan status pesanan."
           },
-          "price_drop": {
-            "label": "Penurunan Harga",
-            "description": "Produk favorit Anda murah."
+          "promo_updates": {
+            "label": "Promo dan harga turun",
+            "description": "Harga turun pada produk yang Anda pantau."
           },
-          "flash_sale": {
-            "label": "Flash Sale",
-            "description": "Promo terbatas dan event spesial."
-          },
-          "new_review": {
-            "label": "Ulasan Baru",
-            "description": "Ulasan pada produk yang Anda beli."
-          },
-          "qa_answered": {
-            "label": "Pertanyaan Dijawab",
-            "description": "Jawaban pertanyaan produk Anda."
-          },
-          "loyalty_reward": {
-            "label": "Hadiah Loyalitas",
-            "description": "Poin dan hadiah tersedia."
-          },
-          "general": {
-            "label": "Umum",
-            "description": "Pengumuman dan berita penting."
+          "stock_updates": {
+            "label": "Stok kembali tersedia",
+            "description": "Saat produk yang Anda tunggu tersedia lagi."
           }
-        }
+        },
+        "unsupported": "Browser ini tidak mendukung notifikasi push.",
+        "unavailable": "Notifikasi push sedang tidak tersedia.",
+        "denied": "Notifikasi diblokir untuk situs ini. Izinkan lewat pengaturan browser, lalu muat ulang halaman.",
+        "loading": "Memuat pengaturan notifikasi",
+        "loadError": "Gagal memuat pengaturan notifikasi.",
+        "retry": "Coba lagi",
+        "sendingTest": "Mengirim..."
       }
     },
     "searches": {

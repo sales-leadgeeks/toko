@@ -1,105 +1,56 @@
 import { z, type ZodType } from 'zod';
 
-import type {
-  PushSubscription,
-  PushSubscriptionInput,
-  PushSubscriptionResponse,
-  VapidPublicKeyResponse,
-  PushPreferences,
-} from './types';
+import { PUSH_PREFERENCE_TYPES, type PushPreferences, type PushSubscriptionInput } from './types';
 
 import { apiClient } from '@/lib/api/apiClient';
 
-const vapidPublicKeySchema: ZodType<VapidPublicKeyResponse> = z.object({
-  publicKey: z.string(),
-});
-
-const pushSubscriptionResponseSchema: ZodType<PushSubscriptionResponse> = z.object({
-  success: z.boolean(),
-  message: z.string(),
-});
+const vapidPublicKeySchema = z.object({ publicKey: z.string() });
 
 const pushPreferencesSchema: ZodType<PushPreferences> = z.object({
   enabled: z.boolean(),
-  types: z.record(z.string(), z.boolean()),
-  endpoint: z.string().optional(),
+  types: z.record(z.enum(PUSH_PREFERENCE_TYPES), z.boolean()),
 });
 
 export const webPushApi = {
-  /**
-   * Get the VAPID public key for client-side subscription.
-   */
+  /** The VAPID key; the API answers 503 `PUSH_DISABLED` while push is not configured. */
   async getVapidPublicKey(): Promise<string> {
     const response = await apiClient('/push/vapid-key', {
-      method: 'GET',
       requiresAuth: true,
       schema: vapidPublicKeySchema,
     });
     return response.publicKey;
   },
 
-  /**
-   * Subscribe the current user to push notifications.
-   */
-  async subscribe(input: PushSubscriptionInput): Promise<PushSubscriptionResponse> {
-    const response = await apiClient('/push/subscription', {
+  async subscribe(input: PushSubscriptionInput): Promise<void> {
+    await apiClient('/push/subscription', {
       method: 'POST',
       requiresAuth: true,
       body: JSON.stringify(input),
-      schema: pushSubscriptionResponseSchema,
     });
-    return response;
   },
 
-  /**
-   * Unsubscribe the current user from push notifications.
-   */
-  async unsubscribe(endpoint?: string): Promise<PushSubscriptionResponse> {
-    const params = endpoint ? new URLSearchParams({ endpoint }) : undefined;
-    const response = await apiClient(`/push/subscription${params ? `?${params.toString()}` : ''}`, {
+  async unsubscribe(endpoint: string): Promise<void> {
+    await apiClient(`/push/subscription?endpoint=${encodeURIComponent(endpoint)}`, {
       method: 'DELETE',
       requiresAuth: true,
-      schema: pushSubscriptionResponseSchema,
     });
-    return response;
   },
 
-  /**
-   * Get the current user's push notification preferences.
-   */
-  async getPreferences(): Promise<PushPreferences> {
-    const response = await apiClient('/push/preferences', {
-      method: 'GET',
-      requiresAuth: true,
-      schema: pushPreferencesSchema,
-    });
-    return response;
+  getPreferences(): Promise<PushPreferences> {
+    return apiClient('/push/preferences', { requiresAuth: true, schema: pushPreferencesSchema });
   },
 
-  /**
-   * Update the current user's push notification preferences.
-   */
-  async updatePreferences(
-    preferences: Partial<PushPreferences>,
-  ): Promise<PushSubscriptionResponse> {
-    const response = await apiClient('/push/preferences', {
+  /** Always sends every field: the API resets an omitted one to its default. */
+  updatePreferences(preferences: PushPreferences): Promise<PushPreferences> {
+    return apiClient('/push/preferences', {
       method: 'PATCH',
       requiresAuth: true,
       body: JSON.stringify(preferences),
-      schema: pushSubscriptionResponseSchema,
+      schema: pushPreferencesSchema,
     });
-    return response;
   },
 
-  /**
-   * Send a test push notification (for debugging).
-   */
-  async sendTestNotification(): Promise<PushSubscriptionResponse> {
-    const response = await apiClient('/push/send-test', {
-      method: 'POST',
-      requiresAuth: true,
-      schema: pushSubscriptionResponseSchema,
-    });
-    return response;
+  async sendTestNotification(): Promise<void> {
+    await apiClient('/push/send-test', { method: 'POST', requiresAuth: true });
   },
 };

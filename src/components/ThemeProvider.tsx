@@ -1,6 +1,6 @@
 'use client';
 
-import { Sun, Moon, Contrast, Monitor } from 'lucide-react';
+import { Sun, Moon, Monitor } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 
@@ -8,7 +8,10 @@ import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
@@ -134,138 +137,48 @@ export function useTheme() {
   return context;
 }
 
-// Theme toggle component
-export function ThemeToggle() {
-  const t = useTranslations('common.theme');
-  const { theme, setTheme, resolvedTheme } = useTheme();
+const THEME_OPTIONS = [
+  { value: 'light', icon: Sun },
+  { value: 'dark', icon: Moon },
+  { value: 'system', icon: Monitor },
+] as const;
 
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t('toggle')}>
-          {resolvedTheme === 'dark' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => setTheme('light')}>
-          <Sun className="mr-2 h-4 w-4" />
-          {t('light')}
-          {theme === 'light' && ' ✓'}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme('dark')}>
-          <Moon className="mr-2 h-4 w-4" />
-          {t('dark')}
-          {theme === 'dark' && ' ✓'}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme('system')}>
-          <Monitor className="mr-2 h-4 w-4" />
-          {t('system')}
-          {theme === 'system' && ' ✓'}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-// Contrast toggle component
-export function ContrastToggle() {
-  const t = useTranslations('common.theme');
-  const { contrastMode, setContrastMode } = useTheme();
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t('contrastToggle')}>
-          <Contrast className="h-5 w-5" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => setContrastMode('normal')}>
-          {t('normal')}
-          {contrastMode === 'normal' && ' ✓'}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setContrastMode('high')}>
-          {t('highContrast')}
-          {contrastMode === 'high' && ' ✓'}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-// Combined theme and contrast selector
+/** Theme and contrast in one icon menu, so the header fits on small screens. */
 export function ThemeSelector() {
   const t = useTranslations('common.theme');
   const { theme, setTheme, contrastMode, setContrastMode, resolvedTheme } = useTheme();
+  const Icon = resolvedTheme === 'dark' ? Moon : Sun;
 
   return (
-    <div className="flex items-center gap-2">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className="gap-2">
-            {resolvedTheme === 'dark' ? (
-              <>
-                {' '}
-                <Moon className="h-4 w-4" /> {t('dark')}{' '}
-              </>
-            ) : theme === 'system' ? (
-              <>
-                {' '}
-                <Monitor className="h-4 w-4" /> {t('system')}{' '}
-              </>
-            ) : (
-              <>
-                {' '}
-                <Sun className="h-4 w-4" /> {t('light')}{' '}
-              </>
-            )}
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setTheme('light')}>
-            <Sun className="mr-2 h-4 w-4" />
-            {t('light')}
-            {theme === 'light' && ' ✓'}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setTheme('dark')}>
-            <Moon className="mr-2 h-4 w-4" />
-            {t('dark')}
-            {theme === 'dark' && ' ✓'}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setTheme('system')}>
-            <Monitor className="mr-2 h-4 w-4" />
-            {t('system')}
-            {theme === 'system' && ' ✓'}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant={contrastMode === 'high' ? 'default' : 'outline'}
-            size="sm"
-            className="gap-2"
-            aria-pressed={contrastMode === 'high'}
-          >
-            <Contrast className="h-4 w-4" />
-            {contrastMode === 'high' ? t('highContrast') : t('normal')}
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setContrastMode('normal')}>
-            {t('normal')}
-            {contrastMode === 'normal' && ' ✓'}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setContrastMode('high')}>
-            {t('highContrastAaa')}
-            {contrastMode === 'high' && ' ✓'}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label={t('label')}>
+          <Icon className="h-4 w-4" aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel>{t('themeTitle')}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={theme}
+          onValueChange={(value) => setTheme(value as typeof theme)}
+        >
+          {THEME_OPTIONS.map(({ value, icon: OptionIcon }) => (
+            <DropdownMenuRadioItem key={value} value={value}>
+              <OptionIcon className="mr-2 h-4 w-4" aria-hidden="true" />
+              {t(value)}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>{t('contrastTitle')}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={contrastMode}
+          onValueChange={(value) => setContrastMode(value as typeof contrastMode)}
+        >
+          <DropdownMenuRadioItem value="normal">{t('normal')}</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="high">{t('highContrast')}</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
-
-// Need to import Monitor from lucide-react
-// Adding it to the imports at the top

@@ -2,20 +2,13 @@
 
 import { ArrowUp, ArrowDown, Minus, Plus, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations, type DateTimeFormatOptions } from 'next-intl';
-import { memo, useState } from 'react';
+import { useState } from 'react';
 
 import { useLoyaltyTransactionsQuery } from '../hooks';
 import type { LoyaltyTransaction } from '../types';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -54,8 +47,6 @@ const TRANSACTION_TYPE_STYLES: Record<
   },
 };
 
-const TYPE_OPTIONS = ['', 'earned', 'redeemed', 'expired', 'adjusted', 'bonus'] as const;
-
 interface TransactionHistoryProps {
   className?: string;
 }
@@ -68,35 +59,18 @@ const TRANSACTION_DATE: DateTimeFormatOptions = {
   minute: '2-digit',
 };
 
-export const TransactionHistory = memo(function TransactionHistory({
-  className,
-}: TransactionHistoryProps) {
+const PAGE_SIZE = 10;
+
+export function TransactionHistory({ className }: TransactionHistoryProps) {
   const t = useTranslations('account.loyalty');
   const fmt = useFormat();
-  const [params, setParams] = useState({
-    page: 1,
-    pageSize: 10,
-    type: '' as LoyaltyTransaction['type'] | '',
+  const [page, setPage] = useState(1);
+  const { data, isLoading, isFetching, error, refetch } = useLoyaltyTransactionsQuery({
+    page,
+    pageSize: PAGE_SIZE,
   });
-  const queryParams =
-    params.type === ''
-      ? { page: params.page, pageSize: params.pageSize }
-      : { page: params.page, pageSize: params.pageSize, type: params.type };
-  const { data, isLoading, isFetching, error, refetch } = useLoyaltyTransactionsQuery(queryParams);
   const transactions = data?.data ?? [];
   const meta = data?.meta;
-
-  const handleTypeChange = (type: LoyaltyTransaction['type'] | '') => {
-    setParams((prev) => ({ ...prev, type, page: 1 }));
-  };
-
-  const handlePageChange = (page: number) => {
-    setParams((prev) => ({ ...prev, page }));
-  };
-
-  const handleRefresh = () => {
-    refetch();
-  };
 
   if (isLoading) {
     return (
@@ -146,7 +120,7 @@ export const TransactionHistory = memo(function TransactionHistory({
         )}
       >
         {t('history.loadFailed')}{' '}
-        <Button variant="link" size="sm" onClick={handleRefresh} className="h-auto p-0">
+        <Button variant="link" size="sm" onClick={() => void refetch()} className="h-auto p-0">
           {t('retry')}
         </Button>
       </div>
@@ -155,21 +129,7 @@ export const TransactionHistory = memo(function TransactionHistory({
 
   return (
     <div className={cn('space-y-4', className)}>
-      <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-2 text-lg font-semibold">{t('history.title')}</h3>
-        <Select value={params.type} onValueChange={handleTypeChange}>
-          <SelectTrigger className="w-[160px]">
-            <SelectValue placeholder={t('history.filter')} />
-          </SelectTrigger>
-          <SelectContent>
-            {TYPE_OPTIONS.map((option) => (
-              <SelectItem key={option} value={option}>
-                {t(`history.types.${option || 'all'}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <h2 className="text-lg font-semibold">{t('history.title')}</h2>
 
       {transactions.length === 0 ? (
         <div className="py-12 text-center">
@@ -204,14 +164,6 @@ export const TransactionHistory = memo(function TransactionHistory({
                     </TableCell>
                     <TableCell className="text-sm">
                       <p className="font-medium">{transaction.description}</p>
-                      {transaction.referenceId && (
-                        <p className="text-xs text-muted-foreground">
-                          {t('history.reference', {
-                            type: transaction.referenceType?.toUpperCase() ?? '',
-                            id: transaction.referenceId.slice(0, 8),
-                          })}
-                        </p>
-                      )}
                     </TableCell>
                     <TableCell
                       className={cn(
@@ -235,8 +187,8 @@ export const TransactionHistory = memo(function TransactionHistory({
             <div className="flex items-center justify-between border-t border-border/50 p-4">
               <span className="text-sm text-muted-foreground">
                 {t('history.showing', {
-                  from: (params.page - 1) * params.pageSize + 1,
-                  to: Math.min(params.page * params.pageSize, meta.total ?? 0),
+                  from: (page - 1) * PAGE_SIZE + 1,
+                  to: Math.min(page * PAGE_SIZE, meta.total ?? 0),
                   total: meta.total ?? 0,
                 })}
               </span>
@@ -244,21 +196,23 @@ export const TransactionHistory = memo(function TransactionHistory({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => handlePageChange(params.page - 1)}
-                  disabled={params.page <= 1 || isFetching}
+                  onClick={() => setPage(page - 1)}
+                  disabled={page <= 1 || isFetching}
+                  aria-label={t('history.previousPage')}
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </Button>
                 <span className="px-3 text-sm text-muted-foreground">
-                  {t('history.pageOf', { page: params.page, total: meta.totalPages })}
+                  {t('history.pageOf', { page: page, total: meta.totalPages })}
                 </span>
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => handlePageChange(params.page + 1)}
-                  disabled={params.page >= (meta.totalPages ?? 1) || isFetching}
+                  onClick={() => setPage(page + 1)}
+                  disabled={page >= meta.totalPages || isFetching}
+                  aria-label={t('history.nextPage')}
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
             </div>
@@ -273,4 +227,4 @@ export const TransactionHistory = memo(function TransactionHistory({
       )}
     </div>
   );
-});
+}

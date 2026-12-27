@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, Shield, Zap, Send } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -56,18 +56,18 @@ export default function PushSettingsPage() {
             description={t('push.guestDescription')}
           />
           <div className="mt-4 flex gap-3">
-            <a
+            <Link
               href="/login"
               className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
             >
               {t('push.signIn')}
-            </a>
-            <a
+            </Link>
+            <Link
               href="/register"
               className="rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
             >
               {t('push.register')}
-            </a>
+            </Link>
           </div>
         </div>
       </div>
@@ -84,72 +84,15 @@ export default function PushSettingsPage() {
         ]}
       />
 
-      <div className="max-w-3xl">
+      <div className="max-w-3xl space-y-6">
         <div className="space-y-2">
           <h1 className="text-2xl font-bold">{t('push.title')}</h1>
           <p className="text-sm text-muted-foreground">{t('push.description')}</p>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Bell className="h-5 w-5 text-primary" aria-hidden="true" />
-              {t('push.settingsTitle')}
-            </CardTitle>
-            <CardDescription>{t('push.settingsDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <LazyWrapper>
-              <LazyPushPreferencesCard />
-            </LazyWrapper>
-          </CardContent>
-        </Card>
-
-        <Card className="border-amber-200 bg-amber-50">
-          <CardContent className="p-6">
-            <div className="flex items-start gap-3">
-              <div className="flex-shrink-0 rounded-lg bg-amber-100 p-2 text-amber-700">
-                <Shield className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <div className="space-y-2">
-                <h3 className="font-semibold text-amber-900">{t('push.aboutTitle')}</h3>
-                <p className="text-sm text-amber-800">{t('push.aboutIntro')}</p>
-                <ul className="space-y-1 text-sm text-amber-800">
-                  <li className="flex items-center gap-2">
-                    <Zap className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-                    <span>{t('push.aboutOrders')}</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Zap className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-                    <span>{t('push.aboutPromos')}</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Send className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-                    <span>{t('push.aboutReviews')}</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Shield className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-                    <span>{t('push.aboutLoyalty')}</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Bell className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-                    <span>{t('push.aboutNews')}</span>
-                  </li>
-                </ul>
-                <p className="mt-2 text-xs text-amber-700">{t('push.aboutFootnote')}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="text-center">
-          <Link
-            href="/account"
-            className="inline-flex items-center gap-2 text-sm text-primary underline hover:no-underline"
-          >
-            <span>{t('push.backToAccount')}</span>
-          </Link>
-        </div>
+        <LazyWrapper>
+          <LazyPushPreferencesCard />
+        </LazyWrapper>
       </div>
     </div>
   );

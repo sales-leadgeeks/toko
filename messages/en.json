@@ -208,14 +208,14 @@
       }
     },
     "theme": {
-      "toggle": "Toggle theme",
       "light": "Light",
       "dark": "Dark",
       "system": "System",
-      "contrastToggle": "Toggle high contrast",
       "normal": "Normal",
       "highContrast": "High Contrast",
-      "highContrastAaa": "High Contrast (WCAG AAA)"
+      "label": "Appearance",
+      "themeTitle": "Theme",
+      "contrastTitle": "Contrast"
     },
     "offlinePage": {
       "title": "You''re offline",
@@ -1581,7 +1581,7 @@
     },
     "loyalty": {
       "title": "Loyalty Program",
-      "description": "Manage your points, tier, and reward claims",
+      "description": "Your points and tier at this store.",
       "table": {
         "date": "Date",
         "type": "Type",
@@ -1591,48 +1591,17 @@
       },
       "loadFailed": "Failed to load your loyalty profile.",
       "retry": "Try again",
-      "rewardsTab": "Rewards Catalog",
-      "historyTab": "Points History",
       "rewards": {
         "title": "Rewards Catalog",
-        "notEnoughTitle": "Not enough points",
-        "notEnoughDescription": "You need {points} more points for this reward.",
-        "signIn": "<link>Sign in</link> to redeem rewards",
-        "types": {
-          "voucher": "Voucher",
-          "shipping": "Shipping",
-          "special": "Special"
-        },
-        "exclusive": "Exclusive to {audience}",
-        "member": "Member",
         "redeeming": "Redeeming...",
         "redeem": "Redeem",
         "notEnough": "Not enough points",
         "empty": "No rewards available yet.",
         "redeemed": "Reward claimed",
         "redeemFailed": "Failed to redeem reward",
-        "items": {
-          "voucher10k": {
-            "name": "Rp10,000 Voucher",
-            "description": "Rp10,000 off purchases of at least Rp50,000"
-          },
-          "voucher25k": {
-            "name": "Rp25,000 Voucher",
-            "description": "Rp25,000 off purchases of at least Rp100,000"
-          },
-          "voucher50k": {
-            "name": "Rp50,000 Voucher",
-            "description": "Rp50,000 off purchases of at least Rp200,000"
-          },
-          "freeShipping": {
-            "name": "Free Shipping",
-            "description": "Free shipping on 1 order"
-          },
-          "birthdayGift": {
-            "name": "Birthday Gift",
-            "description": "Special birthday voucher (Gold+ tiers only)"
-          }
-        }
+        "loadFailed": "Could not load rewards.",
+        "cost": "{points} points",
+        "missingPoints": "{points} points short"
       },
       "tier": {
         "yours": "Your Tier",
@@ -1641,29 +1610,10 @@
         "lifetime": "Lifetime total: {points}",
         "progressTo": "Progress to {tier}",
         "pointsToNext": "Need {points} more points for {tier}",
-        "top": "🎉 You are at the highest tier!",
-        "benefitsTitle": "This tier’s benefits:",
-        "moreBenefits": "+{count, plural, =1 {# more benefit} other {# more benefits}}"
-      },
-      "benefits": {
-        "points1x": "1 point per Rp1,000 spent",
-        "points125x": "1.25 points per Rp1,000 spent",
-        "points15x": "1.5 points per Rp1,000 spent",
-        "points2x": "2 points per Rp1,000 spent",
-        "basicPromos": "Access to basic promotions",
-        "freeShippingMin": "Free shipping above a minimum spend",
-        "flashSaleAccess": "Exclusive flash sale access",
-        "freeShippingNoMin": "Free shipping with no minimum",
-        "earlyAccess": "Early access to new products",
-        "prioritySupport": "Priority support",
-        "expressShipping": "Free shipping + express delivery",
-        "personalShopper": "Personal shopper",
-        "birthdayGift": "Birthday gift",
-        "exclusiveEvents": "Exclusive event invitations"
+        "top": "🎉 You are at the highest tier!"
       },
       "history": {
         "types": {
-          "all": "All",
           "earned": "Earned",
           "redeemed": "Redeemed",
           "expired": "Expired",
@@ -1672,11 +1622,11 @@
         },
         "loadFailed": "Failed to load history.",
         "title": "Points History",
-        "filter": "Filter",
         "empty": "No points activity yet.",
-        "reference": "Ref: {type} #{id}",
         "showing": "Showing {from} - {to} of {total}",
-        "pageOf": "Page {page} of {total}"
+        "pageOf": "Page {page} of {total}",
+        "previousPage": "Previous page",
+        "nextPage": "Next page"
       }
     },
     "notifications": {
@@ -1968,16 +1918,7 @@
       "register": "Register",
       "title": "Push Notifications",
       "description": "Manage real-time notification preferences for order updates, promos, and more.",
-      "settingsTitle": "Notification Settings",
       "settingsDescription": "Get real-time notifications without opening the app",
-      "aboutTitle": "About Push Notifications",
-      "aboutIntro": "Push notifications let you receive instant updates about:",
-      "aboutOrders": "Order and delivery status",
-      "aboutPromos": "Flash sale promos & price drops on favorites",
-      "aboutReviews": "New reviews & your product questions",
-      "aboutLoyalty": "Available loyalty rewards & points",
-      "aboutNews": "Announcements & important news",
-      "aboutFootnote": "You can turn off notifications at any time. Preferences are stored on the server and synced across all your devices.",
       "backToAccount": "← Back to Account",
       "toast": {
         "subscribed": "Push notifications turned on",
@@ -1987,52 +1928,42 @@
         "preferencesUpdated": "Notification preferences updated",
         "preferencesFailed": "Failed to update preferences",
         "testSent": "Test notification sent",
-        "testFailed": "Failed to send test notification"
+        "testFailed": "Failed to send test notification",
+        "permissionDenied": "Allow notifications for this site in your browser."
       },
       "banner": {
         "close": "Close",
         "title": "Turn On Push Notifications",
         "description": "Get order updates, flash sale promos, and price drops in real time",
-        "enable": "Turn on"
+        "enable": "Turn on",
+        "enabling": "Turning on..."
       },
       "card": {
         "enableLabel": "Turn on push notifications",
-        "enableType": "Turn on {label} notifications",
-        "status": "Status",
-        "registered": "Registered",
-        "notRegistered": "Not registered",
+        "registered": "This browser receives notifications.",
+        "notRegistered": "This browser does not receive notifications yet.",
         "sendTest": "Send Test",
-        "endpoint": "Endpoint: {endpoint}...",
         "types": {
           "order_update": {
-            "label": "Order Updates",
-            "description": "Delivery status, shipping, etc."
+            "label": "Order updates",
+            "description": "Payment, shipping and order status."
           },
-          "price_drop": {
-            "label": "Price Drops",
-            "description": "Your favorite products got cheaper."
+          "promo_updates": {
+            "label": "Promos and price drops",
+            "description": "Price drops on products you follow."
           },
-          "flash_sale": {
-            "label": "Flash Sale",
-            "description": "Limited promos and special events."
-          },
-          "new_review": {
-            "label": "New Reviews",
-            "description": "Reviews on products you bought."
-          },
-          "qa_answered": {
-            "label": "Questions Answered",
-            "description": "Answers to your product questions."
-          },
-          "loyalty_reward": {
-            "label": "Loyalty Rewards",
-            "description": "Points and rewards available."
-          },
-          "general": {
-            "label": "General",
-            "description": "Announcements and important news."
+          "stock_updates": {
+            "label": "Back in stock",
+            "description": "When a product you are waiting for is available again."
           }
-        }
+        },
+        "unsupported": "This browser does not support push notifications.",
+        "unavailable": "Push notifications are not available right now.",
+        "denied": "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.",
+        "loading": "Loading notification settings",
+        "loadError": "Could not load notification settings.",
+        "retry": "Try again",
+        "sendingTest": "Sending..."
       }
     },
     "searches": {

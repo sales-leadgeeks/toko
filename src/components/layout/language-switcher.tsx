@@ -73,57 +73,15 @@ export function LanguageSwitcher() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="icon"
-          className="h-9 w-9 gap-1.5 px-2 sm:w-auto"
+          size="sm"
+          className="gap-1.5 px-2"
           aria-label={t('label')}
           aria-expanded={isOpen}
         >
           <Globe className="h-4 w-4" aria-hidden="true" />
-          <span className="hidden sm:inline">{currentLang.flag}</span>
-          <span className="hidden font-medium sm:inline">{currentLang.nativeName}</span>
-          <ChevronDown className="h-4 w-4 opacity-70" aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56 min-w-[14rem]">
-        {languages.map((lang) => (
-          <DropdownMenuItem
-            key={lang.code}
-            onSelect={() => handleLanguageChange(lang)}
-            className={cn(
-              'flex items-center gap-2',
-              currentLang.code === lang.code && 'bg-primary/10',
-            )}
-            role="menuitemradio"
-            aria-checked={currentLang.code === lang.code}
-          >
-            <span aria-hidden="true">{lang.flag}</span>
-            <span className="flex-1">{lang.nativeName}</span>
-            {currentLang.code === lang.code && (
-              <Check className="h-4 w-4 text-primary" aria-hidden="true" />
-            )}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-export function LanguageSwitcherSimple() {
-  const { t, languages } = useLanguages();
-  const [currentLang, setCurrentLang] = useCurrentLanguage(languages);
-
-  const handleLanguageChange = (lang: Language) => {
-    setCurrentLang(lang);
-    switchLocale(lang.code);
-  };
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-9 gap-1.5 px-2" aria-label={t('label')}>
-          <Globe className="h-4 w-4" aria-hidden="true" />
-          <span className="hidden sm:inline">{currentLang.flag}</span>
-          <span className="hidden font-medium sm:inline">{currentLang.nativeName}</span>
+          <span className="font-medium uppercase" aria-hidden="true">
+            {currentLang.code}
+          </span>
           <ChevronDown className="h-4 w-4 opacity-70" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>

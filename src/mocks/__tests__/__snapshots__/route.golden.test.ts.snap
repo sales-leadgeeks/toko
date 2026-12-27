@@ -5991,6 +5991,145 @@ exports[`mock API route golden responses > checkout and payments > shipping quot
 }
 `;
 
+exports[`mock API route golden responses > loyalty > profile, rewards, redemption and history 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHORIZED",
+      "message": "login required",
+    },
+  },
+  "cacheControl": "private, no-store, max-age=0, must-revalidate",
+  "setCookie": [],
+  "status": 401,
+}
+`;
+
+exports[`mock API route golden responses > loyalty > profile, rewards, redemption and history 2`] = `
+{
+  "body": {
+    "joined_at": "2026-01-05T00:00:00Z",
+    "lifetime_points": 1250,
+    "next_tier_name": "gold",
+    "next_tier_threshold": 5000,
+    "points": 1250,
+    "tier": "silver",
+    "tier_progress": 6,
+    "user_id": "user-123",
+  },
+  "cacheControl": "private, no-store, max-age=0, must-revalidate",
+  "setCookie": [],
+  "status": 200,
+}
+`;
+
+exports[`mock API route golden responses > loyalty > profile, rewards, redemption and history 3`] = `
+{
+  "body": {
+    "data": [
+      {
+        "description": "Potongan untuk pesanan berikutnya.",
+        "id": "9f3ccefa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+        "name": "Voucher Rp10.000",
+        "pointsCost": 500,
+      },
+      {
+        "description": "Potongan untuk pesanan berikutnya.",
+        "id": "9f3dbf3a-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+        "name": "Voucher Rp50.000",
+        "pointsCost": 2400,
+      },
+    ],
+  },
+  "cacheControl": "private, no-store, max-age=0, must-revalidate",
+  "setCookie": [],
+  "status": 200,
+}
+`;
+
+exports[`mock API route golden responses > loyalty > profile, rewards, redemption and history 4`] = `
+{
+  "body": {
+    "message": "Reward redeemed successfully",
+    "remaining_points": 750,
+    "success": true,
+  },
+  "cacheControl": "private, no-store, max-age=0, must-revalidate",
+  "setCookie": [],
+  "status": 200,
+}
+`;
+
+exports[`mock API route golden responses > loyalty > profile, rewards, redemption and history 5`] = `
+{
+  "body": {
+    "error": {
+      "code": "INSUFFICIENT_POINTS",
+      "message": "not enough points",
+    },
+  },
+  "cacheControl": "private, no-store, max-age=0, must-revalidate",
+  "setCookie": [],
+  "status": 400,
+}
+`;
+
+exports[`mock API route golden responses > loyalty > profile, rewards, redemption and history 6`] = `
+{
+  "body": {
+    "error": {
+      "code": "INVALID_REWARD",
+      "message": "reward not found or inactive",
+    },
+  },
+  "cacheControl": "private, no-store, max-age=0, must-revalidate",
+  "setCookie": [],
+  "status": 400,
+}
+`;
+
+exports[`mock API route golden responses > loyalty > profile, rewards, redemption and history 7`] = `
+{
+  "body": {
+    "data": [
+      {
+        "balance": 750,
+        "created_at": "2026-03-15T09:30:00.000Z",
+        "description": "Redeemed reward: Voucher Rp10.000",
+        "id": "4ff5f5e8-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+        "points": -500,
+        "type": "redeemed",
+      },
+      {
+        "balance": 1250,
+        "created_at": "2026-03-12T09:30:00.000Z",
+        "description": "Bonus ulasan produk",
+        "id": "4401d06b-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+        "points": 250,
+        "type": "bonus",
+      },
+      {
+        "balance": 1000,
+        "created_at": "2026-03-05T09:30:00.000Z",
+        "description": "Poin dari pesanan",
+        "id": "4401d06a-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+        "points": 1000,
+        "type": "earned",
+      },
+    ],
+    "meta": {
+      "limit": 10,
+      "page": 1,
+      "total": 3,
+      "total_pages": 1,
+    },
+  },
+  "cacheControl": "private, no-store, max-age=0, must-revalidate",
+  "setCookie": [],
+  "status": 200,
+}
+`;
+
 exports[`mock API route golden responses > newsletter > subscribe, duplicate and validation errors 1`] = `
 {
   "body": {
@@ -6943,7 +7082,6 @@ exports[`mock API route golden responses > payment instructions, notifications a
 {
   "body": {
     "enabled": true,
-    "endpoint": "https://push.example.com/sub-1",
     "types": {
       "order_update": true,
       "promo_updates": true,

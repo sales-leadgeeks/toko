@@ -4,7 +4,12 @@
 
 Frontend consumes web push through the `webPush` entity module. All routes require authentication.
 
-> **Last Updated:** 2026-08-07
+> **Last Updated:** 2026-12-27
+
+The preferences do not tell whether _this browser_ is subscribed: `enabled` is `true` for a new
+customer. The UI reads the browser's own subscription (`usePushSubscription`) and offers push only when
+the server has a VAPID key (`503 PUSH_DISABLED` otherwise). `PATCH /push/preferences` resets omitted
+fields, so the client always sends all of them.
 
 ## API Surface
 

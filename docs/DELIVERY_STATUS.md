@@ -17,20 +17,20 @@ steps in [OPERATOR_TODO.md](OPERATOR_TODO.md).
 | W0-5 | Real-API E2E on pushes to `main`, drift as a warning          | done             | `real-api-e2e.yml`; the first run on GitHub waits for OP-01                                        |
 | W1-1 | Checkout idempotency key                                      | awaiting-api     | needs a `live` handoff entry                                                                       |
 | W1-2 | Voucher error messages and admin percentage limits            | doing            | storefront done: `tests/promo/promo-field.test.tsx`, `voucher-real-api.spec.ts`; admin limits next |
-| W1-3 | Loyalty redemption key and pending state                      | todo             |                                                                                                    |
+| W1-3 | Loyalty redemption key and pending state                      | done             | `tests/loyalty/loyalty.test.tsx`; the reward list waits for REQ-016                                |
 | W1-4 | Refund conflict message and "refund needed" notice            | todo             |                                                                                                    |
 | W2-1 | Q&A paths, bodies, response types, helpful count              | done             | `tests/product/qa.contract.test.tsx`, `product-engagement-real-api.spec.ts`                        |
 | W2-2 | Q&A answering for staff                                       | awaiting-api     | REQ-002                                                                                            |
 | W2-3 | Review helpful vote                                           | awaiting-api     | REQ-003                                                                                            |
 | W2-4 | Saved searches, alerts, suggestions, trending                 | awaiting-api     | REQ-004, REQ-005                                                                                   |
-| W2-5 | Other mismatches found by the contract check                  | doing            | voucher responses, loyalty, push preference types                                                  |
+| W2-5 | Other mismatches found by the contract check                  | done             | vouchers, empty lists, loyalty and push: `tests/{promo,loyalty,push}`                              |
 | W3-1 | Token, CSRF, redirect, HTML and upload review; strict CSP     | todo             |                                                                                                    |
 | W3-2 | Admin pages and actions follow real permissions               | todo             |                                                                                                    |
 | W3-3 | Staff two-factor flow                                         | awaiting-api     | REQ-006                                                                                            |
 | W3-4 | Consent for analytics; data export; account deletion          | todo             |                                                                                                    |
 | W3-5 | Consistent network and API error handling                     | todo             |                                                                                                    |
 | W3-6 | Dependency audit and secret scanning in CI                    | todo             |                                                                                                    |
-| W4-1 | Journey walk-through against the real API                     | todo             |                                                                                                    |
+| W4-1 | Journey walk-through against the real API                     | doing            | walked as guest, customer, owner and support on a phone; findings are being fixed                  |
 | W4-2 | Product image upload                                          | awaiting-api     | REQ-007                                                                                            |
 | W4-3 | Typo-tolerant search, facets, no-result states                | awaiting-api     | REQ-008                                                                                            |
 | W4-4 | Admin operations                                              | todo             | REQ-010 for low-stock alerts                                                                       |

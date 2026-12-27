@@ -2,7 +2,9 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { Container } from '@/components/layout/container';
+import { LanguageSwitcher } from '@/components/layout/language-switcher';
 import { NewsletterSignup } from '@/components/newsletter-signup';
+import { ThemeSelector } from '@/components/ThemeProvider';
 
 export function Footer() {
   const t = useTranslations('footer');
@@ -70,6 +72,10 @@ export function Footer() {
       </Container>
 
       <Container className="border-t py-6">
+        <div className="mb-4 flex items-center gap-2 sm:hidden">
+          <LanguageSwitcher />
+          <ThemeSelector />
+        </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p>{t('copyright', { year: new Date().getFullYear() })}</p>
           <div className="flex gap-4">

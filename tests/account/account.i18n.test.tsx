@@ -111,11 +111,10 @@ describe('account and storefront pages in English', () => {
     expect(screen.getByRole('link', { name: 'Create a Free Account' })).toBeInTheDocument();
   });
 
-  it('renders loyalty tier progress and catalog-keyed benefits in English', () => {
+  it('renders loyalty tier progress in English', () => {
     renderWithIntl(<TierProgressCard profile={PROFILE} />, { locale: 'en' });
 
     expect(screen.getByText('Your Tier')).toBeInTheDocument();
-    expect(screen.getByText('1 point per Rp1,000 spent')).toBeInTheDocument();
     expect(screen.getByText(/Need 500 more points for Silver/)).toBeInTheDocument();
   });
 
@@ -141,7 +140,6 @@ describe('id rendering stays identical', () => {
   it('renders the loyalty card and privacy texts in Indonesian without a provider', async () => {
     render(<TierProgressCard profile={PROFILE} />);
     expect(screen.getByText('Tier Anda')).toBeInTheDocument();
-    expect(screen.getByText('1 poin per Rp1.000 belanja')).toBeInTheDocument();
     expect(screen.getByText(/Butuh 500 poin lagi untuk Silver/)).toBeInTheDocument();
   });
 

@@ -10,6 +10,7 @@ import { resolveAuth } from './resolvers/auth';
 import { resolveCartRead, resolveCartWrite } from './resolvers/cart';
 import { resolveCatalog } from './resolvers/catalog';
 import { resolveCheckout } from './resolvers/checkout';
+import { resolveLoyalty } from './resolvers/loyalty';
 import { resolveNewsletter } from './resolvers/newsletter';
 import { resolveNotifications } from './resolvers/notifications';
 import { resolveOrders } from './resolvers/orders';
@@ -38,6 +39,7 @@ const RESOLVERS: MockResolver[] = [
   resolveAlerts,
   resolvePush,
   resolveNewsletter,
+  resolveLoyalty,
   resolveCatalog,
   resolveAddress,
   resolveCartRead,

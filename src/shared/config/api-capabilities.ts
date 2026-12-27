@@ -13,6 +13,8 @@ const LIVE_API_CAPABILITIES = {
   reviewVotes: false,
   /** REQ-004 */
   savedSearches: false,
+  /** REQ-016 */
+  loyaltyRewards: false,
 } as const satisfies Record<string, boolean>;
 
 export type ApiCapability = keyof typeof LIVE_API_CAPABILITIES;

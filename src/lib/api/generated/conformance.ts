@@ -47,6 +47,7 @@ import type { ApiFavoriteItem } from '@/entities/favorites/types';
 import type { ApiLoyaltyProfile, ApiLoyaltyTransaction } from '@/entities/loyalty/types';
 import type { ApiQuestion } from '@/entities/qa/types';
 import type { ApiReview, ApiReviewStats } from '@/entities/reviews/types';
+import type { PushPreferences } from '@/entities/web-push/types';
 import type {
   CustomerReturn,
   SupportMessage,
@@ -300,6 +301,9 @@ type _LoyaltyProfileReads = Expect<Reads<Wire['LoyaltyProfile'], ApiLoyaltyProfi
 type _LoyaltyTransactionReads = Expect<Reads<Wire['LoyaltyTransaction'], ApiLoyaltyTransaction>>;
 type _FavoriteReads = Expect<Reads<Wire['Favorite'], ApiFavoriteItem, SpecTimestamps>>;
 type _NotificationReads = Expect<Reads<Wire['Notification'], Notification>>;
+type _PushPreferencesMatch = Expect<
+  IsExactly<Required<Wire['PushPreferences']['types']>, PushPreferences['types']>
+>;
 type _SessionReads = Expect<Reads<Wire['SessionInfo'], SessionInfo>>;
 
 // ---------------------------------------------------------------------------
