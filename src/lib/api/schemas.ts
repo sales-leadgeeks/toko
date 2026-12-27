@@ -114,8 +114,9 @@ export const userSchema = z.object({
 // API Contract uses `qty` instead of `quantity`, and includes optional variantId
 export const addToCartInputSchema = z.object({
   productId: z.string(),
-  variantId: z.string().optional(), // Optional - not all products have variants
-  campaignId: z.string().optional(),
+  // Null or left out for a product without variants, or outside a flash sale.
+  variantId: z.string().nullish(),
+  campaignId: z.string().nullish(),
   qty: z.number().int().min(1).max(99).default(1),
 });
 

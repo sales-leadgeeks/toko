@@ -1,6 +1,6 @@
 'use client';
 
-import { Eye, ShoppingCart } from 'lucide-react';
+import { Eye, Package, ShoppingCart } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -70,7 +70,11 @@ export function ProductCard({ product, className }: ProductCardProps) {
               placeholder="blur"
               blurDataURL={blurPlaceholder}
             />
-          ) : null}
+          ) : (
+            <div className="flex h-full items-center justify-center">
+              <Package className="h-10 w-10 text-muted-foreground/60" aria-hidden="true" />
+            </div>
+          )}
 
           {/* Discount Badge */}
           {hasDiscount && discountPct ? (

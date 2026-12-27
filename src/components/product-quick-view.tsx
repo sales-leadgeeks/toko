@@ -34,7 +34,7 @@ export function ProductQuickView({ slug, isOpen, onClose, campaign }: ProductQui
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent className="sm:max-w-3xl">
         {isLoading ? (
           <div className="space-y-4" role="status">
             <DialogTitle className="sr-only">{t('loading')}</DialogTitle>

@@ -58,7 +58,7 @@ export function CartView() {
           <h1 className="font-display text-4xl leading-none text-foreground sm:text-5xl">
             {t('title')}
           </h1>
-          <p className="text-xs text-muted-foreground">{t('subtitle')}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{t('subtitle')}</p>
         </div>
         <DelayedLoader
           active={isMutatingCart}
@@ -66,45 +66,56 @@ export function CartView() {
           className="text-xs sm:text-sm"
         />
       </div>
-      <ul className="space-y-4">
-        {data.items.map((item) => {
-          const isUpdating =
-            updateItemMutation.isItemInFlight(item.id) ||
-            removeItemMutation.isItemInFlight(item.id);
+      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+        <div className="space-y-7">
+          <ul className="space-y-4">
+            {data.items.map((item) => {
+              const isUpdating =
+                updateItemMutation.isItemInFlight(item.id) ||
+                removeItemMutation.isItemInFlight(item.id);
 
-          const incrementDisabled =
-            isUpdating ||
-            (typeof item.maxQuantity === 'number' && item.quantity >= item.maxQuantity);
-          const decrementDisabled = isUpdating || item.quantity <= 1;
+              const incrementDisabled =
+                isUpdating ||
+                (typeof item.maxQuantity === 'number' && item.quantity >= item.maxQuantity);
+              const decrementDisabled = isUpdating || item.quantity <= 1;
 
-          return (
-            <li
-              key={item.id}
-              data-testid="cart-item"
-              className="flex items-start justify-between gap-4 rounded-2xl border border-border/80 bg-card p-4 shadow-[0_12px_28px_-28px_rgba(43,32,22,0.5)] transition-shadow hover:shadow-[0_18px_32px_-27px_rgba(43,32,22,0.52)]"
-            >
-              <div className="flex items-start gap-4">
-                {item.image ? (
-                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md border bg-muted">
-                    <Image
-                      src={item.image}
-                      alt={item.name}
-                      fill
-                      className="object-cover"
-                      sizes="64px"
-                    />
-                  </div>
-                ) : null}
-                <div>
-                  {item.slug ? (
-                    <Link href={`/products/${item.slug}`} className="font-medium hover:underline">
-                      {item.name}
-                    </Link>
+              return (
+                <li
+                  key={item.id}
+                  data-testid="cart-item"
+                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3 rounded-2xl border border-border/80 bg-card p-4 shadow-[0_12px_28px_-28px_rgba(43,32,22,0.5)] transition-shadow hover:shadow-[0_18px_32px_-27px_rgba(43,32,22,0.52)]"
+                >
+                  {item.image ? (
+                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md border bg-muted sm:row-span-2">
+                      <Image
+                        src={item.image}
+                        alt={item.name}
+                        fill
+                        className="object-cover"
+                        sizes="64px"
+                      />
+                    </div>
                   ) : (
-                    <p className="font-medium">{item.name}</p>
+                    <div
+                      aria-hidden="true"
+                      className="h-20 w-20 rounded-md bg-muted sm:row-span-2"
+                    />
                   )}
-                  <LineItemVariant slug={item.slug} variantId={item.variantId} />
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                  <div className="min-w-0">
+                    {item.slug ? (
+                      <Link href={`/products/${item.slug}`} className="font-medium hover:underline">
+                        {item.name}
+                      </Link>
+                    ) : (
+                      <p className="font-medium">{item.name}</p>
+                    )}
+                    <LineItemVariant slug={item.slug} variantId={item.variantId} />
+                  </div>
+                  <Price
+                    amount={item.price.amount * item.quantity}
+                    currency={item.price.currency}
+                  />
+                  <div className="col-span-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground sm:col-span-2">
                     <GuardedButton
                       size="icon"
                       variant="outline"
@@ -187,83 +198,84 @@ export function CartView() {
                       {t('remove')}
                     </GuardedButton>
                   </div>
-                </div>
-              </div>
-              <Price amount={item.price.amount * item.quantity} currency={item.price.currency} />
-            </li>
-          );
-        })}
-      </ul>
+                </li>
+              );
+            })}
+          </ul>
 
-      <SavedForLater cartId={data.id} />
+          <SavedForLater cartId={data.id} />
+        </div>
 
-      <PromoField cartId={cartId || data.id} />
+        <div className="space-y-5 lg:sticky lg:top-24">
+          <PromoField cartId={cartId || data.id} />
 
-      {/* Order Summary Card */}
-      <div className="premium-surface space-y-3 rounded-2xl p-5 sm:ml-auto sm:max-w-md">
-        <h2 className="border-b border-border pb-2 text-sm font-bold uppercase tracking-wider text-muted-foreground">
-          {tSummary('title')}
-        </h2>
-        <div className="space-y-2 text-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">
-              {tSummary('subtotal', { count: data.itemCount })}
-            </span>
-            <Price
-              amount={data.subtotal.amount}
-              currency={data.subtotal.currency}
-              className="font-bold text-foreground"
-            />
-          </div>
-          {data.totals?.discount ? (
-            <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
-              <span>{tSummary('discount')}</span>
-              <span className="font-bold">
-                -
+          {/* Order Summary Card */}
+          <div className="premium-surface space-y-3 rounded-2xl p-5">
+            <h2 className="border-b border-border pb-2 text-sm font-bold uppercase tracking-wider text-muted-foreground">
+              {tSummary('title')}
+            </h2>
+            <div className="space-y-2 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">
+                  {tSummary('subtotal', { count: data.itemCount })}
+                </span>
                 <Price
-                  amount={data.totals.discount}
+                  amount={data.subtotal.amount}
                   currency={data.subtotal.currency}
-                  className="font-bold text-emerald-600 dark:text-emerald-400"
+                  className="font-bold text-foreground"
                 />
-              </span>
+              </div>
+              {data.totals?.discount ? (
+                <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
+                  <span>{tSummary('discount')}</span>
+                  <span className="font-bold">
+                    -
+                    <Price
+                      amount={data.totals.discount}
+                      currency={data.subtotal.currency}
+                      className="font-bold text-emerald-600 dark:text-emerald-400"
+                    />
+                  </span>
+                </div>
+              ) : null}
+              {data.totals?.tax ? (
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">{tSummary('tax')}</span>
+                  <Price
+                    amount={data.totals.tax}
+                    currency={data.subtotal.currency}
+                    className="font-semibold text-foreground"
+                  />
+                </div>
+              ) : null}
+              <div className="flex items-center justify-between border-t border-border pt-2">
+                <span className="font-bold text-foreground">{tSummary('totalBeforeShipping')}</span>
+                <Price
+                  amount={data.totals?.total ?? data.subtotal.amount}
+                  currency={data.subtotal.currency}
+                  className="text-lg font-extrabold tracking-tight text-foreground"
+                />
+              </div>
             </div>
-          ) : null}
-          {data.totals?.tax ? (
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">{tSummary('tax')}</span>
-              <Price
-                amount={data.totals.tax}
-                currency={data.subtotal.currency}
-                className="font-semibold text-foreground"
-              />
-            </div>
-          ) : null}
-          <div className="flex items-center justify-between border-t border-border pt-2">
-            <span className="font-bold text-foreground">{tSummary('totalBeforeShipping')}</span>
-            <Price
-              amount={data.totals?.total ?? data.subtotal.amount}
-              currency={data.subtotal.currency}
-              className="text-lg font-extrabold tracking-tight text-foreground"
-            />
+            <Button
+              asChild
+              size="lg"
+              className="min-h-[44px] w-full font-bold transition-all duration-150 active:scale-[0.99]"
+              onFocus={() => {
+                if (typeof router.prefetch === 'function') {
+                  void router.prefetch('/checkout');
+                }
+              }}
+              onMouseEnter={() => {
+                if (typeof router.prefetch === 'function') {
+                  void router.prefetch('/checkout');
+                }
+              }}
+            >
+              <Link href="/checkout">{tSummary('checkout')}</Link>
+            </Button>
           </div>
         </div>
-        <Button
-          asChild
-          size="lg"
-          className="min-h-[44px] w-full font-bold transition-all duration-150 active:scale-[0.99]"
-          onFocus={() => {
-            if (typeof router.prefetch === 'function') {
-              void router.prefetch('/checkout');
-            }
-          }}
-          onMouseEnter={() => {
-            if (typeof router.prefetch === 'function') {
-              void router.prefetch('/checkout');
-            }
-          }}
-        >
-          <Link href="/checkout">{tSummary('checkout')}</Link>
-        </Button>
       </div>
     </div>
   );

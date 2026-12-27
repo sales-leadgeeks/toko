@@ -75,7 +75,8 @@ const DialogContent = React.forwardRef<
       <DialogPrimitive.Content
         ref={ref}
         className={cn(
-          'fixed z-50 grid w-full gap-4 rounded-b-lg border bg-background p-6 shadow-lg duration-200 sm:max-w-lg sm:rounded-lg',
+          // A sheet at the bottom of a phone, a centered window from `sm`; long content scrolls inside.
+          'fixed z-50 grid max-h-[90dvh] w-full gap-4 overflow-y-auto rounded-t-2xl border bg-background p-6 shadow-lg duration-200 sm:max-w-lg sm:rounded-2xl',
           className,
         )}
         tabIndex={-1}
@@ -102,7 +103,7 @@ const DialogContent = React.forwardRef<
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn('flex flex-col space-y-1.5 text-center sm:text-left', className)} {...props} />
+  <div className={cn('flex flex-col space-y-1.5 text-left', className)} {...props} />
 );
 DialogHeader.displayName = 'DialogHeader';
 

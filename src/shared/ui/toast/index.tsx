@@ -202,7 +202,8 @@ export function Toaster() {
       aria-live="polite"
       role="status"
       className={cn(
-        'pointer-events-none fixed z-50 flex flex-col space-y-2 p-4',
+        // Above dialogs (z-50), which report their own outcome in a toast.
+        'pointer-events-none fixed z-[60] flex flex-col space-y-2 p-4',
         toastPolicy.defaultPosition === 'top-right' && 'top-4 right-4 items-end',
         toastPolicy.defaultPosition === 'top-left' && 'top-4 left-4 items-start',
         toastPolicy.defaultPosition === 'bottom-right' && 'bottom-4 right-4 items-end',

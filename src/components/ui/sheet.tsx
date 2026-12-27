@@ -44,7 +44,10 @@ const sheetVariants = cva(
   },
 );
 
-/** Visually hidden fallback title so every sheet has an accessible name. */
+/** Tells the sheet that it holds a `SheetTitle`, so that title names the dialog. */
+const RegisterTitleContext = React.createContext<(() => () => void) | null>(null);
+
+/** Visually hidden title for a sheet that has none of its own. */
 function SheetFallbackTitle() {
   const t = useTranslations('common.ui');
   return <DialogPrimitive.Title className="sr-only">{t('panel')}</DialogPrimitive.Title>;
@@ -54,22 +57,32 @@ const SheetContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> &
     VariantProps<typeof sheetVariants>
->(({ side = 'right', className, children, ...props }, ref) => (
-  <SheetPortal>
-    <SheetOverlay />
-    <DialogPrimitive.Content
-      ref={ref}
-      className={cn(sheetVariants({ side }), className)}
-      tabIndex={-1}
-      aria-modal="true"
-      {...props}
-    >
-      {/* Fallback title for accessibility - visually hidden with sr-only */}
-      <SheetFallbackTitle />
-      {children}
-    </DialogPrimitive.Content>
-  </SheetPortal>
-));
+>(({ side = 'right', className, children, ...props }, ref) => {
+  const [titleCount, setTitleCount] = React.useState(0);
+  const registerTitle = React.useCallback(() => {
+    setTitleCount((count) => count + 1);
+    return () => setTitleCount((count) => count - 1);
+  }, []);
+
+  return (
+    <SheetPortal>
+      <SheetOverlay />
+      <DialogPrimitive.Content
+        ref={ref}
+        className={cn(sheetVariants({ side }), className)}
+        tabIndex={-1}
+        aria-modal="true"
+        {...props}
+      >
+        {/* Two titles would share one id, and the first would name every sheet "Panel". */}
+        {titleCount === 0 ? <SheetFallbackTitle /> : null}
+        <RegisterTitleContext.Provider value={registerTitle}>
+          {children}
+        </RegisterTitleContext.Provider>
+      </DialogPrimitive.Content>
+    </SheetPortal>
+  );
+});
 SheetContent.displayName = DialogPrimitive.Content.displayName;
 
 const SheetHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
@@ -85,9 +98,18 @@ SheetFooter.displayName = 'SheetFooter';
 const SheetTitle = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title ref={ref} className={cn('text-lg font-semibold', className)} {...props} />
-));
+>(({ className, ...props }, ref) => {
+  const registerTitle = React.useContext(RegisterTitleContext);
+  React.useLayoutEffect(() => registerTitle?.(), [registerTitle]);
+
+  return (
+    <DialogPrimitive.Title
+      ref={ref}
+      className={cn('text-lg font-semibold', className)}
+      {...props}
+    />
+  );
+});
 SheetTitle.displayName = DialogPrimitive.Title.displayName;
 
 const SheetDescription = React.forwardRef<

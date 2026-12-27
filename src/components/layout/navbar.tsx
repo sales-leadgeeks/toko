@@ -131,7 +131,7 @@ export function Navbar() {
             </>
           ) : (
             <Button asChild variant="ghost">
-              <Link href="/login" className="flex items-center gap-2">
+              <Link href="/login" className="flex items-center gap-2 whitespace-nowrap">
                 <LogIn aria-hidden="true" className="h-4 w-4" />
                 <span className="sr-only sm:not-sr-only">{t('account.signIn')}</span>
               </Link>

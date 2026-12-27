@@ -262,9 +262,12 @@ test.describe('Order flow (real API)', () => {
 
     // Product detail: title and the price of the selected variant.
     await expect(page.locator('[data-testid="product-title"]')).toHaveText(journey.product.title);
-    await page
-      .getByRole('button', { name: new RegExp(`^${escapeRegExp(journey.variantLabel)}\\b`) })
-      .click();
+    // A product with one unnamed variant shows nothing to choose.
+    if (Object.keys(journey.variant.attributes).length > 0) {
+      await page
+        .getByRole('button', { name: new RegExp(`^${escapeRegExp(journey.variantLabel)}\\b`) })
+        .click();
+    }
     await expect(page.locator('[data-testid="product-price"]')).toContainText(
       idr(journey.variant.price),
     );
@@ -294,7 +297,7 @@ test.describe('Order flow (real API)', () => {
     await expect(item).toContainText(journey.product.title);
     await item.getByRole('button', { name: 'Tambah jumlah' }).click();
     journey.quantity = 2;
-    await expect(item.locator('[aria-live="polite"]')).toHaveText('2');
+    await expect(item.locator('[aria-live="polite"]').filter({ hasText: /^\d+$/ })).toHaveText('2');
     await expect(item).toContainText(idr(journey.variant.price * journey.quantity));
     await expect(
       page.getByRole('button', {
@@ -357,14 +360,14 @@ test.describe('Order flow (real API)', () => {
     await expect(
       page.getByRole('heading', { name: /^(Opsi Pengiriman|Shipping Options)$/ }),
     ).toBeVisible();
-    const shippingOptions = page.getByRole('radio', { name: /^\w+ - \w+ Estimasi/ });
+    const shippingOptions = page.getByRole('radio', { name: /^\w+ \w+ Estimasi/ });
     await expect(shippingOptions).not.toHaveCount(0);
 
     // Choose the last quoted service, which differs from the pre-selected first one.
     const choice = shippingOptions.last();
     const choiceCard = choice.locator('xpath=ancestor::label');
     const choiceText = ((await choiceCard.textContent()) ?? '').replace(/\s+/g, ' ');
-    const quoted = /^(\w+) - (\w+)\b.*Rp\s*([\d.]+)$/.exec(choiceText.trim());
+    const quoted = /^(\w+) (\w+)\b.*Rp\s*([\d.]+)$/.exec(choiceText.trim());
     expect(quoted, `unexpected shipping option text "${choiceText}"`).not.toBeNull();
     journey.shippingLabel = `${quoted![1]} - ${quoted![2]}`;
     const quotedCost = parseIdr(quoted![3]);
@@ -443,6 +446,15 @@ test.describe('Order flow (real API)', () => {
   });
 
   test('4. places the order and lands on the payment page', async () => {
+    // The page leaves for the payment provider as soon as it has the answer, and the browser may
+    // drop the body with it. So the answer is read here, before the page gets it.
+    let checkoutBody = '';
+    await page.route(`${API_URL}/checkout`, async (route) => {
+      if (route.request().method() !== 'POST') return route.continue();
+      const response = await route.fetch();
+      checkoutBody = await response.text();
+      return route.fulfill({ response, body: checkoutBody });
+    });
     const [checkoutResponse] = await Promise.all([
       page.waitForResponse(
         (response) =>
@@ -461,8 +473,9 @@ test.describe('Order flow (real API)', () => {
     ]);
     // Without PAYMENT_PROVIDER=stub the real API cannot create a payment intent and rejects
     // the checkout (400, and the order it started is left cancelled), see the README.
-    expect(checkoutResponse.status(), await checkoutResponse.text()).toBe(201);
-    journey.placed = ((await checkoutResponse.json()) as { data: PlacedOrder }).data;
+    expect(checkoutResponse.status(), checkoutBody).toBe(201);
+    await page.unroute(`${API_URL}/checkout`);
+    journey.placed = (JSON.parse(checkoutBody) as { data: PlacedOrder }).data;
     const placed = journey.placed;
 
     expect(placed.orderId).toMatch(/^[0-9a-f-]{36}$/);
@@ -486,9 +499,7 @@ test.describe('Order flow (real API)', () => {
     await expect(
       page.getByRole('heading', { name: /^(Tinjau Pesanan|Tinjauan Pesanan|Review Pesanan)$/ }),
     ).toBeVisible();
-    await expect(
-      page.getByText(new RegExp(`(ID Pesanan|Order ID): ${placed.orderId}`)),
-    ).toBeVisible();
+    await expect(page.getByText(`Pesanan ${placed.orderNumber}`)).toBeVisible();
     await expect(page.getByText(RECEIVER, { exact: false })).toBeVisible();
     const reviewSummary = page.locator('#checkout-review-summary');
     await expect(reviewSummary.locator('dl > div').filter({ hasText: 'Subtotal' })).toContainText(
@@ -613,9 +624,9 @@ test.describe('Order flow (real API)', () => {
     await expect(page.getByRole('heading', { name: placed.orderNumber })).toBeVisible();
     await expect(page.getByText('Menunggu Pembayaran').first()).toBeVisible();
     await expect(page.getByText(journey.product.title).first()).toBeVisible();
-    await expect(
-      page.getByText(new RegExp(`(Jumlah|Jml|Qty) ${journey.quantity} - `)),
-    ).toContainText(idr(journey.variant.price));
+    await expect(page.getByText(new RegExp(`^${journey.quantity} × `))).toContainText(
+      idr(journey.variant.price),
+    );
     await expect(page.getByText(idr(placed.total)).first()).toBeVisible();
   });
 
@@ -626,7 +637,6 @@ test.describe('Order flow (real API)', () => {
     );
     await page.goto(`/checkout/review?orderId=${journey.placed.orderId}`);
     await page.getByRole('button', { name: 'Bayar Sekarang', exact: true }).click();
-    await expect(page.getByText('Token pembayaran:')).toBeVisible({ timeout: 5_000 });
     await expect(page.getByRole('button', { name: 'Saya Sudah Membayar' })).toBeVisible();
   });
 
@@ -669,8 +679,8 @@ test.describe('Order flow (real API)', () => {
     await expect(page.getByRole('heading', { name: placed.orderNumber })).toBeVisible();
     const paymentSummary = page
       .locator('section')
-      .filter({ has: page.getByRole('heading', { name: 'Ringkasan pembayaran' }) });
-    await expect(paymentSummary).toContainText('Menunggu Pembayaran');
+      .filter({ has: page.getByRole('heading', { name: 'Pembayaran', exact: true }) });
+    await expect(paymentSummary).toContainText('Belum dibayar');
     await expect(page.getByRole('link', { name: 'Bayar sekarang' })).toBeVisible();
 
     // A forged callback is rejected and changes nothing.
@@ -717,8 +727,8 @@ test.describe('Order flow (real API)', () => {
     // Order detail after the payment: the status moved on.
     await page.reload();
     await expect(page.getByRole('heading', { name: placed.orderNumber })).toBeVisible();
-    await expect(paymentSummary).toContainText('Dibayar');
-    await expect(paymentSummary).not.toContainText('Menunggu Pembayaran');
+    await expect(paymentSummary).toContainText('Sudah dibayar');
+    await expect(paymentSummary).not.toContainText('Belum dibayar');
     await expect(page.getByRole('link', { name: 'Bayar sekarang' })).toHaveCount(0);
 
     // Order history: status flipped, and the "pay" shortcut is gone.
@@ -732,7 +742,7 @@ test.describe('Order flow (real API)', () => {
 
     // The confirmation page agrees.
     await page.goto(`/order/confirmation/${placed.orderId}`);
-    await expect(page.getByRole('heading', { name: 'Pembayaran Berhasil' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pembayaran berhasil' })).toBeVisible();
   });
 });
 

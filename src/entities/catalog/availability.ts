@@ -20,3 +20,8 @@ export function productAvailability(
 export function variantLabel(variant: ProductVariant): string {
   return Object.values(variant.attributes).join(' / ') || variant.sku || variant.id.slice(0, 8);
 }
+
+/** False for the unnamed variant of a product that is sold in one form only. */
+export function hasVariantName(variant: ProductVariant): boolean {
+  return Object.keys(variant.attributes).length > 0;
+}

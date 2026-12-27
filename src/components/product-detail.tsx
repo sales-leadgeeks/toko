@@ -124,7 +124,7 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
 
   return (
     <>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(22rem,0.92fr)] lg:gap-14">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(22rem,0.92fr)] lg:gap-14">
         <div className="space-y-4">
           <ProductImageGallery
             images={galleryImages(data.imageUrl, data.images)}

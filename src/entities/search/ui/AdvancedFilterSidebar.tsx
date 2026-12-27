@@ -544,8 +544,14 @@ export function AdvancedFilterSidebar({
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-semibold">{t('heading')}</h2>
           {hasActiveFilters && onClearFilters && (
-            <Button variant="ghost" size="sm" onClick={onClearFilters}>
-              <X className="h-3.5 w-3.5" />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onClearFilters}
+              aria-label={t('clearAll')}
+              title={t('clearAll')}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
           )}
         </div>

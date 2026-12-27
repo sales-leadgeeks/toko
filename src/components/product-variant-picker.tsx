@@ -4,7 +4,7 @@ import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { forwardRef } from 'react';
 
-import { variantLabel } from '@/entities/catalog/availability';
+import { hasVariantName, variantLabel } from '@/entities/catalog/availability';
 import type { ProductVariant } from '@/lib/api/types';
 import { cn } from '@/lib/utils';
 
@@ -20,6 +20,21 @@ interface ProductVariantPickerProps {
 export const ProductVariantPicker = forwardRef<HTMLDivElement, ProductVariantPickerProps>(
   function ProductVariantPicker({ variants, selectedId, onSelect }, ref) {
     const t = useTranslations('product.detail.variants');
+    const [onlyVariant] = variants;
+
+    // A product sold in one form has one unnamed variant: there is nothing to choose.
+    if (onlyVariant && variants.length === 1 && !hasVariantName(onlyVariant)) {
+      const { stock } = onlyVariant;
+      return (
+        <div ref={ref}>
+          <p className="text-sm text-muted-foreground">
+            {stock <= 0
+              ? t('soldOut')
+              : t(stock <= LOW_STOCK_THRESHOLD ? 'lowStock' : 'available', { count: stock })}
+          </p>
+        </div>
+      );
+    }
 
     return (
       <div ref={ref} role="group" className="space-y-2" aria-label={t('label')}>

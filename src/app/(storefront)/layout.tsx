@@ -18,14 +18,15 @@ export default function StorefrontLayout({ children }: { children: ReactNode }) 
     <div className="flex min-h-screen flex-col">
       <OfflineBanner />
       <Navbar />
-      <main className="flex-1 py-8 pb-24 md:pb-8">
+      {/* The root layout already renders the page's only <main>. */}
+      <div className="flex-1 py-8 pb-24 md:pb-8">
         <Container>
           <LazyWrapper>
             <LazyPushNotificationBanner />
           </LazyWrapper>
           {children}
         </Container>
-      </main>
+      </div>
       <MobileBottomNav />
       <CompareBar />
       <BackToTop />

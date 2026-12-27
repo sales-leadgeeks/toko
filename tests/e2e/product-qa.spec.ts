@@ -4,7 +4,7 @@ test.describe('Product Q&A', () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to products page to get a product slug
     await page.goto('/products');
-    await expect(page.getByRole('heading', { name: 'Hasil Pencarian' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Semua produk' })).toBeVisible();
 
     // Wait for products to load
     const firstProduct = page.getByTestId('product-card').first();

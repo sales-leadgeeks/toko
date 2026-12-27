@@ -4,7 +4,7 @@ test.describe('Product Discovery', () => {
   test('should list products and allow navigation to details', async ({ page }) => {
     await page.goto('/products');
 
-    await expect(page.getByRole('heading', { name: 'Hasil Pencarian' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Semua produk' })).toBeVisible();
 
     await expect(page.getByTestId('product-card-skeleton')).toBeHidden();
 
