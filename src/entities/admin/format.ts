@@ -43,10 +43,12 @@ export function voucherValueLabel(
   return format.number(voucher.value, 'currency');
 }
 
-/** A voucher is active when it is inside its validity window and has usage left. */
-export function isVoucherActive(voucher: AdminVoucher, now: Date = new Date()): boolean {
-  if (voucher.validFrom && new Date(voucher.validFrom) > now) return false;
-  if (voucher.validTo && new Date(voucher.validTo) < now) return false;
-  if (voucher.usageLimit != null && voucher.usedCount >= voucher.usageLimit) return false;
-  return true;
+export type VoucherStatus = 'active' | 'scheduled' | 'ended' | 'exhausted';
+
+/** Where a voucher stands: outside its validity window, out of uses, or usable. */
+export function voucherStatus(voucher: AdminVoucher, now: Date = new Date()): VoucherStatus {
+  if (voucher.validTo && new Date(voucher.validTo) < now) return 'ended';
+  if (voucher.usageLimit != null && voucher.usedCount >= voucher.usageLimit) return 'exhausted';
+  if (voucher.validFrom && new Date(voucher.validFrom) > now) return 'scheduled';
+  return 'active';
 }

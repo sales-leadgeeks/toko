@@ -20,10 +20,16 @@ vi.mock('next/navigation', () => ({
   notFound: vi.fn(),
 }));
 
+vi.mock(
+  '@/components/providers/AuthProvider',
+  async () => (await import('../utils/admin-auth')).authProviderMock,
+);
+
 vi.mock('@/shared/ui/toast', () => ({ useToast: () => ({ toast }) }));
 
 import FlashSaleNewPage from '@/app/(admin)/admin/flash-sales/new/page';
 import type { AdminProduct } from '@/entities/admin/types';
+import { ApiClientError } from '@/lib/api/apiClient';
 
 const PRODUCT: AdminProduct = {
   id: 'product-1',
@@ -51,7 +57,7 @@ describe('admin flash-sale create page', () => {
   const originalTz = process.env.TZ;
   // The typed wall-clock time is always read as WIB, whatever the host zone.
   beforeAll(() => {
-    process.env.TZ = 'Asia/Jakarta';
+    process.env.TZ = 'America/Los_Angeles';
     // Radix Select relies on pointer APIs jsdom does not implement.
     Element.prototype.hasPointerCapture ??= () => false;
     Element.prototype.setPointerCapture ??= () => undefined;
@@ -67,7 +73,7 @@ describe('admin flash-sale create page', () => {
     vi.clearAllMocks();
     apiClient.mockImplementation(async (path: string, init: { method?: string } = {}) => {
       if (path.startsWith('/admin/products')) {
-        return { data: [PRODUCT], meta: { page: 1, limit: 1000, total: 1, totalPages: 1 } };
+        return { data: [PRODUCT], pagination: { page: 1, perPage: 20, totalItems: 1 } };
       }
       if (path === '/admin/flash-sales' && init.method === 'POST') return { data: { id: 'fs-2' } };
       throw new Error(`unexpected request ${init.method ?? 'GET'} ${path}`);
@@ -79,16 +85,16 @@ describe('admin flash-sale create page', () => {
     renderPage();
 
     await user.type(await screen.findByLabelText('Nama'), 'Payday Sale');
-    fireEvent.change(screen.getByLabelText('Tanggal & Waktu Mulai'), {
+    fireEvent.change(screen.getByLabelText('Mulai (WIB)'), {
       target: { value: '2026-10-25T07:00' },
     });
-    fireEvent.change(screen.getByLabelText('Tanggal & Waktu Selesai'), {
+    fireEvent.change(screen.getByLabelText('Selesai (WIB)'), {
       target: { value: '2026-10-27T07:30' },
     });
 
     await user.click(screen.getByRole('button', { name: 'Tambah Produk' }));
-    await user.click(screen.getByLabelText('Produk'));
-    await user.click(await screen.findByRole('option', { name: /Kemeja Linen/ }));
+    await user.click(await screen.findByRole('button', { name: 'Tambah Kemeja Linen' }));
+    await user.click(screen.getByRole('button', { name: 'Selesai' }));
     fireEvent.change(screen.getByLabelText('Harga Promo (Rp)'), { target: { value: '199000' } });
 
     await user.click(screen.getByRole('button', { name: 'Buat Flash Sale' }));
@@ -111,15 +117,15 @@ describe('admin flash-sale create page', () => {
 
   async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
     await user.type(await screen.findByLabelText('Nama'), 'Payday Sale');
-    fireEvent.change(screen.getByLabelText('Tanggal & Waktu Mulai'), {
+    fireEvent.change(screen.getByLabelText('Mulai (WIB)'), {
       target: { value: '2026-10-25T07:00' },
     });
-    fireEvent.change(screen.getByLabelText('Tanggal & Waktu Selesai'), {
+    fireEvent.change(screen.getByLabelText('Selesai (WIB)'), {
       target: { value: '2026-10-27T07:30' },
     });
     await user.click(screen.getByRole('button', { name: 'Tambah Produk' }));
-    await user.click(screen.getByLabelText('Produk'));
-    await user.click(await screen.findByRole('option', { name: /Kemeja Linen/ }));
+    await user.click(await screen.findByRole('button', { name: 'Tambah Kemeja Linen' }));
+    await user.click(screen.getByRole('button', { name: 'Selesai' }));
     fireEvent.change(screen.getByLabelText('Harga Promo (Rp)'), { target: { value: '199000' } });
   }
 
@@ -137,9 +143,7 @@ describe('admin flash-sale create page', () => {
     await user.click(screen.getByRole('button', { name: 'Buat Flash Sale' }));
 
     expect(
-      await screen.findByText(
-        'Batas stok harus bilangan bulat minimal 1, atau kosongkan jika tanpa batas',
-      ),
+      await screen.findByText('Isi angka utuh minimal 1, atau kosongkan jika tanpa batas.'),
     ).toBeInTheDocument();
     expect(apiClient).not.toHaveBeenCalledWith('/admin/flash-sales', expect.anything());
     expect(push).not.toHaveBeenCalled();
@@ -171,6 +175,50 @@ describe('admin flash-sale create page', () => {
     expect(postedItems()).toEqual([
       { productId: 'product-1', salePrice: 199000, stockLimit: null },
     ]);
+  });
+
+  it('refuses a sale price at or above the regular price and an end before the start', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await fillRequiredFields(user);
+    fireEvent.change(screen.getByLabelText('Harga Promo (Rp)'), { target: { value: '250000' } });
+    fireEvent.change(screen.getByLabelText('Selesai (WIB)'), {
+      target: { value: '2026-10-25T06:59' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Buat Flash Sale' }));
+
+    expect(screen.getByLabelText('Harga Promo (Rp)')).toHaveAccessibleDescription(
+      /lebih rendah dari harga normal/,
+    );
+    expect(screen.getByLabelText('Selesai (WIB)')).toHaveAccessibleDescription(
+      /setelah waktu mulai/,
+    );
+    expect(apiClient).not.toHaveBeenCalledWith('/admin/flash-sales', expect.anything());
+  });
+
+  it('searches products on the server and shows why the API refused the campaign', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await fillRequiredFields(user);
+    await user.click(screen.getByRole('button', { name: 'Tambah Produk' }));
+    expect(
+      await screen.findByRole('button', { name: 'Kemeja Linen sudah ditambahkan' }),
+    ).toBeDisabled();
+    await user.type(screen.getByRole('searchbox', { name: 'Cari nama produk' }), 'linen');
+    await waitFor(() =>
+      expect(apiClient).toHaveBeenCalledWith(
+        '/admin/products?search=linen&status=published&limit=20',
+        expect.anything(),
+      ),
+    );
+    await user.click(screen.getByRole('button', { name: 'Selesai' }));
+
+    apiClient.mockRejectedValueOnce(
+      new ApiClientError('campaign slug already exists', 'CONFLICT', 409),
+    );
+    await user.click(screen.getByRole('button', { name: 'Buat Flash Sale' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Slug ini sudah dipakai');
+    expect(push).not.toHaveBeenCalled();
   });
 
   describe('unsaved-changes guard', () => {

@@ -1,50 +1,75 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
 import { AdminError, AdminLoading, AdminPageHeader } from '@/components/admin/admin-ui';
+import { AdminField, AdminFormError, focusFirstInvalid } from '@/components/admin/form-field';
 import { UnsavedChangesDialog } from '@/components/admin/unsaved-changes-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useStoreSettings, useUpdateStoreSettings } from '@/entities/admin/hooks';
+import type { StoreSettings } from '@/entities/admin/types';
+import { useAdminAccess } from '@/entities/admin/use-admin-access';
 import { isFormDirty, useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 import { useToast } from '@/shared/ui/toast';
 
-type FormState = {
-  storeName: string;
-  description: string;
-  contactEmail: string;
-  contactPhone: string;
-  currency: string;
-  shippingOrigin: string;
-};
+/**
+ * The settings the API uses (they head the invoice). Currency and shipping origin used to be here
+ * too, but the server reads neither: orders are in rupiah and the origin is server configuration.
+ */
+const FIELDS = ['storeName', 'contactEmail', 'contactPhone', 'description'] as const;
+type FormState = Record<(typeof FIELDS)[number], string>;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function toForm(settings: StoreSettings): FormState {
+  const text = (key: (typeof FIELDS)[number]) =>
+    typeof settings[key] === 'string' ? (settings[key] as string) : '';
+  return {
+    storeName: text('storeName'),
+    contactEmail: text('contactEmail'),
+    contactPhone: text('contactPhone'),
+    description: text('description'),
+  };
+}
 
 export default function SettingsPage() {
   const t = useTranslations('admin.settings');
   const query = useStoreSettings();
-
-  if (query.isLoading) return <AdminLoading label={t('loading')} />;
-  if (query.error) return <AdminError error={query.error} onRetry={() => void query.refetch()} />;
-
+  const canWrite = useAdminAccess().can('settings:write');
   const settings = query.data ?? {};
-  const initialForm: FormState = {
-    storeName: String(settings.storeName ?? ''),
-    description: String(settings.description ?? ''),
-    contactEmail: String(settings.contactEmail ?? ''),
-    contactPhone: String(settings.contactPhone ?? ''),
-    currency: String(settings.currency ?? 'IDR'),
-    shippingOrigin: String(settings.shippingOrigin ?? ''),
-  };
+  const onboarding = settings.onboarding as { completed?: boolean } | undefined;
 
-  return <SettingsForm initialForm={initialForm} />;
+  return (
+    <div className="space-y-6">
+      <AdminPageHeader title={t('title')} description={t('description')} />
+      {query.isLoading ? (
+        <AdminLoading label={t('loading')} />
+      ) : query.error ? (
+        <AdminError error={query.error} onRetry={() => void query.refetch()} />
+      ) : (
+        <>
+          {canWrite ? null : (
+            <p
+              className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground"
+              role="note"
+            >
+              {t('readOnly')}
+            </p>
+          )}
+          <SettingsForm initialForm={toForm(settings)} canWrite={canWrite} />
+          {canWrite && !onboarding?.completed ? <OnboardingCard /> : null}
+        </>
+      )}
+    </div>
+  );
 }
 
-function SettingsForm({ initialForm }: { initialForm: FormState }) {
+function SettingsForm({ initialForm, canWrite }: { initialForm: FormState; canWrite: boolean }) {
   const t = useTranslations('admin.settings');
   const update = useUpdateStoreSettings();
   const { toast } = useToast();
@@ -52,108 +77,144 @@ function SettingsForm({ initialForm }: { initialForm: FormState }) {
   const [form, setForm] = useState<FormState>(initialForm);
   /** Last saved values; the unsaved-changes guard compares against them. */
   const [baseline, setBaseline] = useState<FormState>(initialForm);
+  const [emailInvalid, setEmailInvalid] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const guard = useUnsavedChangesGuard(isFormDirty(form, baseline));
 
   const set = (key: keyof FormState, value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
-  const save = async () => {
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (update.isPending) return;
+    setFormError(null);
+    const email = form.contactEmail.trim();
+    if (email && !EMAIL_PATTERN.test(email)) {
+      setEmailInvalid(true);
+      focusFirstInvalid(formRef.current);
+      return;
+    }
+    const next: FormState = {
+      storeName: form.storeName.trim(),
+      contactEmail: email,
+      contactPhone: form.contactPhone.trim(),
+      description: form.description.trim(),
+    };
     try {
-      await update.mutateAsync(form);
-      setBaseline(form);
+      await update.mutateAsync(next);
+      setForm(next);
+      setBaseline(next);
       toast({ title: t('toast.saved'), variant: 'success' });
+    } catch (error) {
+      setFormError(adminErrorMessage(error, t('toast.saveFailed')));
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle as="h2">{t('profile')}</CardTitle>
+        <CardDescription>{t('profileHint')}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form ref={formRef} onSubmit={save} noValidate className="grid gap-5 md:grid-cols-2">
+          <div className="empty:hidden md:col-span-2">
+            <AdminFormError message={formError} />
+          </div>
+          <AdminField id="storeName" label={t('storeName')} className="md:col-span-2">
+            {(control) => (
+              <Input
+                {...control}
+                value={form.storeName}
+                readOnly={!canWrite}
+                onChange={(event) => set('storeName', event.target.value)}
+              />
+            )}
+          </AdminField>
+          <AdminField
+            id="contactEmail"
+            label={t('contactEmail')}
+            error={emailInvalid ? t('emailInvalid') : null}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                type="email"
+                value={form.contactEmail}
+                readOnly={!canWrite}
+                onChange={(event) => {
+                  setEmailInvalid(false);
+                  set('contactEmail', event.target.value);
+                }}
+              />
+            )}
+          </AdminField>
+          <AdminField id="contactPhone" label={t('contactPhone')}>
+            {(control) => (
+              <Input
+                {...control}
+                type="tel"
+                value={form.contactPhone}
+                readOnly={!canWrite}
+                onChange={(event) => set('contactPhone', event.target.value)}
+              />
+            )}
+          </AdminField>
+          <AdminField id="description" label={t('storeDescription')} className="md:col-span-2">
+            {(control) => (
+              <Textarea
+                {...control}
+                value={form.description}
+                readOnly={!canWrite}
+                onChange={(event) => set('description', event.target.value)}
+              />
+            )}
+          </AdminField>
+          {canWrite ? (
+            <div>
+              <Button type="submit" disabled={update.isPending}>
+                {update.isPending ? t('saving') : t('save')}
+              </Button>
+            </div>
+          ) : null}
+        </form>
+      </CardContent>
+      <UnsavedChangesDialog guard={guard} />
+    </Card>
+  );
+}
+
+function OnboardingCard() {
+  const t = useTranslations('admin.settings');
+  const update = useUpdateStoreSettings();
+  const { toast } = useToast();
+  const adminErrorMessage = useAdminErrorMessage();
+
+  const complete = async () => {
+    try {
+      await update.mutateAsync({ onboarding: { completed: true } });
+      toast({ title: t('toast.onboardingComplete'), variant: 'success' });
     } catch (error) {
       toast({
         title: t('toast.saveFailed'),
-        description: adminErrorMessage(error, String(error)),
+        description: adminErrorMessage(error, t('toast.saveFailed')),
         variant: 'destructive',
       });
     }
   };
 
   return (
-    <div className="space-y-6">
-      <AdminPageHeader title={t('title')} description={t('description')} />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('profile')}</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-5 md:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="storeName">{t('storeName')}</Label>
-            <Input
-              id="storeName"
-              value={form.storeName}
-              onChange={(event) => set('storeName', event.target.value)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="contactEmail">{t('contactEmail')}</Label>
-            <Input
-              id="contactEmail"
-              type="email"
-              value={form.contactEmail}
-              onChange={(event) => set('contactEmail', event.target.value)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="contactPhone">{t('contactPhone')}</Label>
-            <Input
-              id="contactPhone"
-              value={form.contactPhone}
-              onChange={(event) => set('contactPhone', event.target.value)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="currency">{t('currency')}</Label>
-            <Input
-              id="currency"
-              maxLength={3}
-              value={form.currency}
-              onChange={(event) => set('currency', event.target.value.toUpperCase())}
-            />
-          </div>
-          <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="description">{t('storeDescription')}</Label>
-            <Textarea
-              id="description"
-              value={form.description}
-              onChange={(event) => set('description', event.target.value)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="shippingOrigin">{t('shippingOrigin')}</Label>
-            <Input
-              id="shippingOrigin"
-              placeholder="KOTA_KEDIRI"
-              value={form.shippingOrigin}
-              onChange={(event) => set('shippingOrigin', event.target.value)}
-            />
-          </div>
-          <div className="flex items-end">
-            <Button onClick={() => void save()} disabled={update.isPending}>
-              {update.isPending ? t('saving') : t('save')}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('onboarding')}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground">{t('onboardingHint')}</p>
-          <Button
-            variant="outline"
-            onClick={async () => {
-              await update.mutateAsync({ onboarding: { completed: true } });
-              toast({ title: t('toast.onboardingComplete'), variant: 'success' });
-            }}
-          >
-            {t('markComplete')}
-          </Button>
-        </CardContent>
-      </Card>
-      <UnsavedChangesDialog guard={guard} />
-    </div>
+    <Card>
+      <CardHeader>
+        <CardTitle as="h2">{t('onboarding')}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted-foreground">{t('onboardingHint')}</p>
+        <Button variant="outline" disabled={update.isPending} onClick={() => void complete()}>
+          {t('markComplete')}
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

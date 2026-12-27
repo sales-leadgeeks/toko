@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, DollarSign, Package, PackageX, ShoppingCart, Users } from 'lucide-react';
+import { AlertTriangle, Banknote, Package, PackageX, ShoppingCart, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -9,8 +9,10 @@ import {
   AdminError,
   AdminLoading,
   AdminPageHeader,
+  AdminStatTile,
   OrderStatusBadge,
 } from '@/components/admin/admin-ui';
+import { OrderReference } from '@/components/admin/orders/order-reference';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -22,6 +24,7 @@ import {
 } from '@/components/ui/select';
 import { useAdminAnalyticsOverview, useAdminOrders } from '@/entities/admin/hooks';
 import type { AdminAnalyticsRange } from '@/entities/admin/types';
+import { useAdminAccess } from '@/entities/admin/use-admin-access';
 import { useAdminFormat } from '@/entities/admin/use-admin-format';
 
 const RANGE_OPTIONS: AdminAnalyticsRange[] = ['7d', '30d', '90d', 'all'];
@@ -33,29 +36,18 @@ export default function AdminDashboard() {
   const { currency, date } = useAdminFormat();
   const [range, setRange] = useState<AdminAnalyticsRange>('30d');
   const overview = useAdminAnalyticsOverview(range);
-  const recentOrders = useAdminOrders({ page: 1, limit: 5 });
 
-  if (overview.isLoading) {
-    return <AdminLoading label={t('loading')} />;
-  }
-
-  if (overview.isError) {
-    return <AdminError error={overview.error} onRetry={() => void overview.refetch()} />;
-  }
+  const access = useAdminAccess();
+  const canSeeOrders = access.can('orders:read');
+  const recentOrders = useAdminOrders({ page: 1, limit: 5 }, { enabled: canSeeOrders });
+  /** Where a stock card leads: variants can be edited there, products only listed. */
+  const stockHref = access.can('inventory:read')
+    ? '/admin/inventory'
+    : access.can('catalog:read')
+      ? '/admin/products'
+      : null;
 
   const data = overview.data;
-  const stats: { label: string; value: string; icon: typeof DollarSign; hint?: string }[] = [
-    {
-      label: t('stats.revenue'),
-      value: currency(data?.totalRevenue ?? 0),
-      icon: DollarSign,
-      hint: t('stats.revenueBasis'),
-    },
-    { label: t('stats.orders'), value: String(data?.totalOrders ?? 0), icon: ShoppingCart },
-    { label: t('stats.products'), value: String(data?.totalProducts ?? 0), icon: Package },
-    { label: t('stats.customers'), value: String(data?.totalCustomers ?? 0), icon: Users },
-  ];
-
   return (
     <div className="space-y-6">
       <AdminPageHeader
@@ -75,157 +67,136 @@ export default function AdminDashboard() {
                 ))}
               </SelectContent>
             </Select>
-            <Button asChild>
-              <Link href="/admin/orders">{t('viewAllOrders')}</Link>
-            </Button>
+            {canSeeOrders ? (
+              <Button asChild>
+                <Link href="/admin/orders">{t('viewAllOrders')}</Link>
+              </Button>
+            ) : null}
           </>
         }
       />
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
-          return (
-            <Card key={stat.label}>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  {stat.label}
-                </CardTitle>
-                <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{stat.value}</div>
-                {stat.hint ? (
-                  <p className="mt-1 text-xs text-muted-foreground">{stat.hint}</p>
-                ) : null}
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+      {overview.isLoading ? (
+        <AdminLoading label={t('loading')} />
+      ) : overview.isError ? (
+        <AdminError error={overview.error} onRetry={() => void overview.refetch()} />
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <AdminStatTile
+              label={t('stats.revenue')}
+              value={currency(data?.totalRevenue ?? 0)}
+              icon={Banknote}
+              hint={t('stats.revenueBasis')}
+            />
+            <AdminStatTile
+              label={t('stats.averageOrderValue')}
+              value={currency(Math.round(data?.averageOrderValue ?? 0))}
+              hint={t('stats.averageOrderValueBasis', { count: data?.revenueOrders ?? 0 })}
+            />
+            <AdminStatTile
+              label={t('stats.orders')}
+              value={data?.totalOrders ?? 0}
+              icon={ShoppingCart}
+            />
+            <AdminStatTile label={t('stats.pending')} value={data?.pendingOrders ?? 0} />
+            <AdminStatTile label={t('stats.shipped')} value={data?.shippedOrders ?? 0} />
+            <AdminStatTile label={t('stats.delivered')} value={data?.deliveredOrders ?? 0} />
+            <AdminStatTile
+              label={t('stats.products')}
+              value={data?.totalProducts ?? 0}
+              icon={Package}
+            />
+            <AdminStatTile
+              label={t('stats.customers')}
+              value={data?.totalCustomers ?? 0}
+              icon={Users}
+            />
+          </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t('stats.averageOrderValue')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">
-              {currency(Math.round(data?.averageOrderValue ?? 0))}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t('stats.averageOrderValueBasis', { count: data?.revenueOrders ?? 0 })}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t('stats.pending')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-bold">{data?.pendingOrders ?? 0}</CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t('stats.shipped')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-bold">{data?.shippedOrders ?? 0}</CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t('stats.delivered')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-bold">{data?.deliveredOrders ?? 0}</CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2" data-testid="dashboard-stock-cards">
-        {(
-          [
-            {
-              key: 'low',
-              label: t('stats.lowStock'),
-              link: t('stats.lowStockLink'),
-              value: data?.lowStockProducts,
-              icon: AlertTriangle,
-              tone: 'text-amber-600',
-            },
-            {
-              key: 'out',
-              label: t('stats.outOfStock'),
-              link: t('stats.outOfStockLink'),
-              value: data?.outOfStockProducts,
-              icon: PackageX,
-              tone: 'text-destructive',
-            },
-          ] as const
-        ).map(({ key, label, link, value, icon: Icon, tone }) => (
-          <Link
-            key={key}
-            href={`/admin/inventory?stockStatus=${key}` as never}
-            className="group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={`${label}: ${t('stats.productsCount', { count: value ?? 0 })}. ${link}`}
-            data-testid={`dashboard-stock-${key}`}
-          >
-            <Card className="h-full transition-colors group-hover:bg-muted/40">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
-                <Icon className={`h-4 w-4 ${tone}`} aria-hidden="true" />
-              </CardHeader>
-              <CardContent className="space-y-1">
-                <div className="text-2xl font-bold">{value ?? 0}</div>
-                <p className="text-xs text-muted-foreground group-hover:underline">{link}</p>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('recentOrders')}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {recentOrders.isLoading ? (
-              <AdminLoading label={t('loadingOrders')} />
-            ) : recentOrders.isError ? (
-              <AdminError error={recentOrders.error} onRetry={() => void recentOrders.refetch()} />
-            ) : (recentOrders.data?.data.length ?? 0) === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">{t('noOrders')}</p>
-            ) : (
-              <div className="space-y-4">
-                {recentOrders.data?.data.map((order) => (
-                  <div key={order.id} className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">
-                        {order.customerName ?? order.customerEmail ?? tCommon('guest')}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {order.orderNumber ?? order.id.slice(0, 8)} · {date(order.createdAt)}
-                      </p>
-                    </div>
-                    <div className="shrink-0 space-y-1 text-right">
-                      <p className="text-sm font-medium">{currency(order.total, order.currency)}</p>
-                      <OrderStatusBadge status={order.status} />
-                    </div>
-                  </div>
-                ))}
-              </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4" data-testid="dashboard-stock-cards">
+            {(
+              [
+                {
+                  key: 'low',
+                  label: t('stats.lowStock'),
+                  link: t('stats.lowStockLink'),
+                  value: data?.lowStockProducts ?? 0,
+                  icon: AlertTriangle,
+                },
+                {
+                  key: 'out',
+                  label: t('stats.outOfStock'),
+                  link: t('stats.outOfStockLink'),
+                  value: data?.outOfStockProducts ?? 0,
+                  icon: PackageX,
+                },
+              ] as const
+            ).map(({ key, label, link, value, icon }) =>
+              stockHref ? (
+                <Link
+                  key={key}
+                  href={`${stockHref}?stockStatus=${key}` as never}
+                  className="group rounded-lg transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  data-testid={`dashboard-stock-${key}`}
+                >
+                  <AdminStatTile label={label} value={value} icon={icon} hint={link} />
+                </Link>
+              ) : (
+                <AdminStatTile key={key} label={label} value={value} icon={icon} />
+              ),
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </>
+      )}
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {canSeeOrders ? (
+          <Card className="min-w-0">
+            <CardHeader>
+              <CardTitle as="h2">{t('recentOrders')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {recentOrders.isLoading ? (
+                <AdminLoading label={t('loadingOrders')} />
+              ) : recentOrders.isError ? (
+                <AdminError
+                  error={recentOrders.error}
+                  onRetry={() => void recentOrders.refetch()}
+                />
+              ) : (recentOrders.data?.data.length ?? 0) === 0 ? (
+                <p className="py-6 text-center text-sm text-muted-foreground">{t('noOrders')}</p>
+              ) : (
+                <div className="space-y-4">
+                  {recentOrders.data?.data.map((order) => (
+                    <div key={order.id} className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">
+                          {order.customerName ?? order.customerEmail ?? tCommon('guest')}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          <OrderReference orderId={order.id} orderNumber={order.orderNumber} />
+                          {' · '}
+                          {date(order.createdAt)}
+                        </p>
+                      </div>
+                      <div className="shrink-0 space-y-1 text-right">
+                        <p className="text-sm font-medium">
+                          {currency(order.total, order.currency)}
+                        </p>
+                        <OrderStatusBadge status={order.status} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ) : null}
 
         <Card>
           <CardHeader>
-            <CardTitle>{t('topProducts')}</CardTitle>
+            <CardTitle as="h2">{t('topProducts')}</CardTitle>
           </CardHeader>
           <CardContent>
             {(data?.topProducts.length ?? 0) === 0 ? (

@@ -9,6 +9,7 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useMemo, useState } from 'react';
 
+import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -43,7 +44,6 @@ import type {
 } from '@/entities/admin/types';
 import { useAdminFormat } from '@/entities/admin/use-admin-format';
 import { cn } from '@/lib/utils';
-import { useAdminErrorText } from '@/shared/lib/error-messages';
 import { useToast } from '@/shared/ui/toast';
 
 export type BulkKind = 'price' | 'stock' | 'status';
@@ -134,6 +134,7 @@ export function BulkActionDialog({
   const tCommon = useTranslations('admin.common');
   const { currency } = useAdminFormat();
   const { toast } = useToast();
+  const adminErrorMessage = useAdminErrorMessage();
   const formId = useId();
   const validationId = `${formId}-validation`;
 
@@ -226,7 +227,6 @@ export function BulkActionDialog({
     }
   };
 
-  const errorText = useAdminErrorText();
   const describeRow = (row: BulkRowError) =>
     t.has(`rowErrors.${row.code}` as never) ? t(`rowErrors.${row.code}` as never) : row.message;
 
@@ -283,7 +283,7 @@ export function BulkActionDialog({
       } else {
         setFailure({
           type: 'error',
-          message: errorText(error, tCommon('unknownError')),
+          message: adminErrorMessage(error, tCommon('unknownError')),
         });
       }
     }

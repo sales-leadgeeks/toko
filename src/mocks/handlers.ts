@@ -7,8 +7,6 @@ import { addressHandlers } from './handlers/addressHandlers';
 import { authHandlers } from './handlers/authHandlers';
 import { promoHandlers } from './handlers/promoHandlers';
 import { adminCatalogHandlers } from './handlers.adminCatalog';
-import { adminReportsHandlers } from './handlers.adminReports';
-import { adminStaffHandlers } from './handlers.adminStaff';
 import { alertsHandlers } from './handlers.alerts';
 import { checkoutHandlers } from './handlers.checkout';
 import { customerOperationsHandlers } from './handlers.customerOperations';
@@ -21,10 +19,11 @@ import { paymentHandlers } from './handlers.payment';
 import { pushHandlers } from './handlers.push';
 import { qaHandlers } from './handlers.qa';
 import { reviewsHandlers } from './handlers.reviews';
+import { resolveAdmin } from './resolvers/admin';
 import { accessFor, rolesFor } from './resolvers/auth';
 import { getProduct, listProducts, productQueryError } from './resolvers/catalog';
 import { resolveOrders } from './resolvers/orders';
-import { apiPath, mockResultResponse, mockSessionId, type MockCart } from './utils';
+import { apiPath, mockResultResponse, mockSessionId, resolveWith, type MockCart } from './utils';
 
 import { addToCartInputSchema, updateCartItemInputSchema } from '@/lib/api/schemas';
 import type { Cart as ApiCart } from '@/lib/api/types';
@@ -101,6 +100,8 @@ function mapCartToApiCart(id: string = cart.id): ApiCart {
 export const handlers = [
   // First: `*/products/:slug` style patterns would otherwise also match `admin/products/*`.
   ...adminCatalogHandlers,
+  // The rest of the admin API. The prefix keeps page requests such as `/admin/orders` out.
+  http.all('*/api/v1/admin/*', ({ request }) => resolveWith(resolveAdmin, request)),
   http.get(apiPath('/categories'), () => {
     if (typeof document !== 'undefined') {
       document.cookie = 'X-CSRF-Token=mock-csrf-token; Path=/; SameSite=Lax';
@@ -476,8 +477,6 @@ export const handlers = [
     HttpResponse.json({ data: { message: 'verification email sent' } }),
   ),
   ...checkoutHandlers,
-  ...adminReportsHandlers,
-  ...adminStaffHandlers,
   ...addressHandlers,
   ...paymentHandlers,
   ...customerOperationsHandlers,

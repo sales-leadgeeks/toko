@@ -6,6 +6,7 @@ import { setAccessToken } from '@/lib/api/apiClient';
 import { customerOperationsApi, adminOperationsApi } from '@/lib/api/services/customerOperations';
 import { paymentApi } from '@/lib/api/services/payment';
 import { privacyApi } from '@/lib/api/services/privacy';
+import { MOCK_ADMIN_TOKEN } from '@/mocks/fixtures';
 
 describe('new storefront flow MSW parity', () => {
   it('supports privacy export and account deletion', async () => {
@@ -37,6 +38,7 @@ describe('new storefront flow MSW parity', () => {
   });
 
   it('supports admin return and support operations', async () => {
+    setAccessToken(MOCK_ADMIN_TOKEN);
     const returns = await adminOperationsApi.listReturns();
     expect(returns.length).toBeGreaterThan(0);
     await expect(adminOperationsApi.updateReturn(returns[0].id, 'APPROVED')).resolves.toBeDefined();
@@ -47,6 +49,7 @@ describe('new storefront flow MSW parity', () => {
     await expect(
       adminOperationsApi.sendTicketMessage(tickets[0].id, 'Kami sedang memproses permintaan Anda.'),
     ).resolves.toBeDefined();
+    setAccessToken(null);
   });
 
   it('supports payment proof upload', async () => {

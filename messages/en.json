@@ -2371,6 +2371,18 @@
         "auditLogs": "Audit Logs",
         "settings": "Settings",
         "staff": "Staff"
+      },
+      "groups": {
+        "overview": "Overview",
+        "sales": "Sales",
+        "catalog": "Catalog",
+        "promotions": "Promotions",
+        "store": "Store",
+        "platform": "Platform"
+      },
+      "badges": {
+        "lowStock": "{count, plural, one {# product low on stock} other {# products low on stock}}",
+        "refunds": "{count, plural, one {# payment to refund} other {# payments to refund}}"
       }
     },
     "ui": {
@@ -2394,7 +2406,9 @@
       "pageOf": "Page {page} of {total}",
       "actions": "Actions",
       "status": "Status",
-      "guest": "Guest"
+      "guest": "Guest",
+      "pagination": "Page navigation",
+      "back": "Back"
     },
     "unsavedChanges": {
       "title": "Discard unsaved changes?",
@@ -2436,14 +2450,13 @@
         "products": "Products",
         "customers": "Customers",
         "averageOrderValue": "Average Order Value",
-        "pending": "Pending",
+        "pending": "Awaiting payment",
         "shipped": "Shipped",
         "delivered": "Delivered",
         "lowStock": "Low stock",
         "outOfStock": "Out of stock",
         "lowStockLink": "View low-stock inventory",
         "outOfStockLink": "View out-of-stock inventory",
-        "productsCount": "{count, plural, one {# product} other {# products}}",
         "revenueBasis": "Net of refunds, paid to delivered orders",
         "averageOrderValueBasis": "Across {count, plural, one {# paid order} other {# paid orders}}"
       },
@@ -2467,7 +2480,6 @@
       "addFirst": "Add your first product",
       "columns": {
         "product": "Product",
-        "sku": "SKU",
         "category": "Category",
         "price": "Price",
         "stock": "Stock"
@@ -2480,7 +2492,7 @@
       "stockDialogTitle": "Update Stock: {title}",
       "stockQuantity": "Stock quantity",
       "deleteDialogTitle": "Delete Product",
-      "deleteConfirm": "Are you sure you want to delete <strong>{title}</strong>? This action cannot be undone.",
+      "deleteConfirm": "Delete <strong>{title}</strong>? This cannot be undone. To only hide it, change its status to Archived.",
       "toast": {
         "stockUpdated": "Stock updated",
         "stockFailed": "Could not update stock",
@@ -2489,7 +2501,9 @@
         "created": "Product created",
         "createFailed": "Could not create product",
         "updated": "Product updated",
-        "updateFailed": "Could not update product"
+        "updateFailed": "Could not update product",
+        "createdPartly": "Product created, but a variant SKU clashes",
+        "createdPartlyHint": "Another product already uses that SKU, so a variant was not saved. Change the SKU and save again."
       },
       "back": "Back to products",
       "new": {
@@ -2502,7 +2516,10 @@
         "description": "Update product details",
         "loading": "Loading product...",
         "submit": "Save Changes"
-      }
+      },
+      "stockDialogDescription": "Enter the stock you actually have.",
+      "variantStock": "Stock per variant",
+      "variantStockFor": "Update variant stock of {title}"
     },
     "productForm": {
       "basics": "Basics",
@@ -2555,18 +2572,20 @@
       "removeVariant": "Remove variant {index}",
       "sku": "SKU",
       "stock": "Stock",
-      "attributes": "Attributes (JSON)",
+      "attributes": "Attributes",
       "errors": {
         "titleRequired": "Title is required",
         "invalid": "Invalid form values",
-        "variantAttributes": "Variant {index}: attributes must be a JSON object",
+        "variantAttributes": "Variant {index}: write attributes like \"size: L, color: Black\".",
         "lowStockThreshold": "Low-stock threshold must be a whole number from 0 to 1,000,000."
       },
       "status": "Status",
       "statusHint": "Only published products are visible and purchasable in the store.",
       "lowStockThreshold": "Low-stock threshold",
       "lowStockPlaceholder": "Store default",
-      "lowStockHint": "Leave empty to use the store default. 0 turns low-stock alerts off for this product."
+      "lowStockHint": "Leave empty to use the store default. 0 turns low-stock alerts off for this product.",
+      "attributesPlaceholder": "size: L, color: Black",
+      "attributesHint": "Write name and value separated by a colon, with commas between attributes."
     },
     "taxonomy": {
       "name": "Name",
@@ -2608,7 +2627,10 @@
         "deleted": "Brand deleted",
         "saveFailed": "Could not save brand",
         "deleteFailed": "Could not delete brand"
-      }
+      },
+      "editName": "Edit {name}",
+      "deleteName": "Delete {name}",
+      "slugHint": "Used in the page address. Leave empty to derive it from the name."
     },
     "orders": {
       "title": "Orders",
@@ -2616,13 +2638,13 @@
       "stats": {
         "total": "Total Orders",
         "revenue": "Revenue",
-        "pending": "Pending",
+        "pending": "Awaiting payment",
         "averageOrderValue": "Avg. Order Value",
         "revenueBasis": "Net of refunds, paid to delivered orders",
         "averageOrderValueBasis": "Across {count, plural, one {# paid order} other {# paid orders}}"
       },
       "all": "All Orders",
-      "searchPlaceholder": "Search orders...",
+      "searchPlaceholder": "Order number, name or email",
       "searchLabel": "Search orders",
       "filterLabel": "Filter by status",
       "allStatuses": "All Status",
@@ -2641,20 +2663,23 @@
         "FAILED": "Failed",
         "EXPIRED": "Expired",
         "REFUNDED": "Refunded",
-        "none": "None"
+        "none": "None yet",
+        "PARTIALLY_REFUNDED": "Partially refunded",
+        "unknown": "Unknown"
       },
       "changeStatusFor": "Change status for order {order}",
       "advanceTo": "Advance to...",
-      "viewDetails": "View order details",
       "createShipment": "Create shipment",
       "toast": {
         "statusUpdated": "Status updated",
         "statusChange": "{order} → {status}",
         "statusFailed": "Could not update status",
         "transitionNotAllowed": "Transition not allowed",
-        "shipmentRequired": "Courier and tracking number are required",
         "shipmentCreated": "Shipment created",
-        "shipmentFailed": "Could not create shipment"
+        "shipmentFailed": "Could not create shipment",
+        "shipmentPacked": "{order} is now marked as packed.",
+        "paymentConfirmed": "Payment confirmed",
+        "paymentFailed": "Failed to confirm the payment"
       },
       "detail": {
         "title": "Order {order}",
@@ -2668,16 +2693,90 @@
         "shipping": "Shipping",
         "tax": "Tax",
         "total": "Total",
-        "notes": "Notes"
+        "notes": "Notes",
+        "description": "Customer, shipping, item and payment details.",
+        "address": "Shipping address",
+        "shippingChoice": "Shipping service",
+        "etd": "{etd} days",
+        "noTracking": "No tracking number yet"
       },
       "shipment": {
-        "title": "Create Shipment for {order}",
+        "title": "Create shipment for {order}",
         "courier": "Courier",
         "selectCourier": "Select courier",
-        "trackingNumber": "Tracking Number",
+        "trackingNumber": "Tracking number",
         "trackingPlaceholder": "Enter tracking number",
-        "submit": "Create Shipment",
-        "submitting": "Creating..."
+        "submit": "Create shipment",
+        "submitting": "Creating...",
+        "description": "The order becomes Packed and the customer can see the tracking number.",
+        "chosen": "Chosen by the customer at checkout: {option}",
+        "errors": {
+          "courier": "Choose a courier.",
+          "tracking": "Enter the tracking number."
+        }
+      },
+      "reference": "Order {order}",
+      "none": "No orders yet.",
+      "clearFilters": "Clear filters",
+      "dates": {
+        "from": "From date (WIB)",
+        "to": "To date (WIB)"
+      },
+      "viewDetailsFor": "View details of order {order}",
+      "createShipmentFor": "Create shipment for {order}",
+      "targets": {
+        "PACKED": "Mark as packed",
+        "SHIPPED": "Mark as shipped",
+        "OUT_FOR_DELIVERY": "Mark as out for delivery",
+        "DELIVERED": "Mark as delivered",
+        "CANCELLED": "Cancel order"
+      },
+      "viewDetails": "View details",
+      "confirmPayment": {
+        "button": "Confirm payment",
+        "buttonFor": "Confirm payment of {order}",
+        "title": "Confirm a manual payment?",
+        "description": "Make sure the transfer of <strong>{amount}</strong> for order <strong>{order}</strong> has reached the store account. The order becomes Paid.",
+        "note": "Note (optional)",
+        "noteHint": "Kept in the payment history, for example the bank and time of the transfer.",
+        "submit": "Yes, it is paid"
+      },
+      "confirm": {
+        "back": "Go back",
+        "cancelUnpaid": {
+          "title": "Cancel order {order}?",
+          "description": "The order is unpaid. Its stock becomes available again, and this cannot be undone.",
+          "confirm": "Yes, cancel the order"
+        },
+        "cancelPaid": {
+          "title": "Cancel paid order {order}?",
+          "description": "The customer’s money must be sent back by hand, and stock is not restored automatically. This cannot be undone.",
+          "confirm": "Yes, cancel the order"
+        },
+        "shipWithoutTracking": {
+          "title": "Ship {order} without a tracking number?",
+          "description": "A tracking number cannot be added once the order is shipped. To enter one, go back and choose Create shipment.",
+          "confirm": "Ship without it"
+        }
+      },
+      "refundNeeded": {
+        "badge": "Refund needed",
+        "title": "Refund needed",
+        "description": "Order {order} was paid but will not be fulfilled. Send the money back, then mark it on the Refunds page.",
+        "descriptionNoAccess": "Order {order} was paid but will not be fulfilled. Ask a store manager or admin to refund it.",
+        "open": "Open refunds",
+        "dismiss": "Dismiss notice"
+      },
+      "invoice": {
+        "download": "Download invoice",
+        "failed": "Failed to download the invoice",
+        "notAvailable": "The invoice is available once the order is paid.",
+        "notAvailableCancelled": "No invoice was issued before this order was cancelled."
+      },
+      "apiErrors": {
+        "statusChanged": "This order has changed in the meantime. The list has been refreshed; check it before trying again.",
+        "shipmentExists": "This order already has a shipment.",
+        "notFound": "This order was not found."
       }
     },
     "voucher": {
@@ -2693,9 +2792,9 @@
       "create": "Create Voucher",
       "edit": "Edit Voucher",
       "stats": {
-        "total": "Total Vouchers",
+        "total": "Total",
         "active": "Active",
-        "redemptions": "Total Redemptions"
+        "redemptions": "Used"
       },
       "all": "All Vouchers",
       "searchPlaceholder": "Search vouchers...",
@@ -2712,7 +2811,6 @@
         "period": "Period"
       },
       "always": "Always",
-      "openEnded": "...",
       "editCode": "Edit {code}",
       "deleteCode": "Delete {code}",
       "form": {
@@ -2721,29 +2819,73 @@
         "kind": "Kind",
         "kindPercent": "Percentage (%)",
         "kindFixed": "Fixed Amount (Rp)",
-        "percentOff": "Percent off",
+        "percentOff": "Discount (%)",
         "amountOff": "Discount amount (Rp)",
         "minSpend": "Min Spend (Rp)",
         "usageLimit": "Usage Limit",
         "perUserLimit": "Per Customer Limit",
         "unlimited": "Unlimited",
-        "validFrom": "Valid From",
-        "validTo": "Valid To",
+        "validFrom": "Valid from (WIB)",
+        "validTo": "Valid until (WIB)",
         "priority": "Priority",
-        "priorityHint": "Higher priority wins when several vouchers match.",
-        "combinable": "Combinable with other vouchers",
+        "priorityHint": "Lower numbers come first in the voucher list.",
         "create": "Create",
-        "update": "Update"
+        "update": "Update",
+        "description": "All times are in WIB (Asia/Jakarta).",
+        "codeHint": "Letters, digits, hyphens or underscores.",
+        "percentHint": "0.01 to 100, with up to two decimals.",
+        "noMinimum": "No minimum",
+        "usedCount": "Used {count, plural, one {# time} other {# times}}.",
+        "perUserHint": "Leave empty to use the server default.",
+        "validFromHint": "Leave empty to start right away.",
+        "validToHint": "Leave empty for no end date.",
+        "endIsPast": "The end time has passed, so this voucher cannot be used.",
+        "scoped": "This voucher only applies to certain products, categories or brands. Saving keeps that restriction."
       },
       "deleteTitle": "Delete Voucher",
-      "deleteConfirm": "Delete <strong>{code}</strong>? Orders that already used it keep their discount.",
+      "deleteConfirm": "Delete <strong>{code}</strong> and its usage history? Orders that already used it keep their discount.",
       "toast": {
-        "codeRequired": "Code is required",
         "updated": "Voucher updated",
         "created": "Voucher created",
         "saveFailed": "Could not save voucher",
         "deleted": "Voucher deleted",
-        "deleteFailed": "Could not delete voucher"
+        "deleteFailed": "Could not delete voucher",
+        "ended": "Voucher ended",
+        "endFailed": "Failed to end voucher"
+      },
+      "scoped": "Selected products only",
+      "usage": "{used, number} of {limit, number}",
+      "usageUnlimited": "{used, number}, no limit",
+      "from": "From {date}",
+      "until": "Until {date}",
+      "status": {
+        "active": "Active",
+        "scheduled": "Scheduled",
+        "ended": "Ended",
+        "exhausted": "Used up"
+      },
+      "endCode": "End {code} now",
+      "end": "End now",
+      "endTitle": "End this voucher now?",
+      "endConfirm": "<strong>{code}</strong> stops working right away. The voucher and its usage history are kept.",
+      "errors": {
+        "codeRequired": "Enter a voucher code.",
+        "codeFormat": "Use only letters, digits, hyphens or underscores, without spaces (at most 64 characters).",
+        "codeTaken": "Another voucher already uses this code. Choose a different one.",
+        "percentRange": "Enter a percentage between 0.01 and 100.",
+        "percentDecimals": "Use at most two decimals.",
+        "amountPositive": "Enter a whole rupiah amount of at least 1.",
+        "minSpend": "Enter a whole rupiah amount, or leave it empty.",
+        "limit": "Enter a whole number of at least 1, or leave it empty.",
+        "dateInvalid": "Enter a valid date and time.",
+        "endBeforeStart": "The end must be after the start.",
+        "priority": "Enter a whole number from 0 up."
+      },
+      "apiErrors": {
+        "notFound": "This voucher no longer exists. Reload the voucher list.",
+        "inUse": "This voucher has been used and cannot be deleted. End it instead.",
+        "invalid": "The server refused this voucher. Check what you entered.",
+        "codeTaken": "Another voucher already uses this code."
       }
     },
     "analytics": {
@@ -2877,7 +3019,7 @@
     },
     "inventory": {
       "title": "Inventory",
-      "description": "Manage variant stock with tenant-scoped updates.",
+      "description": "Manage the stock of every product variant.",
       "loading": "Loading inventory…",
       "available": "{count, number} available",
       "stockFor": "Stock for {title}",
@@ -2889,7 +3031,7 @@
       },
       "filterLabel": "Stock level",
       "filterAll": "All variants",
-      "emptyFiltered": "No variants match this filter.",
+      "emptyFiltered": "No matching variants.",
       "thresholdHint": "Low at {threshold, number} or fewer",
       "thresholdOff": "Low-stock alerts off",
       "threshold": {
@@ -2900,38 +3042,106 @@
         "saved": "Low-stock threshold saved",
         "failed": "Could not save the threshold",
         "invalid": "Enter a whole number from 0 to 1,000,000."
-      }
+      },
+      "searchLabel": "Search product name or SKU",
+      "variantWithoutSku": "Variant without SKU ({reference})"
     },
     "customers": {
       "title": "Customers",
-      "description": "Customers with activity in this store.",
+      "description": "Customers who have ordered, and newsletter subscribers.",
       "loading": "Loading customers…",
       "joined": "Joined {date}",
-      "empty": "No customers found."
+      "empty": "No customers have ordered yet.",
+      "tabs": {
+        "customers": "Buyers",
+        "newsletter": "Newsletter"
+      },
+      "search": "Search name or email",
+      "count": "{count, plural, one {# customer} other {# customers}}",
+      "noMatches": "No matching customers.",
+      "orders": "View orders",
+      "ordersOf": "View orders of {name}",
+      "newsletter": {
+        "empty": "No newsletter subscribers yet.",
+        "since": "Since {date}",
+        "unsubscribed": "Unsubscribed"
+      }
     },
     "returns": {
       "title": "Returns",
-      "description": "Review customer return requests and refund eligibility",
+      "description": "Review return requests and refund customers.",
       "empty": "No return requests.",
-      "order": "Order {orderId}",
       "refund": "Refund",
-      "updateFailed": "Could not update the status.",
-      "refundFailed": "Refund failed.",
+      "updateFailed": "Failed to update the return",
+      "refundFailed": "The refund failed. Try again.",
       "status": {
         "REQUESTED": "Requested",
         "APPROVED": "Approved",
         "REJECTED": "Rejected",
-        "RECEIVED": "Received",
+        "RECEIVED": "Item received",
         "REFUNDED": "Refunded",
         "CANCELLED": "Cancelled"
+      },
+      "filterLabel": "Filter by return status",
+      "allStatuses": "All statuses",
+      "emptyFiltered": "No returns with this status.",
+      "requestedAt": "Requested {date}",
+      "actions": {
+        "APPROVED": "Approve",
+        "REJECTED": "Reject",
+        "RECEIVED": "Item received",
+        "CANCELLED": "Cancel return"
+      },
+      "confirm": {
+        "REJECTED": {
+          "title": "Reject this return?",
+          "description": "The customer will see that the return was rejected. You can still approve it later."
+        },
+        "CANCELLED": {
+          "title": "Cancel this return?",
+          "description": "The return is closed without a refund. The customer has to request a new one."
+        }
+      },
+      "updated": "Return: {status}",
+      "refundTitle": "Refund the customer?",
+      "refundDescription": "The money is sent through the payment provider of this order. Once sent, it cannot be reversed.",
+      "refundResume": "Resume refund",
+      "refundResumeTitle": "Resume this refund?",
+      "refundResumeDescription": "The earlier refund of {amount} was not recorded as finished. Resuming checks its result at the payment provider; the money is not sent twice.",
+      "refundAmount": "Amount (Rp)",
+      "refundAmountAll": "Everything that is left",
+      "refundAmountHint": "Leave empty to refund everything that is left.",
+      "refundAmountInvalid": "Enter a whole rupiah amount of at least 1, or leave it empty.",
+      "refundReason": "Reason (optional)",
+      "refundSending": "Refunding...",
+      "refundSent": "Refund sent",
+      "refundWait": "A refund is running. Try again in a minute.",
+      "refundByManager": "A store manager or admin sends the refund.",
+      "refundState": {
+        "done": "Refunded: {amount}",
+        "failed": "The payment provider refused the refund of {amount}.",
+        "unfinished": "The refund of {amount} is not finished."
+      },
+      "exceedsAmount": "That is more than can still be refunded ({amount}).",
+      "apiErrors": {
+        "inProgress": "A refund for this return is already in progress. Wait about a minute and try again; the money is not sent twice.",
+        "alreadyRefunded": "This return has already been refunded.",
+        "notAllowed": "Approve this return before refunding it.",
+        "notRefundable": "This order has no paid payment to refund.",
+        "unsupported": "The payment provider of this order does not support automatic refunds. Send the money back by hand.",
+        "exceeds": "That is more than can still be refunded.",
+        "gatewayRejected": "The payment provider refused this refund. No money was sent; check your account at the provider.",
+        "gatewayUnknown": "The payment provider gave no clear answer. Try again; the money is not sent twice.",
+        "recordFailed": "The provider accepted the refund but it was not recorded. Choose Resume refund to finish it.",
+        "notFound": "This return was not found."
       }
     },
     "refunds": {
       "title": "Refunds",
-      "description": "Payments received for orders that cannot be fulfilled. Refund them manually at the payment provider, then mark them here.",
-      "needsRefund": "Needs a refund",
+      "description": "Payments received for orders that will not be fulfilled. Send the money back at the payment provider, then mark it here.",
+      "needsRefund": "Payments to refund",
       "loading": "Loading payments...",
-      "empty": "No payments need a refund",
+      "empty": "No payments to refund.",
       "columns": {
         "orderNumber": "Order Number",
         "amount": "Amount",
@@ -2939,36 +3149,33 @@
         "paidAt": "Paid at",
         "email": "Email"
       },
-      "orderStatus": {
-        "pending_payment": "Awaiting Payment",
-        "cancelled": "Cancelled"
-      },
       "markRefunded": "Mark as refunded",
       "markedTitle": "Payment marked as refunded",
       "markedDescription": "Order {order}",
-      "markFailed": "Could not mark the refund",
-      "confirmTitle": "Mark as refunded?",
-      "confirmDescription": "Order <strong>{order}</strong> for <strong>{amount}</strong>. This does not send a refund to the payment provider; make sure the funds were returned manually.",
-      "confirm": "Yes, mark as refunded"
+      "markFailed": "Failed to mark the refund",
+      "confirmTitle": "Has the money been sent back?",
+      "confirmDescription": "Order <strong>{order}</strong> for <strong>{amount}</strong>. This only records the refund; no money is sent automatically. Make sure you have already returned it.",
+      "confirm": "Yes, it was sent back",
+      "paidWith": "Paid via {provider}",
+      "notRefundable": "This payment was already marked, or its order changed. The list has been refreshed."
     },
     "support": {
       "title": "Support",
       "description": "Respond to customer support tickets",
       "empty": "No support tickets.",
-      "order": "Order {orderId}",
       "statusLabel": "Ticket status for {subject}",
       "replyPlaceholder": "Reply to customer",
-      "send": "Send",
+      "send": "Send reply",
       "author": {
         "customer": "Customer",
-        "agent": "Agent"
+        "agent": "Staff"
       },
-      "updateFailed": "Could not update the ticket.",
-      "sendFailed": "Could not send the reply.",
+      "updateFailed": "Failed to update the ticket. Try again.",
+      "sendFailed": "The reply was not sent. Your text is still here; try again.",
       "status": {
         "OPEN": "Open",
         "PENDING_CUSTOMER": "Waiting for customer",
-        "PENDING_AGENT": "Waiting for agent",
+        "PENDING_AGENT": "Waiting for Staff",
         "RESOLVED": "Resolved",
         "CLOSED": "Closed"
       },
@@ -2977,29 +3184,41 @@
         "NORMAL": "Normal",
         "HIGH": "High",
         "URGENT": "Urgent"
-      }
+      },
+      "filterLabel": "Filter tickets",
+      "allTickets": "All tickets",
+      "needsReply": "Needs a reply",
+      "emptyFiltered": "No matching tickets.",
+      "loadingMessages": "Loading conversation...",
+      "conversation": "Conversation",
+      "priorityLabel": "{priority} priority",
+      "updatedAt": "Updated {date}",
+      "statusUpdated": "Ticket: {status}",
+      "replySent": "Reply sent",
+      "sending": "Sending..."
     },
     "settings": {
       "title": "Store settings",
-      "description": "Tenant-scoped storefront configuration and onboarding.",
+      "description": "Store details printed on invoices.",
       "loading": "Loading store settings…",
       "profile": "Store profile",
       "storeName": "Store name",
       "contactEmail": "Contact email",
       "contactPhone": "Contact phone",
-      "currency": "Currency",
       "storeDescription": "Description",
-      "shippingOrigin": "Shipping origin code",
       "save": "Save settings",
       "saving": "Saving…",
-      "onboarding": "Onboarding",
-      "onboardingHint": "Complete onboarding after the store profile, catalog, payment, and shipping credentials are configured.",
+      "onboarding": "Store setup",
+      "onboardingHint": "Mark this as done once the store profile, catalog, payments and shipping are ready.",
       "markComplete": "Mark complete",
       "toast": {
         "saved": "Store settings saved",
         "saveFailed": "Could not save settings",
-        "onboardingComplete": "Onboarding marked complete"
-      }
+        "onboardingComplete": "Store setup marked as done"
+      },
+      "profileHint": "The name, contact details and description appear on customer invoices.",
+      "readOnly": "Your role can only view settings. A store owner or admin can change them.",
+      "emailInvalid": "Enter a valid email address, or leave it empty."
     },
     "staff": {
       "title": "Staff",
@@ -3076,25 +3295,22 @@
     },
     "webhooks": {
       "title": "Webhooks",
-      "description": "Outbound event endpoints and their delivery history",
-      "add": "Add Endpoint",
-      "edit": "Edit Endpoint",
+      "description": "Tell other services about store events, and follow the deliveries.",
+      "add": "Add endpoint",
+      "edit": "Edit endpoint",
       "endpoints": "Endpoints",
       "loadingEndpoints": "Loading endpoints...",
       "noEndpoints": "No webhook endpoints configured.",
       "columns": {
         "name": "Name",
-        "url": "URL",
-        "topics": "Topics",
-        "secret": "Secret",
+        "topics": "Events",
         "endpoint": "Endpoint",
         "attempt": "Attempt",
         "response": "Response",
-        "error": "Error",
         "when": "When"
       },
       "deleteName": "Delete {name}",
-      "recentDeliveries": "Recent Deliveries",
+      "recentDeliveries": "Delivery history",
       "filterEndpoint": "Filter by endpoint",
       "allEndpoints": "All endpoints",
       "filterStatus": "Filter by status",
@@ -3103,29 +3319,24 @@
       "loadingDeliveries": "Loading deliveries...",
       "noDeliveries": "No deliveries recorded.",
       "replay": "Replay",
-      "deliveryStatus": {
-        "PENDING": "Pending",
-        "SUCCESS": "Success",
-        "FAILED": "Failed",
-        "DEAD": "Dead"
-      },
       "form": {
         "name": "Name",
         "namePlaceholder": "Fulfilment service",
         "url": "URL",
         "secret": "Signing secret",
-        "secretPlaceholder": "Shared HMAC secret",
-        "secretHint": "Used to sign each payload. Store it only in the receiving service.",
-        "topics": "Topics",
+        "secretPlaceholder": "Shared HMAC key",
+        "secretHint": "Used to sign every request. Store it in the receiving service too.",
+        "topics": "Events to send",
         "active": "Active",
         "create": "Create",
-        "update": "Update"
+        "update": "Update",
+        "description": "Each event is sent as a signed JSON POST request.",
+        "showSecret": "Show",
+        "hideSecret": "Hide"
       },
       "deleteTitle": "Delete Endpoint",
       "deleteConfirm": "Delete <strong>{name}</strong>? Pending deliveries to this endpoint stop.",
       "toast": {
-        "required": "Name, URL and secret are required",
-        "topicRequired": "Select at least one topic",
         "updated": "Endpoint updated",
         "created": "Endpoint created",
         "saveFailed": "Could not save endpoint",
@@ -3133,40 +3344,108 @@
         "deleteFailed": "Could not delete endpoint",
         "replayQueued": "Delivery queued for replay",
         "replayFailed": "Could not replay delivery"
+      },
+      "editName": "Edit {name}",
+      "deletedEndpoint": "Deleted endpoint",
+      "attempts": "{attempt} of {max}",
+      "deliveryStatus": {
+        "PENDING": "Pending",
+        "DELIVERING": "Sending",
+        "DELIVERED": "Delivered",
+        "FAILED": "Failed, will retry",
+        "DLQ": "Failed for good",
+        "unknown": "Unknown"
+      },
+      "topics": {
+        "order_created": "Order created",
+        "order_paid": "Order paid",
+        "order_canceled": "Order cancelled",
+        "payment_failed": "Payment failed",
+        "payment_expired": "Payment expired",
+        "payment_late": "Payment arrived late",
+        "payment_proof_unreviewed": "Transfer proof not reviewed",
+        "shipment_shipped": "Parcel shipped",
+        "shipment_out_for_delivery": "Parcel out for delivery",
+        "shipment_delivered": "Parcel delivered",
+        "product_price_changed": "Product price changed",
+        "product_stock_changed": "Product stock changed",
+        "product_status_changed": "Product status changed"
+      },
+      "errors": {
+        "nameRequired": "Enter a name.",
+        "urlInvalid": "Enter a complete https:// URL.",
+        "secretRequired": "Enter a signing secret.",
+        "topicRequired": "Choose at least one event."
+      },
+      "deadLetters": {
+        "title": "Jobs that failed for good",
+        "description": "Emails and webhook deliveries that still failed after every attempt. Fix the cause, then run them again.",
+        "empty": "No failed jobs.",
+        "kinds": {
+          "webhook_delivery": "Webhook delivery",
+          "email_delivery": "Email",
+          "other": "Other job"
+        },
+        "columns": {
+          "kind": "Job",
+          "attempts": "Attempts",
+          "error": "Last error",
+          "failedAt": "Failed at"
+        },
+        "replay": "Run again",
+        "replayPage": "Run all on this page again",
+        "replayed": "{count, plural, one {# job queued again} other {# jobs queued again}}",
+        "replayFailedCount": "{count, plural, one {# job could not be queued again.} other {# jobs could not be queued again.}}",
+        "replayFailed": "Failed to run again"
       }
     },
     "auditLogs": {
       "title": "Audit Logs",
       "clearFilters": "Clear filters",
       "filters": "Filters",
-      "actionPlaceholder": "Action contains…",
-      "resourcePlaceholder": "Resource type…",
-      "startDate": "From date",
-      "endDate": "To date",
+      "actionPlaceholder": "Search actions, e.g. orders",
+      "startDate": "From date (WIB)",
+      "endDate": "To date (WIB)",
       "columns": {
-        "id": "ID",
         "actor": "Actor",
         "action": "Action",
         "resource": "Resource",
-        "method": "Method",
-        "ip": "IP",
-        "created": "Created"
+        "ip": "IP address",
+        "created": "Time (WIB)",
+        "result": "Result",
+        "path": "Request path",
+        "userId": "Actor ID",
+        "userAgent": "User agent",
+        "requestId": "Request ID",
+        "metadata": "Extra data"
       },
       "actor": {
-        "user": "user",
-        "system": "system",
-        "anonymous": "anonymous"
+        "user": "Another user",
+        "system": "System",
+        "anonymous": "Visitor"
       },
-      "empty": "No audit logs found.",
-      "pageSummary": "Page {page} of {total} — {count, number} total",
-      "previousPage": "Previous page",
-      "nextPage": "Next page"
+      "empty": "No matching entries.",
+      "description": "Requests recorded by the server, newest first.",
+      "methodLabel": "Kind of action",
+      "allMethods": "All actions",
+      "methods": {
+        "POST": "Create (POST)",
+        "PUT": "Replace (PUT)",
+        "PATCH": "Change (PATCH)",
+        "DELETE": "Delete (DELETE)",
+        "GET": "View (GET)"
+      },
+      "actorLabel": "Staff member",
+      "allActors": "Everyone",
+      "total": "{count, plural, one {# entry} other {# entries}}",
+      "details": "Details",
+      "detailsOf": "Details of {action}",
+      "detailTitle": "Entry details"
     },
     "flashSales": {
       "title": "Flash Sales",
       "description": "Manage limited-time flash sale campaigns",
       "create": "Create Flash Sale",
-      "loadingProducts": "Loading products...",
       "all": "All Flash Sales",
       "searchPlaceholder": "Search flash sales...",
       "searchLabel": "Search flash sales",
@@ -3188,20 +3467,13 @@
       },
       "changeStatusFor": "Change status for {name}",
       "editName": "Edit {name}",
-      "deleteName": "Delete {name}",
       "statusDialogTitle": "Change Status: {name}",
-      "statusDialogFrom": "Change status from <strong>{status}</strong> to",
       "newStatus": "New status",
       "updateStatus": "Update Status",
-      "deleteTitle": "Delete Flash Sale",
-      "deleteConfirm": "Are you sure you want to delete <strong>{name}</strong>? This action cannot be undone. Note: Backend does not have a delete endpoint; consider setting status to ENDED instead.",
       "toast": {
         "statusUpdated": "Status updated",
         "statusChange": "{name} → {status}",
         "statusFailed": "Could not update status",
-        "deleteUnsupported": "Delete not implemented",
-        "deleteUnsupportedHint": "Backend does not support delete. Set status to ENDED.",
-        "error": "Error",
         "created": "Flash sale created",
         "createFailed": "Could not create flash sale",
         "updated": "Flash sale updated",
@@ -3216,48 +3488,78 @@
       "edit": {
         "title": "Edit Flash Sale",
         "description": "Update campaign details",
-        "notFound": "Flash sale not found",
         "backToList": "Back to list",
-        "createNew": "Create New",
-        "currentStatus": "Current Status",
-        "itemId": "ID: {id}",
-        "submit": "Save Changes"
+        "currentStatus": "Current status",
+        "submit": "Save Changes",
+        "changeStatus": "Change status",
+        "statusHint": "Scheduled and Active are shown to customers during their period. Draft and Ended are hidden."
       },
       "form": {
         "details": "Campaign Details",
         "name": "Name",
-        "namePlaceholder": "Summer Flash Sale",
+        "namePlaceholder": "Payday Sale",
         "slug": "Slug",
-        "slugPlaceholder": "summer-flash-sale",
-        "selectStatus": "Select status",
-        "startsAt": "Start Date & Time",
-        "endsAt": "End Date & Time",
+        "slugPlaceholder": "payday-sale",
+        "startsAt": "Starts (WIB)",
+        "endsAt": "Ends (WIB)",
         "items": "Flash Sale Items",
         "addProduct": "Add Product",
-        "noProducts": "No products available. Create products first.",
         "noItems": "No items added yet. Click \"Add Product\" to start.",
-        "item": "Item {index}",
-        "removeItem": "Remove item {index}",
-        "product": "Product",
-        "selectProduct": "Select product",
-        "selectProductOption": "Select a product...",
-        "productOption": "{title} ({price})",
+        "removeItem": "Remove {title}",
         "salePrice": "Sale Price (Rp)",
-        "salePricePlaceholder": "e.g. 1500000",
         "stockLimit": "Stock Limit (optional)",
         "stockLimitPlaceholder": "Leave empty for no limit",
         "stockLimitHint": "Empty = use catalog stock",
         "errors": {
-          "nameRequired": "Name is required",
-          "datesRequired": "Start and end dates are required",
-          "endBeforeStart": "End date must be after start date",
-          "productRequired": "At least one product is required",
-          "salePrice": "Sale price must be greater than 0 for all items",
-          "stockLimitInvalid": "Stock limit must be a whole number of at least 1, or empty for no limit",
-          "createFailed": "Failed to create flash sale",
-          "updateFailed": "Failed to update flash sale",
-          "statusFailed": "Failed to update status"
-        }
+          "nameRequired": "Enter a name.",
+          "endBeforeStart": "The end must be after the start.",
+          "productRequired": "Add at least one product.",
+          "salePrice": "Enter a whole rupiah sale price of at least 1.",
+          "slugRequired": "Enter a slug with letters or digits.",
+          "startRequired": "Enter the start time.",
+          "endRequired": "Enter the end time.",
+          "dateInvalid": "Enter a valid date and time.",
+          "endInPast": "The end time has passed. Move it forward, or choose Draft or Ended.",
+          "salePriceTooHigh": "The sale price must be lower than the regular price.",
+          "stockLimit": "Enter a whole number of at least 1, or leave it empty for no limit.",
+          "stockBelowSold": "The stock limit cannot be lower than the units already sold."
+        },
+        "statusHint": "Scheduled and Active are shown to customers during their period.",
+        "wibHint": "Western Indonesia Time (Asia/Jakarta).",
+        "endIsPast": "The end time has passed, so customers do not see this flash sale.",
+        "normalPrice": "Regular price {price}",
+        "sold": "{count, plural, other {# sold}}"
+      },
+      "from": "From {date}",
+      "until": "Until {date}",
+      "state": {
+        "draft": "Draft",
+        "upcoming": "Upcoming",
+        "live": "Live",
+        "ended": "Ended"
+      },
+      "picker": {
+        "title": "Add products",
+        "description": "Find published products and add them one by one.",
+        "search": "Search product name",
+        "results": "Product results",
+        "empty": "No products match.",
+        "add": "Add",
+        "added": "Added",
+        "addLabel": "Add {title}",
+        "addedLabel": "{title} already added",
+        "more": "Showing {shown} of {total} products. Type a name to narrow the list.",
+        "done": "Done"
+      },
+      "apiErrors": {
+        "slugTaken": "Another flash sale already uses this slug. Choose a different one.",
+        "itemHasSales": "A product has sales or open reservations and cannot be removed from the flash sale.",
+        "busy": "This flash sale is being used by a checkout. Try again in a moment.",
+        "endInPast": "The end time has passed. Move it forward first.",
+        "salePriceTooHigh": "Each sale price must be lower than the regular price.",
+        "productMissing": "One of the products no longer exists. Remove it and save again.",
+        "notFound": "This flash sale no longer exists.",
+        "invalid": "The server refused this flash sale. Check what you entered."
       }
     },
     "catalog": {
@@ -3279,7 +3581,17 @@
         "clear": "Clear filters"
       },
       "sort": {
-        "by": "Sort by {column}"
+        "by": "Sort by {column}",
+        "label": "Sort products",
+        "options": {
+          "created_desc": "Newest",
+          "updated_desc": "Recently updated",
+          "name_asc": "Name A-Z",
+          "price_asc": "Lowest price",
+          "price_desc": "Highest price",
+          "stock_asc": "Least stock",
+          "stock_desc": "Most stock"
+        }
       },
       "columns": {
         "status": "Status",
@@ -3290,7 +3602,8 @@
         "selectRow": "Select {title}",
         "selected": "{count, plural, one {# product selected} other {# products selected}}",
         "clear": "Clear selection",
-        "limit": "You can select up to {max, number} products at once."
+        "limit": "You can select up to {max, number} products at once.",
+        "select": "Select"
       },
       "bulk": {
         "toolbar": "Bulk actions",
@@ -3478,6 +3791,13 @@
           "STALE_STOCK": "Stock changed since the export (sales or another edit). Export again and redo this row.",
           "STOCK_BASELINE_REQUIRED": "Add the stock_baseline column from an export to change the stock of an existing variant."
         }
+      },
+      "saveErrors": {
+        "slugTaken": "Another product already uses this slug. Choose a different one.",
+        "skuTaken": "Another product already uses one of the variant SKUs, so that variant was not saved. Change the SKU and save again.",
+        "nameTaken": "This name or slug is already in use.",
+        "inUse": "This product appears in orders and cannot be deleted. Change its status to Archived.",
+        "notFound": "This no longer exists. Reload the page."
       }
     }
   }

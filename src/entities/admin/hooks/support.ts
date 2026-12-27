@@ -6,11 +6,15 @@ import type { TicketStatus } from '../types';
 
 import { ADMIN_STALE_TIME as STALE_TIME } from './shared';
 
+const INBOX_REFRESH_MS = 60_000;
+
 export function useAdminTickets() {
   return useQuery({
     queryKey: adminKeys.tickets(),
     queryFn: () => adminOperationsApi.listTickets(),
     staleTime: STALE_TIME,
+    // New tickets and replies arrive while the inbox is open.
+    refetchInterval: INBOX_REFRESH_MS,
   });
 }
 
@@ -20,6 +24,7 @@ export function useAdminTicketMessages(ticketId: string | undefined) {
     queryFn: () => adminOperationsApi.listTicketMessages(ticketId as string),
     enabled: Boolean(ticketId),
     staleTime: STALE_TIME,
+    refetchInterval: INBOX_REFRESH_MS,
   });
 }
 

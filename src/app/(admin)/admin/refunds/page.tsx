@@ -1,11 +1,17 @@
 'use client';
 
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
-import { AdminEmpty, AdminError, AdminLoading, AdminPageHeader } from '@/components/admin/admin-ui';
+import {
+  AdminEmpty,
+  AdminError,
+  AdminLoading,
+  AdminPageHeader,
+  AdminPagination,
+} from '@/components/admin/admin-ui';
+import { OrderReference, shortOrderId } from '@/components/admin/orders/order-reference';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -24,20 +30,17 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { orderStatusLabel } from '@/entities/admin/format';
 import { useAdminRefundNeededPayments, useMarkPaymentRefunded } from '@/entities/admin/hooks';
-import type { AdminRefundNeededPayment, AdminRefundOrderStatus } from '@/entities/admin/types';
+import type { AdminOrderStatus, AdminRefundNeededPayment } from '@/entities/admin/types';
 import { useAdminFormat } from '@/entities/admin/use-admin-format';
+import { ApiClientError } from '@/lib/api/apiClient';
 import { useToast } from '@/shared/ui/toast';
 
 const PAGE_SIZE = 20;
 
-/** Guards the label lookup against a status a newer backend might add. */
-function isKnownOrderStatus(status: string): status is AdminRefundOrderStatus {
-  return status === 'pending_payment' || status === 'cancelled';
-}
-
 function orderLabel(payment: AdminRefundNeededPayment): string {
-  return payment.orderNumber || payment.orderId.slice(0, 8);
+  return payment.orderNumber || shortOrderId(payment.orderId);
 }
 
 export default function AdminRefundsPage() {
@@ -49,8 +52,7 @@ export default function AdminRefundsPage() {
   const tui = useTranslations('admin.ui');
   const adminErrorMessage = useAdminErrorMessage();
   const { currency, date } = useAdminFormat();
-  const statusLabel = (status: string) =>
-    isKnownOrderStatus(status) ? t(`orderStatus.${status}`) : status;
+  const tAdmin = useTranslations('admin');
 
   const query = useAdminRefundNeededPayments({ page, limit: PAGE_SIZE });
   const markRefunded = useMarkPaymentRefunded();
@@ -58,6 +60,9 @@ export default function AdminRefundsPage() {
   const payments = query.data?.data ?? [];
   const totalItems = query.data?.pagination.totalItems ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+
+  // Marking the last payment of a later page leaves `page` past the end.
+  if (query.data && !query.isFetching && page > totalPages) setPage(totalPages);
 
   const handleConfirm = async () => {
     if (!target) return;
@@ -73,7 +78,10 @@ export default function AdminRefundsPage() {
     } catch (error) {
       toast({
         title: t('markFailed'),
-        description: adminErrorMessage(error, tui('errorFallback')),
+        description:
+          error instanceof ApiClientError && error.code === 'NOT_REFUNDABLE'
+            ? t('notRefundable')
+            : adminErrorMessage(error, tui('errorFallback')),
         variant: 'destructive',
       });
       setTarget(null);
@@ -86,7 +94,7 @@ export default function AdminRefundsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>
+          <CardTitle as="h2">
             {t('needsRefund')}
             {totalItems > 0 ? (
               <span className="ml-2 text-sm font-normal text-muted-foreground">({totalItems})</span>
@@ -102,83 +110,68 @@ export default function AdminRefundsPage() {
             <AdminEmpty message={t('empty')} />
           ) : (
             <>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t('columns.orderNumber')}</TableHead>
-                      <TableHead className="text-right">{t('columns.amount')}</TableHead>
-                      <TableHead>{t('columns.orderStatus')}</TableHead>
-                      <TableHead>{t('columns.paidAt')}</TableHead>
-                      <TableHead>{t('columns.email')}</TableHead>
-                      <TableHead className="text-right">{tc('actions')}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {payments.map((payment) => (
-                      <TableRow key={payment.id}>
-                        <TableCell className="font-mono font-medium">
-                          <Link
-                            href={
-                              `/admin/orders?search=${encodeURIComponent(
-                                payment.orderNumber ?? payment.orderId,
-                              )}` as Parameters<typeof Link>[0]['href']
-                            }
-                            className="underline-offset-4 hover:underline"
-                          >
-                            {orderLabel(payment)}
-                          </Link>
-                          <p className="font-sans text-xs font-normal text-muted-foreground">
-                            {payment.provider}
+              <Table className="table-cards">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('columns.orderNumber')}</TableHead>
+                    <TableHead className="text-right">{t('columns.amount')}</TableHead>
+                    <TableHead>{t('columns.orderStatus')}</TableHead>
+                    <TableHead>{t('columns.paidAt')}</TableHead>
+                    <TableHead>{t('columns.email')}</TableHead>
+                    <TableHead className="text-right">{tc('actions')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {payments.map((payment) => (
+                    <TableRow key={payment.id} data-testid="admin-refund-row">
+                      <TableCell>
+                        <div>
+                          <OrderReference
+                            orderId={payment.orderId}
+                            orderNumber={payment.orderNumber}
+                            className="font-medium"
+                          />
+                          <p className="text-xs text-muted-foreground">
+                            {t('paidWith', { provider: payment.provider })}
                           </p>
-                        </TableCell>
-                        <TableCell className="text-right font-mono">
-                          {currency(payment.amount)}
-                        </TableCell>
-                        <TableCell>{statusLabel(payment.orderStatus)}</TableCell>
-                        <TableCell>{date(payment.paidAt)}</TableCell>
-                        <TableCell>{payment.customerEmail ?? '-'}</TableCell>
-                        <TableCell className="text-right">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={markRefunded.isPending}
-                            onClick={() => setTarget(payment)}
-                          >
-                            {t('markRefunded')}
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-
-              {totalPages > 1 ? (
-                <div className="mt-4 flex items-center justify-between">
-                  <p className="text-sm text-muted-foreground">
-                    {tc('pageOf', { page, total: totalPages })}
-                  </p>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={page <= 1}
-                      onClick={() => setPage((current) => Math.max(1, current - 1))}
-                    >
-                      {tc('previous')}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={page >= totalPages}
-                      onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
-                    >
-                      {tc('next')}
-                    </Button>
-                  </div>
-                </div>
-              ) : null}
+                        </div>
+                      </TableCell>
+                      <TableCell
+                        data-label={t('columns.amount')}
+                        className="whitespace-nowrap text-right tabular-nums"
+                      >
+                        {currency(payment.amount)}
+                      </TableCell>
+                      <TableCell data-label={t('columns.orderStatus')}>
+                        {orderStatusLabel(
+                          tAdmin,
+                          payment.orderStatus.toUpperCase() as AdminOrderStatus,
+                        )}
+                      </TableCell>
+                      <TableCell data-label={t('columns.paidAt')}>{date(payment.paidAt)}</TableCell>
+                      <TableCell data-label={t('columns.email')} className="break-all">
+                        {payment.customerEmail ?? '-'}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={markRefunded.isPending}
+                          onClick={() => setTarget(payment)}
+                        >
+                          {t('markRefunded')}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              <AdminPagination
+                page={page}
+                totalPages={totalPages}
+                onPageChange={setPage}
+                disabled={query.isFetching}
+              />
             </>
           )}
         </CardContent>
@@ -199,7 +192,7 @@ export default function AdminRefundsPage() {
               })}
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button
               variant="outline"
               onClick={() => setTarget(null)}

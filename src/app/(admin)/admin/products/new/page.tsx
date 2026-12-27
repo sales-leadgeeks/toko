@@ -9,6 +9,7 @@ import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
 import { AdminError, AdminLoading, AdminPageHeader } from '@/components/admin/admin-ui';
 import { ProductForm } from '@/components/admin/product-form';
 import { Button } from '@/components/ui/button';
+import { catalogSaveError, createdProductId } from '@/entities/admin/catalog-errors';
 import { useAdminBrands, useAdminCategories, useCreateAdminProduct } from '@/entities/admin/hooks';
 import type { AdminProductInput } from '@/entities/admin/types';
 import { useToast } from '@/shared/ui/toast';
@@ -17,6 +18,7 @@ export default function NewProductPage() {
   const router = useRouter();
   const t = useTranslations('admin.products');
   const tCommon = useTranslations('admin.common');
+  const tErrors = useTranslations('admin.catalog.saveErrors');
   const { toast } = useToast();
   const adminErrorMessage = useAdminErrorMessage();
   const createProduct = useCreateAdminProduct();
@@ -36,9 +38,21 @@ export default function NewProductPage() {
       router.push('/admin/products' as never);
       return true;
     } catch (error) {
+      const partial = createdProductId(error);
+      if (partial) {
+        // The product exists; creating it again would fail on its slug.
+        toast({
+          title: t('toast.createdPartly'),
+          description: t('toast.createdPartlyHint'),
+          variant: 'destructive',
+        });
+        router.replace(`/admin/products/${partial}/edit` as never);
+        return true;
+      }
+      const refused = catalogSaveError(error);
       toast({
         title: t('toast.createFailed'),
-        description: adminErrorMessage(error, tCommon('unknownError')),
+        description: refused ? tErrors(refused) : adminErrorMessage(error, tCommon('unknownError')),
         variant: 'destructive',
       });
       return false;

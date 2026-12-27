@@ -1,7 +1,5 @@
 import type { Faker } from '@faker-js/faker';
 
-import type { MockBrand } from './brand';
-import type { MockCategory } from './category';
 import { MOCK_FAKER_SEED, createSeededFaker } from './faker';
 import type { MockProduct } from './product';
 
@@ -10,7 +8,6 @@ import type {
   AdminOrderDetail,
   AdminOrderStatus,
   AdminProductDetail,
-  AdminTaxonomy,
 } from '@/entities/admin/types';
 
 const FIXTURE_TIMESTAMP = '2026-01-01T00:00:00.000Z';
@@ -65,23 +62,6 @@ export function buildAdminProduct(
         attributes: {},
       },
     ],
-    ...overrides,
-  };
-}
-
-export function buildAdminTaxonomy(
-  entry: MockCategory | MockBrand,
-  productCount: number,
-  overrides: Partial<AdminTaxonomy> = {},
-): AdminTaxonomy {
-  return {
-    id: entry.id,
-    name: entry.name,
-    slug: entry.slug,
-    ...('description' in entry ? { parentId: null } : {}),
-    productCount,
-    createdAt: FIXTURE_TIMESTAMP,
-    updatedAt: FIXTURE_TIMESTAMP,
     ...overrides,
   };
 }

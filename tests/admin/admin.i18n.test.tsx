@@ -95,6 +95,9 @@ vi.mock('@/entities/admin/hooks', () => ({
     loaded({ data: [ORDER], pagination: { page: 1, limit: 20, totalItems: 1, totalPages: 1 } }),
   useAdminOrderStats: () => loaded(undefined),
   useAdminOrder: () => loaded(undefined),
+  useAdminOrderNumbers: () => new Map(),
+  useConfirmAdminOrderPayment: () => idle,
+  useDownloadAdminInvoice: () => idle,
   useCreateAdminShipment: () => idle,
   useUpdateAdminOrderStatus: () => idle,
   useAdminProducts: () =>

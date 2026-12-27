@@ -134,5 +134,5 @@ export function AdminRouteGate({ children }: { children: ReactNode }) {
 
   if (allowed) return <>{children}</>;
   if (redirectTo) return <CheckingAccess />;
-  return <AdminForbidden required={requirement} />;
+  return <AdminForbidden required={requirement} headingLevel="h1" />;
 }

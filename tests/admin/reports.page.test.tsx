@@ -258,7 +258,12 @@ describe('admin reports page', () => {
       renderPage();
       await screen.findByRole('table');
 
-      await user.click(screen.getByRole('button', { name: 'Export Sales by category as CSV' }));
+      await user.click(
+        screen.getByRole('button', {
+          name: 'Export CSV',
+          description: 'Export Sales by category as CSV',
+        }),
+      );
 
       await waitFor(() =>
         expect(toast).toHaveBeenCalledWith(
@@ -283,7 +288,12 @@ describe('admin reports page', () => {
       await user.click(drill);
       await screen.findByRole('table');
 
-      await user.click(screen.getByRole('button', { name: 'Export Sales by product as CSV' }));
+      await user.click(
+        screen.getByRole('button', {
+          name: 'Export CSV',
+          description: 'Export Sales by product as CSV',
+        }),
+      );
       await waitFor(() => expect(saved).not.toBeNull());
       const csv = requests.seen.find((u) => u.searchParams.get('format') === 'csv')!;
       expect(csv.pathname.endsWith('/admin/reports/sales-by-product')).toBe(true);
@@ -308,7 +318,9 @@ describe('admin reports page', () => {
       await user.click(screen.getByRole('tab', { name: 'Conversion' }));
       await screen.findByTestId('conversion-funnel');
 
-      await user.click(screen.getByRole('button', { name: 'Export Conversion as CSV' }));
+      await user.click(
+        screen.getByRole('button', { name: 'Export CSV', description: 'Export Conversion as CSV' }),
+      );
 
       await waitFor(() =>
         expect(toast).toHaveBeenCalledWith(

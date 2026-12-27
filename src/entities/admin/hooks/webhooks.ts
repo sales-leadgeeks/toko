@@ -9,13 +9,14 @@ import { ADMIN_STALE_TIME as STALE_TIME } from './shared';
 export function useAdminWebhooks() {
   return useQuery({
     queryKey: adminKeys.webhooks(),
-    queryFn: () => adminApi.getWebhooks(),
+    // The list has no total; 200 is the most one request returns.
+    queryFn: () => adminApi.getWebhooks({ limit: 200 }),
     staleTime: STALE_TIME,
   });
 }
 
 export function useAdminWebhookDeliveries(
-  params: { page?: number; limit?: number; endpointId?: string; status?: string } = {},
+  params: { limit?: number; offset?: number; endpointId?: string; status?: string } = {},
 ) {
   return useQuery({
     queryKey: adminKeys.webhookDeliveries(params),
@@ -39,7 +40,7 @@ export function useUpdateAdminWebhook() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: AdminWebhookEndpointInput }) =>
       adminApi.updateWebhook(id, data),
-    onSuccess: () => {
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: adminKeys.webhooks() });
     },
   });
@@ -49,8 +50,9 @@ export function useDeleteAdminWebhook() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => adminApi.deleteWebhook(id),
-    onSuccess: () => {
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: adminKeys.webhooks() });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'webhook-deliveries'] });
     },
   });
 }

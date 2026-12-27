@@ -4,8 +4,8 @@ import { Download, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
+import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
 import { Button } from '@/components/ui/button';
-import { useAdminErrorText } from '@/shared/lib/error-messages';
 import { useToast } from '@/shared/ui/toast';
 
 /**
@@ -28,8 +28,8 @@ export function CsvExportButton({
 }) {
   const t = useTranslations('admin.catalog.export');
   const tCommon = useTranslations('admin.common');
-  const errorText = useAdminErrorText();
   const { toast } = useToast();
+  const adminErrorMessage = useAdminErrorMessage();
   const [pending, setPending] = useState(false);
   const descriptionId = useId();
 
@@ -41,7 +41,7 @@ export function CsvExportButton({
     } catch (error) {
       toast({
         title: t('failed'),
-        description: errorText(error, tCommon('unknownError')),
+        description: adminErrorMessage(error, tCommon('unknownError')),
         variant: 'destructive',
       });
     } finally {

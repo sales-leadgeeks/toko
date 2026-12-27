@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
   addDays,
-  localDay,
   presetRange,
   reportCsvFilename,
   reportRangeQuery,
+  storeDay,
   validateReportRange,
 } from './report-range';
 
@@ -17,8 +17,10 @@ describe('report range helpers', () => {
     expect(() => addDays('2026-02-31', 1)).toThrow(RangeError);
   });
 
-  it('formats the browser-local calendar day', () => {
-    expect(localDay(new Date(2026, 9, 5, 23, 59))).toBe('2026-10-05');
+  it('gives the WIB calendar day, wherever the browser is', () => {
+    // 23:59 WIB, then midnight WIB, at the end of a month.
+    expect(storeDay(new Date('2026-10-31T16:59:00Z'))).toBe('2026-10-31');
+    expect(storeDay(new Date('2026-10-31T17:00:00Z'))).toBe('2026-11-01');
   });
 
   it('builds presets ending today, inclusive', () => {

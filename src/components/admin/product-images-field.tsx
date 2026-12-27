@@ -227,8 +227,8 @@ export function ProductImagesField({ images, thumbnail, onChange }: ProductImage
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle>{t('images')}</CardTitle>
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+        <CardTitle as="h2">{t('images')}</CardTitle>
         <Button type="button" variant="outline" size="sm" onClick={add}>
           <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
           {t('addImage')}

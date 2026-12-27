@@ -87,7 +87,10 @@ export function getAdminAccess(user: User | null | undefined): AdminAccess {
 const ADMIN_ROUTE_REQUIREMENTS: ReadonlyArray<{ pattern: RegExp; requirement: AdminRequirement }> =
   [
     { pattern: /^\/admin\/?$/, requirement: 'analytics:read' },
-    { pattern: /^\/admin\/products\/(new|[^/]+\/edit)\/?$/, requirement: 'catalog:write' },
+    {
+      pattern: /^\/admin\/products\/(new|import|[^/]+\/edit)\/?$/,
+      requirement: 'catalog:write',
+    },
     { pattern: /^\/admin\/(products|categories|brands)(\/|$)/, requirement: 'catalog:read' },
     { pattern: /^\/admin\/inventory(\/|$)/, requirement: 'inventory:read' },
     { pattern: /^\/admin\/customers(\/|$)/, requirement: 'customers:read' },

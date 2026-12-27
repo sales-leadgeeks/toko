@@ -12,6 +12,8 @@ export type * from './taxonomy';
 export type * from './vouchers';
 export type * from './webhooks';
 export type {
+  AdminReturn,
+  AdminReturnRefund,
   CustomerReturn,
   ReturnStatus,
   SupportMessage,

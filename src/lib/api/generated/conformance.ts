@@ -36,7 +36,6 @@ import type {
   AdminWebhookDelivery,
   AdminWebhookEndpoint,
   DeadLetterEntry,
-  QueueStats,
   RoleDefinition,
   StaffMember,
   StaffRole,
@@ -340,7 +339,6 @@ type _WebhookReads = Expect<Reads<Wire['WebhookEndpoint'], AdminWebhookEndpoint,
 type _WebhookDeliveryReads = Expect<
   Reads<Wire['WebhookDelivery'], AdminWebhookDelivery, SpecTimestamps>
 >;
-type _QueueStatsRead = Expect<Reads<Wire['AdminQueueStatsResponse'], QueueStats>>;
 type _DeadLetterReads = Expect<Reads<Wire['AdminQueueDLQItem'], DeadLetterEntry>>;
 
 // A named export keeps this a module rather than a global script, and gives the

@@ -56,13 +56,6 @@ export interface AdminFlashSaleUpdateInput {
   items?: Array<AdminFlashSaleItemInput & { id?: string }>;
 }
 
-export interface AdminFlashSaleListParams {
-  page?: number;
-  limit?: number;
-  search?: string;
-  status?: AdminFlashSaleStatus | 'all';
-}
-
 export interface AdminFlashSaleStatusUpdate {
   id: string;
   status: AdminFlashSaleStatus;

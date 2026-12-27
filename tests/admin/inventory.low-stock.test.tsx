@@ -24,6 +24,10 @@ import { resetMockState } from '@/mocks/resolvers/session';
 import { server } from '@/mocks/server';
 
 const nav = vi.hoisted(() => ({ search: '', replace: vi.fn() }));
+vi.mock(
+  '@/components/providers/AuthProvider',
+  async () => (await import('../utils/admin-auth')).authProviderMock,
+);
 vi.mock('next/navigation', () => ({
   usePathname: () => '/admin/inventory',
   useRouter: () => ({ replace: nav.replace, push: vi.fn(), prefetch: vi.fn() }),
@@ -151,7 +155,8 @@ describe('dashboard low-stock cards', () => {
     const low = await screen.findByTestId('dashboard-stock-low');
     expect(low).toHaveAttribute('href', '/admin/inventory?stockStatus=low');
     expect(low).toHaveTextContent('3');
-    expect(low).toHaveAccessibleName('Low stock: 3 products. View low-stock inventory');
+    // The name is the visible text, so voice control can use it.
+    expect(low).toHaveAccessibleName('Low stock 3 View low-stock inventory');
     const out = screen.getByTestId('dashboard-stock-out');
     expect(out).toHaveAttribute('href', '/admin/inventory?stockStatus=out');
     expect(out).toHaveTextContent('1');

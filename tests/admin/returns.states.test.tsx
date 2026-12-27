@@ -12,7 +12,17 @@ const api = vi.hoisted(() => ({
 
 vi.mock('@/lib/api/services/customerOperations', () => ({ adminOperationsApi: api }));
 
+vi.mock(
+  '@/components/providers/AuthProvider',
+  async () => (await import('../utils/admin-auth')).authProviderMock,
+);
+vi.mock('@/shared/ui/toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
+
+import { signInAs } from '../utils/admin-auth';
+
 import AdminReturnsPage from '@/app/(admin)/admin/returns/page';
+import type { AdminReturn } from '@/entities/admin/types';
+import { ApiClientError } from '@/lib/api/apiClient';
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -33,6 +43,7 @@ const sampleReturn = {
 describe('admin returns page states', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    signInAs('owner');
   });
 
   it('shows the loading state while returns are pending', () => {
@@ -73,5 +84,104 @@ describe('admin returns page states', () => {
 
     await waitFor(() => expect(api.updateReturn).toHaveBeenCalledWith('ret-1', 'APPROVED'));
     await waitFor(() => expect(api.listReturns).toHaveBeenCalledTimes(2));
+  });
+
+  const refund = (patch: Partial<NonNullable<AdminReturn['refund']>>) => ({
+    id: 'rf-1',
+    status: 'PENDING',
+    amount: 150000,
+    providerRef: '',
+    settled: false,
+    createdAt: '2026-01-02T00:00:00Z',
+    providerStatus: null,
+    attempt: 0,
+    ...patch,
+  });
+
+  it('shows a short order reference that links to the order, never the full id', async () => {
+    const orderId = '17d45211-6b03-4918-965e-4bb1ada96128';
+    api.listReturns.mockResolvedValue([{ ...sampleReturn, orderId }]);
+    renderPage();
+    const link = await screen.findByRole('link', { name: 'Pesanan #17D45211' });
+    expect(link).toHaveAttribute('href', `/admin/orders?order=${orderId}`);
+    expect(document.body).not.toHaveTextContent(orderId);
+  });
+
+  it('confirms a rejection before sending it', async () => {
+    api.listReturns.mockResolvedValue([sampleReturn]);
+    api.updateReturn.mockResolvedValue({});
+    renderPage();
+    await userEvent.click(await screen.findByTestId('admin-return-status-REJECTED'));
+    expect(api.updateReturn).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByTestId('admin-return-confirm'));
+    await waitFor(() => expect(api.updateReturn).toHaveBeenCalledWith('ret-1', 'REJECTED'));
+  });
+
+  it('refunds part of an approved return with a reason', async () => {
+    api.listReturns.mockResolvedValue([{ ...sampleReturn, status: 'APPROVED' }]);
+    api.refundReturn.mockResolvedValue({});
+    renderPage();
+    await userEvent.click(await screen.findByTestId('admin-return-refund'));
+    await userEvent.type(screen.getByLabelText('Jumlah (Rp)'), '50000');
+    await userEvent.type(screen.getByLabelText('Alasan (opsional)'), 'Cacat');
+    await userEvent.click(screen.getByTestId('admin-return-refund-submit'));
+    await waitFor(() =>
+      expect(api.refundReturn).toHaveBeenCalledWith('ret-1', { amount: 50000, reason: 'Cacat' }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('is sent once however often the button is pressed', async () => {
+    api.listReturns.mockResolvedValue([{ ...sampleReturn, status: 'APPROVED' }]);
+    api.refundReturn.mockReturnValue(new Promise(() => {}));
+    renderPage();
+    await userEvent.click(await screen.findByTestId('admin-return-refund'));
+    const submit = screen.getByTestId('admin-return-refund-submit');
+    await userEvent.dblClick(submit);
+    expect(submit).toBeDisabled();
+    expect(api.refundReturn).toHaveBeenCalledTimes(1);
+  });
+
+  it('explains a refund that is already in progress and holds further attempts back', async () => {
+    api.listReturns.mockResolvedValue([{ ...sampleReturn, status: 'APPROVED' }]);
+    api.refundReturn.mockRejectedValue(
+      new ApiClientError(
+        'a refund for this return is already in progress',
+        'REFUND_IN_PROGRESS',
+        409,
+      ),
+    );
+    renderPage();
+    await userEvent.click(await screen.findByTestId('admin-return-refund'));
+    await userEvent.click(screen.getByTestId('admin-return-refund-submit'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('sedang diproses');
+    expect(screen.getByTestId('admin-return-refund-submit')).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Batal' }));
+    expect(screen.getByTestId('admin-return-refund')).toBeDisabled();
+    expect(screen.getByText(/Coba lagi dalam satu menit/)).toBeInTheDocument();
+  });
+
+  it('only offers to resume a refund that is not settled', async () => {
+    api.listReturns.mockResolvedValue([
+      { ...sampleReturn, status: 'APPROVED', refund: refund({ providerStatus: 'UNKNOWN' }) },
+    ]);
+    api.refundReturn.mockResolvedValue({});
+    renderPage();
+    const resume = await screen.findByTestId('admin-return-refund');
+    expect(resume).toHaveTextContent('Lanjutkan pengembalian dana');
+    expect(screen.queryByTestId('admin-return-status-RECEIVED')).not.toBeInTheDocument();
+    await userEvent.click(resume);
+    expect(screen.queryByLabelText('Jumlah (Rp)')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByTestId('admin-return-refund-submit'));
+    await waitFor(() => expect(api.refundReturn).toHaveBeenCalledWith('ret-1', {}));
+  });
+
+  it('lets support process a return but not send money', async () => {
+    signInAs('support');
+    api.listReturns.mockResolvedValue([{ ...sampleReturn, status: 'APPROVED' }]);
+    renderPage();
+    expect(await screen.findByTestId('admin-return-status-RECEIVED')).toBeEnabled();
+    expect(screen.queryByTestId('admin-return-refund')).not.toBeInTheDocument();
+    expect(screen.getByText(/oleh manajer atau admin toko/)).toBeInTheDocument();
   });
 });

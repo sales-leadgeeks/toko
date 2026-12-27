@@ -113,8 +113,8 @@ describe('admin route permissions', () => {
     expect(call('GET', 'admin/audit-logs', { auth: manager }).error.details.required).toBe(
       'platform-admin',
     );
-    // The owner token is also a platform admin; the route itself is not mocked.
-    expect(call('GET', 'admin/audit-logs').status).toBe(404);
+    // The owner token is also a platform admin.
+    expect(call('GET', 'admin/audit-logs').data.length).toBeGreaterThan(0);
   });
 });
 

@@ -1,12 +1,19 @@
 'use client';
 
+import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Suspense, useEffect, useId, useState } from 'react';
 
 import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
-import { AdminError, AdminLoading, AdminPageHeader } from '@/components/admin/admin-ui';
+import {
+  AdminEmpty,
+  AdminError,
+  AdminLoading,
+  AdminPageHeader,
+  AdminPagination,
+} from '@/components/admin/admin-ui';
 import { StockStatusBadge } from '@/components/admin/catalog/status-badges';
 import { UnsavedChangesDialog } from '@/components/admin/unsaved-changes-dialog';
 import { Button } from '@/components/ui/button';
@@ -23,12 +30,17 @@ import {
 } from '@/entities/admin/hooks';
 import { STOCK_STATUSES } from '@/entities/admin/product-list-params';
 import type { AdminInventoryItem, AdminStockStatus } from '@/entities/admin/types';
+import { useAdminAccess } from '@/entities/admin/use-admin-access';
+import { usePagedList } from '@/entities/admin/use-paged-list';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 import { cn } from '@/lib/utils';
-import { useAdminErrorText } from '@/shared/lib/error-messages';
 import { useToast } from '@/shared/ui/toast';
 
 const MAX_THRESHOLD = 1_000_000;
+/** Stock is a 32-bit integer in the API. */
+const MAX_STOCK = 2_147_483_647;
+const PAGE_SIZE = 25;
 
 /** `?stockStatus=low|out|in`, with the backend's `?lowStock=true` alias. */
 function parseFilter(params: URLSearchParams): AdminStockStatus | undefined {
@@ -53,12 +65,12 @@ export default function InventoryPage() {
   );
 }
 
-function ThresholdCard() {
+function ThresholdCard({ canEdit }: { canEdit: boolean }) {
   const t = useTranslations('admin.inventory.threshold');
-  const errorText = useAdminErrorText();
   const settings = useStoreSettings();
   const update = useUpdateLowStockThreshold();
   const { toast } = useToast();
+  const adminErrorMessage = useAdminErrorMessage();
   const inputId = useId();
   const current =
     inventorySettingsOf(settings.data).lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD;
@@ -81,7 +93,7 @@ function ThresholdCard() {
     } catch (error) {
       toast({
         title: t('failed'),
-        description: errorText(error),
+        description: adminErrorMessage(error, t('failed')),
         variant: 'destructive',
       });
     }
@@ -90,7 +102,9 @@ function ThresholdCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{t('title')}</CardTitle>
+        <CardTitle as="h2" className="text-base">
+          {t('title')}
+        </CardTitle>
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent>
@@ -106,19 +120,22 @@ function ThresholdCard() {
                 inputMode="numeric"
                 value={value}
                 disabled={settings.isLoading}
+                readOnly={!canEdit}
                 onChange={(event) => setDraft(event.target.value)}
                 aria-invalid={invalid || undefined}
                 aria-describedby={invalid ? `${inputId}-error` : undefined}
                 data-testid="inventory-threshold-input"
               />
             </div>
-            <Button
-              type="submit"
-              disabled={settings.isLoading || update.isPending}
-              data-testid="inventory-threshold-save"
-            >
-              {t('save')}
-            </Button>
+            {canEdit ? (
+              <Button
+                type="submit"
+                disabled={settings.isLoading || update.isPending}
+                data-testid="inventory-threshold-save"
+              >
+                {t('save')}
+              </Button>
+            ) : null}
             {invalid ? (
               <p id={`${inputId}-error`} className="w-full text-sm text-destructive" role="alert">
                 {t('invalid')}
@@ -138,7 +155,12 @@ function InventoryPageContent() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const access = useAdminAccess();
+  const canWrite = access.can('inventory:write');
   const filter = parseFilter(new URLSearchParams(searchParams.toString()));
+  const urlQuery = searchParams.get('q') ?? '';
+  const [search, setSearch] = useState(urlQuery);
+  const debouncedSearch = useDebouncedValue(search);
   const query = useAdminInventory(filter ? { stockStatus: filter } : {});
   const update = useUpdateAdminInventory();
   const { toast } = useToast();
@@ -154,15 +176,28 @@ function InventoryPageContent() {
     }
   }, [pathname, router, searchParams]);
 
-  const setFilter = (next: AdminStockStatus | undefined) => {
-    router.replace((next ? `${pathname}?stockStatus=${next}` : pathname) as never, {
+  const replaceUrl = (next: { stockStatus?: AdminStockStatus; q: string }) => {
+    const params = new URLSearchParams();
+    if (next.stockStatus) params.set('stockStatus', next.stockStatus);
+    if (next.q) params.set('q', next.q);
+    const queryString = params.toString();
+    router.replace((queryString ? `${pathname}?${queryString}` : pathname) as never, {
       scroll: false,
     });
   };
+  const setFilter = (next: AdminStockStatus | undefined) =>
+    replaceUrl({ stockStatus: next, q: search.trim() });
+
+  useEffect(() => {
+    if (debouncedSearch.trim() !== urlQuery) {
+      replaceUrl({ stockStatus: filter, q: debouncedSearch.trim() });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to the debounced value
+  }, [debouncedSearch]);
 
   const save = async (id: string) => {
     const stock = Number(drafts[id]);
-    if (!/^\d+$/.test((drafts[id] ?? '').trim()) || !Number.isInteger(stock) || stock < 0) {
+    if (!/^\d+$/.test((drafts[id] ?? '').trim()) || stock > MAX_STOCK) {
       toast({ title: t('toast.invalid'), variant: 'destructive' });
       return;
     }
@@ -173,50 +208,77 @@ function InventoryPageContent() {
     } catch (error) {
       toast({
         title: t('toast.failed'),
-        description: adminErrorMessage(error, String(error)),
+        description: adminErrorMessage(error, t('toast.failed')),
         variant: 'destructive',
       });
     }
   };
 
-  const items = query.data ?? [];
+  const term = debouncedSearch.trim().toLowerCase();
+  const items = (query.data ?? []).filter(
+    (item) => !term || `${item.productTitle} ${item.sku ?? ''}`.toLowerCase().includes(term),
+  );
+  const { page, setPage, totalPages, pageItems } = usePagedList(items, PAGE_SIZE);
   const options: (AdminStockStatus | undefined)[] = [undefined, 'low', 'out', 'in'];
 
   return (
     <div className="space-y-6">
       <AdminPageHeader title={t('title')} description={t('description')} />
 
-      <ThresholdCard />
+      {access.can('settings:read') ? (
+        <ThresholdCard canEdit={access.can('settings:write')} />
+      ) : null}
 
-      <div
-        role="group"
-        aria-label={t('filterLabel')}
-        className="flex flex-wrap gap-2"
-        data-testid="inventory-filter"
-      >
-        {options.map((option) => (
-          <Button
-            key={option ?? 'all'}
-            type="button"
-            size="sm"
-            variant={filter === option ? 'default' : 'outline'}
-            aria-pressed={filter === option}
-            onClick={() => setFilter(option)}
-          >
-            {option ? tStock(option) : t('filterAll')}
-          </Button>
-        ))}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          role="group"
+          aria-label={t('filterLabel')}
+          className="flex flex-wrap gap-2"
+          data-testid="inventory-filter"
+        >
+          {options.map((option) => (
+            <Button
+              key={option ?? 'all'}
+              type="button"
+              size="sm"
+              variant={filter === option ? 'default' : 'outline'}
+              aria-pressed={filter === option}
+              onClick={() => setFilter(option)}
+            >
+              {option ? tStock(option) : t('filterAll')}
+            </Button>
+          ))}
+        </div>
+        <div className="relative w-full sm:w-72">
+          <Search
+            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            className="pl-10"
+            aria-label={t('searchLabel')}
+            placeholder={t('searchLabel')}
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
+          />
+        </div>
       </div>
 
       {query.isLoading ? (
         <AdminLoading label={t('loading')} />
       ) : query.error ? (
         <AdminError error={query.error} onRetry={() => void query.refetch()} />
+      ) : items.length === 0 ? (
+        <AdminEmpty message={filter || term ? t('emptyFiltered') : t('empty')} />
       ) : (
         <Card>
           <CardContent className="p-0">
             <ul className="divide-y" aria-label={t('title')}>
-              {items.map((item) => {
+              {pageItems.map((item) => {
                 const status = stockStatusOf(item);
                 const threshold = item.lowStockThreshold;
                 return (
@@ -227,13 +289,22 @@ function InventoryPageContent() {
                     data-stock-status={status}
                   >
                     <div>
-                      <Link
-                        href={`/admin/products/${item.productId}/edit` as never}
-                        className="font-medium hover:underline"
-                      >
-                        {item.productTitle}
-                      </Link>
-                      <p className="text-xs text-muted-foreground">{item.sku || item.variantId}</p>
+                      {access.can('catalog:write') ? (
+                        <Link
+                          href={`/admin/products/${item.productId}/edit` as never}
+                          className="font-medium hover:underline"
+                        >
+                          {item.productTitle}
+                        </Link>
+                      ) : (
+                        <p className="font-medium">{item.productTitle}</p>
+                      )}
+                      <p className="text-xs text-muted-foreground">
+                        {item.sku ||
+                          t('variantWithoutSku', {
+                            reference: item.variantId.slice(0, 8).toUpperCase(),
+                          })}
+                      </p>
                     </div>
                     <div className="space-y-1 md:text-right">
                       <div className="flex items-center gap-2 md:justify-end">
@@ -253,37 +324,50 @@ function InventoryPageContent() {
                         </p>
                       ) : null}
                     </div>
-                    <div className="flex gap-2">
-                      <Input
-                        aria-label={t('stockFor', { title: item.productTitle })}
-                        className="w-24"
-                        inputMode="numeric"
-                        placeholder={String(item.stock)}
-                        value={drafts[item.variantId] ?? ''}
-                        onChange={(event) =>
-                          setDrafts((current) => ({
-                            ...current,
-                            [item.variantId]: event.target.value,
-                          }))
-                        }
-                      />
-                      <Button
-                        size="sm"
-                        onClick={() => void save(item.variantId)}
-                        disabled={update.isPending}
+                    {canWrite ? (
+                      <form
+                        className="flex gap-2"
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          void save(item.variantId);
+                        }}
                       >
-                        {tCommon('save')}
-                      </Button>
-                    </div>
+                        <Input
+                          aria-label={t('stockFor', {
+                            title: item.sku
+                              ? `${item.productTitle} (${item.sku})`
+                              : item.productTitle,
+                          })}
+                          className="w-24"
+                          inputMode="numeric"
+                          placeholder={String(item.stock)}
+                          value={drafts[item.variantId] ?? ''}
+                          onChange={(event) =>
+                            setDrafts((current) => ({
+                              ...current,
+                              [item.variantId]: event.target.value,
+                            }))
+                          }
+                        />
+                        <Button
+                          type="submit"
+                          size="sm"
+                          disabled={update.isPending || !(drafts[item.variantId] ?? '').trim()}
+                        >
+                          {tCommon('save')}
+                        </Button>
+                      </form>
+                    ) : null}
                   </li>
                 );
               })}
             </ul>
-            {items.length === 0 && (
-              <p className="p-6 text-sm text-muted-foreground">
-                {filter ? t('emptyFiltered') : t('empty')}
-              </p>
-            )}
+            <AdminPagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              className="mt-0 border-t p-4"
+            />
           </CardContent>
         </Card>
       )}

@@ -107,6 +107,57 @@
   }
 }
 
+@layer components {
+  /*
+   * Admin tables on phones: one block per row, each cell showing its `data-label` before the value,
+   * so no column (the row actions least of all) sits outside the viewport.
+   */
+  @media (max-width: 767px) {
+    .table-cards,
+    .table-cards tbody,
+    .table-cards tr {
+      display: block;
+      width: 100%;
+    }
+
+    .table-cards thead {
+      display: none;
+    }
+
+    .table-cards tr {
+      padding: 0.75rem 0;
+    }
+
+    .table-cards td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      max-width: none;
+      padding: 0.3rem 0.25rem;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .table-cards td[data-label]::before {
+      content: attr(data-label);
+      flex-shrink: 0;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: hsl(var(--muted-foreground));
+    }
+
+    .table-cards td.cards-hidden {
+      display: none;
+    }
+
+    .table-cards td:not([data-label]) {
+      justify-content: flex-start;
+      text-align: left;
+    }
+  }
+}
+
 @layer utilities {
   @media (prefers-reduced-motion: reduce) {
     .prm\:no-anim {

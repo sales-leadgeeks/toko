@@ -22,6 +22,24 @@ export interface CustomerReturn {
   updatedAt?: string;
 }
 
+/** The refund of a return as staff see it; amounts are whole rupiah. */
+export interface AdminReturnRefund {
+  id: string;
+  status: 'PENDING' | 'SUCCEEDED' | 'FAILED' | (string & {});
+  amount: number;
+  providerRef: string;
+  /** Only `true` means the refund is finished on both sides. */
+  settled: boolean;
+  createdAt: string;
+  providerStatus?: string | null;
+  attempt: number;
+}
+
+export interface AdminReturn extends CustomerReturn {
+  /** `null` until a refund was tried. */
+  refund?: AdminReturnRefund | null;
+}
+
 export interface SupportTicket {
   id: string;
   subject: string;
@@ -97,8 +115,8 @@ export const customerOperationsApi = {
 };
 
 export const adminOperationsApi = {
-  async listReturns(): Promise<CustomerReturn[]> {
-    const response = await apiClient<{ data: CustomerReturn[] }>('/admin/returns', {
+  async listReturns(): Promise<AdminReturn[]> {
+    const response = await apiClient<{ data: AdminReturn[] | null }>('/admin/returns', {
       requiresAuth: true,
     });
     return response.data ?? [];
@@ -110,12 +128,13 @@ export const adminOperationsApi = {
     );
     return response.data;
   },
-  async refundReturn(id: string) {
-    const response = await apiClient(`/admin/returns/${encodeURIComponent(id)}/refund`, {
+  /** Without `amount` everything that can still be refunded is sent back. */
+  async refundReturn(id: string, input: { amount?: number; reason?: string } = {}) {
+    return apiClient<unknown>(`/admin/returns/${encodeURIComponent(id)}/refund`, {
       method: 'POST',
       requiresAuth: true,
+      body: JSON.stringify(input),
     });
-    return response;
   },
   async listTickets(): Promise<SupportTicket[]> {
     const response = await apiClient<{ data: SupportTicket[] }>('/admin/support/tickets', {

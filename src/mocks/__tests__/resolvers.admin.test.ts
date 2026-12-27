@@ -38,7 +38,7 @@ describe('admin resolver', () => {
   });
 
   it('returns 404 for admin endpoints the mock does not implement', () => {
-    expect(admin('GET', 'admin/vouchers').status).toBe(404);
+    expect(admin('GET', 'admin/nothing-here').status).toBe(404);
     expect(admin('GET', 'admin/products/does-not-exist').status).toBe(404);
   });
 
@@ -136,10 +136,25 @@ describe('admin resolver', () => {
     for (const status of ['PENDING_PAYMENT', 'PAID', 'EXPIRED']) {
       expect(admin('PATCH', `admin/orders/${order.id}/status`, { status }).status).toBe(400);
     }
+    // Statuses only move one step at a time, as in the API, which answers without a body.
+    expect(order.status).toBe('PENDING_PAYMENT');
     expect(
-      admin('PATCH', `admin/orders/${order.id}/status`, { status: 'SHIPPED' }).data.status,
-    ).toBe('SHIPPED');
-    expect(admin('GET', `admin/orders/${order.id}`).data.status).toBe('SHIPPED');
+      admin('PATCH', `admin/orders/${order.id}/status`, { status: 'SHIPPED' }).error.code,
+    ).toBe('INVALID_STATE');
+    expect(
+      admin('POST', `admin/orders/${order.id}/confirm-payment`, { note: '' }).data.orderStatus,
+    ).toBe('PAID');
+    expect(
+      admin('POST', `admin/orders/${order.id}/shipment`, { courier: 'JNE', trackingNumber: 'X1' })
+        .status,
+    ).toBe(201);
+    expect(admin('PATCH', `admin/orders/${order.id}/status`, { status: 'SHIPPED' })).toEqual({
+      status: 204,
+    });
+    expect(admin('GET', `admin/orders/${order.id}`).data).toMatchObject({
+      status: 'SHIPPED',
+      trackingNumber: 'X1',
+    });
   });
 
   it('computes order stats, analytics and taxonomy counts from the store', () => {
@@ -166,5 +181,14 @@ describe('admin resolver', () => {
     const target = products[1].id;
     admin('PUT', `admin/products/${target}`, { price: 1 });
     expect(admin('GET', `admin/products/${target}`).data.price).toBe(1);
+  });
+
+  it('lists a cancelled paid order as a payment to refund until it is marked', () => {
+    const paid = adminOrders.find((order) => order.status === 'PAID')!;
+    admin('PATCH', `admin/orders/${paid.id}/status`, { status: 'CANCELLED' });
+    const [payment] = admin('GET', 'admin/payments/refund-needed').data;
+    expect(payment).toMatchObject({ orderId: paid.id, amount: paid.total });
+    admin('POST', `admin/payments/${payment.id}/mark-refunded`);
+    expect(admin('GET', `admin/orders/${paid.id}`).data.paymentStatus).toBe('REFUNDED');
   });
 });

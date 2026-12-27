@@ -21,6 +21,11 @@ vi.mock('next/navigation', () => ({
   notFound: vi.fn(),
 }));
 
+vi.mock(
+  '@/components/providers/AuthProvider',
+  async () => (await import('../utils/admin-auth')).authProviderMock,
+);
+
 vi.mock('@/shared/ui/toast', () => ({ useToast: () => ({ toast }) }));
 
 import FlashSaleEditPage from '@/app/(admin)/admin/flash-sales/[id]/edit/page';
@@ -45,8 +50,8 @@ const FLASH_SALE: AdminFlashSale = {
   name: 'Payday Sale',
   slug: 'payday-sale',
   status: 'SCHEDULED',
-  startsAt: '2026-10-25T00:00:00.000Z',
-  endsAt: '2026-10-27T00:00:00.000Z',
+  startsAt: '2030-10-25T00:00:00.000Z',
+  endsAt: '2030-10-27T00:00:00.000Z',
   items: [
     {
       id: 'fs-item-1',
@@ -75,9 +80,9 @@ function renderPage() {
 
 describe('admin flash-sale edit page', () => {
   const originalTz = process.env.TZ;
-  // A non-UTC zone proves the datetime-local value round-trips through local time, not a UTC slice.
+  // A browser far from WIB: the inputs must show and send WIB all the same.
   beforeAll(() => {
-    process.env.TZ = 'Asia/Jakarta';
+    process.env.TZ = 'America/New_York';
   });
   afterAll(() => {
     if (originalTz === undefined) delete process.env.TZ;
@@ -89,7 +94,7 @@ describe('admin flash-sale edit page', () => {
     apiClient.mockImplementation(async (path: string, init: { method?: string } = {}) => {
       if (path === '/admin/flash-sales/fs-1' && !init.method) return { data: FLASH_SALE };
       if (path.startsWith('/admin/products')) {
-        return { data: [PRODUCT], meta: { page: 1, limit: 1000, total: 1, totalPages: 1 } };
+        return { data: [PRODUCT], pagination: { page: 1, perPage: 20, totalItems: 1 } };
       }
       if (path === '/admin/flash-sales/fs-1' && init.method === 'PATCH') {
         return { data: { ...FLASH_SALE, name: 'Payday Sale Extended' } };
@@ -99,12 +104,12 @@ describe('admin flash-sale edit page', () => {
     });
   });
 
-  it('pre-fills the date inputs in local time and sends the original instants back as ISO', async () => {
+  it('pre-fills the date inputs in WIB and sends the original instants back as ISO', async () => {
     const user = userEvent.setup();
     renderPage();
 
-    // 2026-10-25T00:00Z is 07:00 in Asia/Jakarta (UTC+7).
-    expect(await screen.findByLabelText('Tanggal & Waktu Mulai')).toHaveValue('2026-10-25T07:00');
+    // 2030-10-25T00:00Z is 07:00 in Asia/Jakarta (UTC+7).
+    expect(await screen.findByLabelText('Mulai (WIB)')).toHaveValue('2030-10-25T07:00');
     await user.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
 
     await waitFor(() =>
@@ -115,8 +120,8 @@ describe('admin flash-sale edit page', () => {
     );
     const patchCall = apiClient.mock.calls.find(([, init]) => init?.method === 'PATCH');
     const body = JSON.parse(patchCall?.[1].body as string);
-    expect(body.startsAt).toBe('2026-10-25T00:00:00.000Z');
-    expect(body.endsAt).toBe('2026-10-27T00:00:00.000Z');
+    expect(body.startsAt).toBe('2030-10-25T00:00:00.000Z');
+    expect(body.endsAt).toBe('2030-10-27T00:00:00.000Z');
   });
 
   it('saves changes with PATCH /admin/flash-sales/{id} instead of creating a new sale', async () => {
@@ -139,8 +144,8 @@ describe('admin flash-sale edit page', () => {
       name: 'Payday Sale Extended',
       slug: 'payday-sale-extended',
       status: 'SCHEDULED',
-      startsAt: '2026-10-25T00:00:00.000Z',
-      endsAt: '2026-10-27T00:00:00.000Z',
+      startsAt: '2030-10-25T00:00:00.000Z',
+      endsAt: '2030-10-27T00:00:00.000Z',
       items: [{ id: 'fs-item-1', productId: 'product-1', salePrice: 199000, stockLimit: 3 }],
     });
 
@@ -165,9 +170,7 @@ describe('admin flash-sale edit page', () => {
     await user.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
 
     expect(
-      await screen.findByText(
-        'Batas stok harus bilangan bulat minimal 1, atau kosongkan jika tanpa batas',
-      ),
+      await screen.findByText('Isi angka utuh minimal 1, atau kosongkan jika tanpa batas.'),
     ).toBeInTheDocument();
     expect(apiClient).not.toHaveBeenCalledWith(
       '/admin/flash-sales/fs-1',

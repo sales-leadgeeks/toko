@@ -1,22 +1,39 @@
 'use client';
 
-import { AlertTriangle, Edit, Plus, Search, Trash2, Calendar, Clock } from 'lucide-react';
+import { CalendarClock, Edit, Plus, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
-import { AdminEmpty, AdminError, AdminLoading, AdminPageHeader } from '@/components/admin/admin-ui';
+import {
+  AdminEmpty,
+  AdminError,
+  AdminLoading,
+  AdminPageHeader,
+  AdminPagination,
+} from '@/components/admin/admin-ui';
+import { FLASH_SALE_STATUSES } from '@/components/admin/flash-sales/flash-sale-form';
+import { FlashSaleStateBadge } from '@/components/admin/flash-sales/flash-sale-state-badge';
+import { AdminField } from '@/components/admin/form-field';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
   Table,
   TableBody,
@@ -25,103 +42,59 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  useAdminFlashSales,
-  useCreateAdminFlashSale,
-  useUpdateAdminFlashSaleStatus,
-} from '@/entities/admin/hooks';
+import { flashSaleApiError } from '@/entities/admin/flash-sale-form';
+import { useAdminFlashSales, useUpdateAdminFlashSaleStatus } from '@/entities/admin/hooks';
 import type { AdminFlashSale, AdminFlashSaleStatus } from '@/entities/admin/types';
+import { useAdminAccess } from '@/entities/admin/use-admin-access';
 import { useAdminFormat } from '@/entities/admin/use-admin-format';
-import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { cn } from '@/lib/utils';
+import { usePagedList } from '@/entities/admin/use-paged-list';
 import { useToast } from '@/shared/ui/toast';
 
 const PAGE_SIZE = 20;
-
-const FLASH_SALE_STATUSES: AdminFlashSaleStatus[] = ['DRAFT', 'SCHEDULED', 'ACTIVE', 'ENDED'];
-
-const STATUS_COLORS: Record<AdminFlashSaleStatus, string> = {
-  DRAFT: 'bg-gray-100 text-gray-800',
-  SCHEDULED: 'bg-blue-100 text-blue-800',
-  ACTIVE: 'bg-green-100 text-green-800',
-  ENDED: 'bg-gray-100 text-gray-600',
-};
 
 export default function FlashSalesPage() {
   const t = useTranslations('admin.flashSales');
   const tCommon = useTranslations('admin.common');
   const { date } = useAdminFormat();
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const debouncedSearch = useDebouncedValue(search);
+  const canWrite = useAdminAccess().can('promotions:write');
   const { toast } = useToast();
   const adminErrorMessage = useAdminErrorMessage();
-
-  const [deleteTarget, setDeleteTarget] = useState<AdminFlashSale | null>(null);
+  const [search, setSearch] = useState('');
   const [statusTarget, setStatusTarget] = useState<{
-    flashSale: AdminFlashSale;
+    sale: AdminFlashSale;
     status: AdminFlashSaleStatus;
   } | null>(null);
 
-  const query = useAdminFlashSales({
-    page,
-    limit: PAGE_SIZE,
-    search: debouncedSearch || undefined,
-  });
-  const createFlashSale = useCreateAdminFlashSale();
+  const query = useAdminFlashSales();
   const updateStatus = useUpdateAdminFlashSaleStatus();
 
-  const flashSales = query.data?.data ?? [];
-  const totalItems = query.data?.pagination.totalItems ?? 0;
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
-
-  const handleSearchChange = (value: string) => {
-    setSearch(value);
-    setPage(1);
-  };
+  const term = search.trim().toLowerCase();
+  const matches = (query.data ?? []).filter(
+    (sale) => !term || `${sale.name} ${sale.slug}`.toLowerCase().includes(term),
+  );
+  const { page, setPage, totalPages, pageItems } = usePagedList(matches, PAGE_SIZE);
 
   const handleStatusChange = async () => {
     if (!statusTarget) return;
+    const { sale, status } = statusTarget;
     try {
-      await updateStatus.mutateAsync({
-        id: statusTarget.flashSale.id,
-        status: statusTarget.status,
-      });
+      await updateStatus.mutateAsync({ id: sale.id, status });
       toast({
         title: t('toast.statusUpdated'),
-        description: t('toast.statusChange', {
-          name: statusTarget.flashSale.name,
-          status: t(`status.${statusTarget.status}`),
-        }),
+        description: t('toast.statusChange', { name: sale.name, status: t(`status.${status}`) }),
         variant: 'success',
       });
-      setStatusTarget(null);
     } catch (error) {
+      const refused = flashSaleApiError(error);
       toast({
         title: t('toast.statusFailed'),
-        description: adminErrorMessage(error, tCommon('unknownError')),
+        description: refused
+          ? t(`apiErrors.${refused}`)
+          : adminErrorMessage(error, tCommon('unknownError')),
         variant: 'destructive',
       });
-    }
-  };
-
-  const handleDelete = async () => {
-    if (!deleteTarget) return;
-    try {
-      // Backend doesn't have delete endpoint, but we can use the status to 'ENDED' or similar
-      // For now, just show toast - in reality you'd need a delete endpoint
-      toast({
-        title: t('toast.deleteUnsupported'),
-        description: t('toast.deleteUnsupportedHint'),
-        variant: 'destructive',
-      });
-      setDeleteTarget(null);
-    } catch (error) {
-      toast({
-        title: t('toast.error'),
-        description: adminErrorMessage(error, tCommon('unknownError')),
-        variant: 'destructive',
-      });
+    } finally {
+      setStatusTarget(null);
     }
   };
 
@@ -131,21 +104,25 @@ export default function FlashSalesPage() {
         title={t('title')}
         description={t('description')}
         actions={
-          <Button asChild>
-            <Link href="/admin/flash-sales/new">
-              <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
-              {t('create')}
-            </Link>
-          </Button>
+          canWrite ? (
+            <Button asChild>
+              <Link href="/admin/flash-sales/new">
+                <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+                {t('create')}
+              </Link>
+            </Button>
+          ) : null
         }
       />
 
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle>
+          <CardTitle as="h2">
             {t('all')}
-            {totalItems > 0 ? (
-              <span className="ml-2 text-sm font-normal text-muted-foreground">({totalItems})</span>
+            {matches.length > 0 ? (
+              <span className="ml-2 text-sm font-normal text-muted-foreground">
+                ({matches.length})
+              </span>
             ) : null}
           </CardTitle>
           <div className="relative w-full sm:w-72">
@@ -156,7 +133,10 @@ export default function FlashSalesPage() {
             <Input
               placeholder={t('searchPlaceholder')}
               value={search}
-              onChange={(event) => handleSearchChange(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
               className="pl-10"
               aria-label={t('searchLabel')}
             />
@@ -167,204 +147,153 @@ export default function FlashSalesPage() {
             <AdminLoading label={t('loading')} />
           ) : query.isError ? (
             <AdminError error={query.error} onRetry={() => void query.refetch()} />
-          ) : flashSales.length === 0 ? (
+          ) : matches.length === 0 ? (
             <AdminEmpty
-              message={debouncedSearch ? t('noMatches') : t('empty')}
+              message={term ? t('noMatches') : t('empty')}
               action={
-                <Button asChild size="sm">
-                  <Link href="/admin/flash-sales/new">{t('createFirst')}</Link>
-                </Button>
+                canWrite && !term ? (
+                  <Button asChild size="sm">
+                    <Link href="/admin/flash-sales/new">{t('createFirst')}</Link>
+                  </Button>
+                ) : undefined
               }
             />
           ) : (
             <>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t('columns.campaign')}</TableHead>
-                      <TableHead>{tCommon('status')}</TableHead>
-                      <TableHead>{t('columns.period')}</TableHead>
-                      <TableHead>{t('columns.items')}</TableHead>
-                      <TableHead>{t('columns.totalSold')}</TableHead>
+              <Table className="table-cards">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('columns.campaign')}</TableHead>
+                    <TableHead>{tCommon('status')}</TableHead>
+                    <TableHead>{t('columns.period')}</TableHead>
+                    <TableHead className="text-right">{t('columns.items')}</TableHead>
+                    <TableHead className="text-right">{t('columns.totalSold')}</TableHead>
+                    {canWrite ? (
                       <TableHead className="text-right">{tCommon('actions')}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {flashSales.map((fs) => (
-                      <TableRow key={fs.id}>
-                        <TableCell>
-                          <div className="min-w-0">
-                            <Link
-                              href={`/admin/flash-sales/${fs.id}/edit` as never}
-                              className="font-medium hover:underline"
-                            >
-                              {fs.name}
-                            </Link>
-                            <p className="truncate text-xs text-muted-foreground">{fs.slug}</p>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <span
-                            className={cn(
-                              'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                              STATUS_COLORS[fs.status],
-                            )}
+                    ) : null}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {pageItems.map((sale) => (
+                    <TableRow key={sale.id} data-testid="admin-flash-sale-row">
+                      <TableCell>
+                        {canWrite ? (
+                          <Link
+                            href={`/admin/flash-sales/${sale.id}/edit` as never}
+                            className="font-medium hover:underline"
                           >
-                            {t(`status.${fs.status}`)}
+                            {sale.name}
+                          </Link>
+                        ) : (
+                          <span className="font-medium">{sale.name}</span>
+                        )}
+                      </TableCell>
+                      <TableCell data-label={tCommon('status')}>
+                        <FlashSaleStateBadge sale={sale} />
+                      </TableCell>
+                      <TableCell data-label={t('columns.period')} className="text-sm">
+                        <span>
+                          <span className="block whitespace-nowrap">
+                            {t('from', { date: date(sale.startsAt) })}
                           </span>
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          <div className="space-y-1 text-sm">
-                            <div className="flex items-center gap-1 text-muted-foreground">
-                              <Calendar className="h-3 w-3" aria-hidden="true" />
-                              <span>
-                                {date(fs.startsAt)} → {date(fs.endsAt)}
-                              </span>
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>{fs.items.length}</TableCell>
-                        <TableCell>
-                          {fs.items.reduce((sum, item) => sum + item.soldCount, 0)}
-                        </TableCell>
-                        <TableCell className="text-right">
+                          <span className="block whitespace-nowrap">
+                            {t('until', { date: date(sale.endsAt) })}
+                          </span>
+                        </span>
+                      </TableCell>
+                      <TableCell
+                        data-label={t('columns.items')}
+                        className="text-right tabular-nums"
+                      >
+                        {sale.items.length}
+                      </TableCell>
+                      <TableCell
+                        data-label={t('columns.totalSold')}
+                        className="text-right tabular-nums"
+                      >
+                        {sale.items.reduce((sum, item) => sum + item.soldCount, 0)}
+                      </TableCell>
+                      {canWrite ? (
+                        <TableCell data-label={tCommon('actions')} className="text-right">
                           <div className="flex justify-end gap-1">
                             <Button
                               variant="ghost"
                               size="icon"
-                              aria-label={t('changeStatusFor', { name: fs.name })}
-                              onClick={() =>
-                                setStatusTarget({
-                                  flashSale: fs,
-                                  status: fs.status === 'ACTIVE' ? 'ENDED' : 'ACTIVE',
-                                })
-                              }
+                              aria-label={t('changeStatusFor', { name: sale.name })}
+                              onClick={() => setStatusTarget({ sale, status: sale.status })}
                             >
-                              {fs.status === 'ACTIVE' ? (
-                                <Clock className="h-4 w-4 text-amber-500" />
-                              ) : (
-                                <Clock className="h-4 w-4 text-green-500" />
-                              )}
+                              <CalendarClock className="h-4 w-4" aria-hidden="true" />
                             </Button>
                             <Button asChild variant="ghost" size="icon">
                               <Link
-                                href={`/admin/flash-sales/${fs.id}/edit` as never}
-                                aria-label={t('editName', { name: fs.name })}
+                                href={`/admin/flash-sales/${sale.id}/edit` as never}
+                                aria-label={t('editName', { name: sale.name })}
                               >
-                                <Edit className="h-4 w-4" />
+                                <Edit className="h-4 w-4" aria-hidden="true" />
                               </Link>
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="text-red-600"
-                              aria-label={t('deleteName', { name: fs.name })}
-                              onClick={() => setDeleteTarget(fs)}
-                            >
-                              <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>
                         </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-
-              {totalPages > 1 ? (
-                <div className="mt-4 flex items-center justify-between">
-                  <p className="text-sm text-muted-foreground">
-                    {tCommon('pageOf', { page, total: totalPages })}
-                  </p>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={page <= 1}
-                      onClick={() => setPage((current) => Math.max(1, current - 1))}
-                    >
-                      {tCommon('previous')}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={page >= totalPages}
-                      onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
-                    >
-                      {tCommon('next')}
-                    </Button>
-                  </div>
-                </div>
-              ) : null}
+                      ) : null}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              <AdminPagination page={page} totalPages={totalPages} onPageChange={setPage} />
             </>
           )}
         </CardContent>
       </Card>
 
-      <Dialog open={statusTarget !== null} onOpenChange={(open) => !open && setStatusTarget(null)}>
+      <Dialog
+        open={statusTarget !== null}
+        onOpenChange={(open) => !open && !updateStatus.isPending && setStatusTarget(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {t('statusDialogTitle', { name: statusTarget?.flashSale.name ?? '' })}
+              {t('statusDialogTitle', { name: statusTarget?.sale.name ?? '' })}
             </DialogTitle>
+            <DialogDescription>{t('edit.statusHint')}</DialogDescription>
           </DialogHeader>
-          <p className="py-4 text-sm text-muted-foreground">
-            {t.rich('statusDialogFrom', {
-              status: statusTarget ? t(`status.${statusTarget.flashSale.status}`) : '',
-              strong: (chunks) => <strong>{chunks}</strong>,
-            })}{' '}
-            <select
-              aria-label={t('newStatus')}
-              value={statusTarget?.status}
-              onChange={(e) =>
-                setStatusTarget(
-                  statusTarget
-                    ? { ...statusTarget, status: e.target.value as AdminFlashSaleStatus }
-                    : null,
-                )
-              }
-              className="ml-2 rounded border px-2 py-1"
+          {statusTarget ? (
+            <AdminField id="fs-new-status" label={t('newStatus')}>
+              {(control) => (
+                <Select
+                  value={statusTarget.status}
+                  onValueChange={(value) =>
+                    setStatusTarget({ ...statusTarget, status: value as AdminFlashSaleStatus })
+                  }
+                >
+                  <SelectTrigger {...control}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {FLASH_SALE_STATUSES.map((status) => (
+                      <SelectItem key={status} value={status}>
+                        {t(`status.${status}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </AdminField>
+          ) : null}
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => setStatusTarget(null)}
+              disabled={updateStatus.isPending}
             >
-              {FLASH_SALE_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {t(`status.${status}`)}
-                </option>
-              ))}
-            </select>
-          </p>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setStatusTarget(null)}>
               {tCommon('cancel')}
             </Button>
             <Button
-              variant="default"
-              onClick={handleStatusChange}
-              disabled={updateStatus.isPending}
+              onClick={() => void handleStatusChange()}
+              disabled={
+                updateStatus.isPending || statusTarget?.status === statusTarget?.sale.status
+              }
             >
               {updateStatus.isPending ? tCommon('saving') : t('updateStatus')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('deleteTitle')}</DialogTitle>
-          </DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            {t.rich('deleteConfirm', {
-              name: deleteTarget?.name ?? '',
-              strong: (chunks) => <strong>{chunks}</strong>,
-            })}
-          </p>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
-              {tCommon('cancel')}
-            </Button>
-            <Button variant="destructive" onClick={handleDelete} disabled>
-              {tCommon('delete')}
             </Button>
           </DialogFooter>
         </DialogContent>

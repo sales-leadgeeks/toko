@@ -8,34 +8,29 @@
 import type { UseMutationResult } from '@tanstack/react-query';
 import { Edit, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, type ComponentType } from 'react';
+import { useRef, useState, type ComponentType } from 'react';
 
 import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
 import { AdminEmpty, AdminError, AdminLoading, AdminPageHeader } from '@/components/admin/admin-ui';
+import { AdminField, AdminFormError, focusFirstInvalid } from '@/components/admin/form-field';
 import { UnsavedChangesDialog } from '@/components/admin/unsaved-changes-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { catalogSaveError } from '@/entities/admin/catalog-errors';
+import { slugify } from '@/entities/admin/slug';
 import type { AdminTaxonomy, AdminTaxonomyInput } from '@/entities/admin/types';
+import { useAdminAccess } from '@/entities/admin/use-admin-access';
 import { isFormDirty, useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 import { useToast } from '@/shared/ui/toast';
-
-/** Mirrors the backend `slugify` closely enough for a form default. */
-function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
 
 interface TaxonomyQuery {
   data?: AdminTaxonomy[];
@@ -72,7 +67,9 @@ export function TaxonomyManager({
   const tKind = useTranslations(`admin.taxonomy.${kind}`);
   const tCommon = useTranslations('admin.common');
   const { toast } = useToast();
+  const tErrors = useTranslations('admin.catalog.saveErrors');
   const adminErrorMessage = useAdminErrorMessage();
+  const canWrite = useAdminAccess().can('catalog:write');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<AdminTaxonomy | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminTaxonomy | null>(null);
@@ -81,6 +78,10 @@ export function TaxonomyManager({
   const [baselineForm, setBaselineForm] = useState({ name: '', slug: '' });
   /** Once the slug is hand-edited, stop deriving it from the name. */
   const [slugTouched, setSlugTouched] = useState(false);
+
+  const [nameMissing, setNameMissing] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const items = query.data ?? [];
   const saving = createMutation.isPending || updateMutation.isPending;
@@ -92,6 +93,8 @@ export function TaxonomyManager({
   };
 
   const openCreate = () => {
+    setNameMissing(false);
+    setFormError(null);
     setEditing(null);
     setForm({ name: '', slug: '' });
     setBaselineForm({ name: '', slug: '' });
@@ -100,6 +103,8 @@ export function TaxonomyManager({
   };
 
   const openEdit = (item: AdminTaxonomy) => {
+    setNameMissing(false);
+    setFormError(null);
     setEditing(item);
     setForm({ name: item.name, slug: item.slug });
     setBaselineForm({ name: item.name, slug: item.slug });
@@ -107,10 +112,14 @@ export function TaxonomyManager({
     setDialogOpen(true);
   };
 
-  const handleSave = async () => {
+  const handleSave = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (saving) return;
     const name = form.name.trim();
+    setFormError(null);
     if (!name) {
-      toast({ title: t('nameRequired'), variant: 'destructive' });
+      setNameMissing(true);
+      focusFirstInvalid(formRef.current);
       return;
     }
     const payload: AdminTaxonomyInput = {
@@ -129,11 +138,8 @@ export function TaxonomyManager({
       setDialogOpen(false);
       setEditing(null);
     } catch (error) {
-      toast({
-        title: tKind('saveFailed'),
-        description: adminErrorMessage(error, tCommon('unknownError')),
-        variant: 'destructive',
-      });
+      const refused = catalogSaveError(error);
+      setFormError(refused ? tErrors(refused) : adminErrorMessage(error, tKind('saveFailed')));
     }
   };
 
@@ -146,13 +152,15 @@ export function TaxonomyManager({
         description: deleteTarget.name,
         variant: 'success',
       });
-      setDeleteTarget(null);
     } catch (error) {
+      const refused = catalogSaveError(error);
       toast({
         title: tKind('deleteFailed'),
-        description: adminErrorMessage(error, t('deleteFailedHint')),
+        description: refused ? tErrors(refused) : adminErrorMessage(error, t('deleteFailedHint')),
         variant: 'destructive',
       });
+    } finally {
+      setDeleteTarget(null);
     }
   };
 
@@ -162,10 +170,12 @@ export function TaxonomyManager({
         title={tKind('title')}
         description={tKind('description')}
         actions={
-          <Button onClick={openCreate}>
-            <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
-            {tKind('add')}
-          </Button>
+          canWrite ? (
+            <Button onClick={openCreate}>
+              <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+              {tKind('add')}
+            </Button>
+          ) : null
         }
       />
 
@@ -177,17 +187,21 @@ export function TaxonomyManager({
         <AdminEmpty
           message={tKind('empty')}
           action={
-            <Button size="sm" onClick={openCreate}>
-              {tKind('add')}
-            </Button>
+            canWrite ? (
+              <Button size="sm" onClick={openCreate}>
+                {tKind('add')}
+              </Button>
+            ) : undefined
           }
         />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((item) => (
-            <Card key={item.id}>
+            <Card key={item.id} data-testid="admin-taxonomy-card">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="truncate text-lg">{item.name}</CardTitle>
+                <CardTitle as="h2" className="truncate text-lg">
+                  {item.name}
+                </CardTitle>
                 <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               </CardHeader>
               <CardContent>
@@ -198,21 +212,29 @@ export function TaxonomyManager({
                     strong: (chunks) => <strong>{chunks}</strong>,
                   })}
                 </p>
-                <div className="mt-4 flex gap-2">
-                  <Button variant="ghost" size="sm" onClick={() => openEdit(item)}>
-                    <Edit className="mr-1 h-3 w-3" aria-hidden="true" />
-                    {tCommon('edit')}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-red-600"
-                    onClick={() => setDeleteTarget(item)}
-                  >
-                    <Trash2 className="mr-1 h-3 w-3" aria-hidden="true" />
-                    {tCommon('delete')}
-                  </Button>
-                </div>
+                {canWrite ? (
+                  <div className="-ml-3 mt-3 flex gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={t('editName', { name: item.name })}
+                      onClick={() => openEdit(item)}
+                    >
+                      <Edit className="mr-1 h-3 w-3" aria-hidden="true" />
+                      {tCommon('edit')}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-destructive"
+                      aria-label={t('deleteName', { name: item.name })}
+                      onClick={() => setDeleteTarget(item)}
+                    >
+                      <Trash2 className="mr-1 h-3 w-3" aria-hidden="true" />
+                      {tCommon('delete')}
+                    </Button>
+                  </div>
+                ) : null}
               </CardContent>
             </Card>
           ))}
@@ -227,43 +249,56 @@ export function TaxonomyManager({
           <DialogHeader>
             <DialogTitle>{editing ? tKind('edit') : tKind('add')}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="taxonomy-name">{t('name')}</Label>
-              <Input
-                id="taxonomy-name"
-                value={form.name}
-                onChange={(event) => {
-                  const name = event.target.value;
-                  setForm((current) => ({
-                    name,
-                    slug: slugTouched ? current.slug : slugify(name),
-                  }));
-                }}
-                placeholder={tKind('namePlaceholder')}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="taxonomy-slug">{t('slug')}</Label>
-              <Input
-                id="taxonomy-slug"
-                value={form.slug}
-                onChange={(event) => {
-                  setSlugTouched(true);
-                  setForm((current) => ({ ...current, slug: event.target.value }));
-                }}
-                placeholder={tKind('slugPlaceholder')}
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => guard.confirmNavigation(closeDialog)}>
-              {tCommon('cancel')}
-            </Button>
-            <Button onClick={handleSave} disabled={saving}>
-              {saving ? tCommon('saving') : editing ? t('update') : t('create')}
-            </Button>
-          </DialogFooter>
+          <form ref={formRef} onSubmit={handleSave} noValidate className="space-y-4">
+            <AdminFormError message={formError} />
+            <AdminField
+              id="taxonomy-name"
+              label={t('name')}
+              error={nameMissing ? t('nameRequired') : null}
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  value={form.name}
+                  onChange={(event) => {
+                    const name = event.target.value;
+                    setNameMissing(false);
+                    setForm((current) => ({
+                      name,
+                      slug: slugTouched ? current.slug : slugify(name),
+                    }));
+                  }}
+                  placeholder={tKind('namePlaceholder')}
+                />
+              )}
+            </AdminField>
+            <AdminField id="taxonomy-slug" label={t('slug')} hint={t('slugHint')}>
+              {(control) => (
+                <Input
+                  {...control}
+                  value={form.slug}
+                  onChange={(event) => {
+                    setSlugTouched(true);
+                    setForm((current) => ({ ...current, slug: event.target.value }));
+                  }}
+                  placeholder={tKind('slugPlaceholder')}
+                />
+              )}
+            </AdminField>
+            <DialogFooter className="gap-2 sm:gap-0">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={saving}
+                onClick={() => guard.confirmNavigation(closeDialog)}
+              >
+                {tCommon('cancel')}
+              </Button>
+              <Button type="submit" disabled={saving}>
+                {saving ? tCommon('saving') : editing ? t('update') : t('create')}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 
@@ -271,14 +306,14 @@ export function TaxonomyManager({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{tKind('delete')}</DialogTitle>
+            <DialogDescription>
+              {t.rich('deleteConfirm', {
+                name: deleteTarget?.name ?? '',
+                strong: (chunks) => <strong>{chunks}</strong>,
+              })}
+            </DialogDescription>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            {t.rich('deleteConfirm', {
-              name: deleteTarget?.name ?? '',
-              strong: (chunks) => <strong>{chunks}</strong>,
-            })}
-          </p>
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>
               {tCommon('cancel')}
             </Button>

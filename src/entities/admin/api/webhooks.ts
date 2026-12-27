@@ -10,7 +10,7 @@ import { apiClient } from '@/lib/api/apiClient';
 
 export const adminWebhooksApi = {
   async getWebhooks(
-    params: { page?: number; limit?: number } = {},
+    params: { limit?: number; offset?: number } = {},
   ): Promise<AdminWebhookEndpoint[]> {
     const response = await apiClient<{ data: AdminWebhookEndpoint[] }>(
       `/admin/webhooks${buildQuery(params)}`,
@@ -44,7 +44,7 @@ export const adminWebhooksApi = {
   },
 
   async getWebhookDeliveries(
-    params: { page?: number; limit?: number; endpointId?: string; status?: string } = {},
+    params: { limit?: number; offset?: number; endpointId?: string; status?: string } = {},
   ): Promise<{ data: AdminWebhookDelivery[]; total: number }> {
     const response = await apiClient<{ data: AdminWebhookDelivery[]; total: number }>(
       `/admin/webhook-deliveries${buildQuery(params)}`,

@@ -14,23 +14,39 @@ export function useAdminReturns() {
   });
 }
 
-export function useUpdateAdminReturn() {
+/** A refused change means the list on screen is out of date, so refresh after failures too. */
+function useReturnMutation<TVariables, TData>(
+  mutationFn: (variables: TVariables) => Promise<TData>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: ReturnStatus }) =>
-      adminOperationsApi.updateReturn(id, status),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.returns() });
-    },
+    mutationFn,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: adminKeys.returns() }),
   });
 }
 
+export function useUpdateAdminReturn() {
+  return useReturnMutation(({ id, status }: { id: string; status: ReturnStatus }) =>
+    adminOperationsApi.updateReturn(id, status),
+  );
+}
+
+/** A refund also changes the payment of the order and the net revenue. */
 export function useRefundAdminReturn() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => adminOperationsApi.refundReturn(id),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.returns() });
+    mutationFn: ({ id, ...input }: { id: string; amount?: number; reason?: string }) =>
+      adminOperationsApi.refundReturn(id, input),
+    onSettled: () => {
+      for (const queryKey of [
+        adminKeys.returns(),
+        ['admin', 'orders'],
+        ['admin', 'order'],
+        ['admin', 'analytics'],
+        ['admin', 'reports'],
+      ]) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
     },
   });
 }

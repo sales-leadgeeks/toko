@@ -75,8 +75,8 @@
 - [ ] Increase Vitest coverage to ≥ 80% (2026-10-12 baseline: 53.89% statements/lines, 72.5% branches, 62.59% functions)
 - [x] Vitest coverage thresholds (ratchet): enforced in CI via `pnpm test:ci --coverage`; rules in README "Testing & Quality Gates"
 - [ ] E2E coverage for all critical user flows (checkout, auth, admin CRUD)
-  - [x] Admin CRUD, partial: product create/edit/delete and order status transition (`tests/e2e/admin-products.spec.ts`, `tests/e2e/admin-orders.spec.ts`)
-  - [ ] Remaining admin CRUD flows (categories, brands, vouchers, flash sales, inventory, returns, support)
+  - [x] Admin CRUD on mocks: products, orders, categories, brands, vouchers, flash sales, inventory, returns, support (`tests/e2e/admin-products.spec.ts`, `tests/e2e/admin-orders.spec.ts`, `tests/e2e/admin-crud.spec.ts`)
+  - [x] Admin journeys on the real API (`tests/e2e/admin-real-api.spec.ts`)
 - [ ] Visual regression testing with Playwright screenshots
 - [ ] Contract testing against live API (expand `contract-real-api.spec.ts`)
 - [ ] Synthetic monitoring in production

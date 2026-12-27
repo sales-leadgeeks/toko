@@ -8,6 +8,8 @@ const { logout, replace } = vi.hoisted(() => ({
   replace: vi.fn(),
 }));
 
+// The badge counts are requests of their own (tests/admin/admin-nav.badges.test.tsx).
+vi.mock('@/components/admin/use-admin-nav-badges', () => ({ useAdminNavBadges: () => ({}) }));
 vi.mock('next/navigation', () => ({
   usePathname: () => '/admin/products/new',
   useRouter: () => ({ replace, push: vi.fn(), refresh: vi.fn(), back: vi.fn() }),

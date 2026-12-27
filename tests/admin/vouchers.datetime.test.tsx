@@ -21,6 +21,11 @@ vi.mock('next/navigation', () => ({
   notFound: vi.fn(),
 }));
 
+vi.mock(
+  '@/components/providers/AuthProvider',
+  async () => (await import('../utils/admin-auth')).authProviderMock,
+);
+
 vi.mock('@/shared/ui/toast', () => ({ useToast: () => ({ toast }) }));
 
 import VouchersPage from '@/app/(admin)/admin/vouchers/page';
@@ -92,7 +97,8 @@ describe('admin vouchers datetime-local fields', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Buat Voucher' }));
     await user.type(screen.getByLabelText('Kode'), 'weekend');
-    fireEvent.change(screen.getByLabelText('Berlaku Dari'), {
+    await user.type(screen.getByLabelText('Potongan (%)'), '10');
+    fireEvent.change(screen.getByLabelText('Berlaku dari (WIB)'), {
       target: { value: '2026-10-25T07:00' },
     });
     await user.click(screen.getByRole('button', { name: 'Buat' }));
@@ -114,8 +120,8 @@ describe('admin vouchers datetime-local fields', () => {
     renderPage();
 
     await user.click(await screen.findByRole('button', { name: 'Ubah PAYDAY' }));
-    expect(screen.getByLabelText('Berlaku Dari')).toHaveValue('2026-10-25T07:00');
-    expect(screen.getByLabelText('Berlaku Sampai')).toHaveValue('');
+    expect(screen.getByLabelText('Berlaku dari (WIB)')).toHaveValue('2026-10-25T07:00');
+    expect(screen.getByLabelText('Berlaku sampai (WIB)')).toHaveValue('');
 
     await user.click(screen.getByRole('button', { name: 'Perbarui' }));
     await waitFor(() =>

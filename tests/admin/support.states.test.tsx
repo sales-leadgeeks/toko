@@ -11,6 +11,12 @@ const api = vi.hoisted(() => ({
   sendTicketMessage: vi.fn(),
 }));
 
+vi.mock(
+  '@/components/providers/AuthProvider',
+  async () => (await import('../utils/admin-auth')).authProviderMock,
+);
+vi.mock('@/shared/ui/toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
+
 vi.mock('@/lib/api/services/customerOperations', () => ({ adminOperationsApi: api }));
 
 import AdminSupportPage from '@/app/(admin)/admin/support/page';
@@ -83,16 +89,44 @@ describe('admin support page states', () => {
 
     await screen.findByText(sampleTicket.subject);
 
-    await userEvent.selectOptions(screen.getByRole('combobox'), 'RESOLVED');
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: `Status tiket ${sampleTicket.subject}` }),
+      'RESOLVED',
+    );
     await waitFor(() => expect(api.updateTicket).toHaveBeenCalledWith('ticket-1', 'RESOLVED'));
 
     await userEvent.type(screen.getByRole('textbox'), 'On its way');
-    // The send button is the only button rendered for a single ticket.
-    await userEvent.click(screen.getByRole('button'));
+    await userEvent.click(screen.getByRole('button', { name: 'Kirim balasan' }));
 
     await waitFor(() =>
       expect(api.sendTicketMessage).toHaveBeenCalledWith('ticket-1', 'On its way'),
     );
     await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue(''));
+  });
+
+  it('loads one conversation at a time and keeps a draft when switching', async () => {
+    const second = { ...sampleTicket, id: 'ticket-2', subject: 'Wrong size', orderId: 'order-9' };
+    api.listTickets.mockResolvedValue([sampleTicket, second]);
+    renderPage();
+
+    await screen.findByText(sampleMessage.message);
+    expect(api.listTicketMessages).toHaveBeenCalledTimes(1);
+    await userEvent.type(screen.getByRole('textbox'), 'Draft');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Wrong size' }));
+    await waitFor(() => expect(api.listTicketMessages).toHaveBeenCalledWith('ticket-2'));
+    expect(screen.getByRole('textbox')).toHaveValue('');
+    await userEvent.click(screen.getByRole('button', { name: sampleTicket.subject }));
+    expect(screen.getByRole('textbox')).toHaveValue('Draft');
+  });
+
+  it('keeps the reply and says so when sending fails', async () => {
+    api.listTickets.mockResolvedValue([sampleTicket]);
+    api.sendTicketMessage.mockRejectedValue(new Error('boom'));
+    renderPage();
+    await userEvent.type(await screen.findByRole('textbox'), 'On its way');
+    await userEvent.click(screen.getByRole('button', { name: 'Kirim balasan' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Teks Anda masih ada');
+    expect(screen.getByRole('textbox')).toHaveValue('On its way');
   });
 });

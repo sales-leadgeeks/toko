@@ -3,133 +3,104 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
-import { AdminEmpty, AdminError, AdminLoading, AdminPageHeader } from '@/components/admin/admin-ui';
-import { UnsavedChangesDialog } from '@/components/admin/unsaved-changes-dialog';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import {
-  useAdminTicketMessages,
-  useAdminTickets,
-  useSendAdminTicketMessage,
-  useUpdateAdminTicket,
-} from '@/entities/admin/hooks';
+  AdminEmpty,
+  AdminError,
+  AdminLoading,
+  AdminPageHeader,
+  AdminPagination,
+} from '@/components/admin/admin-ui';
+import { TICKET_STATUSES, TicketCard, needsReply } from '@/components/admin/support/ticket-card';
+import { UnsavedChangesDialog } from '@/components/admin/unsaved-changes-dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useAdminOrderNumbers, useAdminTickets } from '@/entities/admin/hooks';
 import type { TicketStatus } from '@/entities/admin/types';
-import { useAdminFormat } from '@/entities/admin/use-admin-format';
+import { useAdminAccess } from '@/entities/admin/use-admin-access';
+import { usePagedList } from '@/entities/admin/use-paged-list';
 import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 
-const statuses: TicketStatus[] = [
-  'OPEN',
-  'PENDING_CUSTOMER',
-  'PENDING_AGENT',
-  'RESOLVED',
-  'CLOSED',
-];
+const PAGE_SIZE = 20;
 
-function TicketMessages({ ticketId }: { ticketId: string }) {
-  const t = useTranslations('admin.support');
-  const { date } = useAdminFormat();
-  const { data: messages = [] } = useAdminTicketMessages(ticketId);
-  return (
-    <div className="space-y-2 rounded-md bg-muted/40 p-3">
-      {messages.map((entry) => (
-        <div key={entry.id} className="rounded-md border bg-background p-3 text-sm">
-          <p className="mb-1 text-xs text-muted-foreground">
-            {entry.authorType === 'customer' ? t('author.customer') : t('author.agent')} •{' '}
-            {date(entry.createdAt)}
-          </p>
-          <p className="whitespace-pre-wrap">{entry.message}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
+type Filter = 'all' | 'needsReply' | TicketStatus;
 
 export default function AdminSupportPage() {
   const t = useTranslations('admin.support');
-  const adminErrorMessage = useAdminErrorMessage({ preferFallback: true });
+  const canSeeOrders = useAdminAccess().can('orders:read');
   const ticketsQuery = useAdminTickets();
-  const updateTicket = useUpdateAdminTicket();
-  const sendMessage = useSendAdminTicketMessage();
-  const [reply, setReply] = useState<Record<string, string>>({});
-  // Drafted but unsent replies.
-  const guard = useUnsavedChangesGuard(Object.values(reply).some((text) => text.trim() !== ''));
-  const [error, setError] = useState<string | null>(null);
-  const items = ticketsQuery.data ?? [];
+  const orderNumbers = useAdminOrderNumbers({ enabled: canSeeOrders });
+  const [filter, setFilter] = useState<Filter>('all');
+  /** Undefined until someone opens or closes a ticket; the first one is open until then. */
+  const [openTicket, setOpenTicket] = useState<string | null | undefined>(undefined);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const guard = useUnsavedChangesGuard(Object.values(drafts).some((text) => text.trim() !== ''));
 
-  const update = async (id: string, status: TicketStatus) => {
-    try {
-      await updateTicket.mutateAsync({ id, status });
-    } catch (error) {
-      setError(adminErrorMessage(error, t('updateFailed')));
-    }
-  };
-
-  const send = async (id: string) => {
-    const text = reply[id]?.trim();
-    if (!text) return;
-    try {
-      await sendMessage.mutateAsync({ id, message: text });
-      setReply((value) => ({ ...value, [id]: '' }));
-    } catch (error) {
-      setError(adminErrorMessage(error, t('sendFailed')));
-    }
-  };
+  const tickets = (ticketsQuery.data ?? []).filter((ticket) => {
+    if (filter === 'all') return true;
+    return filter === 'needsReply' ? needsReply(ticket) : ticket.status === filter;
+  });
+  const { page, setPage, totalPages, pageItems } = usePagedList(tickets, PAGE_SIZE);
+  const expandedId = openTicket === undefined ? pageItems[0]?.id : openTicket;
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title={t('title')} description={t('description')} />
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      <AdminPageHeader
+        title={t('title')}
+        description={t('description')}
+        actions={
+          <Select
+            value={filter}
+            onValueChange={(value) => {
+              setFilter(value as Filter);
+              setPage(1);
+            }}
+          >
+            <SelectTrigger className="w-52" aria-label={t('filterLabel')}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t('allTickets')}</SelectItem>
+              <SelectItem value="needsReply">{t('needsReply')}</SelectItem>
+              {TICKET_STATUSES.map((status) => (
+                <SelectItem key={status} value={status}>
+                  {t(`status.${status}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        }
+      />
       {ticketsQuery.isPending ? (
         <AdminLoading />
       ) : ticketsQuery.isError ? (
         <AdminError error={ticketsQuery.error} onRetry={() => void ticketsQuery.refetch()} />
-      ) : items.length === 0 ? (
-        <AdminEmpty message={t('empty')} />
+      ) : tickets.length === 0 ? (
+        <AdminEmpty message={filter === 'all' ? t('empty') : t('emptyFiltered')} />
       ) : (
-        <div className="space-y-3">
-          {items.map((item) => (
-            <Card key={item.id}>
-              <CardContent className="space-y-4 p-4">
-                <div className="flex flex-wrap justify-between gap-3">
-                  <div>
-                    <p className="font-medium">{item.subject}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {t(`priority.${item.priority}`)} • {t(`status.${item.status}`)}
-                      {item.orderId ? ` • ${t('order', { orderId: item.orderId })}` : ''}
-                    </p>
-                  </div>
-                  <select
-                    value={item.status}
-                    onChange={(event) => void update(item.id, event.target.value as TicketStatus)}
-                    className="rounded-md border bg-background px-2 py-1 text-sm"
-                    aria-label={t('statusLabel', { subject: item.subject })}
-                  >
-                    {statuses.map((status) => (
-                      <option key={status} value={status}>
-                        {t(`status.${status}`)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <TicketMessages ticketId={item.id} />
-                <div className="flex gap-2">
-                  <input
-                    value={reply[item.id] ?? ''}
-                    onChange={(event) =>
-                      setReply((value) => ({ ...value, [item.id]: event.target.value }))
-                    }
-                    className="flex-1 rounded-md border bg-background px-3 py-2 text-sm"
-                    placeholder={t('replyPlaceholder')}
-                  />
-                  <Button size="sm" onClick={() => void send(item.id)}>
-                    {t('send')}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <>
+          <ul className="space-y-3">
+            {pageItems.map((ticket) => (
+              <li key={ticket.id}>
+                <TicketCard
+                  ticket={ticket}
+                  orderNumber={ticket.orderId ? orderNumbers.get(ticket.orderId) : undefined}
+                  expanded={ticket.id === expandedId}
+                  onToggle={() => setOpenTicket(ticket.id === expandedId ? null : ticket.id)}
+                  draft={drafts[ticket.id] ?? ''}
+                  onDraftChange={(text) =>
+                    setDrafts((current) => ({ ...current, [ticket.id]: text }))
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+          <AdminPagination page={page} totalPages={totalPages} onPageChange={setPage} />
+        </>
       )}
       <UnsavedChangesDialog guard={guard} />
     </div>

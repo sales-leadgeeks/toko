@@ -44,3 +44,36 @@ describe('adminFlashSalesApi.updateFlashSale', () => {
     );
   });
 });
+
+describe('adminFlashSalesApi.getFlashSales', () => {
+  it('joins campaigns the API cuts across pages, whose limit counts items', async () => {
+    const items = (campaign: string, from: number, to: number) =>
+      Array.from({ length: to - from }, (_, i) => ({ id: `${campaign}-${from + i}` }));
+    const requested: string[] = [];
+    server.use(
+      http.get(`${BASE_URL}/admin/flash-sales`, ({ request }) => {
+        const { searchParams } = new URL(request.url);
+        requested.push(searchParams.toString());
+        const data =
+          searchParams.get('page') === '1'
+            ? [
+                { id: 'a', name: 'A', items: items('a', 0, 60) },
+                { id: 'b', name: 'B', items: items('b', 0, 40) },
+              ]
+            : [
+                { id: 'b', name: 'B', items: items('b', 40, 45) },
+                { id: 'c', name: 'C', items: [] },
+              ];
+        return HttpResponse.json({ data, pagination: { page: 1, perPage: 100, totalItems: 3 } });
+      }),
+    );
+
+    const campaigns = await adminFlashSalesApi.getFlashSales();
+    expect(campaigns.map(({ id, items: joined }) => [id, joined.length])).toEqual([
+      ['a', 60],
+      ['b', 45],
+      ['c', 0],
+    ]);
+    expect(requested).toEqual(['page=1&limit=100', 'page=2&limit=100']);
+  });
+});

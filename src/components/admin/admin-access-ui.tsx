@@ -20,6 +20,7 @@ import {
 } from '@/entities/admin/access';
 import type { AdminPermission, StaffRole } from '@/entities/admin/types';
 import { useAdminAccess } from '@/entities/admin/use-admin-access';
+import { ApiClientError } from '@/lib/api/apiClient';
 import { isConnectionError, useAdminErrorText } from '@/shared/lib/error-messages';
 
 type PermissionLabelKey =
@@ -95,9 +96,12 @@ export function useRoleLabel() {
 export function AdminForbidden({
   required,
   code = 'FORBIDDEN',
+  headingLevel: Heading = 'h2',
 }: {
   required?: string | null;
   code?: AdminForbiddenCode;
+  /** `h1` when this state replaces the whole page, `h2` below the page's own heading. */
+  headingLevel?: 'h1' | 'h2';
 }) {
   const t = useTranslations('admin.access');
   const tNav = useTranslations('admin.nav.items');
@@ -127,7 +131,7 @@ export function AdminForbidden({
     >
       <ShieldAlert className="h-10 w-10 text-destructive" aria-hidden="true" />
       <div className="space-y-1">
-        <h2 className="text-xl font-semibold">{t('title')}</h2>
+        <Heading className="text-xl font-semibold">{t('title')}</Heading>
         <p className="max-w-md text-sm text-muted-foreground">{description}</p>
       </div>
       {fallback && code !== 'TENANT_FORBIDDEN' ? (
@@ -145,11 +149,22 @@ export function AdminForbidden({
   );
 }
 
+/** A failure that has nothing to do with what was asked, so its own text helps more. */
+function isGeneralFailure(error: unknown): boolean {
+  if (isConnectionError(error)) return true;
+  return (
+    error instanceof ApiClientError &&
+    (error.status === 401 || error.status === 429 || error.status >= 500)
+  );
+}
+
 /**
  * Returns `(error, fallback) => message` for admin toasts: authorization
  * failures get localized copy (naming the missing permission when the backend
- * reports it), other errors keep their message, and non-errors use `fallback`.
- * With `preferFallback`, every non-authorization error uses `fallback`.
+ * reports it), a server failure, a lost connection, an ended session or a rate
+ * limit gets the shared localized text, other errors keep their message, and
+ * non-errors use `fallback`. With `preferFallback`, everything but an
+ * authorization, connection or server failure uses `fallback`.
  */
 export function useAdminErrorMessage({
   preferFallback = false,
@@ -169,7 +184,7 @@ export function useAdminErrorMessage({
         }
         return t('actionForbiddenGeneric');
       }
-      return preferFallback && !isConnectionError(error) ? fallback : errorText(error, fallback);
+      return preferFallback && !isGeneralFailure(error) ? fallback : errorText(error, fallback);
     },
     [t, permissionLabel, preferFallback, errorText],
   );

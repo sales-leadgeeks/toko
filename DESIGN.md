@@ -96,6 +96,12 @@ This is the **most-connected function** in the codebase (244 edges). It enables 
 
 - **Admin Page Header** (`AdminPageHeader`) — consistent header with title, description, and action buttons
 - **Admin Loading / Error / Empty** — standardized states for admin data views
+- **Admin Pagination / Stat Tile** (`AdminPagination`, `AdminStatTile`) — list paging and headline numbers, two tiles abreast on phones
+- **Admin Field** (`form-field.tsx`) — label, hint and field-level error wired up with `aria-describedby`; `focusFirstInvalid()` moves to the first wrong field, `AdminFormError` announces what the API refused
+- **Tables on phones** — add `table-cards` to a `Table` and `data-label` to each cell: below `md` every row becomes a card, so no column or action is cut off. `cards-hidden` drops a cell there
+- **Order Reference** (`orders/order-reference.tsx`) — links to an order by number, or by a short reference; a full UUID is never shown
+- **Dates in forms** — `datetime-local` fields mean WIB and say so; convert with `src/entities/admin/datetime-local.ts` and check pairs with `schedule.ts`
+- **Permissions** — hide an action with `useAdminAccess().can(...)`; `tests/admin/role-access.test.tsx` compares every role with the API routes
 - **Taxonomy Manager** (`taxonomy-manager.tsx`) — category/brand management with dialog-based CRUD
 
 ## Interaction Patterns

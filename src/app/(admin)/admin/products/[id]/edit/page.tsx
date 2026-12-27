@@ -9,6 +9,7 @@ import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
 import { AdminError, AdminLoading, AdminPageHeader } from '@/components/admin/admin-ui';
 import { ProductForm, productToFormValues } from '@/components/admin/product-form';
 import { Button } from '@/components/ui/button';
+import { catalogSaveError } from '@/entities/admin/catalog-errors';
 import { useAdminProduct, useUpdateAdminProduct } from '@/entities/admin/hooks';
 import type { AdminProductInput } from '@/entities/admin/types';
 import { ApiClientError } from '@/lib/api/apiClient';
@@ -20,6 +21,7 @@ export default function EditProductPage() {
   const router = useRouter();
   const t = useTranslations('admin.products');
   const tCommon = useTranslations('admin.common');
+  const tErrors = useTranslations('admin.catalog.saveErrors');
   const { toast } = useToast();
   const adminErrorMessage = useAdminErrorMessage();
 
@@ -34,9 +36,10 @@ export default function EditProductPage() {
       router.push('/admin/products' as never);
       return true;
     } catch (error) {
+      const refused = catalogSaveError(error);
       toast({
         title: t('toast.updateFailed'),
-        description: adminErrorMessage(error, tCommon('unknownError')),
+        description: refused ? tErrors(refused) : adminErrorMessage(error, tCommon('unknownError')),
         variant: 'destructive',
       });
       return false;

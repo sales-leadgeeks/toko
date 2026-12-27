@@ -2,9 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 
-import { InlineBar, ReportSection, StatTile, useReportFormat } from './report-parts';
+import { InlineBar, ReportSection, useReportFormat } from './report-parts';
 
-import { AdminEmpty, AdminError, AdminLoading } from '@/components/admin/admin-ui';
+import { AdminEmpty, AdminError, AdminLoading, AdminStatTile } from '@/components/admin/admin-ui';
 import { useAdminConversionReport } from '@/entities/admin/hooks';
 import type { AdminReportRangeParams } from '@/entities/admin/types';
 import { useAdminFormat } from '@/entities/admin/use-admin-format';
@@ -58,12 +58,12 @@ export function ConversionReport({
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <StatTile label={t('checkoutRate')} value={percent(data.checkoutRate)} />
-        <StatTile label={t('paymentRate')} value={percent(data.paymentRate)} />
-        <StatTile label={t('conversionRate')} value={percent(data.conversionRate)} />
-        <StatTile label={t('paidRevenue')} value={currency(data.paidRevenue)} />
-        <StatTile label={t('refundedAmount')} value={currency(data.refundedAmount)} />
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+        <AdminStatTile label={t('checkoutRate')} value={percent(data.checkoutRate)} />
+        <AdminStatTile label={t('paymentRate')} value={percent(data.paymentRate)} />
+        <AdminStatTile label={t('conversionRate')} value={percent(data.conversionRate)} />
+        <AdminStatTile label={t('paidRevenue')} value={currency(data.paidRevenue)} />
+        <AdminStatTile label={t('refundedAmount')} value={currency(data.refundedAmount)} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

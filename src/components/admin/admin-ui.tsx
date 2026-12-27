@@ -6,11 +6,12 @@
 
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 import { AdminForbidden } from '@/components/admin/admin-access-ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { forbiddenInfo } from '@/entities/admin/access';
 import { orderStatusLabel } from '@/entities/admin/format';
 import type { AdminOrderStatus } from '@/entities/admin/types';
@@ -29,7 +30,7 @@ export function AdminPageHeader({
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight lg:text-3xl">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight outline-none lg:text-3xl">{title}</h1>
         {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {actions ? (
@@ -100,6 +101,81 @@ export function AdminEmpty({ message, action }: { message: string; action?: Reac
   );
 }
 
+/** A headline number; tiles sit two abreast on phones so the list below stays within reach. */
+export function AdminStatTile({
+  label,
+  value,
+  hint,
+  icon: Icon,
+}: {
+  label: string;
+  value: string | number;
+  hint?: string;
+  icon?: ComponentType<{ className?: string; 'aria-hidden'?: 'true' }>;
+}) {
+  return (
+    <Card className="min-w-0">
+      <CardContent className="p-4 sm:p-6">
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          {Icon ? (
+            <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          ) : null}
+        </div>
+        <p className="mt-2 break-words text-lg font-bold tabular-nums sm:text-2xl">{value}</p>
+        {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
+      </CardContent>
+    </Card>
+  );
+}
+
+/** "Page X of Y" with previous/next buttons; renders nothing for a single page. */
+export function AdminPagination({
+  page,
+  totalPages,
+  onPageChange,
+  disabled = false,
+  className,
+}: {
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  /** While the next page loads. */
+  disabled?: boolean;
+  className?: string;
+}) {
+  const t = useTranslations('admin.common');
+  if (totalPages <= 1) return null;
+  return (
+    <nav
+      aria-label={t('pagination')}
+      className={cn('mt-4 flex items-center justify-between gap-3', className)}
+    >
+      <p className="text-sm text-muted-foreground" aria-live="polite">
+        {t('pageOf', { page, total: totalPages })}
+      </p>
+      <div className="flex gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={disabled || page <= 1}
+          onClick={() => onPageChange(Math.max(1, page - 1))}
+        >
+          {t('previous')}
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={disabled || page >= totalPages}
+          onClick={() => onPageChange(Math.min(totalPages, page + 1))}
+        >
+          {t('next')}
+        </Button>
+      </div>
+    </nav>
+  );
+}
+
 /** Tailwind classes per order status, kept in one place so tables agree. */
 const ORDER_STATUS_CLASSES: Record<AdminOrderStatus, string> = {
   PENDING_PAYMENT: 'bg-yellow-100 text-yellow-800 border-yellow-200',
@@ -117,7 +193,7 @@ export function OrderStatusBadge({ status }: { status: AdminOrderStatus }) {
   return (
     <Badge
       variant="outline"
-      className={cn('font-medium', ORDER_STATUS_CLASSES[status])}
+      className={cn('whitespace-nowrap font-medium', ORDER_STATUS_CLASSES[status])}
       data-testid="order-status-badge"
       data-status={status}
     >

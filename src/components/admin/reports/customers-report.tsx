@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { useId, useMemo, useState, type KeyboardEvent } from 'react';
 
-import { ReportSection, StatTile, useReportFormat } from './report-parts';
+import { ReportSection, useReportFormat } from './report-parts';
 
-import { AdminEmpty, AdminError, AdminLoading } from '@/components/admin/admin-ui';
+import { AdminEmpty, AdminError, AdminLoading, AdminStatTile } from '@/components/admin/admin-ui';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -110,23 +110,23 @@ export function CustomersReport({
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatTile
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <AdminStatTile
           label={t('new')}
           value={count(data.newCustomers)}
           hint={t('ordersCount', { count: data.ordersFromNew })}
         />
-        <StatTile
+        <AdminStatTile
           label={t('returning')}
           value={count(data.returningCustomers)}
           hint={t('ordersCount', { count: data.ordersFromReturning })}
         />
-        <StatTile
+        <AdminStatTile
           label={t('repeatRate')}
           value={percent(data.repeatRate)}
           hint={`${t('total')}: ${count(data.totalCustomers)}`}
         />
-        <StatTile
+        <AdminStatTile
           label={t('guestOrders')}
           value={count(data.guestOrders)}
           hint={currency(data.guestRevenue)}
@@ -340,7 +340,7 @@ function DailyCustomersChart({ days }: { days: AdminReportCustomersDay[] }) {
 
       {showTable ? (
         <div className="overflow-x-auto">
-          <Table>
+          <Table className="table-cards">
             <TableHeader>
               <TableRow>
                 <TableHead>{t('columns.day')}</TableHead>
@@ -356,14 +356,24 @@ function DailyCustomersChart({ days }: { days: AdminReportCustomersDay[] }) {
                 .map((row) => (
                   <TableRow key={row.day}>
                     <TableCell>{formatDay(row.day, true)}</TableCell>
-                    <TableCell className="text-right font-mono">
+                    <TableCell data-label={t('columns.new')} className="text-right tabular-nums">
                       {count(row.newCustomers)}
                     </TableCell>
-                    <TableCell className="text-right font-mono">
+                    <TableCell
+                      data-label={t('columns.returning')}
+                      className="text-right tabular-nums"
+                    >
                       {count(row.returningCustomers)}
                     </TableCell>
-                    <TableCell className="text-right font-mono">{count(row.orders)}</TableCell>
-                    <TableCell className="text-right font-mono">{currency(row.revenue)}</TableCell>
+                    <TableCell data-label={t('columns.orders')} className="text-right tabular-nums">
+                      {count(row.orders)}
+                    </TableCell>
+                    <TableCell
+                      data-label={t('columns.revenue')}
+                      className="text-right tabular-nums"
+                    >
+                      {currency(row.revenue)}
+                    </TableCell>
                   </TableRow>
                 ))}
             </TableBody>

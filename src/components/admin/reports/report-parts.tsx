@@ -27,21 +27,6 @@ export function useReportFormat() {
   };
 }
 
-/** A headline number with an optional caption, as used across the admin dashboard. */
-export function StatTile({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-2xl font-bold tabular-nums">{value}</p>
-        {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
-      </CardContent>
-    </Card>
-  );
-}
-
 /** Report section card with a title and right-aligned actions. */
 export function ReportSection({
   title,
@@ -55,7 +40,9 @@ export function ReportSection({
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-        <CardTitle className="text-lg">{title}</CardTitle>
+        <CardTitle as="h2" className="text-lg">
+          {title}
+        </CardTitle>
         {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
       </CardHeader>
       <CardContent>{children}</CardContent>

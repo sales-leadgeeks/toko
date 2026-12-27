@@ -7,6 +7,10 @@ const { createWebhook, toast } = vi.hoisted(() => ({
   toast: vi.fn(),
 }));
 
+vi.mock(
+  '@/components/providers/AuthProvider',
+  async () => (await import('../utils/admin-auth')).authProviderMock,
+);
 vi.mock('@/shared/ui/toast', () => ({ useToast: () => ({ toast }) }));
 
 vi.mock('@/entities/admin/hooks', () => {
@@ -28,6 +32,8 @@ vi.mock('@/entities/admin/hooks', () => {
     useCreateAdminWebhook: () => mutation(createWebhook),
     useUpdateAdminWebhook: () => mutation(vi.fn(async () => ({}))),
     useDeleteAdminWebhook: () => mutation(vi.fn(async () => undefined)),
+    useAdminDeadLetterQueue: () => query({ data: [], total: 0 }),
+    useReplayDeadLetter: () => mutation(vi.fn(async () => ({}))),
     useReplayAdminWebhookDelivery: () => mutation(vi.fn(async () => ({}))),
   };
 });
@@ -60,7 +66,7 @@ async function fill(user: ReturnType<typeof userEvent.setup>, label: string, tex
 
 /** The page header's add button (the empty state repeats it). */
 function openCreate(user: ReturnType<typeof userEvent.setup>) {
-  return user.click(screen.getAllByRole('button', { name: 'Tambah Endpoint' })[0]);
+  return user.click(screen.getAllByRole('button', { name: 'Tambah endpoint' })[0]);
 }
 
 describe('admin webhooks dialog guards unsaved changes', () => {
@@ -109,8 +115,8 @@ describe('admin webhooks dialog guards unsaved changes', () => {
     await openCreate(user);
     await fill(user, 'Nama', 'Gudang');
     await fill(user, 'URL', 'https://gudang.test/hooks');
-    await fill(user, 'Secret penandatanganan', 'rahasia');
-    await user.click(screen.getByLabelText('order.paid'));
+    await fill(user, 'Kunci rahasia', 'rahasia');
+    await user.click(screen.getByLabelText('Pesanan dibayar'));
     expect(fireBeforeUnload()).toBe(true);
 
     await user.click(screen.getByRole('button', { name: 'Buat' }));

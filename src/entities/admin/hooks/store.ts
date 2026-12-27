@@ -1,12 +1,22 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adminApi } from '../api';
 import { adminKeys } from '../keys';
+
 export function useAdminCustomers() {
   return useQuery({
     queryKey: adminKeys.customers(),
     queryFn: () => adminApi.getCustomers(),
     staleTime: 30_000,
+  });
+}
+
+export function useAdminSubscribers(params: { limit?: number; offset?: number } = {}) {
+  return useQuery({
+    queryKey: adminKeys.subscribers(params),
+    queryFn: () => adminApi.getSubscribers(params),
+    staleTime: 30_000,
+    placeholderData: keepPreviousData,
   });
 }
 

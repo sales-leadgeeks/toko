@@ -1,6 +1,6 @@
 'use client';
 
-import { Edit, Plus, Search, Trash2, TrendingDown, TrendingUp, Upload, X } from 'lucide-react';
+import { Boxes, Edit, Plus, Search, Trash2, Upload, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -8,7 +8,13 @@ import { useTranslations } from 'next-intl';
 import { Suspense, useEffect, useState } from 'react';
 
 import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
-import { AdminEmpty, AdminError, AdminLoading, AdminPageHeader } from '@/components/admin/admin-ui';
+import {
+  AdminEmpty,
+  AdminError,
+  AdminLoading,
+  AdminPageHeader,
+  AdminPagination,
+} from '@/components/admin/admin-ui';
 import { BulkActionDialog, type BulkKind } from '@/components/admin/catalog/bulk-action-dialog';
 import { CsvExportButton } from '@/components/admin/catalog/csv-export-button';
 import { SortableTableHead } from '@/components/admin/catalog/sortable-head';
@@ -20,11 +26,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -41,6 +49,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { BULK_MAX_ITEMS } from '@/entities/admin/api/catalog-ops';
+import { catalogSaveError } from '@/entities/admin/catalog-errors';
 import {
   useAdminProducts,
   useDeleteAdminProduct,
@@ -62,6 +71,7 @@ import type {
   AdminProductStatus,
   AdminStockStatus,
 } from '@/entities/admin/types';
+import { useAdminAccess } from '@/entities/admin/use-admin-access';
 import { useAdminFormat } from '@/entities/admin/use-admin-format';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
@@ -69,6 +79,17 @@ import { cn } from '@/lib/utils';
 import { useToast } from '@/shared/ui/toast';
 
 const PAGE_SIZE = 20;
+/** The order the API uses when no sort is given. */
+const DEFAULT_SORT = 'created:desc';
+const MOBILE_SORTS = [
+  DEFAULT_SORT,
+  'updated:desc',
+  'name:asc',
+  'price:asc',
+  'price:desc',
+  'stock:asc',
+  'stock:desc',
+] as const;
 /** Radix Select cannot hold an empty value. */
 const ALL = 'all';
 
@@ -89,7 +110,12 @@ function ProductsPageContent() {
   const t = useTranslations('admin.products');
   const tCatalog = useTranslations('admin.catalog');
   const tCommon = useTranslations('admin.common');
+  const tErrors = useTranslations('admin.catalog.saveErrors');
   const { currency, day } = useAdminFormat();
+  const access = useAdminAccess();
+  const canWrite = access.can('catalog:write');
+  const canStock = access.can('inventory:write');
+  const canSelect = canWrite || canStock;
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -209,13 +235,15 @@ function ProductsPageContent() {
     try {
       await deleteProduct.mutateAsync(deleteTarget.id);
       toast({ title: t('toast.deleted'), description: deleteTarget.title, variant: 'success' });
-      setDeleteTarget(null);
     } catch (error) {
+      const refused = catalogSaveError(error);
       toast({
         title: t('toast.deleteFailed'),
-        description: adminErrorMessage(error, tCommon('unknownError')),
+        description: refused ? tErrors(refused) : adminErrorMessage(error, tCommon('unknownError')),
         variant: 'destructive',
       });
+    } finally {
+      setDeleteTarget(null);
     }
   };
 
@@ -231,25 +259,29 @@ function ProductsPageContent() {
               onExport={() => exportProducts.mutateAsync(filters)}
               testId="admin-products-export"
             />
-            <Button asChild variant="outline">
-              <Link href={'/admin/products/import' as never} data-testid="admin-products-import">
-                <Upload className="mr-2 h-4 w-4" aria-hidden="true" />
-                {tCatalog('import.button')}
-              </Link>
-            </Button>
-            <Button asChild>
-              <Link href="/admin/products/new" data-testid="admin-product-new">
-                <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
-                {t('add')}
-              </Link>
-            </Button>
+            {canWrite && canStock ? (
+              <Button asChild variant="outline">
+                <Link href={'/admin/products/import' as never} data-testid="admin-products-import">
+                  <Upload className="mr-2 h-4 w-4" aria-hidden="true" />
+                  {tCatalog('import.button')}
+                </Link>
+              </Button>
+            ) : null}
+            {canWrite ? (
+              <Button asChild>
+                <Link href="/admin/products/new" data-testid="admin-product-new">
+                  <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+                  {t('add')}
+                </Link>
+              </Button>
+            ) : null}
           </>
         }
       />
 
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle>
+          <CardTitle as="h2">
             {t('all')}
             {totalItems > 0 ? (
               <span className="ml-2 text-sm font-normal text-muted-foreground">({totalItems})</span>
@@ -350,15 +382,21 @@ function ProductsPageContent() {
                   </span>
                 ) : null}
               </p>
-              <Button size="sm" variant="outline" onClick={() => setBulkKind('price')}>
-                {tCatalog('bulk.setPrice')}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => setBulkKind('stock')}>
-                {tCatalog('bulk.adjustStock')}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => setBulkKind('status')}>
-                {tCatalog('bulk.changeStatus')}
-              </Button>
+              {canWrite ? (
+                <Button size="sm" variant="outline" onClick={() => setBulkKind('price')}>
+                  {tCatalog('bulk.setPrice')}
+                </Button>
+              ) : null}
+              {canStock ? (
+                <Button size="sm" variant="outline" onClick={() => setBulkKind('stock')}>
+                  {tCatalog('bulk.adjustStock')}
+                </Button>
+              ) : null}
+              {canWrite ? (
+                <Button size="sm" variant="outline" onClick={() => setBulkKind('status')}>
+                  {tCatalog('bulk.changeStatus')}
+                </Button>
+              ) : null}
               <Button
                 size="sm"
                 variant="ghost"
@@ -379,32 +417,72 @@ function ProductsPageContent() {
             <AdminEmpty
               message={hasFilters ? t('noMatches') : t('empty')}
               action={
-                <Button asChild size="sm">
-                  <Link href="/admin/products/new">{t('addFirst')}</Link>
-                </Button>
+                canWrite && !hasFilters ? (
+                  <Button asChild size="sm">
+                    <Link href="/admin/products/new">{t('addFirst')}</Link>
+                  </Button>
+                ) : undefined
               }
             />
           ) : (
             <>
-              <div className="overflow-x-auto">
-                <Table>
+              {/* The column headers that sort are hidden on phones. */}
+              <div className="mb-2 flex flex-wrap items-center gap-3 md:hidden">
+                {canSelect ? (
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="products-select-page-mobile"
+                      aria-label={tCatalog('selection.selectPage')}
+                      checked={pageSelection}
+                      onCheckedChange={(checked) => togglePage(checked === true)}
+                    />
+                    <Label htmlFor="products-select-page-mobile" className="text-xs">
+                      {tCatalog('selection.selectPage')}
+                    </Label>
+                  </div>
+                ) : null}
+                <Select
+                  value={sort ? `${sort.field}:${sort.direction}` : DEFAULT_SORT}
+                  onValueChange={(value) => {
+                    const [field, direction] = value.split(':') as [
+                      AdminProductSortField,
+                      'asc' | 'desc',
+                    ];
+                    replaceUrl({ sort: { field, direction }, page: 1 });
+                  }}
+                >
+                  <SelectTrigger className="ml-auto h-9 w-48" aria-label={tCatalog('sort.label')}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {MOBILE_SORTS.map((value) => (
+                      <SelectItem key={value} value={value}>
+                        {tCatalog(`sort.options.${value.replace(':', '_') as 'name_asc'}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Table className="table-cards md:[&_td]:px-2 xl:[&_td]:px-3 md:[&_th]:px-2">
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-10">
-                        <Checkbox
-                          checked={pageSelection}
-                          onCheckedChange={(checked) => togglePage(checked === true)}
-                          aria-label={tCatalog('selection.selectPage')}
-                          data-testid="admin-products-select-page"
-                        />
-                      </TableHead>
+                      {canSelect ? (
+                        <TableHead className="w-10">
+                          <Checkbox
+                            checked={pageSelection}
+                            onCheckedChange={(checked) => togglePage(checked === true)}
+                            aria-label={tCatalog('selection.selectPage')}
+                            data-testid="admin-products-select-page"
+                          />
+                        </TableHead>
+                      ) : null}
                       <SortableTableHead
                         field="name"
                         label={t('columns.product')}
                         sort={sort}
                         onSort={handleSort}
                       />
-                      <TableHead>{t('columns.sku')}</TableHead>
                       <TableHead>{t('columns.category')}</TableHead>
                       <TableHead>{tCatalog('columns.status')}</TableHead>
                       <SortableTableHead
@@ -426,7 +504,9 @@ function ProductsPageContent() {
                         sort={sort}
                         onSort={handleSort}
                       />
-                      <TableHead className="text-right">{tCommon('actions')}</TableHead>
+                      {canSelect ? (
+                        <TableHead className="text-right">{tCommon('actions')}</TableHead>
+                      ) : null}
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -442,16 +522,26 @@ function ProductsPageContent() {
                           data-state={selected.has(product.id) ? 'selected' : undefined}
                           className={cn(errors && 'bg-destructive/5')}
                         >
-                          <TableCell>
-                            <Checkbox
-                              checked={selected.has(product.id)}
-                              disabled={atLimit && !selected.has(product.id)}
-                              onCheckedChange={(checked) => toggleRow(product, checked === true)}
-                              aria-label={tCatalog('selection.selectRow', { title: product.title })}
-                              aria-describedby={errors ? errorId : undefined}
-                              aria-invalid={errors ? true : undefined}
-                            />
-                          </TableCell>
+                          {canSelect ? (
+                            <TableCell>
+                              <Checkbox
+                                checked={selected.has(product.id)}
+                                disabled={atLimit && !selected.has(product.id)}
+                                onCheckedChange={(checked) => toggleRow(product, checked === true)}
+                                aria-label={tCatalog('selection.selectRow', {
+                                  title: product.title,
+                                })}
+                                aria-describedby={errors ? errorId : undefined}
+                                aria-invalid={errors ? true : undefined}
+                              />
+                              <span
+                                className="text-xs text-muted-foreground md:hidden"
+                                aria-hidden="true"
+                              >
+                                {tCatalog('selection.select')}
+                              </span>
+                            </TableCell>
+                          ) : null}
                           <TableCell>
                             <div className="flex items-center gap-3">
                               <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md bg-muted">
@@ -466,15 +556,21 @@ function ProductsPageContent() {
                                 ) : null}
                               </div>
                               <div className="min-w-0">
-                                <Link
-                                  href={`/admin/products/${product.id}/edit` as never}
-                                  className="font-medium hover:underline"
-                                  data-testid="admin-product-title"
-                                >
-                                  {product.title}
-                                </Link>
-                                <p className="truncate text-xs text-muted-foreground">
-                                  {product.slug}
+                                {canWrite ? (
+                                  <Link
+                                    href={`/admin/products/${product.id}/edit` as never}
+                                    className="font-medium hover:underline"
+                                    data-testid="admin-product-title"
+                                  >
+                                    {product.title}
+                                  </Link>
+                                ) : (
+                                  <span className="font-medium" data-testid="admin-product-title">
+                                    {product.title}
+                                  </span>
+                                )}
+                                <p className="break-all text-xs text-muted-foreground">
+                                  {product.sku ?? product.slug}
                                 </p>
                                 {errors ? (
                                   <ul
@@ -493,65 +589,89 @@ function ProductsPageContent() {
                               </div>
                             </div>
                           </TableCell>
-                          <TableCell className="font-mono text-sm">{product.sku ?? '-'}</TableCell>
-                          <TableCell>{product.categoryName ?? '-'}</TableCell>
-                          <TableCell>
+                          <TableCell data-label={t('columns.category')}>
+                            {product.categoryName ?? '-'}
+                          </TableCell>
+                          <TableCell data-label={tCatalog('columns.status')}>
                             <ProductStatusBadge status={product.status ?? 'published'} />
                           </TableCell>
-                          <TableCell className="text-right font-mono">
+                          <TableCell
+                            data-label={t('columns.price')}
+                            className="whitespace-nowrap text-right tabular-nums"
+                          >
                             {currency(product.price)}
                           </TableCell>
-                          <TableCell>
-                            <div className="flex flex-wrap items-center gap-2">
+                          <TableCell data-label={t('columns.stock')}>
+                            <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 md:justify-start">
                               {product.stock > 0 ? (
-                                <span className="text-sm">
+                                <span className="whitespace-nowrap text-sm">
                                   {t('units', { count: product.stock })}
                                 </span>
                               ) : null}
                               <StockStatusBadge status={productStock} />
                             </div>
                           </TableCell>
-                          <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
+                          <TableCell
+                            data-label={tCatalog('columns.updated')}
+                            className="cards-hidden whitespace-nowrap text-sm text-muted-foreground"
+                          >
                             {day(product.updatedAt)}
                           </TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex justify-end gap-1">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                aria-label={t('updateStockFor', { title: product.title })}
-                                onClick={() => {
-                                  setStockTarget(product);
-                                  setQuickStock(product.stock);
-                                }}
-                              >
-                                {product.stock > 0 ? (
-                                  <TrendingUp className="h-4 w-4" />
-                                ) : (
-                                  <TrendingDown className="h-4 w-4" />
-                                )}
-                              </Button>
-                              <Button asChild variant="ghost" size="icon">
-                                <Link
-                                  href={`/admin/products/${product.id}/edit` as never}
-                                  aria-label={t('editProduct', { title: product.title })}
-                                  data-testid="admin-product-edit"
-                                >
-                                  <Edit className="h-4 w-4" />
-                                </Link>
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="text-red-600"
-                                aria-label={t('deleteProduct', { title: product.title })}
-                                data-testid="admin-product-delete"
-                                onClick={() => setDeleteTarget(product)}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
+                          {canSelect ? (
+                            <TableCell data-label={tCommon('actions')} className="text-right">
+                              <div className="flex justify-end gap-1">
+                                {canStock && product.variantCount > 1 ? (
+                                  // The quick edit writes one variant only; several are counted apart.
+                                  <Button asChild variant="ghost" size="icon">
+                                    <Link
+                                      href={
+                                        `/admin/inventory?q=${encodeURIComponent(product.title)}` as never
+                                      }
+                                      aria-label={t('variantStockFor', { title: product.title })}
+                                      title={t('variantStock')}
+                                    >
+                                      <Boxes className="h-4 w-4" aria-hidden="true" />
+                                    </Link>
+                                  </Button>
+                                ) : canStock ? (
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={t('updateStockFor', { title: product.title })}
+                                    onClick={() => {
+                                      setStockTarget(product);
+                                      setQuickStock(product.stock);
+                                    }}
+                                  >
+                                    <Boxes className="h-4 w-4" aria-hidden="true" />
+                                  </Button>
+                                ) : null}
+                                {canWrite ? (
+                                  <>
+                                    <Button asChild variant="ghost" size="icon">
+                                      <Link
+                                        href={`/admin/products/${product.id}/edit` as never}
+                                        aria-label={t('editProduct', { title: product.title })}
+                                        data-testid="admin-product-edit"
+                                      >
+                                        <Edit className="h-4 w-4" aria-hidden="true" />
+                                      </Link>
+                                    </Button>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className="text-destructive"
+                                      aria-label={t('deleteProduct', { title: product.title })}
+                                      data-testid="admin-product-delete"
+                                      onClick={() => setDeleteTarget(product)}
+                                    >
+                                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                    </Button>
+                                  </>
+                                ) : null}
+                              </div>
+                            </TableCell>
+                          ) : null}
                         </TableRow>
                       );
                     })}
@@ -559,31 +679,11 @@ function ProductsPageContent() {
                 </Table>
               </div>
 
-              {totalPages > 1 ? (
-                <div className="mt-4 flex items-center justify-between">
-                  <p className="text-sm text-muted-foreground">
-                    {tCommon('pageOf', { page, total: totalPages })}
-                  </p>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={page <= 1}
-                      onClick={() => replaceUrl({ page: Math.max(1, page - 1) })}
-                    >
-                      {tCommon('previous')}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={page >= totalPages}
-                      onClick={() => replaceUrl({ page: Math.min(totalPages, page + 1) })}
-                    >
-                      {tCommon('next')}
-                    </Button>
-                  </div>
-                </div>
-              ) : null}
+              <AdminPagination
+                page={page}
+                totalPages={totalPages}
+                onPageChange={(next) => replaceUrl({ page: next })}
+              />
             </>
           )}
         </CardContent>
@@ -608,6 +708,7 @@ function ProductsPageContent() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t('stockDialogTitle', { title: stockTarget?.title ?? '' })}</DialogTitle>
+            <DialogDescription>{t('stockDialogDescription')}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="flex items-center justify-center gap-2">
@@ -655,18 +756,21 @@ function ProductsPageContent() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+      <Dialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => !open && !deleteProduct.isPending && setDeleteTarget(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t('deleteDialogTitle')}</DialogTitle>
+            <DialogDescription>
+              {t.rich('deleteConfirm', {
+                title: deleteTarget?.title ?? '',
+                strong: (chunks) => <strong>{chunks}</strong>,
+              })}
+            </DialogDescription>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            {t.rich('deleteConfirm', {
-              title: deleteTarget?.title ?? '',
-              strong: (chunks) => <strong>{chunks}</strong>,
-            })}
-          </p>
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>
               {tCommon('cancel')}
             </Button>

@@ -16,8 +16,12 @@ export function useAdminRoles(options: { enabled?: boolean } = {}) {
   });
 }
 
-export function useAdminStaff(params: { page?: number; limit?: number } = {}) {
+export function useAdminStaff(
+  params: { page?: number; limit?: number } = {},
+  options: { enabled?: boolean } = {},
+) {
   return useQuery({
+    enabled: options.enabled ?? true,
     queryKey: adminKeys.staff(params),
     queryFn: () => adminApi.getStaff(params),
     staleTime: STALE_TIME,
