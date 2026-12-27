@@ -102,23 +102,27 @@ test.describe('Customer account (real API)', () => {
     await create.getByLabel('Kecamatan').selectOption('Setiabudi');
     await create.getByLabel('Kelurahan').selectOption('Karet');
     await expect(create.getByLabel('Kode pos')).toHaveValue('12920');
+    await create.getByLabel(/^Detail alamat/).fill('Lantai 5');
     await create.getByRole('button', { name: 'Simpan alamat' }).click();
     await expect(create).toBeHidden();
 
     await page.reload();
     const card = (name: string) => page.locator('[data-address-item]').filter({ hasText: name });
     await expect(card('Penerima Satu')).toContainText('Jakarta Selatan, DKI Jakarta 12920');
+    await expect(card('Penerima Satu')).toContainText('Lantai 5');
 
     await card('Penerima Satu').getByRole('button', { name: /^Ubah/ }).click();
     const edit = page.getByRole('dialog', { name: 'Ubah alamat' });
     await expect(edit.getByLabel('Kode pos')).toHaveValue('12920');
     await edit.getByLabel('Nama penerima').fill('Penerima Dua');
+    await edit.getByLabel(/^Detail alamat/).fill('');
     await edit.getByRole('button', { name: 'Simpan perubahan' }).click();
     await expect(edit).toBeHidden();
 
     await page.reload();
     await expect(card('Penerima Dua')).toBeVisible();
     await expect(card('Penerima Satu')).toHaveCount(0);
+    await expect(card('Penerima Dua')).not.toContainText('Lantai 5');
 
     await card('Penerima Dua')
       .getByRole('button', { name: /^Hapus/ })

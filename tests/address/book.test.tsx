@@ -57,6 +57,50 @@ describe('address book', () => {
     server.events.removeAllListeners();
   });
 
+  it('keeps what was typed when saving fails', async () => {
+    const user = userEvent.setup();
+    mockAddressHandlers([address('a1', 'Budi', true)]);
+    server.use(
+      http.patch(apiPath('/addresses/:id'), () =>
+        HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 }),
+      ),
+    );
+    renderBook();
+
+    await user.click(await screen.findByRole('button', { name: 'Ubah alamat Budi' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Ubah alamat' });
+    const name = within(dialog).getByLabelText('Nama penerima');
+    await user.clear(name);
+    await user.type(name, 'Budi Santoso');
+    await user.click(within(dialog).getByRole('button', { name: 'Simpan perubahan' }));
+
+    await waitFor(() => expect(name).toBeEnabled());
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'Simpan perubahan' })).toBeEnabled(),
+    );
+    expect(name).toHaveValue('Budi Santoso');
+  });
+
+  it('removes the address details when they are emptied', async () => {
+    const user = userEvent.setup();
+    mockAddressHandlers([{ ...address('a1', 'Budi', true), addressLine2: 'Lantai 5' }]);
+    const patched = vi.fn();
+    server.events.on('request:start', ({ request }) => {
+      if (request.method === 'PATCH') void request.clone().json().then(patched);
+    });
+    renderBook();
+
+    await user.click(await screen.findByRole('button', { name: 'Ubah alamat Budi' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Ubah alamat' });
+    await user.clear(within(dialog).getByLabelText(/Detail alamat/));
+    await user.click(within(dialog).getByRole('button', { name: 'Simpan perubahan' }));
+
+    // The API keeps a field that is left out.
+    await waitFor(() => expect(patched).toHaveBeenCalledWith({ addressLine2: '' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    server.events.removeAllListeners();
+  });
+
   it('asks before deleting and can be cancelled', async () => {
     const user = userEvent.setup();
     mockAddressHandlers([address('a1', 'Budi', true), address('a2', 'Sari')]);
