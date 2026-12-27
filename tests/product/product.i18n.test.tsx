@@ -15,6 +15,7 @@ import { ReviewForm } from '@/entities/reviews/ui/ReviewForm';
 import { ReviewList } from '@/entities/reviews/ui/ReviewList';
 import { ReviewStats } from '@/entities/reviews/ui/ReviewStats';
 import type { Product, ProductDetail as ProductDetailData } from '@/lib/api';
+import { saveConsentChoices, setAccountConsent } from '@/shared/consent/store';
 
 const state = vi.hoisted(() => ({
   product: null as unknown,
@@ -191,6 +192,20 @@ describe('product detail in English', () => {
 });
 
 describe('product recommendations', () => {
+  beforeEach(() => {
+    saveConsentChoices({ analytics: false, personalization: true });
+    setAccountConsent({ analytics: true, personalization: true });
+  });
+
+  it('show trending products instead when the account refuses personalisation', () => {
+    setAccountConsent({ analytics: true, personalization: false });
+    state.recommendations = [card];
+    state.isAuthenticated = true;
+    renderWithIntl(<PersonalizedRecommendations />, { locale: 'en' });
+
+    expect(screen.getByRole('heading', { name: 'Trending Now' })).toBeInTheDocument();
+  });
+
   it('render their headings per locale', () => {
     state.recommendations = [card];
     const { unmount } = renderWithIntl(<PersonalizedRecommendations />, { locale: 'en' });

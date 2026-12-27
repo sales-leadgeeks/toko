@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { saveConsentChoices, setAccountConsent } from '@/shared/consent/store';
 import type { RumMetricPayload, WebVitalMetric } from '@/shared/rum/transport';
 
 const capturePosthogEvent = vi.fn();
@@ -13,17 +14,17 @@ vi.mock('@/shared/telemetry/posthog', () => ({
 }));
 
 const captureSentryMessage = vi.fn();
-const getSentryUser = vi.fn(() => ({ id: 'sentry-user-id' }));
 
 vi.mock('@/shared/telemetry/sentry', () => ({
   captureSentryMessage,
-  getSentryUser,
 }));
 
 describe('reportWebVital transport', () => {
   let originalEnv: string | undefined;
 
   beforeEach(() => {
+    saveConsentChoices({ analytics: true, personalization: false });
+    setAccountConsent(null);
     originalEnv = process.env.NODE_ENV;
     vi.stubEnv('NODE_ENV', 'development');
     process.env.NEXT_PUBLIC_POSTHOG_KEY = 'ph-key';
@@ -32,7 +33,7 @@ describe('reportWebVital transport', () => {
     process.env.NEXT_PUBLIC_RUM_SAMPLE = '1';
 
     window.sessionStorage.clear();
-    window.history.replaceState({}, '', '/product?ref=dev');
+    window.history.replaceState({}, '', '/product?token=secret');
 
     Object.defineProperty(window, 'innerWidth', {
       configurable: true,
@@ -114,7 +115,7 @@ describe('reportWebVital transport', () => {
     expect(payload.value).toBe(2500);
     expect(payload.rating).toBe('good');
     expect(payload.navigationType).toBe('navigate');
-    expect(payload.url).toBe('http://localhost:3000/product?ref=dev');
+    expect(payload.url).toBe('http://localhost:3000/product');
     expect(payload.pathname).toBe('/product');
     expect(payload.viewport).toEqual({ width: 1440, height: 900 });
     expect(payload.deviceHints).toMatchObject({
@@ -151,5 +152,16 @@ describe('reportWebVital transport', () => {
 
     expect(capturePosthogEvent).not.toHaveBeenCalled();
     expect(captureSentryMessage).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing and stores no id without consent', async () => {
+    saveConsentChoices({ analytics: false, personalization: true });
+    const transportModule = await import('@/shared/rum/transport');
+
+    transportModule.reportWebVital({ name: 'CLS', value: 0.03, delta: 0.03 } as never);
+
+    expect(capturePosthogEvent).not.toHaveBeenCalled();
+    expect(captureSentryMessage).not.toHaveBeenCalled();
+    expect(window.sessionStorage).toHaveLength(0);
   });
 });

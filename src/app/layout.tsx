@@ -11,6 +11,8 @@ import { QueryProvider } from '@/components/providers/query-provider';
 import { MockServiceWorkerProvider } from '@/components/providers/service-worker-provider';
 import { SerwistProvider } from '@/components/providers/serwist-provider';
 import { ThemeProvider } from '@/components/ThemeProvider';
+import { AccountConsentSync } from '@/shared/consent/AccountConsentSync';
+import { ErrorMessages } from '@/shared/lib/error-messages';
 import { RouteFocusHandler } from '@/shared/lib/useRouteFocus';
 import DevVitalsOverlay from '@/shared/rum/DevVitalsOverlay';
 import { metadataBase, ogImageUrl, siteUrl } from '@/shared/seo/seo';
@@ -78,6 +80,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={locale} suppressHydrationWarning>
       <body className="min-h-screen bg-background font-sans antialiased">
         <NextIntlClientProvider>
+          <ErrorMessages />
           <SkipToContent />
           <MockServiceWorkerProvider>
             <Suspense fallback={null}>
@@ -88,6 +91,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <AuthProvider>
                   <ThemeProvider>
                     <AppInitializer />
+                    <AccountConsentSync />
                     <div
                       id="main-content"
                       tabIndex={-1}

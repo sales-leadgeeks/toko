@@ -12,6 +12,7 @@ import {
   usePersonalizedRecommendations,
   useTrendingProducts,
 } from '@/entities/catalog/hooks';
+import { useCanPersonalize } from '@/entities/catalog/use-can-personalize';
 
 interface RecommendationSectionProps {
   /** Stable heading id (kept locale-independent so anchors and aria links do not change). */
@@ -132,7 +133,13 @@ function CustomersAlsoViewed({ productId }: { productId: string }) {
 
 function PersonalizedRecommendations() {
   const t = useTranslations('product.recommendations.personalized');
-  const { data, isLoading, error } = usePersonalizedRecommendations(8, { enabled: true });
+  const canPersonalize = useCanPersonalize();
+  const { data, isLoading, error } = usePersonalizedRecommendations(8, {
+    enabled: canPersonalize,
+  });
+
+  // The trending section below is what everybody else sees.
+  if (!canPersonalize) return null;
 
   if (isLoading) {
     return (
