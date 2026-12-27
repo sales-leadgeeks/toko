@@ -1470,7 +1470,7 @@
     },
     "totalChanged": {
       "title": "Total pesanan berubah",
-      "description": "Pesanan {number} sudah dibuat, tetapi totalnya berbeda dari yang Anda lihat. Biasanya karena voucher sudah tidak berlaku. Belum ada yang dibayar.",
+      "description": "Pesanan {number} sudah dibuat, tetapi totalnya berbeda dari yang Anda lihat. Biasanya karena voucher sudah tidak berlaku atau isi keranjang berubah. Belum ada yang dibayar.",
       "before": "Total yang Anda lihat",
       "now": "Total sekarang",
       "accept": "Bayar {total}",

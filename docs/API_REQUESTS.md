@@ -69,6 +69,9 @@ maxPrice?, inStock?, sort? }, alertEnabled, createdAt, lastNotifiedAt }`, with f
     `/users/me/data-export`, `/admin/settings`, `/checkout/draft` and the cart voucher endpoints.
   - Raw lists (reviews, questions, favorites, loyalty transactions) answer `null` when empty; `[]` is
     expected.
+  - No response schema for the shipment and cancel answers. The loyalty `meta` names differ, and the
+    recommendation endpoints document the full product although they send a short one.
+  - Checkout with an unknown address or an empty cart is documented as `500`, but answers `400`.
 - **Until then:** the client follows the handlers.
 
 ### REQ-020 Order and cart items name their variant
@@ -319,3 +322,13 @@ variant } } }`, evaluated per tenant and per visitor (`X-Visitor-ID`), cacheable
 - **Need:** a second `POST /checkout` with the same `Idempotency-Key` answers with the order the first one
   created (or its id in `error.details`), instead of only `409 IDEMPOTENT_REPLAY`.
 - **Until then:** the client sends the customer to their orders.
+
+### REQ-036 Refusals that say which product and why
+
+- **State:** open
+- **Need:** adding and changing cart lines, `/checkout/draft` and `/checkout` answer `409` with
+  `OUT_OF_STOCK`, `FLASH_SALE_UNAVAILABLE` or `PRODUCT_UNAVAILABLE` and
+  `details: { productId, variantId, slug, title, available }`. Today only `PRODUCT_UNAVAILABLE` exists;
+  the others are `400 BAD_REQUEST` with an English sentence.
+- **Until then:** `src/entities/cart/refusal.ts` recognises the sentences and falls back to a general
+  message when they change.
