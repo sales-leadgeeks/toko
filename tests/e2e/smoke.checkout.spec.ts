@@ -74,9 +74,7 @@ async function completePaymentFlow(page: Page) {
   const payNow = page.getByRole('button', { name: 'Bayar Sekarang' });
   await expect(payNow).toBeEnabled();
   await payNow.click();
-  const confirmPaid = page.getByRole('button', { name: 'Saya Sudah Membayar' });
-  await confirmPaid.waitFor();
-  await confirmPaid.click();
+  // The page notices the payment by itself.
   await page.waitForURL(/\/checkout\/success/, { timeout: 120_000 });
 }
 

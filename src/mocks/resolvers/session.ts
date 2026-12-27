@@ -48,6 +48,11 @@ export function sessionValue<T>(bucket: string, sessionId: string, seed: () => T
   return values.get(sessionId) as T;
 }
 
+/** Prices of the order this session placed; unpaid until `paidOrders` has it. */
+export function placedOrder(sessionId: string): { pricing: Record<string, number> | null } {
+  return sessionValue('placedOrder', sessionId, () => ({ pricing: null }));
+}
+
 export function paidOrders(sessionId: string): Set<string> {
   const { paidOrdersBySession } = mockState();
   let orders = paidOrdersBySession.get(sessionId);

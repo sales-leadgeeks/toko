@@ -22,6 +22,7 @@ import {
 import { useCartQuery } from '@/entities/cart/hooks';
 import { emptyCart } from '@/shared/ui/empty-presets';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { QueryError } from '@/shared/ui/QueryError';
 import { CartSkeleton } from '@/shared/ui/skeletons/CartSkeleton';
 import { useCartStore } from '@/stores/cart-store';
 
@@ -30,7 +31,8 @@ export function CartDrawer() {
   const tEmpty = useTranslations('common.empty');
   const [open, setOpen] = useState(false);
   const cartId = useCartStore((state) => state.cartId);
-  const { data, isLoading, isFetching } = useCartQuery(cartId || undefined);
+  const { data, isLoading, isFetching, error, refetch } = useCartQuery(cartId || undefined);
+  const tView = useTranslations('cart.view');
   const itemCount = data?.itemCount ?? 0;
   const isBusy = isLoading || (!data && isFetching);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -89,6 +91,8 @@ export function CartDrawer() {
         >
           {isBusy ? (
             <CartSkeleton items={3} />
+          ) : error && !data ? (
+            <QueryError title={tView('loadFailed')} error={error} onRetry={() => void refetch()} />
           ) : !data || data.items.length === 0 ? (
             <EmptyState {...emptyCart(tEmpty)} className="border-none bg-transparent" />
           ) : (

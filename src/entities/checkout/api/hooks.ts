@@ -19,6 +19,7 @@ import type {
 import { getVoucherErrorKey } from '@/entities/promo/errors';
 import { apiClient, ApiClientError } from '@/lib/api/apiClient';
 import { queryKeys } from '@/lib/api/queryKeys';
+import type { CartView } from '@/lib/api/schemas';
 import type { ApiResponse } from '@/lib/api/types';
 import { normalizeError } from '@/shared/lib/normalizeError';
 import { useToast } from '@/shared/ui/toast';
@@ -147,6 +148,8 @@ export type CheckoutDraftSelection = {
   cartId: string | null;
   shippingAddressId: string | null;
   shippingService: string | null;
+  /** Changes when the address is edited, which can change its shipping costs. */
+  addressVersion?: string;
   /**
    * Changes whenever the cart's lines or voucher change, so the draft is fetched
    * again for the new cart (the request body itself only carries the cart id).
@@ -160,6 +163,7 @@ export function getCheckoutDraftQueryKey(selection: CheckoutDraftSelection) {
     'preview',
     selection.cartId,
     selection.shippingAddressId,
+    selection.addressVersion,
     selection.shippingService,
     selection.cartVersion,
   ] as const;
@@ -261,8 +265,30 @@ export function useCreateOrderDraftMutation() {
 
 export type { Address, ShippingOption, OrderDraft, CheckoutPayload, CheckoutResponse };
 
-export function useCheckoutMutation() {
+/** Ends the shopping of a cart that became an order the customer agreed to. */
+export function useFinishOrder() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const t = useTranslations('checkout.toast');
+
+  return (order: CheckoutResponse, cart: Pick<CartView, 'id' | 'items'>) => {
+    // Cached lines must not come back when the account's cart is used again.
+    queryClient.removeQueries({ queryKey: queryKeys.cart() });
+    useCartStore.getState().finishOrder(
+      cart.id,
+      cart.items.map(({ id }) => id),
+    );
+    void queryClient.invalidateQueries({ queryKey: ['orders'] });
+    toast({
+      id: 'checkout-success',
+      title: t('success'),
+      description: t('successDescription', { orderNumber: order.orderNumber }),
+      variant: 'success',
+    });
+  };
+}
+
+export function useCheckoutMutation() {
   const { toast: pushToast, dismiss } = useToast();
   const t = useTranslations('checkout.toast');
   const tErrors = useTranslations('checkout.errors');
@@ -286,20 +312,8 @@ export function useCheckoutMutation() {
         duration: Infinity,
       });
     },
-    onSuccess: (data) => {
-      dismiss('checkout-process');
-
-      // Explicitly clear persistent cart state
-      useCartStore.getState().clearCart();
-
-      pushToast({
-        id: 'checkout-success',
-        title: t('success'),
-        description: t('successDescription', { orderNumber: data.orderNumber }),
-        variant: 'success',
-      });
-      queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
-    },
+    // The page checks the order's total before it goes on (`useFinishOrder`).
+    onSuccess: () => dismiss('checkout-process'),
     onError: (error) => {
       dismiss('checkout-process');
       const errorKey = getCheckoutErrorKey(error);

@@ -106,11 +106,12 @@ export function AddressBook({
 
   const handleCreate = useCallback(
     async (values: AddressInput) => {
-      await createMutation.mutateAsync({
-        ...values,
-        clientRequestId: crypto.randomUUID(),
-      });
-      setCreateOpen(false);
+      try {
+        await createMutation.mutateAsync({ ...values, clientRequestId: crypto.randomUUID() });
+        setCreateOpen(false);
+      } catch {
+        // The mutation says so in a toast; the form stays open with what was typed.
+      }
     },
     [createMutation],
   );
@@ -126,8 +127,12 @@ export function AddressBook({
         return;
       }
 
-      await updateMutation.mutateAsync({ id: editingAddress.id, input: payload });
-      setEditingAddress(null);
+      try {
+        await updateMutation.mutateAsync({ id: editingAddress.id, input: payload });
+        setEditingAddress(null);
+      } catch {
+        // As above.
+      }
     },
     [editingAddress, updateMutation],
   );
@@ -136,8 +141,12 @@ export function AddressBook({
     if (!deleteTarget) {
       return;
     }
-    await deleteMutation.mutateAsync(deleteTarget.id);
-    setDeleteTarget(null);
+    try {
+      await deleteMutation.mutateAsync(deleteTarget.id);
+      setDeleteTarget(null);
+    } catch {
+      // As above.
+    }
   }, [deleteMutation, deleteTarget]);
 
   const handleCancelDelete = useCallback(() => setDeleteTarget(null), []);
@@ -292,6 +301,8 @@ function EditAddressDialog({
   onSubmit: (values: AddressInput) => Promise<void>;
 }) {
   const t = useTranslations('checkout.address.book.edit');
+  // A new object would reset the form, and with it what was typed, on every render.
+  const defaultValues = useMemo(() => address && addressToInput(address), [address]);
   return (
     <Dialog open={Boolean(address)} onOpenChange={(next) => (!next ? onClose() : null)}>
       <DialogContent>
@@ -299,9 +310,9 @@ function EditAddressDialog({
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
-        {address ? (
+        {defaultValues ? (
           <AddressForm
-            defaultValues={addressToInput(address)}
+            defaultValues={defaultValues}
             onSubmit={onSubmit}
             isSubmitting={isSubmitting}
             submitLabel={t('submit')}
@@ -367,7 +378,8 @@ function buildUpdatePayload(values: AddressInput, previous: Address): AddressUpd
     const prevValue = (previous as unknown as Record<string, unknown>)[key];
     if (normalizeValue(nextValue) !== normalizeValue(prevValue)) {
       const typedKey = key as keyof AddressUpdateInput;
-      (payload as any)[typedKey] = nextValue;
+      // The API keeps a field that is left out, so an emptied one is sent as an empty text.
+      (payload as any)[typedKey] = nextValue ?? '';
     }
   });
   return payload;

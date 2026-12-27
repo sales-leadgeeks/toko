@@ -2,6 +2,8 @@ import { buildInvoicePdf } from '../factories/invoice';
 import { buildOrderDetail, buildOrderList, buildShipment } from '../factories/order';
 
 import { mockBinary } from './binary';
+import { ORDER_ID as PLACED_ORDER_ID } from './checkout';
+import { paidOrders, placedOrder } from './session';
 import type { MockResolver, MockResult } from './types';
 
 /** Statuses that may be issued a new invoice (backend contract). */
@@ -57,7 +59,7 @@ const INVOICE_PATH = /^orders\/([^/]+)\/invoice$/;
  * Order history (`status`, `page`, `limit`), detail and
  * cancel (`Idempotency-Key` is accepted and ignored, as the API treats it as optional).
  */
-export const resolveOrders: MockResolver = ({ path, method, searchParams }) => {
+export const resolveOrders: MockResolver = ({ path, method, searchParams, sessionId }) => {
   const invoice = method === 'GET' ? INVOICE_PATH.exec(path) : null;
   if (invoice) return resolveOrderInvoice(decodeURIComponent(invoice[1]));
 
@@ -97,7 +99,13 @@ export const resolveOrders: MockResolver = ({ path, method, searchParams }) => {
     if (orderId === 'non-existent-order') {
       return { status: 404, error: { message: 'Order not found' } };
     }
-    return { data: buildOrderDetail(orderId) };
+    const detail = buildOrderDetail(orderId);
+    const { pricing } = placedOrder(sessionId);
+    if (orderId === PLACED_ORDER_ID && pricing) {
+      const status = paidOrders(sessionId).has(orderId) ? 'paid' : 'pending_payment';
+      return { data: { ...detail, status, total: pricing.total, pricing } };
+    }
+    return { data: detail };
   }
   return undefined;
 };

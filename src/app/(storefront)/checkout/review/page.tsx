@@ -116,13 +116,14 @@ function CheckoutReviewContent() {
   const order = orderQuery.data;
   const orderStatus = order?.status.toLowerCase();
   const reference = order ? orderReference(order) : null;
-  const totals = orderDraft?.totals ?? order?.pricing ?? null;
+  // The draft fills the page until the order is here; what will be paid is the order's own total.
+  const totals = order?.pricing ?? orderDraft?.totals ?? null;
   const supportLink = orderSupportHref(
     orderId,
     t('review.supportSubject', { number: reference ?? orderId.slice(0, 8).toUpperCase() }),
   );
 
-  const canPay = Boolean(orderDraft) || orderStatus === 'pending_payment';
+  const canPay = order ? orderStatus === 'pending_payment' : Boolean(orderDraft);
   useEffect(() => {
     // Watch for the payment as soon as the order turns out to be payable; toggling the watcher
     // back off is handled elsewhere.
@@ -138,7 +139,7 @@ function CheckoutReviewContent() {
   const pendingTooLong = paymentExpiryTime !== null && paymentExpiryTime - now < 15 * 60 * 1000;
 
   const addressLines = useMemo(() => {
-    const address = orderDraft?.address ?? order?.shippingAddress;
+    const address = order?.shippingAddress ?? orderDraft?.address;
     return address ? formatDraftAddressLines(address) : null;
   }, [order?.shippingAddress, orderDraft?.address]);
 
@@ -163,14 +164,18 @@ function CheckoutReviewContent() {
       try {
         const result = await createPaymentIntentMutation.mutateAsync(payload);
         setPaymentIntent(result);
+        // Watch while the customer pays in the other tab.
+        setWatcherActive(true);
       } catch (error) {
         const apiError = error as ApiError;
         const code = apiError?.status === 409 ? apiError.error?.code : undefined;
         if (code === 'IDEMPOTENT_REPLAY') {
+          setWatcherActive(true);
           return;
         }
         if (code === 'INTENT_IN_PROGRESS') {
           setPaymentError(t('review.errors.intentInProgress'));
+          setWatcherActive(true);
           return;
         }
         setPaymentIntent(null);
@@ -221,6 +226,12 @@ function CheckoutReviewContent() {
     setManualCheckToken((prev) => prev + 1);
   }, []);
 
+  const handleRetryStatus = useCallback(() => {
+    // Without the old answer, which would end the new check at once.
+    queryClient.removeQueries({ queryKey: queryKeys.paymentStatus(orderId) });
+    handleStartWatcher();
+  }, [handleStartWatcher, orderId, queryClient]);
+
   const cartId = orderDraft?.cartId ?? cart?.id ?? null;
   const successRoute = useMemo(() => {
     if (!orderId) {
@@ -248,6 +259,7 @@ function CheckoutReviewContent() {
 
     void queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
     void queryClient.invalidateQueries({ queryKey: ['orders'] });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.order(orderId) });
     setWatcherActive(false);
     pushToast({
       id: `payment-success-${orderId}`,
@@ -349,7 +361,6 @@ function CheckoutReviewContent() {
               paymentIntent={paymentIntent}
               onOpenGateway={handleOpenPaymentGateway}
               onStartWatcher={handleStartWatcher}
-              watcherActive={watcherActive}
               countdownLabel={countdownLabel}
               paymentExpired={paymentExpired}
               pendingTooLong={pendingTooLong}
@@ -365,11 +376,7 @@ function CheckoutReviewContent() {
               message={statusError}
               orderId={orderId}
               failedStatus={failedStatus}
-              onRetry={() => {
-                setStatusError(null);
-                setFailedStatus(null);
-                setWatcherActive(false);
-              }}
+              onRetry={handleRetryStatus}
             />
           ) : null}
 

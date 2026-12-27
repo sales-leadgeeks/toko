@@ -89,7 +89,16 @@ function useGuardedMutation<TData, TError, TVariables, TContext>(
   options: Parameters<typeof useMutation<TData, TError, TVariables, TContext>>[0],
 ): MutationWithGuard<TData, TError, TVariables, TContext> {
   const { add, remove, has } = useInFlightRegistry();
-  const mutation = useMutation<TData, TError, TVariables, TContext>(options);
+  const mutation = useMutation<TData, TError, TVariables, TContext>({
+    ...options,
+    // Not in the options of one `mutate` call: those are only honoured for the latest call, so
+    // another item changed meanwhile would keep this one blocked.
+    onSettled: (data, error, variables, context, mutationContext) => {
+      const guardKey = guardKeyFactory(variables);
+      if (guardKey) remove(guardKey);
+      return options.onSettled?.(data, error, variables, context, mutationContext);
+    },
+  });
 
   const mutate = useCallback<MutationWithGuard<TData, TError, TVariables, TContext>['mutate']>(
     (variables, mutateOptions) => {
@@ -98,17 +107,9 @@ function useGuardedMutation<TData, TError, TVariables, TContext>(
         return;
       }
 
-      mutation.mutate(variables, {
-        ...mutateOptions,
-        onSettled: (data, error, vars, context, mutationContext) => {
-          if (guardKey) {
-            remove(guardKey);
-          }
-          mutateOptions?.onSettled?.(data, error, vars, context, mutationContext);
-        },
-      });
+      mutation.mutate(variables, mutateOptions);
     },
-    [add, guardKeyFactory, mutation, remove],
+    [add, guardKeyFactory, mutation],
   );
 
   const mutateAsync = useCallback<
@@ -120,15 +121,9 @@ function useGuardedMutation<TData, TError, TVariables, TContext>(
         return undefined as Awaited<ReturnType<typeof mutation.mutateAsync>>;
       }
 
-      try {
-        return await mutation.mutateAsync(variables, mutateOptions);
-      } finally {
-        if (guardKey) {
-          remove(guardKey);
-        }
-      }
+      return mutation.mutateAsync(variables, mutateOptions);
     },
-    [add, guardKeyFactory, mutation, remove],
+    [add, guardKeyFactory, mutation],
   );
 
   const isGuardActive = useCallback((key: string) => has(key), [has]);
@@ -197,10 +192,18 @@ export function useCartQuery(cartId?: string, anonId?: string) {
     queryKey: getCartQueryKey(cartId),
     queryFn: async () => {
       if (cartId) {
-        const response = await apiClient<ApiResponse<ApiCart>>(`/carts/${cartId}`, {
-          requiresAuth: true,
-        });
-        return mapApiCartToCart(response.data);
+        try {
+          const response = await apiClient<ApiResponse<ApiCart>>(`/carts/${cartId}`, {
+            requiresAuth: true,
+          });
+          return mapApiCartToCart(response.data);
+        } catch (error) {
+          // An expired cart holds nothing any more; any other failure is not an empty cart.
+          if (error instanceof ApiClientError && error.status === 404) {
+            return createFallbackCart(cartId, 'IDR');
+          }
+          throw error;
+        }
       }
       const path = anonId ? `/carts?anonId=${encodeURIComponent(anonId)}` : '/carts';
       const response = await apiClient<Partial<ApiResponse<ApiCart>>>(path, { requiresAuth: true });
@@ -232,15 +235,15 @@ export function useAddToCartMutation() {
           return cartViewSchema.parse(mapApiCartToCart(response.data));
         };
 
-        const { ensureCart, clearCart } = useCartStore.getState();
-        const currentCartId = cartId ?? (await ensureCart());
+        // The store knows better than the page: the cart may just have moved to the account.
+        const { cartId: storedCartId, ensureCart } = useCartStore.getState();
+        const currentCartId = storedCartId || !cartId ? await ensureCart() : cartId;
         try {
           return await addTo(currentCartId);
         } catch (error) {
           if (!(await isCartGone(error, currentCartId))) throw error;
           // The stored cart expired or was ordered elsewhere: start a new one.
-          clearCart();
-          return addTo(await ensureCart());
+          return addTo(await ensureCart(currentCartId));
         }
       },
       onMutate: async (variables) => {

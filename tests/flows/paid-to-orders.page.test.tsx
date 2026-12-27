@@ -1,11 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import React from 'react';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 
 import CheckoutReviewPage from '@/app/(storefront)/checkout/review/page';
 import CheckoutSuccessPage from '@/app/(storefront)/checkout/success/page';
+import { buildOrderDetail } from '@/mocks/factories/order';
+import { server } from '@/mocks/server';
+import { apiPath } from '@/mocks/utils';
 import { useCartStore } from '@/stores/cart-store';
 
 const pushMock = vi.fn();
@@ -91,6 +95,21 @@ describe('paid flow redirects to orders', () => {
   });
 
   it('invalidates caches, redirects, and exposes order detail link', async () => {
+    let isPaid = false;
+    server.use(
+      http.get(apiPath('/payments/:orderId/status'), () => {
+        const status = isPaid ? 'PAID' : 'PENDING';
+        return HttpResponse.json({ data: { status } });
+      }),
+      http.get(apiPath('/orders/:orderId'), ({ params }) =>
+        HttpResponse.json({
+          data: {
+            ...buildOrderDetail(String(params.orderId)),
+            status: isPaid ? 'paid' : 'pending_payment',
+          },
+        }),
+      ),
+    );
     const user = userEvent.setup();
     const queryClient = createQueryClient();
     const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
@@ -111,6 +130,7 @@ describe('paid flow redirects to orders', () => {
       expect(screen.getByRole('button', { name: /saya sudah membayar/i })).toBeEnabled();
     });
 
+    isPaid = true;
     await user.click(screen.getByRole('button', { name: /saya sudah membayar/i }));
 
     await waitFor(

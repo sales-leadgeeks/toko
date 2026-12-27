@@ -969,7 +969,8 @@
         "tax": "Pajak",
         "checkout": "Lanjut ke Pembayaran",
         "totalBeforeShipping": "Total (belum termasuk ongkir)"
-      }
+      },
+      "loadFailed": "Keranjang belum bisa dimuat"
     },
     "savedForLater": {
       "title": "Disimpan untuk nanti ({count})",
@@ -1461,6 +1462,17 @@
       "expired": "melewati batas waktu",
       "refunded": "dana dikembalikan",
       "refund_pending": "pengembalian dana diproses"
+    },
+    "totalChanged": {
+      "title": "Total pesanan berubah",
+      "description": "Pesanan {number} sudah dibuat, tetapi totalnya berbeda dari yang Anda lihat. Biasanya karena voucher sudah tidak berlaku. Belum ada yang dibayar.",
+      "before": "Total yang Anda lihat",
+      "now": "Total sekarang",
+      "accept": "Bayar {total}",
+      "cancel": "Batalkan pesanan",
+      "cancelling": "Membatalkan...",
+      "cancelFailed": "Pesanan belum bisa dibatalkan.",
+      "cancelled": "Pesanan dibatalkan. Periksa total baru sebelum memesan lagi."
     }
   },
   "auth": {
@@ -2118,7 +2130,8 @@
       "loadFailedTitle": "Pesanan belum bisa dimuat",
       "loadFailedDescription": "Periksa koneksi Anda, lalu coba lagi.",
       "retry": "Coba lagi",
-      "shippingNone": "Pesanan ini tidak dikirim."
+      "shippingNone": "Pesanan ini tidak dikirim.",
+      "reorderPartly": "Sebagian produk belum bisa ditambahkan: {names}."
     },
     "tracking": {
       "mapLoading": "Memuat peta...",
@@ -2176,7 +2189,8 @@
         "exists": "Pesanan ini sudah memiliki permintaan pengembalian yang masih berjalan.",
         "notAllowed": "Pesanan ini belum bisa dikembalikan."
       },
-      "retry": "Coba lagi"
+      "retry": "Coba lagi",
+      "ordersFailed": "Pesanan Anda belum bisa dimuat."
     },
     "paymentMethod": {
       "bank_transfer": "Transfer Bank",

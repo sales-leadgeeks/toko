@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import React from 'react';
+import React, { type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import OrderConfirmationPage from '@/app/(storefront)/order/confirmation/[orderId]/page';
@@ -15,6 +15,12 @@ vi.mock('@/entities/web-push/ui/PushNotificationBanner', () => ({
 vi.mock('next/navigation', () => ({
   useParams: () => ({ orderId: 'order-1' }),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+}));
+
+// Loads on its own time and needs more providers than this page test gives it.
+vi.mock('@/components/lazy-components', () => ({
+  LazyPushNotificationBanner: () => null,
+  LazyWrapper: ({ children }: { children: ReactNode }) => children,
 }));
 
 vi.mock('@/entities/cart/hooks', () => ({

@@ -56,6 +56,31 @@ beforeEach(() => {
 });
 
 describe('favorites of a signed-in customer', () => {
+  it('releases both products when two are toggled at the same time', async () => {
+    const { result } = setup();
+    await waitFor(() => expect(result.current.query.data).toEqual([]));
+    server.use(
+      http.post(apiPath('/favorites'), async () => {
+        await delay(30);
+        return HttpResponse.json({ favorited: true });
+      }),
+    );
+    const table = { ...chair, productId: 'product-table' };
+
+    act(() => {
+      result.current.toggle.toggle(chair, true);
+      result.current.toggle.toggle(table, true);
+    });
+    expect(result.current.toggle.isProductInFlight(chair.productId)).toBe(true);
+
+    await waitFor(() =>
+      expect(result.current.toggle.isProductInFlight(table.productId)).toBe(false),
+    );
+    await waitFor(() =>
+      expect(result.current.toggle.isProductInFlight(chair.productId)).toBe(false),
+    );
+  });
+
   it('shows a new favorite before the server answers, then keeps it', async () => {
     const { result, queryClient } = setup();
     await waitFor(() => expect(result.current.query.data).toEqual([]));

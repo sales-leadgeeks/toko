@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
+import { getAccessToken } from '@/lib/api/apiClient';
 import { useCartStore } from '@/stores/cart-store';
 
 export function AppInitializer() {
@@ -15,7 +16,8 @@ export function AppInitializer() {
     }
 
     hasInitializedGuestCart.current = true;
-    if (anonId) {
+    // A signed-in customer's cart must belong to the account, also one left from before.
+    if (anonId && !getAccessToken()) {
       return;
     }
 

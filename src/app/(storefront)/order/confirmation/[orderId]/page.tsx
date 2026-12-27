@@ -163,9 +163,11 @@ function OrderConfirmation() {
     setIsReordering(true);
     setReorderError(null);
     try {
-      const cartId = await useCartStore.getState().ensureCart();
+      await useCartStore.getState().ensureCart();
+      // One product that is sold out must not keep the others back, and nothing is added twice.
+      const failed: string[] = [];
       for (const item of order.items) {
-        await addToCartMutation.mutateAsync({
+        const line = {
           productId: item.productId,
           variantId: item.variantId,
           quantity: Number(item.qty) || 1,
@@ -175,15 +177,31 @@ function OrderConfirmation() {
             currency: order.currency || 'IDR',
           },
           image: item.imageUrl ?? null,
-          cartId,
-        });
+        };
+        try {
+          await addToCartMutation.mutateAsync(line);
+        } catch {
+          failed.push(item.productTitle);
+        }
       }
 
-      toast({
-        variant: 'success',
-        title: t('reorderSuccess'),
-        description: t('reorderSuccessDescription'),
-      });
+      if (failed.length === order.items.length) {
+        setReorderError(t('reorderFailed'));
+        return;
+      }
+      if (failed.length > 0) {
+        toast({
+          variant: 'destructive',
+          description: t('reorderPartly', { names: failed.join(', ') }),
+          duration: 12_000,
+        });
+      } else {
+        toast({
+          variant: 'success',
+          title: t('reorderSuccess'),
+          description: t('reorderSuccessDescription'),
+        });
+      }
       router.push('/cart');
     } catch (reorderFailure) {
       setReorderError(t('reorderFailed'));

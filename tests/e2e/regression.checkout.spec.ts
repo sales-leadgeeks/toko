@@ -117,8 +117,6 @@ test.describe('Checkout regressions', () => {
     const successToast = page.getByRole('status').filter({ hasText: /Pembayaran siap/i });
     await expect(successToast).toBeVisible();
 
-    const confirmPaid = page.getByRole('button', { name: 'Saya Sudah Membayar' });
-    await confirmPaid.click();
     await page.waitForURL(/\/checkout\/success/, { timeout: 120_000 });
     await expect(page.getByRole('heading', { name: /Pembayaran Berhasil/i })).toBeVisible();
   });
