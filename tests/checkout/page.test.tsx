@@ -430,5 +430,31 @@ describe('CheckoutPage', () => {
       ).not.toHaveLength(0);
       expect(replaceMock).not.toHaveBeenCalled();
     });
+
+    it('asks for no draft and returns to the cart when the cart is empty', async () => {
+      const drafts = vi.fn();
+      const emptyCart = (id: string) =>
+        HttpResponse.json({
+          data: {
+            id,
+            currency: 'IDR',
+            items: [],
+            pricing: { subtotal: 0, discount: 0, tax: 0, shipping: 0, total: 0 },
+          },
+        });
+      server.use(
+        quoteHandler(),
+        http.get(apiPath('/carts'), () => emptyCart('cart-empty')),
+        http.get(apiPath('/carts/:cartId'), ({ params }) => emptyCart(String(params.cartId))),
+        http.post(apiPath('/checkout/draft'), () => {
+          drafts();
+          return HttpResponse.json({ error: { code: 'BAD_REQUEST' } }, { status: 400 });
+        }),
+      );
+
+      renderPage();
+      await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/cart'), { timeout: 5000 });
+      expect(drafts).not.toHaveBeenCalled();
+    });
   });
 });

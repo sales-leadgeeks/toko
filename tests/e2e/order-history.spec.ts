@@ -137,7 +137,7 @@ test.describe('Order history page', () => {
       await goToOrderHistory(page, { expectEmpty: true });
 
       await expect(page.getByText('Belum ada pesanan')).toBeVisible();
-      await expect(page.getByText(/Riwayat pesanan Anda akan muncul/)).toBeVisible();
+      await expect(page.getByText(/Pesanan Anda akan muncul di sini/)).toBeVisible();
 
       const shopButton = page.getByRole('link', { name: /Lanjutkan belanja/i });
       await expect(shopButton).toBeVisible();
@@ -200,7 +200,7 @@ test.describe('Order confirmation page', () => {
       },
       {
         status: 'paid',
-        label: 'Pembayaran Berhasil',
+        label: 'Pembayaran berhasil',
         message: 'Pembayaran Anda telah diterima',
         iconColor: 'text-green-600',
       },
@@ -315,9 +315,9 @@ test.describe('Order confirmation page', () => {
 
       await goToOrderConfirmation(page, 'non-existent-order');
 
-      // Should show fallback UI with order ID
-      await expect(page.getByText('non-existent-order')).toBeVisible();
-      await expect(page.getByText('Detail pesanan sedang diproses')).toBeVisible();
+      // A missing order must not read as one that was placed and is being processed.
+      await expect(page.getByRole('heading', { name: 'Pesanan tidak ditemukan' })).toBeVisible();
+      await expect(page.getByText(/sedang diproses/i)).toHaveCount(0);
     });
   });
 });
