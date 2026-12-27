@@ -1,182 +1,32 @@
-# User Endpoints
+# Profile and Addresses: Frontend Contract
 
-> **Canonical contract:** The authoritative contract lives in the [backend user documentation](../../../toko-api/docs/contracts/user.md).
+> **Backend page:** [user](../../../toko-api/docs/contracts/user.md). Where it, `openapi.yaml` and the handlers
+> (`internal/user`, `internal/auth`) differ, this page describes the handlers.
 
-> **Last Updated:** 2026-08-07
+> **Last Updated:** 2026-12-27
 
-## 5.0 Update Profile
+Every call needs a signed-in customer. Payloads are `User` and `Address` in `openapi.yaml`.
 
-```http
-PATCH /api/v1/users/me
-Authorization: Bearer <token>
-Content-Type: application/json
-```
+| Call                              | Client function                                                                              |
+| --------------------------------- | -------------------------------------------------------------------------------------------- |
+| `PATCH /users/me`                 | `authApi.updateProfile()`, through `useAuth().updateProfile()`                               |
+| `GET /users/me/addresses`         | `addressApi.getAddresses()`, `useAddressListQuery()`                                         |
+| `POST /users/me/addresses`        | `addressApi.createAddress()`, `useCreateAddressMutation()`                                   |
+| `PATCH /users/me/addresses/{id}`  | `addressApi.updateAddress()`, `useUpdateAddressMutation()`, `useSetDefaultAddressMutation()` |
+| `DELETE /users/me/addresses/{id}` | `addressApi.deleteAddress()`, `useDeleteAddressMutation()`; `204`                            |
 
-**Request:** partial — send only the fields being changed. Omitting a field
-leaves it unchanged; sending `"phone": ""` clears it.
+The address service is `src/lib/api/services/address.ts`, the hooks are in `src/entities/address/hooks/`.
+Preferences, data export and account deletion are in [privacy.md](privacy.md).
 
-```json
-{
-  "name": "Budi Santoso",
-  "phone": "08123456789"
-}
-```
+## Rules
 
-**Response:** `200 OK`
-
-```json
-{
-  "data": {
-    "id": "uuid-here",
-    "name": "Budi Santoso",
-    "email": "budi@example.com",
-    "phone": "08123456789",
-    "emailVerified": false,
-    "createdAt": "2025-12-07T10:00:00Z",
-    "updatedAt": "2025-12-08T09:00:00Z"
-  }
-}
-```
-
-**Errors:** `400 VALIDATION_ERROR` when no fields are supplied or `name` is
-blank; `401 UNAUTHORIZED` without a valid token.
-
----
-
-## 5.1 List Addresses
-
-```http
-GET /api/v1/users/me/addresses?page=1&limit=20
-Authorization: Bearer <token>
-```
-
-**Response:** `200 OK`
-
-```json
-{
-  "data": [
-    {
-      "id": "address-uuid",
-      "label": "Home",
-      "receiverName": "John Doe",
-      "phone": "+6281234567890",
-      "country": "Indonesia",
-      "province": "DKI Jakarta",
-      "city": "Jakarta Selatan",
-      "postalCode": "12190",
-      "addressLine1": "Jl. Sudirman No. 123",
-      "addressLine2": "Apt 45B",
-      "isDefault": true,
-      "createdAt": "2025-11-01T00:00:00Z",
-      "updatedAt": "2025-11-01T00:00:00Z"
-    }
-  ],
-  "pagination": {
-    "page": 1,
-    "perPage": 20,
-    "totalItems": 3
-  }
-}
-```
-
----
-
-## 5.2 Create Address
-
-```http
-POST /api/v1/users/me/addresses
-Content-Type: application/json
-Authorization: Bearer <token>
-```
-
-**Request:**
-
-```json
-{
-  "label": "Office",
-  "receiverName": "John Doe",
-  "phone": "+6281234567890",
-  "country": "Indonesia",
-  "province": "DKI Jakarta",
-  "city": "Jakarta Pusat",
-  "postalCode": "10110",
-  "addressLine1": "Jl. Thamrin No. 1",
-  "addressLine2": "Tower A, Floor 5",
-  "isDefault": false
-}
-```
-
-**Response:** `201 Created`
-
-```json
-{
-  "data": {
-    "id": "new-address-uuid",
-    "label": "Office",
-    "receiverName": "John Doe",
-    "phone": "+6281234567890",
-    "country": "Indonesia",
-    "province": "DKI Jakarta",
-    "city": "Jakarta Pusat",
-    "postalCode": "10110",
-    "addressLine1": "Jl. Thamrin No. 1",
-    "addressLine2": "Tower A, Floor 5",
-    "isDefault": false,
-    "createdAt": "2025-12-07T10:00:00Z",
-    "updatedAt": "2025-12-07T10:00:00Z"
-  }
-}
-```
-
-**Validation Rules:**
-
-- `receiverName`: required, max 100 characters
-- `phone`: required, format Indonesian phone number
-- `addressLine1`: required, max 255 characters
-- `postalCode`: required, numeric, 5 digits
-
----
-
-## 5.3 Update Address
-
-```http
-PATCH /api/v1/users/me/addresses/{addressId}
-Content-Type: application/json
-Authorization: Bearer <token>
-```
-
-**Request:** (semua field optional)
-
-```json
-{
-  "label": "Home (Updated)",
-  "isDefault": true
-}
-```
-
-**Response:** `200 OK`
-Returns updated address object
-
----
-
-## 5.4 Delete Address
-
-```http
-DELETE /api/v1/users/me/addresses/{addressId}
-Authorization: Bearer <token>
-```
-
-**Response:** `200 OK`
-
-```json
-{
-  "data": {
-    "message": "Address deleted successfully"
-  }
-}
-```
-
-**Notes:**
-
-- Tidak bisa delete default address jika masih ada address lain
-- Set address lain sebagai default terlebih dahulu
+- Both updates change only the fields that are sent. An empty text clears an optional field (`phone` of the
+  profile, `addressLine2`, `label`); an empty required one answers `400 VALIDATION_ERROR`.
+- A new address needs `receiverName`, `phone` and `addressLine1`. An update also refuses an empty `city` or
+  `postalCode`. The checks of phone number, province,
+  city and postal code are the client's (`src/entities/address`).
+- Setting `isDefault` moves the mark from the previous default. The default address can be deleted; no other
+  one takes its place.
+- Optional fields without a value are left out of the answer.
+- `PATCH /users/me` does not send `role` and `permissions`; the client keeps the ones it has.
+- Addresses of guests stay in the browser (`src/entities/address/storage.ts`).

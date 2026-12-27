@@ -1,117 +1,25 @@
-# Reviews Endpoints
+# Reviews: Frontend Contract
 
-> **Canonical contract:** The authoritative contract lives in the [backend reviews documentation](../../../toko-api/docs/contracts/reviews.md).
+> **Backend page:** [reviews](../../../toko-api/docs/contracts/reviews.md). Where it, `openapi.yaml` and the
+> handler (`internal/reviews`) differ, this page describes the handler.
 
 > **Last Updated:** 2026-12-27
 
-All review routes are scoped to a product. The `{id}` path parameter is the product UUID.
+The adapter is `src/entities/reviews/api.ts`. `{id}` is the product UUID or slug.
 
-## 7.1 List Product Reviews
+| Call                                          | Auth | Client function                                   | Answer                         |
+| --------------------------------------------- | ---- | ------------------------------------------------- | ------------------------------ |
+| `GET /products/{id}/reviews?page=&limit=`     | No   | `listReviews()`; newest first, 10 by default      | A bare array                   |
+| `GET /products/{id}/reviews/stats`            | No   | `getReviewStats()`                                | A bare object                  |
+| `POST /products/{id}/reviews`                 | Yes  | `createReview()`: `{ rating, comment }`           | `201` with the bare review     |
+| `DELETE /products/{id}/reviews`               | Yes  | `deleteReview()`; deletes the caller's own review | `204`, or `404 NOT_FOUND`      |
+| `POST /products/{id}/reviews/{reviewId}/vote` | Yes  | `voteHelpful()`                                   | Hidden in production (REQ-003) |
 
-```http
-GET /api/v1/products/{id}/reviews?page=1&limit=10
-```
-
-Public endpoint. Returns reviews for the product ordered by newest first.
-
-**Query parameters:**
-
-- `page` — page number (default: 1)
-- `limit` — page size (default: 10)
-
-**Response:** `200 OK`
-
-```json
-[
-  {
-    "id": "review-uuid",
-    "product_id": "product-uuid",
-    "user_id": "user-uuid",
-    "rating": 5,
-    "comment": "Great product!",
-    "created_at": "2025-12-07T10:00:00Z",
-    "updated_at": "2025-12-07T10:00:00Z",
-    "tenant_id": "tenant-uuid"
-  }
-]
-```
-
-Note: the backend returns a raw array, or `null` when there are no reviews, not the standard `{ "data": ... }` envelope. There is no total (the UI pages by `total_reviews` from the stats), no sorting, no author name and no helpful vote (REQ-003 in [API_REQUESTS.md](../API_REQUESTS.md)).
-
----
-
-## 7.2 Get Review Stats
-
-```http
-GET /api/v1/products/{id}/reviews/stats
-```
-
-Public endpoint. Returns aggregate rating statistics for the product.
-
-**Response:** `200 OK`
-
-```json
-{
-  "total_reviews": 42,
-  "average_rating": 4.5,
-  "count_5_star": 30,
-  "count_4_star": 8,
-  "count_3_star": 2,
-  "count_2_star": 1,
-  "count_1_star": 1
-}
-```
-
-Note: the backend currently returns a plain object, not the standard `{ "data": ... }` envelope.
-
----
-
-## 7.3 Create Review
-
-```http
-POST /api/v1/products/{id}/reviews
-Content-Type: application/json
-Authorization: Bearer <token>
-```
-
-Requires authentication.
-
-**Request:**
-
-```json
-{
-  "rating": 5,
-  "comment": "Great product!"
-}
-```
-
-- `rating` — integer, required, 1–5
-- `comment` — string, optional
-
-**Response:** `201 Created`
-
-```json
-{
-  "id": "review-uuid",
-  "product_id": "product-uuid",
-  "user_id": "user-uuid",
-  "rating": 5,
-  "comment": "Great product!",
-  "created_at": "2025-12-07T10:00:00Z",
-  "updated_at": "2025-12-07T10:00:00Z",
-  "tenant_id": "tenant-uuid"
-}
-```
-
-Note: the backend returns a plain review object, not the standard `{ "data": ... }` envelope. The review is public at once. A customer has one review per product; the form is replaced by a note after that. Photos are not supported.
-
----
-
-## 7.4 Delete Review
-
-```http
-DELETE /api/v1/products/{id}/reviews
-Authorization: Bearer <token>
-```
-
-Requires authentication. Deletes the authenticated user's review for the product and returns `204 No Content`.
+- A review is `{ id, product_id, user_id, rating, comment, created_at, updated_at, tenant_id }`. `openapi.yaml`
+  says `createdAt` and `updatedAt` (REQ-019 in [API_REQUESTS.md](../API_REQUESTS.md)). `comment` is `null` when
+  empty, and an empty list is `null`.
+- There is no total: the UI pages by `total_reviews` of the statistics. There is no sorting, author name or
+  helpful count (REQ-003), and no photos.
+- `rating` is a whole number from 1 to 5. A review is public at once.
+- A customer has one review per product. A second one is refused with a general error, so the form is replaced by
+  a note once there is one.

@@ -1,252 +1,54 @@
-# Authentication & User Endpoints
+# Authentication: Frontend Contract
 
-> **Canonical contract:** The authoritative contract lives in the [backend auth documentation](../../../toko-api/docs/contracts/auth.md).
+> **Backend page:** [auth](../../../toko-api/docs/contracts/auth.md). Where it, `openapi.yaml` and the handler
+> (`internal/auth`) differ, this page describes the handler.
 
 > **Last Updated:** 2026-12-27
 
-## 1.1 Register
+Payloads are in `openapi.yaml`. The service is `authApi` (`src/lib/api/services/auth.ts`); components use
+`useAuth()`. How the browser keeps the session is in
+[ADR-011](../adr/011-access-token-storage-and-refresh.md).
 
-```http
-POST /api/v1/auth/register
-Content-Type: application/json
-```
+| Call                         | Client function                                    | Answer                                                                  |
+| ---------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------- |
+| `POST /auth/register`        | `register()`                                       | `201` with the user only, no token                                      |
+| `POST /auth/login`           | `login()`                                          | The user, `accessToken` and the refresh cookie                          |
+| `POST /auth/refresh`         | `refreshAccessToken()` in `src/lib/api/session.ts` | `{ accessToken }` without the `data` envelope, and a new refresh cookie |
+| `POST /auth/logout`          | `logout()`                                         | `204`                                                                   |
+| `POST /auth/logout/all`      | `logoutAllSessions()`                              | `204`; ends the sessions of every device                                |
+| `GET /auth/me`               | `getCurrentUser()`                                 | The user with `role` and `permissions`                                  |
+| `GET /auth/sessions`         | `getSessions()`                                    | The open sessions                                                       |
+| `POST /auth/password/forgot` | `forgotPassword()`                                 | `204`, also for an unknown address                                      |
+| `POST /auth/password/reset`  | `resetPassword()`                                  | `204`; every session of the user ends                                   |
+| `POST /auth/email/verify`    | `verifyEmail()`                                    | A message and the user                                                  |
+| `POST /auth/email/resend`    | `resendVerification()`                             | The same message for every address                                      |
 
-**Request:**
+`PATCH /users/me` is in [user.md](user.md).
 
-```json
-{
-  "name": "John Doe",
-  "email": "john@example.com",
-  "password": "SecurePass123!"
-}
-```
+## Rules
 
-**Response:** `201 Created`
+- The access token lasts 15 minutes and the refresh cookie 30 days by default. The cookie is http-only and only
+  sent to `/api/v1/auth`; its name is a server setting (`REFRESH_COOKIE_NAME`, `rt` by default), so nothing in
+  the client depends on it.
+- A refresh replaces the refresh token and the previous one is refused at once. Always use
+  `refreshAccessToken()`, which shares one refresh between requests and tabs.
+- `register()` signs in right afterwards. When that fails the account exists: the client throws
+  `REGISTERED_LOGIN_FAILED` and the page goes to `/login?registered=1`.
+- `role` and `permissions` belong to the current store and decide what the admin area shows. Only `GET /auth/me`
+  sends them.
+- `getSessions()`: `current` is always `false`, so the client cannot mark this device.
+- A verification link works once, for 72 hours; a reset link once, for 1 hour by default.
+- Passwords have at least 8 characters.
 
-```json
-{
-  "data": {
-    "id": "uuid-here",
-    "name": "John Doe",
-    "email": "john@example.com",
-    "emailVerified": false,
-    "createdAt": "2025-12-07T10:00:00Z"
-  }
-}
-```
+## Errors
 
-Registration returns only the user: no `accessToken` and no `Set-Cookie` refresh cookie. Clients must call `POST /auth/login` next to obtain tokens.
+| Answer                    | When                                                  |
+| ------------------------- | ----------------------------------------------------- |
+| `400 VALIDATION_ERROR`    | Name, email or password is missing or too short       |
+| `400 INVALID_TOKEN`       | The link is unknown, used or too old                  |
+| `400 WEAK_PASSWORD`       | The new password is too short                         |
+| `401 INVALID_CREDENTIALS` | Wrong email or password                               |
+| `401 UNAUTHORIZED`        | No valid access token, or the refresh token has ended |
+| `409 EMAIL_ALREADY_USED`  | The address already has an account                    |
 
-The frontend (`authApi.register`) does this automatically: it logs in with the same credentials right after a successful registration. If that login fails, it throws `ApiClientError` with code `REGISTERED_LOGIN_FAILED` (the account exists), and the register page redirects to `/login?registered=1`.
-
-**Errors:** `400 VALIDATION_ERROR` for invalid input; `409 EMAIL_ALREADY_USED` when the email is
-already registered (the register page shows a localized "already registered" message). The mock
-API answers `409` for `taken@example.com`.
-
----
-
-## 1.2 Login
-
-```http
-POST /api/v1/auth/login
-Content-Type: application/json
-```
-
-**Request:**
-
-```json
-{
-  "email": "john@example.com",
-  "password": "SecurePass123!"
-}
-```
-
-**Response:** `200 OK`
-
-```json
-{
-  "data": {
-    "user": {
-      "id": "uuid-here",
-      "name": "John Doe",
-      "email": "john@example.com"
-    },
-    "accessToken": "eyJhbGc..."
-  }
-}
-```
-
-**Set-Cookie:** `refresh_token=...`
-
----
-
-## 1.3 Refresh Token
-
-```http
-POST /api/v1/auth/refresh
-Cookie: refresh_token=...
-```
-
-**Response:** `200 OK`
-
-```json
-{
-  "accessToken": "eyJhbGc..."
-}
-```
-
-Unlike the other endpoints, this answer has no `data` envelope. The refresh token is rotated and the
-previous one is refused at once, so the client shares one refresh between requests and tabs
-([ADR-011](../adr/011-access-token-storage-and-refresh.md)).
-
-**Errors:** `401 UNAUTHORIZED`: the session has ended.
-
----
-
-## 1.4 Logout
-
-```http
-POST /api/v1/auth/logout
-Authorization: Bearer <token>
-Cookie: refresh_token=...
-```
-
-**Response:** `204 No Content`, and the refresh cookie is cleared.
-
-`POST /api/v1/auth/logout/all` revokes the sessions of every device and answers the same.
-
----
-
-## 1.5 Get Current User
-
-```http
-GET /api/v1/auth/me
-Authorization: Bearer <token>
-```
-
-**Response:** `200 OK`
-
-```json
-{
-  "data": {
-    "id": "uuid-here",
-    "name": "John Doe",
-    "email": "john@example.com",
-    "emailVerified": false,
-    "createdAt": "2025-12-07T10:00:00Z",
-    "roles": ["customer"],
-    "role": "customer",
-    "permissions": []
-  }
-}
-```
-
-`role` and `permissions` belong to the current store and decide what the admin area shows. Only this
-endpoint sends them: login, register and `PATCH /users/me` do not.
-
----
-
-## 1.6 Forgot Password
-
-```http
-POST /api/v1/auth/password/forgot
-Content-Type: application/json
-```
-
-**Request:**
-
-```json
-{
-  "email": "john@example.com"
-}
-```
-
-**Response:** `204 No Content`, also for an unknown address.
-
----
-
-## 1.7 Reset Password
-
-```http
-POST /api/v1/auth/password/reset
-Content-Type: application/json
-```
-
-**Request:**
-
-```json
-{
-  "token": "reset-token-from-email",
-  "newPassword": "NewSecurePass123!"
-}
-```
-
-**Response:** `204 No Content`. Every session of the user ends.
-
----
-
-## 1.8 Verify Email
-
-```http
-POST /api/v1/auth/email/verify
-Content-Type: application/json
-```
-
-**Request:**
-
-```json
-{
-  "token": "verification-token-from-email"
-}
-```
-
-**Response:** `200 OK`
-
-```json
-{
-  "data": {
-    "message": "email verified",
-    "user": {
-      "id": "uuid-here",
-      "name": "John Doe",
-      "email": "john@example.com",
-      "emailVerified": true,
-      "createdAt": "2025-12-07T10:00:00Z",
-      "updatedAt": "2025-12-08T09:00:00Z"
-    }
-  }
-}
-```
-
-**Errors:** `400 INVALID_TOKEN` — token unknown, already used, or expired. Tokens
-are single-use and valid for 72 hours.
-
----
-
-## 1.9 Resend Verification Email
-
-```http
-POST /api/v1/auth/email/resend
-Content-Type: application/json
-```
-
-**Request:**
-
-```json
-{
-  "email": "john@example.com"
-}
-```
-
-**Response:** `200 OK`
-
-```json
-{
-  "data": {
-    "message": "verification email sent"
-  }
-}
-```
-
-Always returns `200` — unknown and already-verified addresses are indistinguishable
-from successful sends so the endpoint cannot be used to enumerate accounts.
+Each has its own message in `src/shared/lib/error-messages.ts`.

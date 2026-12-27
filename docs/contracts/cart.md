@@ -1,293 +1,52 @@
-# Cart Endpoints
-
-> **Canonical contract:** The authoritative contract lives in the [backend cart documentation](../../../toko-api/docs/contracts/cart.md).
-
-> **Last Updated:** 2026-08-07
-
-## 3.1 Create Cart (Guest)
-
-```http
-POST /api/v1/carts
-Content-Type: application/json
-```
-
-**Request:**
-
-```json
-{
-  "anonId": "optional-client-generated-uuid"
-}
-```
-
-**Response:** `201 Created`
-
-```json
-{
-  "data": {
-    "cartId": "uuid",
-    "anonId": "uuid",
-    "voucher": null
-  }
-}
-```
-
-**Notes:**
-
-- Jika `anonId` tidak diberikan, server akan generate baru
-- Simpan `cartId` dan `anonId` di localStorage untuk guest checkout
-- Cart expired setelah 7 hari tidak aktif
-
----
-
-## 3.2 Get Cart
-
-```http
-GET /api/v1/carts/{cartId}
-```
-
-**Response:** `200 OK`
-
-```json
-{
-  "data": {
-    "id": "cart-uuid",
-    "anonId": "anon-uuid",
-    "voucher": "DISC20",
-    "items": [
-      {
-        "id": "item-uuid",
-        "productId": "product-uuid",
-        "variantId": "variant-uuid",
-        "title": "Samsung Galaxy S24",
-        "slug": "samsung-galaxy-s24",
-        "qty": 2,
-        "unitPrice": 12000000,
-        "subtotal": 24000000
-      }
-    ],
-    "pricing": {
-      "subtotal": 24000000,
-      "discount": 4800000,
-      "tax": 1920000,
-      "shipping": 15000,
-      "total": 21135000
-    },
-    "currency": "IDR"
-  }
-}
-```
-
----
-
-## 3.3 Add Item to Cart
-
-```http
-POST /api/v1/carts/{cartId}/items
-Content-Type: application/json
-Authorization: Bearer <token> (optional untuk guest)
-```
-
-**Request:**
-
-```json
-{
-  "productId": "product-uuid",
-  "variantId": "variant-uuid",
-  "qty": 1
-}
-```
-
-**Response:** `200 OK`
-Returns updated cart (sama dengan Get Cart response)
-
-**Error Cases:**
-
-- `OUT_OF_STOCK`: Qty melebihi stock available
-- `CART_EXPIRED`: Cart sudah expired
-- `NOT_FOUND`: Product/variant tidak ditemukan
-
----
-
-## 3.4 Update Cart Item Quantity
-
-```http
-PATCH /api/v1/carts/{cartId}/items/{itemId}
-Content-Type: application/json
-```
-
-**Request:**
-
-```json
-{
-  "qty": 3
-}
-```
-
-**Response:** `200 OK`
-Returns updated cart
-
----
-
-## 3.5 Remove Cart Item
-
-```http
-DELETE /api/v1/carts/{cartId}/items/{itemId}
-```
-
-**Response:** `200 OK`
-Returns updated cart
-
----
-
-## 3.6 Apply Voucher
-
-```http
-POST /api/v1/carts/{cartId}/apply-voucher
-Content-Type: application/json
-```
-
-**Request:**
-
-```json
-{
-  "code": "DISC20"
-}
-```
-
-**Response:** `200 OK`
-
-```json
-{
-  "data": {
-    "discount": 4800000
-  }
-}
-```
-
-**Error Cases:**
-
-- `VOUCHER_INVALID`: Voucher tidak ditemukan, expired, atau sudah habis
-- `VOUCHER_MIN_SPEND`: Subtotal tidak memenuhi minimum pembelian
-- `VOUCHER_ALREADY_USED`: User sudah menggunakan voucher (jika ada limit per user)
-
----
-
-## 3.7 Remove Voucher
-
-```http
-DELETE /api/v1/carts/{cartId}/voucher
-```
-
-**Response:** `200 OK`
-
-```json
-{
-  "data": {
-    "voucher": null
-  }
-}
-```
-
----
-
-## 3.8 Get Shipping Quote
-
-```http
-POST /api/v1/carts/{cartId}/quote/shipping
-Content-Type: application/json
-```
-
-**Request:**
-
-```json
-{
-  "destination": "Jakarta Selatan",
-  "courier": "jne",
-  "weightGram": 500
-}
-```
-
-**Response:** `200 OK`
-
-```json
-{
-  "data": [
-    {
-      "service": "REG",
-      "description": "Regular Service",
-      "cost": 15000,
-      "etd": "2-3 days",
-      "note": ""
-    },
-    {
-      "service": "YES",
-      "description": "Yakin Esok Sampai",
-      "cost": 35000,
-      "etd": "1 day",
-      "note": ""
-    }
-  ]
-}
-```
-
-**Supported Couriers:**
-
-- `jne` - JNE
-- `pos` - Pos Indonesia
-- `tiki` - TIKI
-- `sicepat` - SiCepat
-- `jnt` - J&T Express
-
----
-
-## 3.9 Get Tax Quote
-
-```http
-POST /api/v1/carts/{cartId}/quote/tax
-```
-
-**Response:** `200 OK`
-
-```json
-{
-  "data": {
-    "tax": 1920000
-  }
-}
-```
-
-**Note:** Tax rate = 10% (1000 basis points)
-
----
-
-## 3.10 Merge Guest Cart to User Cart
-
-```http
-POST /api/v1/carts/merge
-Content-Type: application/json
-Authorization: Bearer <token>
-```
-
-**Request:**
-
-```json
-{
-  "cartId": "guest-cart-uuid"
-}
-```
-
-**Response:** `200 OK`
-
-```json
-{
-  "data": {
-    "cartId": "user-cart-uuid"
-  }
-}
-```
-
-**Notes:**
-
-- Gunakan endpoint ini setelah user login
-- Guest cart akan di-merge ke user cart
-- Duplicate items akan di-increment quantity-nya
+# Cart: Frontend Contract
+
+> **Backend page:** [cart](../../../toko-api/docs/contracts/cart.md). Where it, `openapi.yaml` and the
+> handler (`internal/cart`) differ, this page describes the handler.
+
+> **Last Updated:** 2026-12-27
+
+Payloads are in `openapi.yaml` and `Cart` in `src/lib/api/types.ts`.
+
+| Call                                | Client function                                                             |
+| ----------------------------------- | --------------------------------------------------------------------------- |
+| `POST /carts`                       | `cartApi.createCart()`, from `ensureCart()` in `src/stores/cart-store.ts`   |
+| `GET /carts/{id}`                   | `useCartQuery(cartId)` in `src/entities/cart/hooks.ts`                      |
+| `GET /carts?anonId=`                | `useCartQuery()` without a cart ID, `cartApi.getActiveCart()` after sign-in |
+| `POST /carts/{id}/items`            | `useAddToCartMutation()`: `{ productId, variantId?, campaignId?, qty }`     |
+| `PATCH /carts/{id}/items/{itemId}`  | `useUpdateCartItemMutation()`: `{ qty }`                                    |
+| `DELETE /carts/{id}/items/{itemId}` | `useRemoveCartItemMutation()`; `cartApi.removeItem()` after an order        |
+| `POST /carts/{id}/apply-voucher`    | `applyPromo()` in `src/entities/promo/api.ts`: `{ code }`                   |
+| `DELETE /carts/{id}/voucher`        | `removePromo()`; `cartApi.removeVoucher()` after an order                   |
+| `POST /carts/{id}/quote/shipping`   | `useShippingQuoteMutation()` in `src/entities/checkout/api/hooks.ts`        |
+| `POST /carts/merge`                 | `cartApi.mergeCart()`: `{ cartId }`, signed-in customers only               |
+| `POST /carts/{id}/quote/tax`        | not used; the tax is in the cart's `pricing`                                |
+
+## Differences from `openapi.yaml`
+
+- `GET /carts` sends only `id`, `anonId` and `voucher`, no lines or prices. Without an `anonId` it answers
+  `200` with an `error` body, code `NO_CONTENT`, and no `data` (REQ-021 in [API_REQUESTS.md](../API_REQUESTS.md)).
+- A shipping rate is `{ service, etd, cost }`, sometimes with `courier`. There is no `description`.
+- Applying a voucher answers `{ discount }`, removing one `{ voucher: null }`.
+
+## Rules
+
+- A new cart belongs to nobody, whoever asks for it. `mergeCart()` moves its lines to the account's cart and
+  answers the ID of that cart. For a product in both, the larger quantity stays; the voucher does not move.
+- A cart ends 7 days after its last use (`CART_TTL_HOURS`).
+- `qty` starts at 1. Use `DELETE` to remove a line.
+- `campaignId` adds a flash-sale item at the sale price.
+- The cart's prices, discount and tax come from the API. The tax rate is a server setting
+  (`PRICING_TAX_RATE_BPS`, 11% by default). `pricing.shipping` is 0 until checkout.
+- Couriers are a server setting (`SHIPPING_COURIERS`, `jne` by default); the client asks for `jne`.
+  `weightGram` is ignored.
+
+## Errors
+
+| Answer                | When                                                                               | Client                                                  |
+| --------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `404 NOT_FOUND`       | The cart is unknown or has expired                                                 | Shown as empty; replaced when an item is added          |
+| `400 BAD_REQUEST`     | Too little stock, a product that is not for sale, or invalid input                 | General message                                         |
+| `400 VOUCHER_INVALID` | Unknown voucher code                                                               | `src/entities/promo/errors.ts`                          |
+| `400 BAD_REQUEST`     | Voucher expired, not yet active, used up, below the minimum, or for other products | Told apart by the message (REQ-022), in the same file   |
+| `500`                 | Adding to an unknown cart (REQ-021)                                                | The cart is read once; if it is gone, a new one is made |
+| `502 SHIPPING_ERROR`  | The shipping provider failed                                                       | "Shipping is unavailable" with a retry                  |

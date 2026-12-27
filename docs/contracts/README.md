@@ -1,12 +1,16 @@
 # Frontend API Contract Index
 
-The storefront consumes the versioned REST API at `NEXT_PUBLIC_API_URL`. The backend contract is canonical; this index documents the frontend-facing modules and adapters. See the [backend contract index](../../../toko-api/docs/contracts/README.md) for authoritative request and response details.
+The storefront uses the REST API at `NEXT_PUBLIC_API_URL`. The Go handlers of `toko-api` are the truth.
+`openapi.yaml` in this repository is a copy of `toko-api/openapi.yaml` (`pnpm api:sync`) and describes the payloads;
+it differs from the handlers in a few places (REQ-019 in [API_REQUESTS.md](../API_REQUESTS.md)).
 
-The Go handlers of `toko-api` are the truth. `openapi.yaml` in this repo is a copy of `toko-api/openapi.yaml`, refreshed with `pnpm api:sync`; it differs from the handlers in a few places (REQ-019 in [API_REQUESTS.md](../API_REQUESTS.md)). The per-module documents in this folder are informational.
+These pages say which client function makes each call, where the spec and the handlers differ, which errors the
+client explains, and what a caller must know. They do not repeat payloads. The backend has
+[its own contract pages](../../../toko-api/docs/contracts/README.md).
 
 **Last Updated:** 2026-12-27
 
-## 📋 Table of Contents
+## Pages
 
 - [Authentication](auth.md)
 - [Catalog](catalog.md)
@@ -17,7 +21,7 @@ The Go handlers of `toko-api` are the truth. `openapi.yaml` in this repo is a co
 - [Promotions](promotions.md)
 - [Notifications](notifications.md)
 - [Product Alerts](alerts.md)
-- [User Addresses](user.md)
+- [Profile and Addresses](user.md)
 - [Privacy & Account](privacy.md)
 - [Returns & Support](customer-operations.md)
 - [Tenant Operations](operations.md)
@@ -32,146 +36,66 @@ The Go handlers of `toko-api` are the truth. `openapi.yaml` in this repo is a co
 - [Testing & Development](testing.md)
 - [Frontend Guides](guides.md)
 
----
+## Requests
 
-## Authentication
+`apiClient` ([its guide](../../src/lib/api/README.md)) adds these headers:
 
-### Bearer Token
+| Header                    | When                                                                                          |
+| ------------------------- | --------------------------------------------------------------------------------------------- |
+| `X-Tenant-ID`             | `NEXT_PUBLIC_TENANT_ID` is set                                                                |
+| `Authorization: Bearer …` | The call has `requiresAuth: true` and somebody is signed in                                   |
+| `X-CSRF-Token`            | Every write; required without a bearer token                                                  |
+| `Idempotency-Key`         | Only where the caller sends one: payments, loyalty and, by setting, cancellations and returns |
 
-Gunakan token JWT di header untuk endpoint yang memerlukan autentikasi:
+A repeated `Idempotency-Key` answers `409 IDEMPOTENT_REPLAY` without the first answer, unless the first request
+failed; then the key can be used again.
 
-```http
-Authorization: Bearer <access_token>
-```
+## Answers
 
-### Refresh Token
+- Most answers are `{ "data": … }`; lists with pages add `pagination: { page, perPage, totalItems }`. Older
+  endpoints answer bare or with `meta`: reviews, questions, favorites, loyalty, push, the unread count of the
+  notifications, and `POST /auth/refresh`.
+- Go encodes some empty lists as `null`. Read lists with `apiArraySchema` (`src/lib/api/schemas.ts`).
+- `limit` is 20 by default and at most 100, unless a page says otherwise.
+- Money is in whole rupiah.
 
-Refresh token disimpan dalam **HTTP-only cookie** dengan nama `refresh_token`.
-
-**Access Token TTL:** 15 menit  
-**Refresh Token TTL:** 30 hari
-
----
-
-## Error Handling
-
-Semua error response menggunakan format standar:
-
-```json
-{
-  "error": {
-    "code": "ERROR_CODE",
-    "message": "Human readable error message",
-    "details": {}
-  }
-}
-```
-
-### Common Error Codes
-
-| Code                | HTTP Status | Description                      |
-| ------------------- | ----------- | -------------------------------- |
-| `UNAUTHORIZED`      | 401         | Token tidak valid atau expired   |
-| `FORBIDDEN`         | 403         | Tidak memiliki akses ke resource |
-| `NOT_FOUND`         | 404         | Resource tidak ditemukan         |
-| `BAD_REQUEST`       | 400         | Request payload tidak valid      |
-| `VALIDATION_ERROR`  | 400         | Validasi input gagal             |
-| `INTERNAL`          | 500         | Server error                     |
-| `UNAVAILABLE`       | 503         | Service sementara tidak tersedia |
-| `CART_EXPIRED`      | 404         | Cart sudah expired               |
-| `OUT_OF_STOCK`      | 400         | Produk tidak tersedia            |
-| `VOUCHER_INVALID`   | 400         | Voucher tidak valid atau expired |
-| `VOUCHER_MIN_SPEND` | 400         | Tidak memenuhi minimum belanja   |
-
----
-
-## Pagination
-
-Request dengan pagination menggunakan query parameters:
-
-```
-?page=1&limit=20
-```
-
-Response:
+## Errors
 
 ```json
-{
-  "data": [...],
-  "pagination": {
-    "page": 1,
-    "perPage": 20,
-    "totalItems": 150
-  }
-}
+{ "error": { "code": "NOT_FOUND", "message": "order not found", "details": {} } }
 ```
 
-**Limits:**
+`details` is often left out. Two answers are plain text without a code: `429` from the rate limiter and the
+refusal of a missing CSRF token. `src/shared/lib/error-messages.ts` turns every error into text of the active
+language: by its code, or else by its HTTP status. Never show `message`.
 
-- Default: `20` items per page
-- Maximum: `100` items per page
+| Code                | HTTP | When                                             |
+| ------------------- | ---- | ------------------------------------------------ |
+| `BAD_REQUEST`       | 400  | Invalid input, and most refusals of the cart     |
+| `VALIDATION_ERROR`  | 400  | A field is missing or not allowed                |
+| `UNAUTHORIZED`      | 401  | No valid access token; the client renews it once |
+| `FORBIDDEN`         | 403  | The permission is missing                        |
+| `TENANT_FORBIDDEN`  | 403  | The user does not belong to the store            |
+| `NOT_FOUND`         | 404  | It does not exist, or belongs to somebody else   |
+| `CONFLICT`          | 409  | Something is in the way, or busy                 |
+| `IDEMPOTENT_REPLAY` | 409  | The same `Idempotency-Key` was used before       |
+| `INTERNAL`          | 500  | Server error                                     |
+| `UNAVAILABLE`       | 503  | A service is not set up                          |
 
----
+The codes of one area are on its page.
 
-## Health & Monitoring
+## Rate limits
 
-### 7.1 Liveness Probe
+Requests are counted per minute. The defaults can be changed with the API's `RATE_LIMIT_*` variables: 1200 for
+the whole API, 240 per IP address, and 120 per user, or per IP address for guests. Answers have
+`X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`, and a `429` has `Retry-After`. A browser on
+another origin cannot read these yet (REQ-023).
 
-```http
-GET /health/live
-```
+## Health
 
-**Response:** `200 OK`
+These are on the API's host, outside `/api/v1`.
 
-```json
-{
-  "status": "ok"
-}
-```
-
-### 7.2 Readiness Probe
-
-```http
-GET /health/ready
-```
-
-**Response:** `200 OK` (service ready) atau `503 Service Unavailable`
-
-```json
-{
-  "db": "ok",
-  "redis": "ok"
-}
-```
-
----
-
-## Rate Limiting
-
-Requests are counted per minute. The defaults of the API can be changed with its `RATE_LIMIT_*` variables:
-
-- 1200 for the whole API
-- 240 per IP address
-- 120 per user, or per IP address for guests
-
-**Headers:**
-
-```
-X-RateLimit-Limit: 100
-X-RateLimit-Remaining: 95
-X-RateLimit-Reset: 1733600000
-```
-
-**Error Response (429 Too Many Requests):**
-
-```json
-{
-  "error": {
-    "code": "RATE_LIMIT_EXCEEDED",
-    "message": "Too many requests, please try again later",
-    "details": {
-      "retryAfter": 60
-    }
-  }
-}
-```
+| Call                | Answer                                               |
+| ------------------- | ---------------------------------------------------- |
+| `GET /health/live`  | `200` with the text `ok`                             |
+| `GET /health/ready` | `200` with `{ "db": "ok", "redis": "ok" }`, or `503` |
