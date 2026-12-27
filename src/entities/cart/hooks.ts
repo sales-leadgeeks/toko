@@ -190,6 +190,8 @@ function invalidateCartQueries(queryClient: QueryClient, cartId?: string) {
 export function useCartQuery(cartId?: string, anonId?: string) {
   return useQuery<CartView>({
     queryKey: getCartQueryKey(cartId),
+    // Another tab may have changed it meanwhile.
+    refetchOnWindowFocus: true,
     queryFn: async () => {
       if (cartId) {
         try {

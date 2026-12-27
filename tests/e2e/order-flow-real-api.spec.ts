@@ -1095,3 +1095,84 @@ test.describe('Cart of a signed-in customer (real API)', () => {
     await expect(cartLines()).toContainText(products[1].title);
   });
 });
+
+test('two tabs share one cart, and nothing ordered or removed in one comes back in the other', async ({
+  browser,
+  request,
+}) => {
+  const email = `e2e.tabs.${RUN_ID}@example.com`;
+  const customer = { headers: CSRF_PAIR };
+  await request.post(`${API_URL}/auth/register`, {
+    headers: { ...apiHeaders(), ...customer.headers },
+    data: { name: 'E2E Dua Tab', email, password: PASSWORD },
+  });
+  const { accessToken: token } = await readData<{ accessToken: string }>(
+    await request.post(`${API_URL}/auth/login`, {
+      headers: { ...apiHeaders(), ...customer.headers },
+      data: { email, password: PASSWORD },
+    }),
+  );
+  await readData(
+    await request.post(`${API_URL}/users/me/addresses`, {
+      headers: apiHeaders(token),
+      data: { ...ADDRESS, country: 'ID', isDefault: true },
+    }),
+  );
+  const listed = await readData<ApiProduct[]>(
+    await request.get(`${API_URL}/products?limit=50&inStock=true`, { headers: apiHeaders() }),
+  );
+  const [ordered, removed, later] = listed.filter(({ stock }) => stock > 0);
+
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  await context.route(/^https:\/\/app\.(sandbox\.)?midtrans\.com\//, (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><p>gateway</p>' }),
+  );
+  const add = async (tab: Page, product: ApiProduct) => {
+    await tab.goto(`/products/${product.slug}`);
+    await dismissCookieDialog(tab);
+    await addHere(tab);
+  };
+  const addHere = async (tab: Page) => {
+    await tab.locator('#main-content').getByTestId('add-to-cart').click();
+    await expect(tab.getByText('Ditambahkan ke keranjang').first()).toBeVisible();
+  };
+
+  // A guest shops in tab A, while tab B shows a third product.
+  const tabA = await context.newPage();
+  await add(tabA, ordered);
+  await add(tabA, removed);
+  const tabB = await context.newPage();
+  await tabB.goto(`/products/${later.slug}`);
+  await expect(tabB.locator('#main-content').getByTestId('add-to-cart')).toBeEnabled();
+
+  // Tab A signs in; tab B follows without a reload and shows the same cart.
+  await tabA.goto('/login?redirect=/cart');
+  await tabA.fill('input[name="email"]', email);
+  await tabA.fill('input[name="password"]', PASSWORD);
+  await tabA.getByTestId('login-submit').click();
+  await expect(tabA.getByTestId('cart-item')).toHaveCount(2);
+  await expect(tabB.getByRole('button', { name: /Buka keranjang berisi 2 barang/ })).toBeVisible();
+
+  // One product is removed, the other one ordered.
+  await tabA
+    .getByTestId('cart-item')
+    .filter({ hasText: removed.title })
+    .getByRole('button', { name: 'Hapus' })
+    .click();
+  await expect(tabA.getByTestId('cart-item')).toHaveCount(1);
+  await tabA.getByRole('link', { name: 'Lanjut ke Pembayaran' }).click();
+  const pay = tabA.getByRole('button', { name: 'Bayar Sekarang', exact: true });
+  await expect(pay).toBeEnabled();
+  await pay.click();
+  await expect(tabA).not.toHaveURL(/\/(checkout|cart)$/);
+
+  // Tab B adds its product: the cart holds that one only, in both tabs.
+  await addHere(tabB);
+  await expect(tabB.getByRole('button', { name: /Buka keranjang berisi 1 barang/ })).toBeVisible();
+  for (const tab of [tabB, tabA]) {
+    await tab.goto('/cart');
+    await expect(tab.getByTestId('cart-item')).toHaveCount(1);
+    await expect(tab.getByTestId('cart-item')).toContainText(later.title);
+  }
+  await context.close();
+});

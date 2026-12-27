@@ -174,6 +174,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (activeCart?.id) {
           useCartStore.getState().setCartId(activeCart.id);
         }
+        // The sign-in can have happened in another tab, with a guest's cart still open here. Not
+        // awaited: a slow cart must not keep the page waiting.
+        void mergeGuestCart();
 
         // Ensure cart is synced after initialization
         await queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
@@ -197,7 +200,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
     await attempt(0);
     if (load === loads.latest) setIsLoading(false);
-  }, [queryClient]);
+  }, [mergeGuestCart, queryClient]);
 
   /** `loadSession` with the loading state, for a moment in which nothing else is shown. */
   const loadSessionVisibly = useCallback(() => {

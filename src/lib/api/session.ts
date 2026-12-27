@@ -8,6 +8,8 @@ import {
   startDeadline,
 } from './transport';
 
+import { withBrowserLock } from '@/shared/lib/browser-lock';
+
 /**
  * The browser session: the access token (localStorage, ADR-011), its refresh, and the events other
  * tabs and the UI react to. The refresh token itself is an http-only cookie this code never sees.
@@ -142,15 +144,12 @@ let refreshInFlight: Promise<string | null> | null = null;
  * unknown (offline, timeout, 5xx), which keeps the session.
  */
 export function refreshAccessToken(staleToken: string | null): Promise<string | null> {
-  refreshInFlight ??= withRefreshLock(() => performRefresh(staleToken)).finally(() => {
-    refreshInFlight = null;
-  });
+  refreshInFlight ??= withBrowserLock(REFRESH_LOCK, () => performRefresh(staleToken)).finally(
+    () => {
+      refreshInFlight = null;
+    },
+  );
   return refreshInFlight;
-}
-
-function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
-  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
-  return locks ? (locks.request(REFRESH_LOCK, task) as Promise<T>) : task();
 }
 
 /** The stored token when it is newer than the refused one, null when it belongs to somebody else. */
