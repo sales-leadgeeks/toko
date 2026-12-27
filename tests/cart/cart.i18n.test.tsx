@@ -37,7 +37,6 @@ vi.mock('@/entities/cart/hooks', () => ({
 vi.mock('@/entities/promo/hooks', () => ({
   useApplyPromoMutation: mutation,
   useRemovePromoMutation: mutation,
-  useValidatePromoQuery: () => ({ refetch: vi.fn() }),
 }));
 
 function buildCart(overrides: Partial<CartData> & Record<string, unknown> = {}): CartData {
@@ -69,7 +68,7 @@ beforeEach(() => {
 
 describe('cart page in English', () => {
   it('translates the header, line item controls and order summary', () => {
-    state.cart = buildCart({ totals: { discount: 10000, tax: 5000 } });
+    state.cart = buildCart({ totals: { discount: 10000, tax: 5000, total: 1234000 } });
     renderWithIntl(<CartView />, { locale: 'en' });
 
     expect(screen.getByRole('heading', { level: 1, name: 'Shopping Cart' })).toBeInTheDocument();
@@ -85,6 +84,10 @@ describe('cart page in English', () => {
     expect(screen.getByText('Subtotal (2 items)')).toBeInTheDocument();
     expect(screen.getByText('Discount')).toBeInTheDocument();
     expect(screen.getByText('Tax')).toBeInTheDocument();
+    // The total is the server's, not the subtotal.
+    expect(screen.getByText('Total (before shipping)').parentElement).toHaveTextContent(
+      /1,234,000/,
+    );
     expect(screen.getByRole('link', { name: 'Continue to Payment →' })).toBeInTheDocument();
     // Promo field rendered inside the cart.
     expect(screen.getByRole('heading', { name: 'Promo Code' })).toBeInTheDocument();
@@ -113,12 +116,11 @@ describe('cart page in English', () => {
 
   it('shows the applied promo in English', () => {
     state.cart = buildCart({
-      promoInfo: { code: 'SAVE10' },
-      totals: { discount: 10000 },
+      promoInfo: { code: 'SAVE10', discountValue: 20000 },
+      totals: { discount: 20000, tax: 0, total: 180000 },
     });
     renderWithIntl(<CartView />, { locale: 'en' });
 
-    expect(screen.getByText('Code SAVE10 active')).toBeInTheDocument();
     expect(screen.getByText('Code SAVE10 is active.')).toBeInTheDocument();
     expect(screen.getByText(/^Discount:/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Remove code' })).toBeInTheDocument();

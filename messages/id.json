@@ -655,10 +655,6 @@
     "detail": {
       "loadErrorTitle": "Gagal memuat produk",
       "notFound": "Produk tidak ditemukan",
-      "cartNotReady": {
-        "title": "Gagal",
-        "description": "Keranjang belanja belum siap."
-      },
       "highlights": {
         "shippingTitle": "Pengiriman terlindungi",
         "shippingDescription": "Diproses dengan teliti",
@@ -729,11 +725,7 @@
       "adding": "Menambahkan...",
       "addToCart": "Tambah ke Keranjang",
       "viewDetails": "Lihat detail lengkap →",
-      "notFound": "Produk tidak ditemukan",
-      "cartNotReady": {
-        "title": "Terjadi kesalahan",
-        "description": "Keranjang belanja belum siap."
-      }
+      "notFound": "Produk tidak ditemukan"
     },
     "recommendations": {
       "emptyDefault": "Belum ada rekomendasi",
@@ -962,8 +954,8 @@
         "subtotal": "Subtotal ({count} barang)",
         "discount": "Diskon",
         "tax": "Pajak",
-        "total": "Total",
-        "checkout": "Lanjut ke Pembayaran →"
+        "checkout": "Lanjut ke Pembayaran →",
+        "totalBeforeShipping": "Total (belum termasuk ongkir)"
       }
     },
     "savedForLater": {
@@ -987,7 +979,6 @@
     "promo": {
       "title": "Kode Promo",
       "helper": "Masukkan kode promo untuk mendapatkan diskon.",
-      "codeActive": "Kode {code} aktif",
       "savings": "Menghemat {amount} saat checkout.",
       "inputLabel": "Masukkan kode",
       "placeholder": "contoh: SAVE10",
@@ -999,19 +990,24 @@
       "removeCode": "Hapus kode",
       "removingPromo": "Menghapus kode promo…",
       "validation": {
-        "codeRequired": "Masukkan kode promo",
         "codeEmpty": "Kode promo wajib diisi",
-        "codeTooLong": "Kode promo terlalu panjang",
-        "codeInvalid": "Kode promo tidak valid",
-        "cartMissing": "Keranjang tidak ditemukan untuk kode promo",
-        "notValidated": "Promo perlu divalidasi sebelum diterapkan"
+        "codeTooLong": "Kode promo terlalu panjang"
       },
       "toast": {
         "applied": "Kode promo diterapkan",
         "applyFailed": "Gagal menerapkan kode promo",
         "removed": "Kode promo dihapus",
         "removeFailed": "Gagal menghapus kode promo"
-      }
+      },
+      "errors": {
+        "invalid": "Kode promo tidak ditemukan. Periksa ejaannya.",
+        "expired": "Kode promo ini sudah kedaluwarsa.",
+        "notActive": "Kode promo ini belum berlaku.",
+        "usageExceeded": "Kuota kode promo ini sudah habis atau sudah Anda pakai.",
+        "notApplicable": "Kode promo ini tidak berlaku untuk isi keranjang Anda.",
+        "minSpend": "Total belanja belum mencapai minimum untuk kode promo ini."
+      },
+      "inactive": "Kode {code} tidak memberi potongan untuk isi keranjang saat ini."
     }
   },
   "checkout": {
@@ -2113,7 +2109,6 @@
         },
         "fallbackMessage": "Status pesanan Anda."
       },
-      "cartNotReady": "Keranjang belanja belum siap.",
       "reorderSuccess": "Produk ditambahkan ke keranjang",
       "reorderSuccessDescription": "Silakan lanjutkan ke checkout untuk memesan ulang.",
       "reorderFailed": "Gagal menambahkan ulang produk ke keranjang. Coba lagi.",

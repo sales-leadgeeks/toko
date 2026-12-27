@@ -1,33 +1,52 @@
+import { defaultCart } from '../fixtures';
+
 import { sessionValue } from './session';
-import type { MockResolver } from './types';
+import type { MockResolver, MockResult } from './types';
 
-type Promo = { code: string; discountType: string; value: number; label: string; message: string };
-
-const PROMOS: Record<string, Promo> = {
-  SAVE10: {
-    code: 'SAVE10',
-    discountType: 'percent',
-    value: 10,
-    label: 'Diskon 10% untuk pesananmu',
-    message: 'Diskon 10% berhasil diterapkan',
-  },
-  SHIPFREE: {
-    code: 'SHIPFREE',
-    discountType: 'amount',
-    value: 15000,
-    label: 'Gratis ongkir hingga Rp15.000',
-    message: 'Gratis ongkir aktif',
-  },
+type Voucher = {
+  /** Discount in rupiah on an eligible subtotal, before the cap. */
+  discount: (subtotal: number) => number;
+  minSpend?: number;
+  expired?: boolean;
 };
 
-const NOT_FOUND_MESSAGE = 'Kode promo tidak ditemukan';
+/** The route mock serves one fixed cart. */
+const cartSubtotal = () =>
+  defaultCart.items.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
 
-function lookup(code: unknown): Promo | undefined {
-  return PROMOS[
-    String(code || '')
-      .trim()
-      .toUpperCase()
-  ];
+const VOUCHERS: Record<string, Voucher> = {
+  SAVE10: { discount: (subtotal) => Math.floor(subtotal / 10), minSpend: 100_000 },
+  SHIPFREE: { discount: () => 15_000 },
+  EXPIRED: { discount: () => 0, expired: true },
+};
+
+const badRequest = (reason: string): MockResult => ({
+  status: 400,
+  error: { code: 'BAD_REQUEST', message: `${reason}: invalid input` },
+});
+
+/**
+ * Prices `code` for a cart subtotal, or answers why it is refused, with the
+ * codes and messages of toko-api `internal/cart` (`evaluateVoucher`).
+ */
+export function evaluateVoucher(
+  code: unknown,
+  subtotal: number,
+): { code: string; discount: number } | { refusal: MockResult } {
+  const normalized = String(code ?? '').trim();
+  if (!normalized) return { refusal: badRequest('voucher code required') };
+  const voucher = VOUCHERS[normalized];
+  if (!voucher) {
+    return {
+      refusal: {
+        status: 400,
+        error: { code: 'VOUCHER_INVALID', message: 'voucher tidak ditemukan' },
+      },
+    };
+  }
+  if (voucher.expired) return { refusal: badRequest('voucher expired') };
+  if (subtotal < (voucher.minSpend ?? 0)) return { refusal: badRequest('minimum spend not met') };
+  return { code: normalized, discount: Math.min(subtotal, voucher.discount(subtotal)) };
 }
 
 /**
@@ -49,38 +68,24 @@ export function clearAppliedVoucher(sessionId: string): void {
   sessionVoucher(sessionId).code = null;
 }
 
-/** Discount a voucher gives on `subtotal` (percent codes are rounded, capped at the subtotal). */
+/** The discount of the voucher on a cart: 0 once it stops applying, like the backend. */
 export function voucherDiscount(code: string | null, subtotal: number): number {
-  const promo = lookup(code);
-  if (!promo) return 0;
-  const raw =
-    promo.discountType === 'percent' ? Math.round((promo.value / 100) * subtotal) : promo.value;
-  return Math.min(subtotal, Math.max(0, raw));
+  const result = code ? evaluateVoucher(code, subtotal) : null;
+  return result && 'discount' in result ? result.discount : 0;
 }
 
-/** `POST carts/:id/apply-voucher` and `DELETE carts/:id/voucher` (unwrapped bodies). */
+/** `POST carts/:id/apply-voucher` and `DELETE carts/:id/voucher`. */
 export const resolveCartPromo: MockResolver = ({ path, method, body, sessionId }) => {
-  if (path.includes('/apply-voucher') && method === 'POST') {
-    const promo = lookup(body?.code);
-    // An unknown code leaves any voucher already on the cart in place.
-    if (!promo) return { valid: false, message: NOT_FOUND_MESSAGE };
-    sessionVoucher(sessionId).code = promo.code;
-    const { message, ...rest } = promo;
-    return { valid: true, promo: rest, message };
+  if (path.endsWith('/apply-voucher') && method === 'POST') {
+    const result = evaluateVoucher(body?.code, cartSubtotal());
+    // A refused code leaves any voucher already on the cart in place.
+    if ('refusal' in result) return result.refusal;
+    sessionVoucher(sessionId).code = result.code;
+    return { data: { discount: result.discount } };
   }
-  if (path.includes('/voucher') && method === 'DELETE') {
+  if (path.endsWith('/voucher') && method === 'DELETE') {
     clearAppliedVoucher(sessionId);
-    return { valid: false, promo: null };
-  }
-  return undefined;
-};
-
-/** `POST vouchers/validate` and `POST vouchers/apply`. */
-export const resolveVoucher: MockResolver = ({ path, method, body }) => {
-  if ((path === 'vouchers/validate' || path === 'vouchers/apply') && method === 'POST') {
-    const promo = lookup(body?.code);
-    if (!promo) return { status: 400, valid: false, message: NOT_FOUND_MESSAGE };
-    return { data: { valid: true, ...promo } };
+    return { data: { voucher: null } };
   }
   return undefined;
 };

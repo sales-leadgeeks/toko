@@ -1,10 +1,9 @@
+import { computeMockTotals } from '../checkoutPricing';
 import type { RouteCartItem } from '../factories/cart';
 import { defaultCart } from '../fixtures';
 
 import { appliedVoucher, clearAppliedVoucher, voucherDiscount } from './promo';
 import type { MockResolver } from './types';
-
-const EMPTY_PRICING = { subtotal: 0, discount: 0, tax: 0, shipping: 0, total: 0 };
 
 function isCartPath(path: string) {
   return path === 'carts' || path === 'cart' || path.startsWith('carts/');
@@ -17,14 +16,16 @@ export function cartView(
   voucher: string | null = null,
 ) {
   const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
-  const discount = voucherDiscount(voucher, subtotal);
-  const applied = discount > 0 ? voucher : null;
   return {
     id,
     anonId: null,
-    voucher: applied,
+    voucher,
     currency: 'IDR',
-    pricing: { ...EMPTY_PRICING, subtotal, discount, total: subtotal - discount },
+    pricing: computeMockTotals({
+      subtotal,
+      discount: voucherDiscount(voucher, subtotal),
+      shipping: 0,
+    }),
     items,
     itemCount: items.reduce((sum, item) => sum + item.qty, 0),
   };

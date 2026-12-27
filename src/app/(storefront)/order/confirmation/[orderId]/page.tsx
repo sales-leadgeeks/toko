@@ -97,7 +97,6 @@ export default function OrderConfirmationPage() {
   const [now, setNow] = useState(() => Date.now());
   const [isReordering, setIsReordering] = useState(false);
   const [reorderError, setReorderError] = useState<string | null>(null);
-  const { cartId } = useCartStore();
   const addToCartMutation = useAddToCartMutation();
 
   const { data: order, isLoading, error } = useOrderQuery(orderId || '');
@@ -145,10 +144,7 @@ export default function OrderConfirmationPage() {
     setIsReordering(true);
     setReorderError(null);
     try {
-      if (!cartId) {
-        throw new Error(t('cartNotReady'));
-      }
-
+      const cartId = await useCartStore.getState().ensureCart();
       for (const item of order.items) {
         await addToCartMutation.mutateAsync({
           productId: item.productId,
@@ -159,7 +155,7 @@ export default function OrderConfirmationPage() {
             currency: order.currency || 'IDR',
           },
           image: item.imageUrl ?? null,
-          cartId: cartId,
+          cartId,
         });
       }
 

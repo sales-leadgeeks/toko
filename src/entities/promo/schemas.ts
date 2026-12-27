@@ -1,19 +1,10 @@
 import { z } from 'zod';
 
-import type { Promo } from './types';
-
 /**
  * Keys under `cart.promo.validation` in the message catalogs. The schema carries these keys
  * as its error messages; `PromoField` translates them for display.
  */
-export const PROMO_VALIDATION_KEYS = [
-  'codeRequired',
-  'codeEmpty',
-  'codeTooLong',
-  'codeInvalid',
-  'cartMissing',
-  'notValidated',
-] as const;
+export const PROMO_VALIDATION_KEYS = ['codeEmpty', 'codeTooLong'] as const;
 
 export type PromoValidationKey = (typeof PROMO_VALIDATION_KEYS)[number];
 
@@ -25,32 +16,16 @@ const promoMessage = (key: PromoValidationKey) => key;
 
 export const promoApplyInputSchema = z.object({
   code: z
-    .string({
-      message: promoMessage('codeRequired'),
-    })
+    .string()
     .trim()
     .min(1, promoMessage('codeEmpty'))
-    .max(32, promoMessage('codeTooLong')),
+    .max(32, promoMessage('codeTooLong'))
+    .transform((code) => code.toUpperCase()),
 });
 
 export type PromoApplyInput = z.infer<typeof promoApplyInputSchema>;
 
-export const promoResultSchema = z.object({
-  valid: z.boolean(),
-  promo: z
-    .object({
-      code: z.string(),
-      discountType: z.union([z.literal('percent'), z.literal('amount')]),
-      value: z.number(),
-      label: z.string().optional(),
-      expiresAt: z.string().optional(),
-      minSubtotal: z.number().optional(),
-    })
-    .optional()
-    .transform((value) => value as Promo | undefined),
-  message: z.string().optional(),
-  appliedSubtotal: z.number().optional(),
-  finalTotal: z.number().optional(),
+/** `POST /carts/{id}/apply-voucher`; the cart itself carries the code and new prices. */
+export const applyVoucherResponseSchema = z.object({
+  data: z.object({ discount: z.number() }),
 });
-
-export type PromoResult = z.infer<typeof promoResultSchema>;

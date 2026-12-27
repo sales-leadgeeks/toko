@@ -1,6 +1,6 @@
 /**
- * Regression for the checkout promo "reset": after a successful apply the field
- * is cleared (by design) and the cart is refetched. The mock used to forget the
+ * Regression for the checkout promo "reset": after a successful apply the cart
+ * is refetched. The mock used to forget the
  * voucher, so that refetch dropped `promoInfo` and the user was left with an
  * empty field, no error and no discount. These tests run against the default
  * MSW handlers (no per-test override) so the refetch hits the shared mock cart.
@@ -51,13 +51,8 @@ describe('promo apply survives the post-apply cart refetch', () => {
     expect(input).toHaveValue('save10');
     await user.click(screen.getByRole('button', { name: /terapkan/i }));
 
-    // A successful apply clears the field; onSettled then invalidates the cart. Wait until
-    // that refetch has landed: this is the state the e2e screenshot showed.
-    await waitFor(() => {
-      expect(input).toHaveValue('');
-      expect(queryClient.isMutating()).toBe(0);
-      expect(queryClient.isFetching()).toBe(0);
-    });
+    // The post-apply refetch has landed once the applied panel replaces the form.
+    await screen.findByRole('button', { name: /hapus kode/i });
 
     // The applied-promo panel, fed by the refetched cart's voucher and discount.
     expect(screen.getByText('Kode SAVE10 aktif.')).toBeInTheDocument();
@@ -80,12 +75,7 @@ describe('promo apply survives the post-apply cart refetch', () => {
     const input = await screen.findByLabelText(/masukkan kode/i);
     await user.type(input, 'SAVE10');
     await user.click(screen.getByRole('button', { name: /terapkan/i }));
-    await waitFor(() => {
-      expect(input).toHaveValue('');
-      expect(queryClient.isMutating()).toBe(0);
-      expect(queryClient.isFetching()).toBe(0);
-    });
-    await user.click(screen.getByRole('button', { name: /hapus kode/i }));
+    await user.click(await screen.findByRole('button', { name: /hapus kode/i }));
 
     await waitFor(() => {
       expect(queryClient.isMutating()).toBe(0);

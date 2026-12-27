@@ -95,6 +95,10 @@ export const cartViewSchema = z.object({
   items: z.array(cartViewItemSchema),
   subtotal: priceSchema,
   itemCount: z.number().int().nonnegative().default(0),
+  /** The server's prices for the cart, before shipping. Absent on an optimistic cart. */
+  totals: z.object({ discount: z.number(), tax: z.number(), total: z.number() }).optional(),
+  /** The voucher on the cart; `discountValue` is 0 while it does not apply. */
+  promoInfo: z.object({ code: z.string(), discountValue: z.number() }).optional(),
 });
 
 export const userSchema = z.object({

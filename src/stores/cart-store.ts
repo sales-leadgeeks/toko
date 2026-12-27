@@ -23,13 +23,14 @@ interface CartStore {
   clearCart: () => void;
 
   // Async operations
+  /** The cart id, creating a cart when there is none (first visit, or after an order). */
+  ensureCart: () => Promise<string>;
   initGuestCart: () => Promise<void>;
   fetchCart: () => Promise<void>;
   mergeGuestCart: () => Promise<string | null>;
 }
 
-let guestCartInitialization: Promise<void> | null = null;
-let guestCartInitializationAttempted = false;
+let cartCreation: Promise<string> | null = null;
 
 export const useCartStore = create<CartStore>()(
   persist(
@@ -56,41 +57,33 @@ export const useCartStore = create<CartStore>()(
           error: null,
         }),
 
-      // Initialize guest cart
+      ensureCart: async () => {
+        const { cartId } = get();
+        if (cartId) return cartId;
+
+        // Concurrent callers share one request, so a page never creates two carts.
+        cartCreation ??= cartApi
+          .createCart()
+          .then((created) => {
+            set({ cartId: created.cartId, anonId: created.anonId, error: null });
+            return created.cartId;
+          })
+          .finally(() => {
+            cartCreation = null;
+          });
+        return cartCreation;
+      },
+
+      // Create the guest cart ahead of time; a failure is retried when an item is added.
       initGuestCart: async () => {
-        const { cartId, anonId } = get();
-
-        if (anonId || (cartId && guestCartInitializationAttempted)) {
-          return;
+        set({ isLoading: true, error: null });
+        try {
+          await get().ensureCart();
+        } catch (error) {
+          set({ error: error instanceof Error ? error.message : 'Failed to create cart' });
+        } finally {
+          set({ isLoading: false });
         }
-
-        if (guestCartInitialization) {
-          return guestCartInitialization;
-        }
-
-        if (guestCartInitializationAttempted) {
-          return;
-        }
-
-        guestCartInitializationAttempted = true;
-        guestCartInitialization = (async () => {
-          set({ isLoading: true, error: null });
-          try {
-            const response = await cartApi.createCart();
-            set({
-              cartId: response.cartId,
-              anonId: response.anonId,
-              isLoading: false,
-            });
-          } catch (error) {
-            set({
-              error: error instanceof Error ? error.message : 'Failed to create cart',
-              isLoading: false,
-            });
-          }
-        })();
-
-        return guestCartInitialization;
       },
 
       // Fetch cart from API

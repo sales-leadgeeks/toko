@@ -41,7 +41,7 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
   const { toast: pushToast } = useToast();
   const { data, isLoading, isFetching, error } = useProduct(slug);
   const { mutate, isProductInFlight } = useAddToCartMutation();
-  const { cartId } = useCartStore();
+  const cartId = useCartStore((state) => state.cartId);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
   const [addToCartElement, setAddToCartElement] = useState<HTMLDivElement | null>(null);
   const [variantPickerElement, setVariantPickerElement] = useState<HTMLDivElement | null>(null);
@@ -114,16 +114,6 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
   };
 
   const handleAddToCart = async () => {
-    // Ensure cart exists before adding
-    if (!cartId) {
-      pushToast({
-        variant: 'destructive',
-        title: t('cartNotReady.title'),
-        description: t('cartNotReady.description'),
-      });
-      return;
-    }
-
     mutate({
       productId: data.id,
       variantId: activeVariantId,
@@ -132,7 +122,7 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
       price: { amount: displayPrice, currency: data.currency || 'IDR' },
       image: data.imageUrl || (data.images && data.images[0]) || null,
       maxQuantity: availableStock,
-      cartId,
+      cartId: cartId ?? undefined,
     });
   };
 

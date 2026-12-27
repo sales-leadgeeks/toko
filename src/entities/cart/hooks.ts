@@ -5,7 +5,7 @@ import { useCallback, useMemo, useReducer, useRef } from 'react';
 
 import { getCartQueryKey, patchCartItems, readCartCache, writeCartCache } from './cache';
 
-import { apiClient } from '@/lib/api/apiClient';
+import { apiClient, ApiClientError } from '@/lib/api/apiClient';
 import { mapApiCartToCart } from '@/lib/api/mappers/cart';
 import { queryKeys } from '@/lib/api/queryKeys';
 import {
@@ -18,6 +18,7 @@ import {
 import type { ApiResponse, Cart as ApiCart } from '@/lib/api/types';
 import { normalizeError } from '@/shared/lib/normalizeError';
 import { useToast } from '@/shared/ui/toast';
+import { useCartStore } from '@/stores/cart-store';
 
 const DEFAULT_MAX_QUANTITY = 99;
 
@@ -30,6 +31,7 @@ type AddCartItemVariables = {
   price: CartViewItem['price'];
   image?: string | null;
   maxQuantity?: number;
+  /** Left out while there is no cart yet; one is created with the first item. */
   cartId?: string;
 };
 
@@ -142,6 +144,22 @@ function useGuardedMutation<TData, TError, TVariables, TContext>(
   );
 }
 
+/**
+ * Whether adding an item failed because the cart no longer exists. The add
+ * endpoint answers 500 for an unknown cart (REQ-021), so the cart itself is asked.
+ */
+async function isCartGone(error: unknown, cartId: string): Promise<boolean> {
+  if (!(error instanceof ApiClientError) || (error.status < 500 && error.status !== 404)) {
+    return false;
+  }
+  try {
+    await apiClient(`/carts/${cartId}`);
+    return false;
+  } catch (cartError) {
+    return cartError instanceof ApiClientError && cartError.status === 404;
+  }
+}
+
 function clampQuantity(quantity: number, maxQuantity?: number) {
   const upperBound =
     typeof maxQuantity === 'number' ? Math.max(1, maxQuantity) : DEFAULT_MAX_QUANTITY;
@@ -201,24 +219,28 @@ export function useAddToCartMutation() {
       `add:${variables.productId}:${variables.variantId ?? 'base'}:${variables.campaignId ?? 'regular'}`,
     {
       mutationFn: async ({ productId, variantId, campaignId, quantity, cartId }) => {
-        if (!cartId) {
-          throw new Error('Cart ID is required to add items');
-        }
-        if (!productId) {
-          throw new Error('Product ID is required to add items');
-        }
-        const response = await apiClient<ApiResponse<ApiCart>>(`/carts/${cartId}/items`, {
-          method: 'POST',
-          body: JSON.stringify(
-            addToCartInputSchema.parse({ productId, variantId, campaignId, qty: quantity }),
-          ),
-          // Schema removed because we handle wrapped response manually
-          requiresAuth: true,
-        });
+        const body = JSON.stringify(
+          addToCartInputSchema.parse({ productId, variantId, campaignId, qty: quantity }),
+        );
+        const addTo = async (id: string) => {
+          const response = await apiClient<ApiResponse<ApiCart>>(`/carts/${id}/items`, {
+            method: 'POST',
+            body,
+            requiresAuth: true,
+          });
+          return cartViewSchema.parse(mapApiCartToCart(response.data));
+        };
 
-        // Map, then validate frontend view schema
-        const mappedCart = mapApiCartToCart(response.data);
-        return cartViewSchema.parse(mappedCart);
+        const { ensureCart, clearCart } = useCartStore.getState();
+        const currentCartId = cartId ?? (await ensureCart());
+        try {
+          return await addTo(currentCartId);
+        } catch (error) {
+          if (!(await isCartGone(error, currentCartId))) throw error;
+          // The stored cart expired or was ordered elsewhere: start a new one.
+          clearCart();
+          return addTo(await ensureCart());
+        }
       },
       onMutate: async (variables) => {
         const { productId, variantId, quantity, name, price, image, maxQuantity, cartId } =
@@ -266,7 +288,7 @@ export function useAddToCartMutation() {
         return { previousCart } satisfies MutationContext;
       },
       onSuccess: (data, variables) => {
-        writeCartCache(queryClient, variables.cartId, data);
+        writeCartCache(queryClient, data.id, data);
         toast({
           id: `cart-${variables.productId}-${variables.variantId ?? 'base'}-add-success`,
           title: t('added'),

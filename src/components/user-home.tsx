@@ -20,6 +20,7 @@ import { PersonalizedRecommendations } from '@/components/personalized-recommend
 import { ProductsCatalog } from '@/components/products-catalog';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { Button } from '@/components/ui/button';
+import { useCartQuery } from '@/entities/cart/hooks';
 import { useFavoritesQuery } from '@/entities/favorites/hooks';
 import { useCartStore } from '@/stores/cart-store';
 
@@ -28,9 +29,10 @@ export function UserHome() {
   const { user, isAuthenticated } = useAuth();
   const displayName = user?.name || user?.email?.split('@')[0] || t('fallbackName');
 
-  const { cart } = useCartStore();
+  const cartId = useCartStore((state) => state.cartId);
+  const { data: cart } = useCartQuery(cartId ?? undefined);
   const { data: favorites } = useFavoritesQuery(user?.id, isAuthenticated);
-  const cartItemCount = cart?.items?.length || 0;
+  const cartItemCount = cart?.itemCount ?? 0;
   const favoriteCount = favorites?.length || 0;
 
   const [activeTab, setActiveTab] = useState<'recommended' | 'popular' | 'deals'>('recommended');

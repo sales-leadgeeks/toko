@@ -16,7 +16,6 @@ import { useAddToCartMutation } from '@/entities/cart/hooks';
 import { useProduct } from '@/entities/catalog/hooks';
 import { getGuestId } from '@/entities/favorites/storage';
 import { FavToggle } from '@/entities/favorites/ui/FavToggle';
-import { useToast } from '@/hooks/use-toast';
 import { useFormat } from '@/shared/i18n/use-format';
 import { useCartStore } from '@/stores/cart-store';
 
@@ -31,22 +30,12 @@ export function ProductQuickView({ slug, isOpen, onClose }: ProductQuickViewProp
   const fmt = useFormat();
   const { data: product, isLoading } = useProduct(slug, { enabled: isOpen });
   const [quantity, setQuantity] = useState(1);
-  const { cartId } = useCartStore();
+  const cartId = useCartStore((state) => state.cartId);
   const addToCart = useAddToCartMutation();
-  const { toast } = useToast();
   const { isAuthenticated } = useAuth();
   const userId = getGuestId() ?? undefined;
 
   const handleAddToCart = async () => {
-    if (!cartId) {
-      toast({
-        title: t('cartNotReady.title'),
-        description: t('cartNotReady.description'),
-        variant: 'destructive',
-      });
-      return;
-    }
-
     if (!product) return;
 
     try {
@@ -57,7 +46,7 @@ export function ProductQuickView({ slug, isOpen, onClose }: ProductQuickViewProp
         price: { amount: product.price, currency: product.currency || 'IDR' },
         image: product.imageUrl || product.images?.[0] || null,
         maxQuantity: product.stock,
-        cartId,
+        cartId: cartId ?? undefined,
       });
 
       setQuantity(1);

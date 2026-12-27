@@ -25,7 +25,6 @@ const SHARED_WITH_ENGLISH = [
   'auth.fields.email',
   'auth.fields.password',
   'cart.drawer.subtotal',
-  'cart.view.summary.total',
   'catalog.chips.rating',
   'catalog.comparePage.rows.rating',
   'catalog.filters.priceBetween',

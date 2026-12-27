@@ -152,14 +152,8 @@ describe('promo field in English', () => {
 
   it('toasts the applied code', async () => {
     server.use(
-      http.post(apiPath('/carts/:cartId/apply-voucher'), async ({ request }) => {
-        const { code } = (await request.json()) as { code: string };
-        return HttpResponse.json({
-          valid: true,
-          promo: { code: code.trim().toUpperCase(), discountType: 'percent', value: 10 },
-          appliedSubtotal: 180000,
-          finalTotal: 180000,
-        });
+      http.post(apiPath('/carts/:cartId/apply-voucher'), () => {
+        return HttpResponse.json({ data: { discount: 20000 } });
       }),
     );
     const client = createQueryClient();
@@ -181,7 +175,7 @@ describe('promo field in English', () => {
       expect(toast).toHaveBeenCalledWith(
         expect.objectContaining({
           title: 'Promo code applied',
-          description: 'Code SAVE10 active',
+          description: expect.stringMatching(/^Saves IDR\s20,000 at checkout\.$/),
         }),
       ),
     );

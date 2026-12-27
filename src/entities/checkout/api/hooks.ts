@@ -16,6 +16,7 @@ import type {
   CheckoutPayload,
   CheckoutResponse,
 } from '@/entities/checkout/schemas';
+import { getVoucherErrorKey } from '@/entities/promo/errors';
 import { apiClient, ApiClientError } from '@/lib/api/apiClient';
 import { queryKeys } from '@/lib/api/queryKeys';
 import type { ApiResponse } from '@/lib/api/types';
@@ -265,6 +266,7 @@ export function useCheckoutMutation() {
   const { toast: pushToast, dismiss } = useToast();
   const t = useTranslations('checkout.toast');
   const tErrors = useTranslations('checkout.errors');
+  const tPromo = useTranslations('cart.promo.errors');
 
   return useMutation<CheckoutResponse, ApiClientError, CheckoutPayload>({
     mutationFn: async (input) => {
@@ -301,10 +303,15 @@ export function useCheckoutMutation() {
     onError: (error) => {
       dismiss('checkout-process');
       const errorKey = getCheckoutErrorKey(error);
+      const voucherKey = getVoucherErrorKey(error);
       pushToast({
         id: 'checkout-error',
         title: t('error'),
-        description: errorKey ? tErrors(errorKey) : normalizeError(error),
+        description: errorKey
+          ? tErrors(errorKey)
+          : voucherKey
+            ? tPromo(voucherKey)
+            : normalizeError(error),
         variant: 'destructive',
       });
     },

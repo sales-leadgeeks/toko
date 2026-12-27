@@ -44,15 +44,11 @@ export function ProductCard({ product, className }: ProductCardProps) {
       : null);
 
   const { mutate, isProductInFlight } = useAddToCartMutation();
-  const { cartId } = useCartStore();
+  const cartId = useCartStore((state) => state.cartId);
   const [showQuickView, setShowQuickView] = useState(false);
   const t = useTranslations('catalog.card');
 
   const handleAddToCart = async () => {
-    if (!cartId) {
-      console.error('Failed to create cart: cartId not initialized on bootstrap');
-      return;
-    }
     mutate({
       productId: product.id,
       quantity: 1,
@@ -60,7 +56,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
       price: { amount: product.price, currency: product.currency || 'IDR' },
       image: image,
       maxQuantity: product.stock,
-      cartId,
+      cartId: cartId ?? undefined,
     });
   };
 

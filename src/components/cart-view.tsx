@@ -206,33 +206,33 @@ export function CartView() {
               className="font-bold text-foreground"
             />
           </div>
-          {(data as any).totals?.discount ? (
+          {data.totals?.discount ? (
             <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
               <span>{tSummary('discount')}</span>
               <span className="font-bold">
                 -
                 <Price
-                  amount={(data as any).totals.discount}
+                  amount={data.totals.discount}
                   currency={data.subtotal.currency}
                   className="font-bold text-emerald-600 dark:text-emerald-400"
                 />
               </span>
             </div>
           ) : null}
-          {(data as any).totals?.tax ? (
+          {data.totals?.tax ? (
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">{tSummary('tax')}</span>
               <Price
-                amount={(data as any).totals.tax}
+                amount={data.totals.tax}
                 currency={data.subtotal.currency}
                 className="font-semibold text-foreground"
               />
             </div>
           ) : null}
           <div className="flex items-center justify-between border-t border-border pt-2">
-            <span className="font-bold text-foreground">{tSummary('total')}</span>
+            <span className="font-bold text-foreground">{tSummary('totalBeforeShipping')}</span>
             <Price
-              amount={data.subtotal.amount}
+              amount={data.totals?.total ?? data.subtotal.amount}
               currency={data.subtotal.currency}
               className="text-lg font-extrabold tracking-tight text-foreground"
             />

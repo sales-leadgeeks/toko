@@ -179,20 +179,12 @@ describe('mock API route golden responses', () => {
     });
 
     it('apply and remove voucher', async () => {
-      for (const code of ['save10', ' SHIPFREE ', 'NOPE']) {
+      for (const code of ['SAVE10', ' SHIPFREE ', 'EXPIRED', 'NOPE']) {
         expect(
           await call('POST', 'carts/cart-123/apply-voucher', { body: { code } }),
         ).toMatchSnapshot();
       }
       expect(await call('DELETE', 'carts/cart-123/voucher')).toMatchSnapshot();
-    });
-
-    it('voucher validate and apply', async () => {
-      for (const path of ['vouchers/validate', 'vouchers/apply']) {
-        for (const code of ['SAVE10', 'shipfree', 'BAD']) {
-          expect(await call('POST', path, { body: { code } })).toMatchSnapshot();
-        }
-      }
     });
   });
 
@@ -395,7 +387,7 @@ describe('mock API route golden responses', () => {
       const getCart = () => call('GET', 'carts/cart-123', { cookie });
       const apply = (code: string) =>
         call('POST', 'carts/cart-123/apply-voucher', { body: { code }, cookie });
-      await apply('save10');
+      await apply('SAVE10');
       expect(await getCart()).toMatchSnapshot();
       // An unknown code leaves the applied voucher in place.
       await apply('NOPE');

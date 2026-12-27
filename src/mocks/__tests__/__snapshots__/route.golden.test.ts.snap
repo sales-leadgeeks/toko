@@ -465,8 +465,8 @@ exports[`mock API route golden responses > cart > GET cart variants 1`] = `
         "discount": 0,
         "shipping": 0,
         "subtotal": 45000000,
-        "tax": 0,
-        "total": 45000000,
+        "tax": 4950000,
+        "total": 49950000,
       },
       "voucher": null,
     },
@@ -509,8 +509,8 @@ exports[`mock API route golden responses > cart > GET cart variants 2`] = `
         "discount": 0,
         "shipping": 0,
         "subtotal": 45000000,
-        "tax": 0,
-        "total": 45000000,
+        "tax": 4950000,
+        "total": 49950000,
       },
       "voucher": null,
     },
@@ -553,8 +553,8 @@ exports[`mock API route golden responses > cart > GET cart variants 3`] = `
         "discount": 0,
         "shipping": 0,
         "subtotal": 45000000,
-        "tax": 0,
-        "total": 45000000,
+        "tax": 4950000,
+        "total": 49950000,
       },
       "voucher": null,
     },
@@ -643,14 +643,9 @@ exports[`mock API route golden responses > cart > GET cart variants 6`] = `
 exports[`mock API route golden responses > cart > apply and remove voucher 1`] = `
 {
   "body": {
-    "message": "Diskon 10% berhasil diterapkan",
-    "promo": {
-      "code": "SAVE10",
-      "discountType": "percent",
-      "label": "Diskon 10% untuk pesananmu",
-      "value": 10,
+    "data": {
+      "discount": 4500000,
     },
-    "valid": true,
   },
   "cacheControl": "private, no-store, max-age=0, must-revalidate",
   "setCookie": [],
@@ -661,14 +656,9 @@ exports[`mock API route golden responses > cart > apply and remove voucher 1`] =
 exports[`mock API route golden responses > cart > apply and remove voucher 2`] = `
 {
   "body": {
-    "message": "Gratis ongkir aktif",
-    "promo": {
-      "code": "SHIPFREE",
-      "discountType": "amount",
-      "label": "Gratis ongkir hingga Rp15.000",
-      "value": 15000,
+    "data": {
+      "discount": 15000,
     },
-    "valid": true,
   },
   "cacheControl": "private, no-store, max-age=0, must-revalidate",
   "setCookie": [],
@@ -679,20 +669,37 @@ exports[`mock API route golden responses > cart > apply and remove voucher 2`] =
 exports[`mock API route golden responses > cart > apply and remove voucher 3`] = `
 {
   "body": {
-    "message": "Kode promo tidak ditemukan",
-    "valid": false,
+    "error": {
+      "code": "BAD_REQUEST",
+      "message": "voucher expired: invalid input",
+    },
   },
   "cacheControl": "private, no-store, max-age=0, must-revalidate",
   "setCookie": [],
-  "status": 200,
+  "status": 400,
 }
 `;
 
 exports[`mock API route golden responses > cart > apply and remove voucher 4`] = `
 {
   "body": {
-    "promo": null,
-    "valid": false,
+    "error": {
+      "code": "VOUCHER_INVALID",
+      "message": "voucher tidak ditemukan",
+    },
+  },
+  "cacheControl": "private, no-store, max-age=0, must-revalidate",
+  "setCookie": [],
+  "status": 400,
+}
+`;
+
+exports[`mock API route golden responses > cart > apply and remove voucher 5`] = `
+{
+  "body": {
+    "data": {
+      "voucher": null,
+    },
   },
   "cacheControl": "private, no-store, max-age=0, must-revalidate",
   "setCookie": [],
@@ -732,8 +739,8 @@ exports[`mock API route golden responses > cart > cart add, update and remove 1`
         "discount": 0,
         "shipping": 0,
         "subtotal": 45000000,
-        "tax": 0,
-        "total": 45000000,
+        "tax": 4950000,
+        "total": 49950000,
       },
       "voucher": null,
     },
@@ -776,8 +783,8 @@ exports[`mock API route golden responses > cart > cart add, update and remove 2`
         "discount": 0,
         "shipping": 0,
         "subtotal": 45000000,
-        "tax": 0,
-        "total": 45000000,
+        "tax": 4950000,
+        "total": 49950000,
       },
       "voucher": null,
     },
@@ -820,8 +827,8 @@ exports[`mock API route golden responses > cart > cart add, update and remove 3`
         "discount": 0,
         "shipping": 0,
         "subtotal": 95000000,
-        "tax": 0,
-        "total": 95000000,
+        "tax": 10450000,
+        "total": 105450000,
       },
       "voucher": null,
     },
@@ -864,8 +871,8 @@ exports[`mock API route golden responses > cart > cart add, update and remove 4`
         "discount": 0,
         "shipping": 0,
         "subtotal": 105000000,
-        "tax": 0,
-        "total": 105000000,
+        "tax": 11550000,
+        "total": 116550000,
       },
       "voucher": null,
     },
@@ -908,8 +915,8 @@ exports[`mock API route golden responses > cart > cart add, update and remove 5`
         "discount": 0,
         "shipping": 0,
         "subtotal": 45000000,
-        "tax": 0,
-        "total": 45000000,
+        "tax": 4950000,
+        "total": 49950000,
       },
       "voucher": null,
     },
@@ -952,8 +959,8 @@ exports[`mock API route golden responses > cart > cart add, update and remove 6`
         "discount": 0,
         "shipping": 0,
         "subtotal": 45000000,
-        "tax": 0,
-        "total": 45000000,
+        "tax": 4950000,
+        "total": 49950000,
       },
       "voucher": null,
     },
@@ -961,102 +968,6 @@ exports[`mock API route golden responses > cart > cart add, update and remove 6`
   "cacheControl": "private, no-store, max-age=0, must-revalidate",
   "setCookie": [],
   "status": 200,
-}
-`;
-
-exports[`mock API route golden responses > cart > voucher validate and apply 1`] = `
-{
-  "body": {
-    "data": {
-      "code": "SAVE10",
-      "discountType": "percent",
-      "label": "Diskon 10% untuk pesananmu",
-      "message": "Diskon 10% berhasil diterapkan",
-      "valid": true,
-      "value": 10,
-    },
-  },
-  "cacheControl": "private, no-store, max-age=0, must-revalidate",
-  "setCookie": [],
-  "status": 200,
-}
-`;
-
-exports[`mock API route golden responses > cart > voucher validate and apply 2`] = `
-{
-  "body": {
-    "data": {
-      "code": "SHIPFREE",
-      "discountType": "amount",
-      "label": "Gratis ongkir hingga Rp15.000",
-      "message": "Gratis ongkir aktif",
-      "valid": true,
-      "value": 15000,
-    },
-  },
-  "cacheControl": "private, no-store, max-age=0, must-revalidate",
-  "setCookie": [],
-  "status": 200,
-}
-`;
-
-exports[`mock API route golden responses > cart > voucher validate and apply 3`] = `
-{
-  "body": {
-    "message": "Kode promo tidak ditemukan",
-    "valid": false,
-  },
-  "cacheControl": "private, no-store, max-age=0, must-revalidate",
-  "setCookie": [],
-  "status": 400,
-}
-`;
-
-exports[`mock API route golden responses > cart > voucher validate and apply 4`] = `
-{
-  "body": {
-    "data": {
-      "code": "SAVE10",
-      "discountType": "percent",
-      "label": "Diskon 10% untuk pesananmu",
-      "message": "Diskon 10% berhasil diterapkan",
-      "valid": true,
-      "value": 10,
-    },
-  },
-  "cacheControl": "private, no-store, max-age=0, must-revalidate",
-  "setCookie": [],
-  "status": 200,
-}
-`;
-
-exports[`mock API route golden responses > cart > voucher validate and apply 5`] = `
-{
-  "body": {
-    "data": {
-      "code": "SHIPFREE",
-      "discountType": "amount",
-      "label": "Gratis ongkir hingga Rp15.000",
-      "message": "Gratis ongkir aktif",
-      "valid": true,
-      "value": 15000,
-    },
-  },
-  "cacheControl": "private, no-store, max-age=0, must-revalidate",
-  "setCookie": [],
-  "status": 200,
-}
-`;
-
-exports[`mock API route golden responses > cart > voucher validate and apply 6`] = `
-{
-  "body": {
-    "message": "Kode promo tidak ditemukan",
-    "valid": false,
-  },
-  "cacheControl": "private, no-store, max-age=0, must-revalidate",
-  "setCookie": [],
-  "status": 400,
 }
 `;
 
@@ -1092,8 +1003,8 @@ exports[`mock API route golden responses > cart voucher persistence > keeps an a
         "discount": 4500000,
         "shipping": 0,
         "subtotal": 45000000,
-        "tax": 0,
-        "total": 40500000,
+        "tax": 4455000,
+        "total": 44955000,
       },
       "voucher": "SAVE10",
     },
@@ -1136,8 +1047,8 @@ exports[`mock API route golden responses > cart voucher persistence > keeps an a
         "discount": 4500000,
         "shipping": 0,
         "subtotal": 45000000,
-        "tax": 0,
-        "total": 40500000,
+        "tax": 4455000,
+        "total": 44955000,
       },
       "voucher": "SAVE10",
     },
@@ -1180,8 +1091,8 @@ exports[`mock API route golden responses > cart voucher persistence > keeps an a
         "discount": 15000,
         "shipping": 0,
         "subtotal": 70000000,
-        "tax": 0,
-        "total": 69985000,
+        "tax": 7698350,
+        "total": 77683350,
       },
       "voucher": "SHIPFREE",
     },
@@ -1224,8 +1135,8 @@ exports[`mock API route golden responses > cart voucher persistence > keeps an a
         "discount": 0,
         "shipping": 0,
         "subtotal": 45000000,
-        "tax": 0,
-        "total": 45000000,
+        "tax": 4950000,
+        "total": 49950000,
       },
       "voucher": null,
     },
@@ -1268,8 +1179,8 @@ exports[`mock API route golden responses > cart voucher persistence > keeps an a
         "discount": 0,
         "shipping": 0,
         "subtotal": 45000000,
-        "tax": 0,
-        "total": 45000000,
+        "tax": 4950000,
+        "total": 49950000,
       },
       "voucher": null,
     },
@@ -1312,8 +1223,8 @@ exports[`mock API route golden responses > cart voucher persistence > keeps an a
         "discount": 0,
         "shipping": 0,
         "subtotal": 45000000,
-        "tax": 0,
-        "total": 45000000,
+        "tax": 4950000,
+        "total": 49950000,
       },
       "voucher": null,
     },

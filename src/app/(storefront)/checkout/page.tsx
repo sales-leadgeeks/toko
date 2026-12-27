@@ -2,6 +2,7 @@
 /* eslint-disable react-hooks/set-state-in-effect -- B3 is a behaviour-preserving split; these effects
    sync client-only storage and query data into state exactly as before the refactor. */
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -46,7 +47,6 @@ import { useAuth } from '@/components/providers/AuthProvider';
 import { useAddressListQuery } from '@/entities/address/hooks';
 import { getGuestAddressOwnerId } from '@/entities/address/storage';
 import type { Address as SavedAddress } from '@/entities/address/types';
-import type { CartWithPromo } from '@/entities/cart/cache';
 import { useCartQuery } from '@/entities/cart/hooks';
 import {
   getCheckoutErrorKey,
@@ -55,7 +55,9 @@ import {
   useShippingQuoteMutation,
 } from '@/entities/checkout/api/hooks';
 import type { ShippingOption } from '@/entities/checkout/api/hooks';
+import { getVoucherErrorKey } from '@/entities/promo/errors';
 import { PromoField } from '@/entities/promo/ui/PromoField';
+import { queryKeys } from '@/lib/api/queryKeys';
 import type { PaymentMethod } from '@/lib/api/types';
 import { useFormat } from '@/shared/i18n/use-format';
 import { emptyCart } from '@/shared/ui/empty-presets';
@@ -82,6 +84,8 @@ const EMPTY_ADDRESSES: SavedAddress[] = [];
 export default function CheckoutPage() {
   const tEmpty = useTranslations('common.empty');
   const t = useTranslations('checkout');
+  const tPromo = useTranslations('cart.promo');
+  const queryClient = useQueryClient();
   const fmt = useFormat();
   const { user } = useAuth();
   const router = useRouter();
@@ -306,13 +310,12 @@ export default function CheckoutPage() {
     [selectedShippingId, shippingOptions],
   );
 
-  const promoAwareCart = cart as CartWithPromo | undefined;
   // Any change to the cart's lines, subtotal or voucher asks the server for a new draft.
   const cartVersion = [
     cartSignature,
     cart?.subtotal?.amount ?? '',
-    promoAwareCart?.totals?.discount ?? '',
-    promoAwareCart?.promoInfo?.code ?? '',
+    cart?.totals?.discount ?? '',
+    cart?.promoInfo?.code ?? '',
   ].join('|');
   const draftQuery = useCheckoutDraftQuery({
     cartId: activeCartId,
@@ -348,9 +351,12 @@ export default function CheckoutPage() {
   const proceedHintId = proceedRule.disabled ? proceedHintDomId : undefined;
 
   const checkoutErrorKey = getCheckoutErrorKey(checkoutMutation.error);
+  const voucherErrorKey = getVoucherErrorKey(checkoutMutation.error);
   const checkoutErrorMessage = checkoutErrorKey
     ? t(`errors.${checkoutErrorKey}`)
-    : checkoutMutation.error?.message;
+    : voucherErrorKey
+      ? tPromo(`errors.${voucherErrorKey}`)
+      : checkoutMutation.error?.message;
 
   const handleCheckout = async () => {
     if (!selectedAddress || !selectedPaymentMethod || !draft || !hasCurrentDraft) {
@@ -374,6 +380,11 @@ export default function CheckoutPage() {
       void requestShippingQuote(selectedAddress);
       void draftQuery.refetch();
     } else if (errorKey === 'shippingUnavailable' || errorKey === 'totalNotPayable') {
+      void draftQuery.refetch();
+    } else if (getVoucherErrorKey(error)) {
+      // The voucher stopped applying since the draft. The refreshed cart shows it as
+      // inactive, with the button that removes it, and re-prices the draft.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
       void draftQuery.refetch();
     }
   };

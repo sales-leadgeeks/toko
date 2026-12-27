@@ -79,6 +79,23 @@ maxPrice?, inStock?, sort? }, alertEnabled, createdAt, lastNotifiedAt }`, with f
 - **Why:** a customer cannot see which size or colour was ordered, and staff cannot pack it.
 - **Until then:** the order shows the product title only.
 
+### REQ-021 Cart lookup for signed-in customers and unknown carts
+
+- **State:** open
+- **Need:** `GET /carts` should use the bearer token when one is sent and answer the customer's active
+  cart; today it answers `NO_CONTENT` without `anonId`. `POST /carts/{id}/items` for an unknown cart
+  should be `404 NOT_FOUND`, not `500`.
+- **Why:** a customer who signs in on a second device does not see their cart.
+- **Until then:** the cart follows the browser, and a cart that no longer exists is replaced when an
+  item is added.
+
+### REQ-022 Voucher refusal codes
+
+- **State:** open
+- **Need:** `VOUCHER_NOT_APPLICABLE` and `VOUCHER_USAGE_EXCEEDED` as error codes, and codes for expired,
+  not yet active and minimum spend (with `details.minSpend`). They share `BAD_REQUEST` today.
+- **Until then:** the client also recognises the current messages.
+
 ## Wave 3: security and privacy
 
 ### REQ-006 Staff two-factor authentication

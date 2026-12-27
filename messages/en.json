@@ -655,10 +655,6 @@
     "detail": {
       "loadErrorTitle": "Failed to load product",
       "notFound": "Product not found",
-      "cartNotReady": {
-        "title": "Failed",
-        "description": "The shopping cart is not ready yet."
-      },
       "highlights": {
         "shippingTitle": "Protected shipping",
         "shippingDescription": "Handled with care",
@@ -729,11 +725,7 @@
       "adding": "Adding...",
       "addToCart": "Add to Cart",
       "viewDetails": "View full details →",
-      "notFound": "Product not found",
-      "cartNotReady": {
-        "title": "Error",
-        "description": "The shopping cart is not ready yet."
-      }
+      "notFound": "Product not found"
     },
     "recommendations": {
       "emptyDefault": "No recommendations available",
@@ -962,8 +954,8 @@
         "subtotal": "{count, plural, one {Subtotal (# item)} other {Subtotal (# items)}}",
         "discount": "Discount",
         "tax": "Tax",
-        "total": "Total",
-        "checkout": "Continue to Payment →"
+        "checkout": "Continue to Payment →",
+        "totalBeforeShipping": "Total (before shipping)"
       }
     },
     "savedForLater": {
@@ -987,7 +979,6 @@
     "promo": {
       "title": "Promo Code",
       "helper": "Enter a promo code to get a discount.",
-      "codeActive": "Code {code} active",
       "savings": "Saves {amount} at checkout.",
       "inputLabel": "Enter code",
       "placeholder": "e.g. SAVE10",
@@ -999,19 +990,24 @@
       "removeCode": "Remove code",
       "removingPromo": "Removing promo code…",
       "validation": {
-        "codeRequired": "Enter a promo code",
         "codeEmpty": "Promo code is required",
-        "codeTooLong": "Promo code is too long",
-        "codeInvalid": "Invalid promo code",
-        "cartMissing": "No cart found for the promo code",
-        "notValidated": "The promo must be validated before it is applied"
+        "codeTooLong": "Promo code is too long"
       },
       "toast": {
         "applied": "Promo code applied",
         "applyFailed": "Failed to apply promo code",
         "removed": "Promo code removed",
         "removeFailed": "Failed to remove promo code"
-      }
+      },
+      "errors": {
+        "invalid": "We couldn't find that promo code. Check the spelling.",
+        "expired": "This promo code has expired.",
+        "notActive": "This promo code is not active yet.",
+        "usageExceeded": "This promo code has reached its limit, or you have already used it.",
+        "notApplicable": "This promo code doesn't apply to the items in your cart.",
+        "minSpend": "Your cart doesn't reach the minimum spend for this promo code."
+      },
+      "inactive": "Code {code} gives no discount on the current cart."
     }
   },
   "checkout": {
@@ -2113,7 +2109,6 @@
         },
         "fallbackMessage": "Your order status."
       },
-      "cartNotReady": "Your cart is not ready yet.",
       "reorderSuccess": "Products added to cart",
       "reorderSuccessDescription": "Continue to checkout to order again.",
       "reorderFailed": "Failed to add the products to your cart again. Please try again.",

@@ -16,7 +16,7 @@
 #   API_PORT        58082        WEB_PORT   3100
 #   DATABASE_URL    required     REDIS_URL  redis://localhost:6379/3
 #   MIDTRANS_KEY    ci-midtrans-key (API MIDTRANS_SERVER_KEY = spec webhook key)
-#   SPEC            space-separated specs; default: order flow and product engagement
+#   SPEC            space-separated specs; default: every journey spec below
 #   API_LOG         ${RUNNER_TEMP:-/tmp}/toko-api.log
 #   NEXT_DIST_DIR   .next-real-api-e2e
 #   ALLOW_LOCAL_PORTS=1 allows API_PORT 8080/58081 and WEB_PORT 3000 (CI only).
@@ -33,13 +33,17 @@ API_PORT=${API_PORT:-58082}
 WEB_PORT=${WEB_PORT:-3100}
 REDIS_URL=${REDIS_URL:-redis://localhost:6379/3}
 MIDTRANS_KEY=${MIDTRANS_KEY:-ci-midtrans-key}
-SPEC=${SPEC:-tests/e2e/order-flow-real-api.spec.ts tests/e2e/product-engagement-real-api.spec.ts}
+SPEC=${SPEC:-tests/e2e/order-flow-real-api.spec.ts tests/e2e/product-engagement-real-api.spec.ts tests/e2e/voucher-real-api.spec.ts}
 API_LOG=${API_LOG:-${RUNNER_TEMP:-/tmp}/toko-api.log}
 NEXT_DIST_DIR=${NEXT_DIST_DIR:-.next-real-api-e2e}
 ALLOW_LOCAL_PORTS=${ALLOW_LOCAL_PORTS:-0}
 
 if [ -z "${DATABASE_URL:-}" ]; then
   echo "real-api-e2e: DATABASE_URL is required" >&2
+  exit 2
+fi
+if ! command -v psql >/dev/null 2>&1; then
+  echo "real-api-e2e: psql is required to seed test data" >&2
   exit 2
 fi
 if [ ! -d "$TOKO_API_DIR" ]; then
@@ -164,9 +168,21 @@ if [ "$healthy" != "1" ]; then
 fi
 echo "real-api-e2e: toko-api is live"
 
+# A store owner for the admin specs, and vouchers for the cart spec. The API has no way to
+# create the first owner, so the role is set in the database.
+E2E_ADMIN_EMAIL=${E2E_ADMIN_EMAIL:-e2e.owner@example.com}
+E2E_ADMIN_PASSWORD=${E2E_ADMIN_PASSWORD:-e2e-owner-local-only}
+echo "real-api-e2e: seeding test data"
+curl -sS -o /dev/null -X POST "http://localhost:$API_PORT/api/v1/auth/register" \
+  -H 'Content-Type: application/json' -H 'X-CSRF-Token: e2e-csrf' -H 'Cookie: X-CSRF-Token=e2e-csrf' \
+  -d "{\"name\":\"E2E Owner\",\"email\":\"$E2E_ADMIN_EMAIL\",\"password\":\"$E2E_ADMIN_PASSWORD\"}"
+psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1 -v owner_email="$E2E_ADMIN_EMAIL" -f scripts/ci/real-api-seed.sql
+
 read -ra SPECS <<<"$SPEC"
 echo "real-api-e2e: running ${SPECS[*]}"
-PORT="$WEB_PORT" \
+E2E_ADMIN_EMAIL="$E2E_ADMIN_EMAIL" \
+  E2E_ADMIN_PASSWORD="$E2E_ADMIN_PASSWORD" \
+  PORT="$WEB_PORT" \
   NEXT_DIST_DIR="$NEXT_DIST_DIR" \
   PLAYWRIGHT_BASE_URL="http://localhost:$WEB_PORT" \
   NEXT_PUBLIC_API_URL="http://localhost:$API_PORT/api/v1" \

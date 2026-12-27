@@ -23,7 +23,7 @@ export function FlashSaleSection() {
   const t = useTranslations('catalog.flashSale');
   const fmt = useFormat();
   const { mutate, isProductInFlight } = useAddToCartMutation();
-  const { cartId } = useCartStore();
+  const cartId = useCartStore((state) => state.cartId);
 
   const [campaigns, setCampaigns] = useState<FlashSaleCampaign[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,7 +70,7 @@ export function FlashSaleSection() {
   const timeLeft = countdown(active.endsAt, now);
 
   const handleAdd = (item: FlashSaleItem) => {
-    if (!cartId || item.stock <= 0) return;
+    if (item.stock <= 0) return;
     mutate({
       productId: item.productId,
       campaignId: active.id,
@@ -79,7 +79,7 @@ export function FlashSaleSection() {
       price: { amount: item.salePrice, currency: 'IDR' },
       image: item.thumbnail ?? '',
       maxQuantity: item.stock,
-      cartId,
+      cartId: cartId ?? undefined,
     });
   };
 

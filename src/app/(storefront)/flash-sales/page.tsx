@@ -37,7 +37,7 @@ export default function FlashSalesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const { cartId } = useCartStore();
+  const cartId = useCartStore((state) => state.cartId);
   const addToCart = useAddToCartMutation();
 
   useEffect(() => {
@@ -79,7 +79,7 @@ export default function FlashSalesPage() {
   const nextCountdown = next ? countdown(next.startsAt, now) : null;
 
   const handleAdd = (item: FlashSaleItem, campaignId: string) => {
-    if (!cartId || item.stock <= 0) return;
+    if (item.stock <= 0) return;
     addToCart.mutate({
       productId: item.productId,
       campaignId,
@@ -88,7 +88,7 @@ export default function FlashSalesPage() {
       price: { amount: item.salePrice, currency: 'IDR' },
       image: item.thumbnail ?? '',
       maxQuantity: item.stock,
-      cartId,
+      cartId: cartId ?? undefined,
     });
   };
 

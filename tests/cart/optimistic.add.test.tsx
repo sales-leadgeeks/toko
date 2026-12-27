@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { HttpResponse, delay, http } from 'msw';
 import React, { type ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { useAddToCartMutation, useCartQuery } from '@/entities/cart/hooks';
 import { useProducts } from '@/entities/catalog/hooks';
@@ -11,6 +11,7 @@ import type { CartView } from '@/lib/api/schemas';
 import { handlers } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 import { apiPath } from '@/mocks/utils';
+import { useCartStore } from '@/stores/cart-store';
 
 function createQueryClient() {
   return new QueryClient({
@@ -179,5 +180,112 @@ describe('cart optimistic add mutation', () => {
 
     const revertedCart = queryClient.getQueryData<CartView>(queryKeys.cart());
     expect(revertedCart?.itemCount).toBe(initialCount);
+  });
+
+  describe('without a usable cart', () => {
+    const variables = {
+      productId: 'p-1',
+      quantity: 1,
+      name: 'Kaos',
+      price: { amount: 50000, currency: 'IDR' },
+    };
+    const apiCart = (id: string) => ({
+      data: {
+        id,
+        anonId: 'anon-new',
+        voucher: null,
+        currency: 'IDR',
+        items: [
+          {
+            id: 'line-1',
+            productId: 'p-1',
+            title: 'Kaos',
+            slug: 'kaos',
+            qty: 1,
+            unitPrice: 50000,
+            subtotal: 50000,
+          },
+        ],
+        pricing: { subtotal: 50000, discount: 0, tax: 5500, shipping: 0, total: 55500 },
+      },
+    });
+
+    function trackRequests(goneCartId?: string) {
+      const requests: string[] = [];
+      server.use(
+        http.post(apiPath('/carts'), () => {
+          requests.push('create');
+          return HttpResponse.json(
+            { data: { cartId: 'cart-new', anonId: 'anon-new', voucher: null } },
+            { status: 201 },
+          );
+        }),
+        http.get(apiPath('/carts/:cartId'), ({ params }) =>
+          params.cartId === goneCartId
+            ? HttpResponse.json(
+                { error: { code: 'NOT_FOUND', message: 'cart not found' } },
+                { status: 404 },
+              )
+            : HttpResponse.json(apiCart(String(params.cartId))),
+        ),
+        http.post(apiPath('/carts/:cartId/items'), ({ params }) => {
+          requests.push(`add:${String(params.cartId)}`);
+          return params.cartId === goneCartId
+            ? HttpResponse.json({ error: { code: 'INTERNAL', message: 'fk' } }, { status: 500 })
+            : HttpResponse.json(apiCart(String(params.cartId)));
+        }),
+      );
+      return requests;
+    }
+
+    afterEach(() => useCartStore.setState({ cartId: null, anonId: null }));
+
+    it('creates one cart when there is none, for example right after an order', async () => {
+      useCartStore.setState({ cartId: null, anonId: null });
+      const requests = trackRequests();
+      const { result } = renderHook(() => useAddToCartMutation(), {
+        wrapper: withQueryClient(createQueryClient()),
+      });
+
+      await act(() => result.current.mutateAsync(variables));
+
+      expect(requests).toEqual(['create', 'add:cart-new']);
+      expect(useCartStore.getState().cartId).toBe('cart-new');
+    });
+
+    it('keeps the cart when adding fails for another reason', async () => {
+      useCartStore.setState({ cartId: 'cart-1', anonId: 'anon-old' });
+      const requests = trackRequests();
+      server.use(
+        http.post(apiPath('/carts/:cartId/items'), () =>
+          HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
+        ),
+      );
+      const { result } = renderHook(() => useAddToCartMutation(), {
+        wrapper: withQueryClient(createQueryClient()),
+      });
+
+      await act(async () => {
+        await expect(
+          result.current.mutateAsync({ ...variables, cartId: 'cart-1' }),
+        ).rejects.toThrow('boom');
+      });
+
+      expect(requests).toEqual([]);
+      expect(useCartStore.getState().cartId).toBe('cart-1');
+    });
+
+    it('replaces a stored cart that the API no longer has', async () => {
+      useCartStore.setState({ cartId: 'cart-expired', anonId: 'anon-old' });
+      const requests = trackRequests('cart-expired');
+      const { result } = renderHook(() => useAddToCartMutation(), {
+        wrapper: withQueryClient(createQueryClient()),
+      });
+
+      await act(() => result.current.mutateAsync({ ...variables, cartId: 'cart-expired' }));
+
+      expect(requests).toEqual(['add:cart-expired', 'create', 'add:cart-new']);
+      expect(useCartStore.getState().cartId).toBe('cart-new');
+    });
   });
 });

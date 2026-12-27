@@ -18,7 +18,7 @@ import {
   resolvePaymentIntent,
   resolvePaymentStatus,
 } from './resolvers/payments';
-import { resolveCartPromo, resolveVoucher } from './resolvers/promo';
+import { resolveCartPromo } from './resolvers/promo';
 import { resolvePush } from './resolvers/push';
 import type { MockRequest, MockResolver, MockResult } from './resolvers/types';
 
@@ -44,7 +44,6 @@ const RESOLVERS: MockResolver[] = [
   resolveCartPromo,
   resolveCheckout,
   resolvePaymentIntent,
-  resolveVoucher,
   resolveOrders,
   resolveCartWrite,
   resolveAuth,
