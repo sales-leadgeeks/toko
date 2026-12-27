@@ -15,6 +15,8 @@ const PAYMENT_INTENT_ROUTE = '**/api/v1/payments/intent';
 const SHIPPING_ROUTE = '**/shipping*';
 const CART_ROUTE = '**/api/v1/carts**';
 
+const SHIPPING_UNAVAILABLE = 'Layanan pengiriman sedang tidak tersedia. Silakan coba lagi.';
+
 test.describe('Checkout error handling', () => {
   test.describe('Network errors during checkout', () => {
     test('draft API failure shows error toast and retry option', async ({ page }) => {
@@ -112,16 +114,8 @@ test.describe('Checkout error handling', () => {
       await navigateToCheckout(page);
       await selectAddress(page);
 
-      // Should show error state or fallback message
-      const shippingError = page.getByText(/tidak tersedia|unavailable|gagal|error/i);
-      const hasError = await shippingError.isVisible().catch(() => false);
-
-      // Or proceed button should be disabled
-      const proceedButton = page.getByRole('button', { name: /Bayar sekarang/i });
-      const isDisabled = await proceedButton.isDisabled();
-
-      // Either shows error or disables proceed
-      expect(hasError || isDisabled).toBe(true);
+      await expect(page.getByText(SHIPPING_UNAVAILABLE)).toBeVisible();
+      await expect(page.getByRole('button', { name: /Bayar sekarang/i })).toBeDisabled();
     });
 
     test('shipping options timeout shows loading then error', async ({ page }) => {
@@ -129,7 +123,7 @@ test.describe('Checkout error handling', () => {
 
       // Mock shipping API with long delay then fail
       await page.route(SHIPPING_ROUTE, async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, 5000));
+        await new Promise((resolve) => setTimeout(resolve, 2000));
         await route.fulfill({
           status: 504,
           body: JSON.stringify({ error: { message: 'Gateway timeout' } }),
@@ -140,15 +134,15 @@ test.describe('Checkout error handling', () => {
       await navigateToCheckout(page);
       await selectAddress(page);
 
-      // Should show loading indicator initially
-      const loadingIndicator = page.locator('.animate-spin, .animate-pulse, [role="progressbar"]');
-      const hasLoading = await loadingIndicator
-        .first()
-        .isVisible({ timeout: 2000 })
-        .catch(() => false);
+      // Neither a rate nor an error while the answer is on its way.
+      const section = page
+        .locator('section')
+        .filter({ has: page.getByRole('heading', { name: 'Opsi Pengiriman' }) });
+      await expect(section.locator('.animate-pulse').first()).toBeVisible();
+      await expect(page.getByText(SHIPPING_UNAVAILABLE)).toBeHidden();
 
-      // Loading should be visible while waiting
-      // (Note: This test may timeout, which is expected behavior)
+      await expect(page.getByText(SHIPPING_UNAVAILABLE)).toBeVisible();
+      await expect(section.locator('.animate-pulse')).toHaveCount(0);
     });
   });
 
@@ -290,23 +284,16 @@ test.describe('Checkout error handling', () => {
       const proceedButton = page.getByRole('button', { name: /Bayar sekarang/i });
       await proceedButton.click();
 
-      // Wait for error state
-      await page.waitForTimeout(500);
+      await expectToast(page, /Terjadi gangguan di server kami/);
 
-      // Navigate back to cart
-      const cartLink = page.locator('a[href="/cart"]').first();
-      if (await cartLink.isVisible()) {
-        await cartLink.click();
-        await expect(page).toHaveURL(/\/cart/);
-      }
-
-      // User should be able to return to checkout
+      // Nothing was ordered, so the cart is still there.
+      await page.goto('/cart');
       await page.unroute(DRAFT_ROUTE);
-      const proceedToCheckout = page.getByRole('link', { name: /Proceed to checkout|checkout/i });
-      if (await proceedToCheckout.isVisible()) {
-        await proceedToCheckout.click();
-        await expect(page).toHaveURL(/\/checkout/);
-      }
+      await page.getByRole('link', { name: 'Lanjut ke Pembayaran' }).click();
+      await expect(page).toHaveURL(/\/checkout/);
+      await expect(proceedButton).toBeEnabled();
+      await proceedButton.click();
+      await expect(page).toHaveURL(/\/checkout\/review\?orderId=/);
     });
   });
 });
