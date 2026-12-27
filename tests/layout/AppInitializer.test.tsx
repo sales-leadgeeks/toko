@@ -1,6 +1,7 @@
 import { act, render } from '@testing-library/react';
 
 import { AppInitializer } from '@/components/providers/AppInitializer';
+import { setAccessToken } from '@/lib/api/apiClient';
 import { cartApi } from '@/lib/api/services';
 import { useCartStore } from '@/stores/cart-store';
 
@@ -28,6 +29,19 @@ describe('AppInitializer', () => {
     view.rerender(<AppInitializer />);
 
     expect(initGuestCart).not.toHaveBeenCalled();
+  });
+
+  it('claims a cart that belongs to nobody for a signed-in customer', () => {
+    const initGuestCart = vi.fn().mockResolvedValue(undefined);
+    setAccessToken('token');
+    act(() => {
+      useCartStore.setState({ cartId: 'cart-1', anonId: 'anon-1', initGuestCart });
+    });
+
+    render(<AppInitializer />);
+
+    expect(initGuestCart).toHaveBeenCalledTimes(1);
+    setAccessToken(null);
   });
 
   it('starts initialization once across re-renders', () => {

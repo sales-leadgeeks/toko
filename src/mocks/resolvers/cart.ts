@@ -60,7 +60,12 @@ export const resolveCartRead: MockResolver = ({
  */
 export const resolveCartWrite: MockResolver = ({ path, method, body, sessionId }) => {
   if (!isCartPath(path) || !['POST', 'PATCH', 'DELETE'].includes(method)) return undefined;
-  if (method === 'POST' && path === 'carts') clearAppliedVoucher(sessionId);
+  if (method === 'POST' && path === 'carts') {
+    clearAppliedVoucher(sessionId);
+    const anonId = body?.anonId || 'mock-anon-id';
+    return { status: 201, data: { cartId: defaultCart.id, anonId, voucher: null } };
+  }
+  if (method === 'POST' && path === 'carts/merge') return { data: { cartId: defaultCart.id } };
   let items = defaultCart.items;
   if (method === 'PATCH' && path.includes('/items/')) {
     const itemId = path.split('/items/')[1];

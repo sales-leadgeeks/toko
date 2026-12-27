@@ -232,15 +232,15 @@ export function useAddToCartMutation() {
           return cartViewSchema.parse(mapApiCartToCart(response.data));
         };
 
-        const { ensureCart, clearCart } = useCartStore.getState();
-        const currentCartId = cartId ?? (await ensureCart());
+        // The store knows better than the page: the cart may just have moved to the account.
+        const { cartId: storedCartId, ensureCart } = useCartStore.getState();
+        const currentCartId = storedCartId || !cartId ? await ensureCart() : cartId;
         try {
           return await addTo(currentCartId);
         } catch (error) {
           if (!(await isCartGone(error, currentCartId))) throw error;
           // The stored cart expired or was ordered elsewhere: start a new one.
-          clearCart();
-          return addTo(await ensureCart());
+          return addTo(await ensureCart(currentCartId));
         }
       },
       onMutate: async (variables) => {

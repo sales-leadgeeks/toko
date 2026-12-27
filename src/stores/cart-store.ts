@@ -1,149 +1,164 @@
 /**
- * Cart Store with Zustand
- * Manages cart state for both guest and authenticated users
+ * The cart this browser uses. Prices and lines live on the server; this only knows the ids.
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { ApiClientError, getAccessToken } from '../lib/api/apiClient';
 import { cartApi } from '../lib/api/services';
-import type { Cart } from '../lib/api/types';
+
+/** A cart that became an order. The API keeps its lines, so they are removed from here. */
+interface OrderedCart {
+  cartId: string;
+  itemIds: string[];
+}
 
 interface CartStore {
-  // State
   cartId: string | null;
+  /** Set while the cart belongs to nobody. Null once it belongs to an account. */
   anonId: string | null;
-  cart: Cart | null;
-  isLoading: boolean;
-  error: string | null;
+  /** Ordered carts whose lines are still to be removed on the server. */
+  orderedCarts: OrderedCart[];
 
-  // Actions
+  /** Adopts a cart that belongs to the account. */
   setCartId: (cartId: string) => void;
-  setAnonId: (anonId: string) => void;
-  setCart: (cart: Cart | null) => void;
+  /** Forgets everything about carts, for the next person using this browser. */
   clearCart: () => void;
-
-  // Async operations
-  /** The cart id, creating a cart when there is none (first visit, or after an order). */
-  ensureCart: () => Promise<string>;
+  /** The cart became an order: forgets it and empties it on the server, in the background. */
+  finishOrder: (cartId: string, itemIds: string[]) => void;
+  /**
+   * The cart id, creating a cart when there is none (first visit, or after an order). For a
+   * signed-in customer the cart belongs to the account: the API hands out the one it already has.
+   * `goneCartId` names a cart that no longer exists and must be replaced.
+   */
+  ensureCart: (goneCartId?: string) => Promise<string>;
+  /** `ensureCart` ahead of time; a failure is retried when an item is added. */
   initGuestCart: () => Promise<void>;
-  fetchCart: () => Promise<void>;
+  /** After signing in: the account's cart, with what the guest had added. */
   mergeGuestCart: () => Promise<string | null>;
 }
 
-let cartCreation: Promise<string> | null = null;
+/** Concurrent callers share one request, so a page never creates two carts. */
+let pendingCart: Promise<string> | null = null;
+let pendingCleanup: Promise<void> | null = null;
+/** Changes when the carts are cleared, so an answer that arrives later is not stored. */
+let generation = 0;
+
+async function emptyOrderedCart({ cartId, itemIds }: OrderedCart) {
+  await Promise.all([
+    ...itemIds.map((itemId) => cartApi.removeItem(cartId, itemId)),
+    cartApi.removeVoucher(cartId),
+  ]);
+}
+
+const isGone = (error: unknown) => error instanceof ApiClientError && error.status === 404;
 
 export const useCartStore = create<CartStore>()(
   persist(
-    (set, get) => ({
-      // Initial state
-      cartId: null,
-      anonId: null,
-      cart: null,
-      isLoading: false,
-      error: null,
+    (set, get) => {
+      /** Resolves in any case; what could not be emptied stays in `orderedCarts`. */
+      const emptyOrderedCarts = () => {
+        pendingCleanup ??= (async () => {
+          for (const ordered of get().orderedCarts) {
+            try {
+              await emptyOrderedCart(ordered);
+            } catch (error) {
+              if (!isGone(error)) continue;
+            }
+            set({ orderedCarts: get().orderedCarts.filter((other) => other !== ordered) });
+          }
+        })().finally(() => {
+          pendingCleanup = null;
+        });
+        return pendingCleanup;
+      };
 
-      // Sync actions
-      setCartId: (cartId) => set({ cartId }),
+      const resolveCart = async (goneCartId?: string): Promise<string> => {
+        const startedIn = generation;
+        const store = (cart: { cartId: string; anonId: string | null }) => {
+          if (generation === startedIn) set(cart);
+        };
 
-      setAnonId: (anonId) => set({ anonId }),
+        let { cartId, anonId } = get();
+        if (!cartId || cartId === goneCartId) {
+          const created = await cartApi.createCart();
+          ({ cartId, anonId } = created);
+          store({ cartId, anonId });
+        }
+        if (!anonId || !getAccessToken()) return cartId;
 
-      setCart: (cart) => set({ cart }),
-
-      clearCart: () =>
-        set({
-          cartId: null,
-          anonId: null,
-          cart: null,
-          error: null,
-        }),
-
-      ensureCart: async () => {
-        const { cartId } = get();
-        if (cartId) return cartId;
-
-        // Concurrent callers share one request, so a page never creates two carts.
-        cartCreation ??= cartApi
-          .createCart()
-          .then((created) => {
-            set({ cartId: created.cartId, anonId: created.anonId, error: null });
-            return created.cartId;
-          })
-          .finally(() => {
-            cartCreation = null;
-          });
-        return cartCreation;
-      },
-
-      // Create the guest cart ahead of time; a failure is retried when an item is added.
-      initGuestCart: async () => {
-        set({ isLoading: true, error: null });
+        // The account's cart can be the one just ordered. Never take it over with its old lines:
+        // stay with the separate cart and try again next time.
+        await emptyOrderedCarts();
+        if (get().orderedCarts.length > 0) return cartId;
         try {
-          await get().ensureCart();
+          const merged = await cartApi.mergeCart({ cartId });
+          store({ cartId: merged.cartId, anonId: null });
+          return merged.cartId;
         } catch (error) {
-          set({ error: error instanceof Error ? error.message : 'Failed to create cart' });
-        } finally {
-          set({ isLoading: false });
+          if (isGone(error) && !goneCartId) return resolveCart(cartId);
+          // Shopping goes on with the separate cart, which is offered to the account again later.
+          return cartId;
         }
-      },
+      };
 
-      // Fetch cart from API
-      fetchCart: async () => {
-        const { cartId } = get();
+      return {
+        cartId: null,
+        anonId: null,
+        orderedCarts: [],
 
-        if (!cartId) {
-          return;
-        }
+        setCartId: (cartId) => set({ cartId, anonId: null }),
 
-        try {
-          set({ isLoading: true, error: null });
-          const cart = await cartApi.getCart(cartId);
-          set({ cart, isLoading: false });
-        } catch (error) {
+        clearCart: () => {
+          generation += 1;
+          pendingCart = null;
+          set({ cartId: null, anonId: null, orderedCarts: [] });
+        },
+
+        finishOrder: (cartId, itemIds) => {
+          const { cartId: current, orderedCarts } = get();
           set({
-            error: error instanceof Error ? error.message : 'Failed to fetch cart',
-            isLoading: false,
-            cart: null,
+            orderedCarts: [...orderedCarts, { cartId, itemIds }],
+            ...(current === cartId && { cartId: null, anonId: null }),
           });
-        }
-      },
+          void emptyOrderedCarts();
+        },
 
-      // Merge guest cart to user cart after login
-      mergeGuestCart: async () => {
-        const { cartId, anonId } = get();
+        ensureCart: async (goneCartId) => {
+          const { cartId, anonId } = get();
+          const isSettled = !anonId || !getAccessToken();
+          if (cartId && cartId !== goneCartId && isSettled && !pendingCart) return cartId;
 
-        if (!cartId || !anonId) {
-          return null; // No guest cart to merge
-        }
+          const request = (pendingCart ??= resolveCart(goneCartId));
+          try {
+            return await request;
+          } finally {
+            if (pendingCart === request) pendingCart = null;
+          }
+        },
 
-        try {
-          set({ isLoading: true, error: null });
-          const response = await cartApi.mergeCart({ cartId });
+        initGuestCart: async () => {
+          try {
+            await get().ensureCart();
+          } catch {
+            // Tried again when an item is added.
+          }
+        },
 
-          set({
-            cartId: response.cartId,
-            anonId: null, // Clear anonId after merge
-            isLoading: false,
-          });
-
-          // Fetch the merged cart
-          await get().fetchCart();
-
-          return response.cartId;
-        } catch (error) {
-          set({
-            error: error instanceof Error ? error.message : 'Failed to merge cart',
-            isLoading: false,
-          });
-          return null;
-        }
-      },
-    }),
+        mergeGuestCart: async () => {
+          try {
+            const cartId = await get().ensureCart();
+            // A request that started before the sign-in answers with the guest's cart.
+            return get().anonId ? await get().ensureCart() : cartId;
+          } catch {
+            return null;
+          }
+        },
+      };
+    },
     {
       name: 'cart-storage',
-      partialize: (state) => ({
-        cartId: state.cartId,
-        anonId: state.anonId,
-      }),
+      partialize: ({ cartId, anonId, orderedCarts }) => ({ cartId, anonId, orderedCarts }),
     },
   ),
 );
