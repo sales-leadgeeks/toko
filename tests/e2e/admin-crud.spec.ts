@@ -129,6 +129,7 @@ test.describe('admin CRUD', () => {
     await rows.getByRole('button', { name: 'Simpan' }).click();
     await expect(rows).toHaveAttribute('data-stock-status', 'out');
     // The search is part of the URL, so the reload shows the same row.
+    await expect(page).toHaveURL(/[?&]q=/);
     await page.reload();
     await expect(rows).toHaveAttribute('data-stock-status', 'out');
   });

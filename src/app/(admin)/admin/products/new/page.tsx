@@ -35,7 +35,10 @@ export default function NewProductPage() {
   // The form's category/brand pickers share these queries; gate the form on them.
   const categories = useAdminCategories();
   const brands = useAdminBrands();
-  const taxonomyError = categories.error ?? brands.error;
+  // A failed refresh keeps the lists, and with them the form that is being filled in.
+  const taxonomyError =
+    (categories.data === undefined ? categories.error : null) ??
+    (brands.data === undefined ? brands.error : null);
   const retryTaxonomy = () => {
     if (categories.isError) void categories.refetch();
     if (brands.isError) void brands.refetch();

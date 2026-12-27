@@ -70,4 +70,13 @@ describe('return workflow', () => {
   ])('%s %s %o means %s', (status, code, details, expected) => {
     expect(returnApiError(new ApiClientError('raw', code, status, details))).toBe(expected);
   });
+
+  it('does not reopen a rejected return beside a newer one of the same order', () => {
+    const rejected = item('REJECTED');
+    const newer = { ...item('REQUESTED'), id: 'r2' };
+    expect(nextReturnStatuses(rejected, [rejected, newer])).toEqual([]);
+    expect(nextReturnStatuses(rejected, [rejected, { ...newer, orderId: 'o2' }])).toEqual([
+      'APPROVED',
+    ]);
+  });
 });

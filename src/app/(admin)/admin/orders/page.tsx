@@ -290,7 +290,7 @@ function OrdersPageContent() {
         <CardContent>
           {query.isPending ? (
             <AdminLoading label={t('loading')} />
-          ) : query.isError ? (
+          ) : query.isError && !query.data ? (
             <AdminError error={query.error} onRetry={() => void query.refetch()} />
           ) : orders.length === 0 ? (
             <AdminEmpty message={hasFilters ? t('empty') : t('none')} />

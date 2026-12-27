@@ -132,7 +132,7 @@ export function SalesByProductReport({
 
       {report.isLoading ? (
         <AdminLoading label={t('loading')} />
-      ) : report.isError ? (
+      ) : report.isError && !report.data ? (
         <AdminError error={report.error} onRetry={() => void report.refetch()} />
       ) : totalItems === 0 ? (
         <AdminEmpty message={t('product.empty')} />

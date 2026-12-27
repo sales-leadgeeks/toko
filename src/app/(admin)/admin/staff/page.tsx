@@ -213,7 +213,7 @@ function RoleMatrix() {
         <CardContent>
           {!open ? null : roles.isPending ? (
             <AdminLoading label={t('loading')} />
-          ) : roles.isError ? (
+          ) : roles.isError && !roles.data ? (
             <AdminError error={roles.error} onRetry={() => void roles.refetch()} />
           ) : (
             <ul className="grid gap-4 md:grid-cols-2">
@@ -352,7 +352,7 @@ export default function StaffPage() {
 
       {query.isLoading || page > totalPages ? (
         <AdminLoading label={t('loading')} />
-      ) : query.isError ? (
+      ) : query.isError && !query.data ? (
         <AdminError error={query.error} onRetry={() => void query.refetch()} />
       ) : members.length === 0 ? (
         <AdminEmpty message={t('empty')} />

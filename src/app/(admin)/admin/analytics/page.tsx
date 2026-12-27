@@ -90,7 +90,7 @@ export default function AnalyticsPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title={t('title')}
-        description={t('description')}
+        description={`${t('description')}. ${tAdmin('ranges.note')}`}
         actions={
           <Select value={range} onValueChange={(value) => setRange(value as AdminAnalyticsRange)}>
             <SelectTrigger className="w-[160px]" aria-label={t('dateRange')}>
@@ -109,7 +109,7 @@ export default function AnalyticsPage() {
 
       {overview.isLoading ? (
         <AdminLoading label={t('loading')} />
-      ) : overview.isError ? (
+      ) : overview.isError && !overview.data ? (
         <AdminError error={overview.error} onRetry={() => void overview.refetch()} />
       ) : data ? (
         <>

@@ -82,7 +82,7 @@ export function DeadLettersCard() {
       <CardContent>
         {query.isLoading ? (
           <AdminLoading />
-        ) : query.isError ? (
+        ) : query.isError && !query.data ? (
           <AdminError error={query.error} onRetry={() => void query.refetch()} />
         ) : entries.length === 0 ? (
           <AdminEmpty message={t('empty')} />

@@ -180,7 +180,7 @@ export default function AdminReturnsPage() {
       />
       {returnsQuery.isPending ? (
         <AdminLoading />
-      ) : returnsQuery.isError ? (
+      ) : returnsQuery.isError && !returnsQuery.data ? (
         <AdminError error={returnsQuery.error} onRetry={() => void returnsQuery.refetch()} />
       ) : items.length === 0 ? (
         <AdminEmpty message={statusFilter === ALL ? t('empty') : t('emptyFiltered')} />
@@ -189,7 +189,7 @@ export default function AdminReturnsPage() {
           <ul className="space-y-3">
             {pageItems.map((item) => {
               const isRunning = running.has(item.id);
-              const steps = canWrite ? nextReturnStatuses(item) : [];
+              const steps = canWrite ? nextReturnStatuses(item, returnsQuery.data) : [];
               const refundable = canRefundReturn(item);
               return (
                 <li key={item.id} data-testid="admin-return-row" data-return-id={item.id}>

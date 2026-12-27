@@ -77,7 +77,7 @@ export default function AdminSupportPage() {
       />
       {ticketsQuery.isPending ? (
         <AdminLoading />
-      ) : ticketsQuery.isError ? (
+      ) : ticketsQuery.isError && !ticketsQuery.data ? (
         <AdminError error={ticketsQuery.error} onRetry={() => void ticketsQuery.refetch()} />
       ) : tickets.length === 0 ? (
         <AdminEmpty message={filter === 'all' ? t('empty') : t('emptyFiltered')} />

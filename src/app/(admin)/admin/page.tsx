@@ -52,7 +52,7 @@ export default function AdminDashboard() {
     <div className="space-y-6">
       <AdminPageHeader
         title={t('title')}
-        description={t('description')}
+        description={`${t('description')}. ${tRanges('note')}`}
         actions={
           <>
             <Select value={range} onValueChange={(value) => setRange(value as AdminAnalyticsRange)}>
@@ -78,7 +78,7 @@ export default function AdminDashboard() {
 
       {overview.isLoading ? (
         <AdminLoading label={t('loading')} />
-      ) : overview.isError ? (
+      ) : overview.isError && !overview.data ? (
         <AdminError error={overview.error} onRetry={() => void overview.refetch()} />
       ) : (
         <>
@@ -159,7 +159,7 @@ export default function AdminDashboard() {
             <CardContent>
               {recentOrders.isLoading ? (
                 <AdminLoading label={t('loadingOrders')} />
-              ) : recentOrders.isError ? (
+              ) : recentOrders.isError && !recentOrders.data ? (
                 <AdminError
                   error={recentOrders.error}
                   onRetry={() => void recentOrders.refetch()}

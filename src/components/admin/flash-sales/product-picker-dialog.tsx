@@ -73,7 +73,7 @@ export function ProductPickerDialog({
         <div className="min-h-40 flex-1 overflow-y-auto">
           {query.isLoading ? (
             <AdminLoading />
-          ) : query.isError ? (
+          ) : query.isError && !query.data ? (
             <AdminError error={query.error} onRetry={() => void query.refetch()} />
           ) : products.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">{t('empty')}</p>

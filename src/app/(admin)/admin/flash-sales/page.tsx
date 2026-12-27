@@ -145,7 +145,7 @@ export default function FlashSalesPage() {
         <CardContent>
           {query.isLoading ? (
             <AdminLoading label={t('loading')} />
-          ) : query.isError ? (
+          ) : query.isError && !query.data ? (
             <AdminError error={query.error} onRetry={() => void query.refetch()} />
           ) : matches.length === 0 ? (
             <AdminEmpty

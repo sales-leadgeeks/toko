@@ -124,4 +124,31 @@ describe('creating a product', () => {
     expect(screen.getByTestId('product-form-price')).toBeInvalid();
     expect(created).not.toHaveBeenCalled();
   });
+
+  it('keeps the form when the connection drops for everything', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(apiPath('/admin/categories'), () => HttpResponse.json({ data: null })),
+      http.get(apiPath('/admin/brands'), () => HttpResponse.json({ data: null })),
+    );
+    renderWithIntl(<NewProductPage />);
+    await screen.findByTestId('product-form');
+    await user.type(screen.getByTestId('product-form-title'), 'Kaos');
+    await user.type(screen.getByTestId('product-form-price'), '1000');
+    let failures = 0;
+    const fail = () => {
+      failures += 1;
+      return HttpResponse.error();
+    };
+    server.use(
+      http.get(apiPath('/admin/categories'), fail),
+      http.get(apiPath('/admin/brands'), fail),
+      http.post(apiPath('/admin/products'), fail),
+    );
+    await user.click(screen.getByTestId('product-form-submit'));
+
+    await waitFor(() => expect(failures).toBeGreaterThanOrEqual(3));
+    await waitFor(() => expect(screen.getByTestId('product-form-submit')).toBeEnabled());
+    expect(screen.getByTestId('product-form-title')).toHaveValue('Kaos');
+  });
 });

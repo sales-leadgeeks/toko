@@ -197,7 +197,7 @@ export function OrderDetailDialog({
         </DialogHeader>
         {query.isLoading ? (
           <AdminLoading label={t('detail.loading')} />
-        ) : query.isError ? (
+        ) : query.isError && !query.data ? (
           <AdminError error={query.error} onRetry={() => void query.refetch()} />
         ) : query.data ? (
           <OrderDetails order={query.data} onRefundNeeded={onRefundNeeded} />

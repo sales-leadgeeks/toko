@@ -192,7 +192,7 @@ export default function AuditLogsPage() {
         <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
           {query.isLoading ? (
             <AdminLoading />
-          ) : query.isError ? (
+          ) : query.isError && !query.data ? (
             <AdminError error={query.error} onRetry={() => void query.refetch()} />
           ) : logs.length === 0 ? (
             <AdminEmpty message={t('empty')} />

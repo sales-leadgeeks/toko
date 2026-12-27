@@ -104,7 +104,7 @@ export default function AdminRefundsPage() {
         <CardContent>
           {query.isLoading ? (
             <AdminLoading label={t('loading')} />
-          ) : query.isError ? (
+          ) : query.isError && !query.data ? (
             <AdminError error={query.error} onRetry={() => void query.refetch()} />
           ) : payments.length === 0 ? (
             <AdminEmpty message={t('empty')} />

@@ -188,7 +188,7 @@ export function TaxonomyManager({
 
       {query.isLoading ? (
         <AdminLoading label={tKind('loading')} />
-      ) : query.isError ? (
+      ) : query.isError && !query.data ? (
         <AdminError error={query.error} onRetry={() => void query.refetch()} />
       ) : items.length === 0 ? (
         <AdminEmpty

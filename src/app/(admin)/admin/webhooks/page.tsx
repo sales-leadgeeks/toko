@@ -97,7 +97,7 @@ export default function WebhooksPage() {
         <CardContent>
           {query.isLoading ? (
             <AdminLoading label={t('loadingEndpoints')} />
-          ) : query.isError ? (
+          ) : query.isError && !query.data ? (
             <AdminError error={query.error} onRetry={() => void query.refetch()} />
           ) : endpoints.length === 0 ? (
             <AdminEmpty

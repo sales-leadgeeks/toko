@@ -438,7 +438,7 @@ export function BulkActionDialog({
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                     {t('stock.loadingVariants')}
                   </p>
-                ) : inventory.isError ? (
+                ) : inventory.isError && !inventory.data ? (
                   <p className="text-sm text-destructive" role="alert">
                     {t('stock.variantsFailed')}
                   </p>

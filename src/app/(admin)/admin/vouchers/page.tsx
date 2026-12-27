@@ -207,7 +207,7 @@ export default function VouchersPage() {
         <CardContent>
           {query.isLoading ? (
             <AdminLoading label={t('loading')} />
-          ) : query.isError ? (
+          ) : query.isError && !query.data ? (
             <AdminError error={query.error} onRetry={() => void query.refetch()} />
           ) : vouchers.length === 0 ? (
             <AdminEmpty

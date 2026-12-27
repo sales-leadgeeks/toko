@@ -270,6 +270,14 @@ export function rebaseFormValues(
   return { ...merge(values, baseline, current), variants: [...variants, ...added] };
 }
 
+/**
+ * A price of 0 is shown empty and refused, so that a forgotten price is asked for. A product that is
+ * stored with 0, for example by an import, can still be edited.
+ */
+function priceField(price: number, stored: number | undefined) {
+  return stored === 0 ? { min: 0, value: price } : { min: 1, value: price || '' };
+}
+
 /** The 1-based row of a specification that has a name or a value but not both. */
 function incompleteSpec(specs: SpecRow[]): number | null {
   const index = specs.findIndex(({ key, value }) => Boolean(key.trim()) !== Boolean(value.trim()));
@@ -315,6 +323,9 @@ export function ProductForm({
   const update = <K extends keyof ProductFormValues>(key: K, value: ProductFormValues[K]) => {
     setValues((current) => ({ ...current, [key]: value }));
   };
+
+  const storedPriceOf = ({ id }: VariantRow) =>
+    id ? initialValues?.variants.find((variant) => variant.id === id)?.price : undefined;
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -397,9 +408,8 @@ export function ProductForm({
                 id="product-price"
                 data-testid="product-form-price"
                 type="number"
-                min={1}
-                // Empty instead of 0, so that a forgotten price is asked for.
-                value={values.price || ''}
+                min={priceField(values.price, initialValues?.price).min}
+                value={priceField(values.price, initialValues?.price).value}
                 onChange={(event) => {
                   const price = Number(event.target.value);
                   setValues((current) => ({
@@ -710,9 +720,9 @@ export function ProductForm({
                     <Input
                       id={`variant-price-${index}`}
                       type="number"
-                      min={1}
+                      min={priceField(variant.price, storedPriceOf(variant)).min}
                       required
-                      value={variant.price || ''}
+                      value={priceField(variant.price, storedPriceOf(variant)).value}
                       onChange={(event) => {
                         const next = [...values.variants];
                         next[index] = {

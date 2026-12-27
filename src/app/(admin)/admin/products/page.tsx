@@ -437,7 +437,7 @@ function ProductsPageContent() {
           ) : null}
           {query.isLoading ? (
             <AdminLoading label={t('loading')} />
-          ) : query.isError ? (
+          ) : query.isError && !query.data ? (
             <AdminError error={query.error} onRetry={() => void query.refetch()} />
           ) : products.length === 0 ? (
             <AdminEmpty

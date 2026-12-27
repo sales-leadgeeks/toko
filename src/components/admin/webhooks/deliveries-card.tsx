@@ -141,7 +141,7 @@ export function DeliveriesCard({ endpoints }: { endpoints: AdminWebhookEndpoint[
       <CardContent>
         {query.isLoading ? (
           <AdminLoading label={t('loadingDeliveries')} />
-        ) : query.isError ? (
+        ) : query.isError && !query.data ? (
           <AdminError error={query.error} onRetry={() => void query.refetch()} />
         ) : deliveries.length === 0 ? (
           <AdminEmpty message={t('noDeliveries')} />

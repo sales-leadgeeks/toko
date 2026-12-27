@@ -30,8 +30,17 @@ export function refundState(item: AdminReturn): RefundState {
   return item.refund.status === 'FAILED' ? 'failed' : 'unfinished';
 }
 
-export function nextReturnStatuses(item: AdminReturn): ReturnStatus[] {
-  return refundState(item) === 'unfinished' ? [] : (NEXT_STATUSES[item.status] ?? []);
+const OPEN_STATUSES: ReadonlySet<ReturnStatus> = new Set(['REQUESTED', 'APPROVED', 'RECEIVED']);
+
+export function nextReturnStatuses(item: AdminReturn, all: AdminReturn[] = []): ReturnStatus[] {
+  if (refundState(item) === 'unfinished') return [];
+  // An order has one open return at most, so a rejected one cannot be reopened beside a newer one.
+  const hasOther = all.some(
+    ({ id, orderId, status }) =>
+      id !== item.id && orderId === item.orderId && OPEN_STATUSES.has(status),
+  );
+  if (item.status === 'REJECTED' && hasOther) return [];
+  return NEXT_STATUSES[item.status] ?? [];
 }
 
 export function canRefundReturn(item: AdminReturn): boolean {

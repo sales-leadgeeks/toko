@@ -272,7 +272,7 @@ function InventoryPageContent() {
 
       {query.isLoading ? (
         <AdminLoading label={t('loading')} />
-      ) : query.error ? (
+      ) : query.error && !query.data ? (
         <AdminError error={query.error} onRetry={() => void query.refetch()} />
       ) : items.length === 0 ? (
         <AdminEmpty message={filter || term ? t('emptyFiltered') : t('empty')} />
