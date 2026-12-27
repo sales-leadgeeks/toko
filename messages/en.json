@@ -173,14 +173,10 @@
     },
     "offlinePage": {
       "title": "You''re offline",
-      "description": "No internet connection detected. Some features may be unavailable.",
-      "whatYouCanDo": "What you can do:",
-      "browse": "Browse previously loaded products",
-      "cached": "View cached pages",
+      "description": "There is no internet connection, so this page cannot be opened yet.",
       "autoRefresh": "Page will auto-refresh when back online",
       "retry": "Try again",
-      "home": "Go to homepage",
-      "footnote": "You may still be able to open pages you have visited before."
+      "home": "Go to homepage"
     },
     "legal": {
       "helpCenter": "Help Center",
@@ -1453,7 +1449,8 @@
       "shippingCostChanged": "The shipping cost was updated. Check the new total before you continue.",
       "shippingUnavailable": "The shipping service is unavailable right now. Please try again.",
       "shippingServiceInvalid": "This shipping option is no longer available. Choose another one.",
-      "totalNotPayable": "An order total of Rp0 cannot be paid. Change your cart or voucher to continue."
+      "totalNotPayable": "An order total of Rp0 cannot be paid. Change your cart or voucher to continue.",
+      "alreadyOrdered": "We already received this order. Check your orders before ordering again."
     },
     "paymentStatus": {
       "pending": "waiting for payment",
@@ -1461,7 +1458,8 @@
       "failed": "failed",
       "expired": "deadline passed",
       "refunded": "refunded",
-      "refund_pending": "refund in progress"
+      "refund_pending": "refund in progress",
+      "partially_refunded": "Partially refunded"
     },
     "totalChanged": {
       "title": "The order total has changed",
@@ -2198,7 +2196,8 @@
       "credit_card": "Credit Card",
       "ewallet_gopay": "GoPay",
       "ewallet_ovo": "OVO",
-      "ewallet_dana": "DANA"
+      "ewallet_dana": "DANA",
+      "snap": "Online payment"
     },
     "paymentStatus": {
       "pending": "Not paid yet",
@@ -2680,7 +2679,8 @@
         "titleRequired": "Title is required",
         "invalid": "Invalid form values",
         "variantAttributes": "Variant {index}: write attributes like \"size: L, color: Black\".",
-        "lowStockThreshold": "Low-stock threshold must be a whole number from 0 to 1,000,000."
+        "lowStockThreshold": "Low-stock threshold must be a whole number from 0 to 1,000,000.",
+        "specIncomplete": "Specification {index} is incomplete. Fill in its name and value, or remove the row."
       },
       "status": "Status",
       "statusHint": "Only published products are visible and purchasable in the store.",

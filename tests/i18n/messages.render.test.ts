@@ -671,6 +671,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
       'Opsi pengiriman ini tidak lagi tersedia. Pilih opsi lain.',
     'checkout.errors.totalNotPayable':
       'Total pesanan Rp0 tidak dapat dibayar. Ubah keranjang atau voucher Anda untuk melanjutkan.',
+    'checkout.errors.alreadyOrdered':
+      'Pesanan ini sudah kami terima. Periksa riwayat pesanan Anda sebelum memesan lagi.',
     'checkout.paymentToast.progress': 'Memproses pembayaran…',
     'checkout.paymentToast.progressDescription': 'Menghubungkan ke penyedia pembayaran.',
     'checkout.paymentToast.ready': 'Pembayaran siap dilanjutkan',
@@ -1533,15 +1535,11 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'common.theme.normal': 'Normal',
     'common.theme.highContrast': 'Kontras Tinggi',
     'common.offlinePage.title': 'Anda sedang offline',
-    'common.offlinePage.description':
-      'Tidak ada koneksi internet. Beberapa fitur mungkin tidak tersedia.',
-    'common.offlinePage.whatYouCanDo': 'Yang dapat Anda lakukan:',
-    'common.offlinePage.browse': 'Lihat produk yang sudah dimuat sebelumnya',
-    'common.offlinePage.cached': 'Buka halaman yang tersimpan',
     'common.offlinePage.autoRefresh': 'Halaman akan dimuat ulang otomatis saat kembali online',
     'common.offlinePage.retry': 'Coba lagi',
     'common.offlinePage.home': 'Ke beranda',
-    'common.offlinePage.footnote': 'Halaman yang pernah Anda buka mungkin masih bisa dilihat.',
+    'common.offlinePage.description':
+      'Tidak ada koneksi internet, jadi halaman ini belum bisa dibuka.',
     'common.legal.helpCenter': 'Pusat Bantuan',
     'common.legal.privacy.title': 'Kebijakan Privasi',
     'common.legal.privacy.intro':
@@ -1668,6 +1666,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.paymentStatus.expired': 'melewati batas waktu',
     'checkout.paymentStatus.refunded': 'dana dikembalikan',
     'checkout.paymentStatus.refund_pending': 'pengembalian dana diproses',
+    'checkout.paymentStatus.partially_refunded': 'Dikembalikan sebagian',
     'checkout.totalChanged.title': 'Total pesanan berubah',
     'checkout.totalChanged.description': [
       'Pesanan ORD-1 sudah dibuat, tetapi totalnya berbeda dari yang Anda lihat. Biasanya karena voucher sudah tidak berlaku. Belum ada yang dibayar.',
@@ -1942,6 +1941,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     ],
     'admin.productForm.errors.lowStockThreshold':
       'Batas stok menipis harus bilangan bulat dari 0 sampai 1.000.000.',
+    'admin.productForm.errors.specIncomplete': [
+      'Spesifikasi 2 belum lengkap. Isi nama dan nilainya, atau hapus barisnya.',
+      { index: 2 },
+    ],
     'admin.productForm.status': 'Status',
     'admin.productForm.statusHint':
       'Hanya produk berstatus terbit yang tampil dan dapat dibeli di toko.',
@@ -3379,6 +3382,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'account.paymentMethod.ewallet_gopay': 'GoPay',
     'account.paymentMethod.ewallet_ovo': 'OVO',
     'account.paymentMethod.ewallet_dana': 'DANA',
+    'account.paymentMethod.snap': 'Pembayaran online',
     'account.paymentStatus.pending': 'Belum dibayar',
     'account.paymentStatus.paid': 'Sudah dibayar',
     'account.paymentStatus.failed': 'Tidak berhasil',
@@ -4153,6 +4157,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
       'This shipping option is no longer available. Choose another one.',
     'checkout.errors.totalNotPayable':
       'An order total of Rp0 cannot be paid. Change your cart or voucher to continue.',
+    'checkout.errors.alreadyOrdered':
+      'We already received this order. Check your orders before ordering again.',
     'checkout.paymentToast.progress': 'Processing payment…',
     'checkout.paymentToast.progressDescription': 'Connecting to the payment provider.',
     'checkout.paymentToast.ready': 'Payment ready to continue',
@@ -5006,15 +5012,11 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'common.theme.normal': 'Normal',
     'common.theme.highContrast': 'High Contrast',
     'common.offlinePage.title': "You're offline",
-    'common.offlinePage.description':
-      'No internet connection detected. Some features may be unavailable.',
-    'common.offlinePage.whatYouCanDo': 'What you can do:',
-    'common.offlinePage.browse': 'Browse previously loaded products',
-    'common.offlinePage.cached': 'View cached pages',
     'common.offlinePage.autoRefresh': 'Page will auto-refresh when back online',
     'common.offlinePage.retry': 'Try again',
     'common.offlinePage.home': 'Go to homepage',
-    'common.offlinePage.footnote': 'You may still be able to open pages you have visited before.',
+    'common.offlinePage.description':
+      'There is no internet connection, so this page cannot be opened yet.',
     'common.legal.helpCenter': 'Help Center',
     'common.legal.privacy.title': 'Privacy Policy',
     'common.legal.privacy.intro':
@@ -5137,6 +5139,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.paymentStatus.expired': 'deadline passed',
     'checkout.paymentStatus.refunded': 'refunded',
     'checkout.paymentStatus.refund_pending': 'refund in progress',
+    'checkout.paymentStatus.partially_refunded': 'Partially refunded',
     'checkout.totalChanged.title': 'The order total has changed',
     'checkout.totalChanged.description': [
       'Order ORD-1 was created, but its total differs from the one you saw. This usually means the voucher no longer applies. Nothing has been paid yet.',
@@ -5406,6 +5409,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     ],
     'admin.productForm.errors.lowStockThreshold':
       'Low-stock threshold must be a whole number from 0 to 1,000,000.',
+    'admin.productForm.errors.specIncomplete': [
+      'Specification 2 is incomplete. Fill in its name and value, or remove the row.',
+      { index: 2 },
+    ],
     'admin.productForm.status': 'Status',
     'admin.productForm.statusHint':
       'Only published products are visible and purchasable in the store.',
@@ -6815,6 +6822,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'account.paymentMethod.ewallet_gopay': 'GoPay',
     'account.paymentMethod.ewallet_ovo': 'OVO',
     'account.paymentMethod.ewallet_dana': 'DANA',
+    'account.paymentMethod.snap': 'Online payment',
     'account.paymentStatus.pending': 'Not paid yet',
     'account.paymentStatus.paid': 'Paid',
     'account.paymentStatus.failed': 'Not successful',

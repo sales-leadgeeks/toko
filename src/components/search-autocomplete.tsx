@@ -100,8 +100,9 @@ export function SearchAutocomplete({ className, placeholder }: SearchAutocomplet
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || !isOpen) return;
         event.stopPropagation();
-        setIsOpen(false);
+        // Focusing the field opens the panel, so close it afterwards.
         inputRef.current?.focus();
+        setIsOpen(false);
       }}
       onBlur={(event) => {
         // Focus moved on to something outside, by keyboard or by pointer.

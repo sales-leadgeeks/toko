@@ -72,6 +72,21 @@ describe('search autocomplete history', () => {
     expect(push).toHaveBeenCalledWith('/products?q=headphone');
   });
 
+  it('closes with one Escape, also from inside the list', async () => {
+    const user = userEvent.setup();
+    useSearchStore.setState({ recentSearches: ['laptop'] });
+    render(<SearchAutocomplete />, { wrapper });
+    const input = screen.getByLabelText('Cari produk');
+    await user.click(input);
+    await user.tab();
+    expect(input).not.toHaveFocus();
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByText('Pencarian Terakhir')).not.toBeInTheDocument();
+    expect(input).toHaveFocus();
+  });
+
   it('removes a single stored search from the dropdown', async () => {
     const user = userEvent.setup();
     useSearchStore.setState({ recentSearches: ['laptop', 'kamera'] });

@@ -21,6 +21,13 @@ import { apiClient, ApiClientError } from '@/lib/api/apiClient';
 import { queryKeys } from '@/lib/api/queryKeys';
 import type { CartView } from '@/lib/api/schemas';
 import type { ApiResponse } from '@/lib/api/types';
+import {
+  IDEMPOTENT_REPLAY_CODE,
+  idempotencyHeaders,
+  isIdempotentReplay,
+  isOrderIdempotencyEnabled,
+  useIdempotencyKey,
+} from '@/shared/lib/idempotency';
 import { normalizeError } from '@/shared/lib/normalizeError';
 import { useToast } from '@/shared/ui/toast';
 import { useCartStore } from '@/stores/cart-store';
@@ -128,6 +135,7 @@ export const CHECKOUT_ERROR_CODES = {
   SHIPPING_UNAVAILABLE: 'shippingUnavailable',
   SHIPPING_SERVICE_INVALID: 'shippingServiceInvalid',
   ORDER_TOTAL_NOT_PAYABLE: 'totalNotPayable',
+  [IDEMPOTENT_REPLAY_CODE]: 'alreadyOrdered',
 } as const;
 
 export type CheckoutErrorKey = (typeof CHECKOUT_ERROR_CODES)[keyof typeof CHECKOUT_ERROR_CODES];
@@ -288,7 +296,13 @@ export function useFinishOrder() {
   };
 }
 
+/**
+ * Places an order. When `NEXT_PUBLIC_ORDER_IDEMPOTENCY` is on, a retry after an answer that never
+ * arrived carries the same key, and the API refuses it with `IDEMPOTENT_REPLAY` instead of ordering
+ * twice. The key is kept after that refusal: the first attempt did reach the API.
+ */
 export function useCheckoutMutation() {
+  const idempotency = useIdempotencyKey({ enabled: isOrderIdempotencyEnabled() });
   const { toast: pushToast, dismiss } = useToast();
   const t = useTranslations('checkout.toast');
   const tErrors = useTranslations('checkout.errors');
@@ -297,9 +311,11 @@ export function useCheckoutMutation() {
   return useMutation<CheckoutResponse, ApiClientError, CheckoutPayload>({
     mutationFn: async (input) => {
       const payload = CheckoutSchema.parse(input);
+      const body = JSON.stringify(payload);
       const response = await apiClient<ApiResponse<CheckoutResponse>>('/checkout', {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body,
+        headers: idempotencyHeaders(idempotency.getKey(body)),
         requiresAuth: true,
       });
       return CheckoutResponseSchema.parse(response.data);
@@ -313,8 +329,12 @@ export function useCheckoutMutation() {
       });
     },
     // The page checks the order's total before it goes on (`useFinishOrder`).
-    onSuccess: () => dismiss('checkout-process'),
+    onSuccess: () => {
+      idempotency.settle();
+      dismiss('checkout-process');
+    },
     onError: (error) => {
+      if (!isIdempotentReplay(error)) idempotency.settle(error);
       dismiss('checkout-process');
       const errorKey = getCheckoutErrorKey(error);
       const voucherKey = getVoucherErrorKey(error);

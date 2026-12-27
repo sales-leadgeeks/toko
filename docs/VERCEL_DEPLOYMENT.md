@@ -40,11 +40,11 @@ by the deployment.
 | NEXT_PUBLIC_POSTHOG_KEY / NEXT_PUBLIC_SENTRY_DSN | Unset                                | Unset                              | Unset                          |
 | NEXT_PUBLIC_ORDER_IDEMPOTENCY                    | false                                | false                              | false                          |
 
-`NEXT_PUBLIC_ORDER_IDEMPOTENCY` adds an `Idempotency-Key` header to order
-cancel and return creation. Keep it `false` until the API both lists
-`Idempotency-Key` in `Access-Control-Allow-Headers` and wraps those two routes
-in its idempotency middleware; enabling it earlier makes the cross-origin
-preflight for both requests fail.
+`NEXT_PUBLIC_ORDER_IDEMPOTENCY` adds an `Idempotency-Key` header to checkout,
+order cancel and return creation, so a retry cannot order twice. The API's
+`main` supports it; turn it on after checking the deployed API as described in
+OP-09 of [OPERATOR_TODO.md](OPERATOR_TODO.md). Against an API that does not
+allow the header, these requests fail in the browser.
 
 Payment proof uploads (`POST /payments/{orderId}/proof`) are checked against
 5 MB in the browser and in the API handler, but the API's global request body

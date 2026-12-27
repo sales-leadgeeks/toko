@@ -110,7 +110,11 @@ export function PaymentInstructionsPanel({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const hintId = useId();
   const errorId = useId();
-  const bankNumber = instructions.bank?.accountNumber;
+  // Every other method is paid on the provider's page, also when the store has a bank account.
+  const isTransfer = instructions.channel === 'bank_transfer';
+  const bankNumber = isTransfer ? instructions.bank?.accountNumber : undefined;
+  const qrUrl = isTransfer ? instructions.qrUrl : undefined;
+  const steps = bankNumber || qrUrl ? 'manual' : 'gateway';
   const copyBank = async () => {
     if (bankNumber) await navigator.clipboard.writeText(bankNumber);
   };
@@ -183,9 +187,7 @@ export function PaymentInstructionsPanel({
       </div>
       <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
         {(['first', 'second', 'third'] as const).map((step) => (
-          <li key={step}>
-            {t(`steps.${instructions.channel === 'snap' ? 'gateway' : 'manual'}.${step}`)}
-          </li>
+          <li key={step}>{t(`steps.${steps}.${step}`)}</li>
         ))}
       </ol>
       {bankNumber ? (
@@ -203,11 +205,11 @@ export function PaymentInstructionsPanel({
           </div>
         </div>
       ) : null}
-      {instructions.qrUrl ? (
+      {qrUrl ? (
         <div className="space-y-2">
           <p className="text-sm font-medium">{t('qrTitle')}</p>
           <Image
-            src={instructions.qrUrl}
+            src={qrUrl}
             alt={t('qrAlt')}
             width={160}
             height={160}

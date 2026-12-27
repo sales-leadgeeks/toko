@@ -9,10 +9,9 @@ export const IDEMPOTENCY_HEADER = 'Idempotency-Key';
 export const IDEMPOTENT_REPLAY_CODE = 'IDEMPOTENT_REPLAY';
 
 /**
- * Whether order cancel and return creation send `Idempotency-Key`. Off unless
- * `NEXT_PUBLIC_ORDER_IDEMPOTENCY='true'`: the API does not list `Idempotency-Key` in its CORS
- * `Access-Control-Allow-Headers` yet (a cross-origin storefront would fail the preflight) and does
- * not wrap those two routes in its idempotency middleware. Turn it on once the API ships both.
+ * Whether checkout, order cancel and return creation send `Idempotency-Key`. Off unless
+ * `NEXT_PUBLIC_ORDER_IDEMPOTENCY='true'`: with an API version that does not allow the header across
+ * origins, every one of these requests would fail (OP-09 in docs/OPERATOR_TODO.md says how to check).
  */
 export function isOrderIdempotencyEnabled(): boolean {
   // Static property access so Next.js inlines the value into browser bundles.

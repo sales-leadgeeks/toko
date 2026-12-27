@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import React, { type ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useCartQuery } from '@/entities/cart/hooks';
 import {
@@ -25,6 +25,10 @@ function createQueryClient() {
     },
   });
 }
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe('checkout mutations', () => {
   it('retrieves shipping options and completes checkout', async () => {
@@ -222,5 +226,68 @@ describe('checkout mutations', () => {
     expect(getCheckoutErrorKey({ code: 'ORDER_TOTAL_NOT_PAYABLE' })).toBe('totalNotPayable');
     expect(getCheckoutErrorKey({ code: 'SOMETHING_ELSE' })).toBeNull();
     expect(getCheckoutErrorKey(null)).toBeNull();
+  });
+
+  it('sends the same key again when no answer arrived, and keeps it once it was refused', async () => {
+    vi.stubEnv('NEXT_PUBLIC_ORDER_IDEMPOTENCY', 'true');
+    const keys: (string | null)[] = [];
+    server.use(
+      http.post(apiPath('/checkout'), ({ request }) => {
+        keys.push(request.headers.get('Idempotency-Key'));
+        return keys.length === 1
+          ? HttpResponse.error()
+          : HttpResponse.json(
+              { error: { code: 'IDEMPOTENT_REPLAY', message: 'duplicate request' } },
+              { status: 409 },
+            );
+      }),
+    );
+    const { result } = renderHook(() => useCheckoutMutation(), {
+      wrapper: wrapperFor(createQueryClient()),
+    });
+    const order = () =>
+      act(async () => {
+        await result.current
+          .mutateAsync({
+            cartId: 'cart-1',
+            shippingAddressId: 'addr-1',
+            shippingService: 'jne-reg',
+            paymentMethod: 'bank_transfer',
+          })
+          .catch(() => undefined);
+      });
+
+    await order();
+    await order();
+    await waitFor(() => expect(getCheckoutErrorKey(result.current.error)).toBe('alreadyOrdered'));
+    await order();
+
+    expect(keys).toHaveLength(3);
+    expect(keys[0]).toBeTruthy();
+    expect(new Set(keys).size).toBe(1);
+  });
+
+  it('sends no key while the switch is off', async () => {
+    let key: string | null = 'unset';
+    server.use(
+      http.post(apiPath('/checkout'), ({ request }) => {
+        key = request.headers.get('Idempotency-Key');
+        return HttpResponse.json({ error: { code: 'BAD_REQUEST', message: 'x' } }, { status: 400 });
+      }),
+    );
+    const { result } = renderHook(() => useCheckoutMutation(), {
+      wrapper: wrapperFor(createQueryClient()),
+    });
+    await act(async () => {
+      await result.current
+        .mutateAsync({
+          cartId: 'cart-1',
+          shippingAddressId: 'addr-1',
+          shippingService: 'jne-reg',
+          paymentMethod: 'bank_transfer',
+        })
+        .catch(() => undefined);
+    });
+    expect(key).toBeNull();
   });
 });

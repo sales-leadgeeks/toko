@@ -173,14 +173,10 @@
     },
     "offlinePage": {
       "title": "Anda sedang offline",
-      "description": "Tidak ada koneksi internet. Beberapa fitur mungkin tidak tersedia.",
-      "whatYouCanDo": "Yang dapat Anda lakukan:",
-      "browse": "Lihat produk yang sudah dimuat sebelumnya",
-      "cached": "Buka halaman yang tersimpan",
+      "description": "Tidak ada koneksi internet, jadi halaman ini belum bisa dibuka.",
       "autoRefresh": "Halaman akan dimuat ulang otomatis saat kembali online",
       "retry": "Coba lagi",
-      "home": "Ke beranda",
-      "footnote": "Halaman yang pernah Anda buka mungkin masih bisa dilihat."
+      "home": "Ke beranda"
     },
     "legal": {
       "helpCenter": "Pusat Bantuan",
@@ -1453,7 +1449,8 @@
       "shippingCostChanged": "Ongkos kirim telah diperbarui. Periksa total baru sebelum melanjutkan.",
       "shippingUnavailable": "Layanan pengiriman sedang tidak tersedia. Silakan coba lagi.",
       "shippingServiceInvalid": "Opsi pengiriman ini tidak lagi tersedia. Pilih opsi lain.",
-      "totalNotPayable": "Total pesanan Rp0 tidak dapat dibayar. Ubah keranjang atau voucher Anda untuk melanjutkan."
+      "totalNotPayable": "Total pesanan Rp0 tidak dapat dibayar. Ubah keranjang atau voucher Anda untuk melanjutkan.",
+      "alreadyOrdered": "Pesanan ini sudah kami terima. Periksa riwayat pesanan Anda sebelum memesan lagi."
     },
     "paymentStatus": {
       "pending": "menunggu pembayaran",
@@ -1461,7 +1458,8 @@
       "failed": "gagal",
       "expired": "melewati batas waktu",
       "refunded": "dana dikembalikan",
-      "refund_pending": "pengembalian dana diproses"
+      "refund_pending": "pengembalian dana diproses",
+      "partially_refunded": "Dikembalikan sebagian"
     },
     "totalChanged": {
       "title": "Total pesanan berubah",
@@ -2198,7 +2196,8 @@
       "credit_card": "Kartu Kredit",
       "ewallet_gopay": "GoPay",
       "ewallet_ovo": "OVO",
-      "ewallet_dana": "DANA"
+      "ewallet_dana": "DANA",
+      "snap": "Pembayaran online"
     },
     "paymentStatus": {
       "pending": "Belum dibayar",
@@ -2680,7 +2679,8 @@
         "titleRequired": "Judul wajib diisi",
         "invalid": "Isian formulir tidak valid",
         "variantAttributes": "Varian {index}: tulis atribut seperti \"size: L, color: Hitam\".",
-        "lowStockThreshold": "Batas stok menipis harus bilangan bulat dari 0 sampai 1.000.000."
+        "lowStockThreshold": "Batas stok menipis harus bilangan bulat dari 0 sampai 1.000.000.",
+        "specIncomplete": "Spesifikasi {index} belum lengkap. Isi nama dan nilainya, atau hapus barisnya."
       },
       "status": "Status",
       "statusHint": "Hanya produk berstatus terbit yang tampil dan dapat dibeli di toko.",

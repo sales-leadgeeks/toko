@@ -1,6 +1,6 @@
 'use client';
 
-import { RefreshCw, WifiOff, Package, Home } from 'lucide-react';
+import { RefreshCw, WifiOff, Home } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
@@ -28,23 +28,7 @@ export default function OfflinePage() {
           <h1 className="text-3xl font-bold text-foreground">{t('title')}</h1>
           <p className="text-lg text-muted-foreground">{t('description')}</p>
         </div>
-        <div className="space-y-3 rounded-lg border border-border/50 bg-card p-6">
-          <h2 className="font-semibold text-foreground">{t('whatYouCanDo')}</h2>
-          <ul className="mt-3 space-y-2 text-left text-sm text-muted-foreground">
-            <li className="flex items-center gap-2">
-              <Package className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {t('browse')}
-            </li>
-            <li className="flex items-center gap-2">
-              <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {t('cached')}
-            </li>
-            <li className="flex items-center gap-2">
-              <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {t('autoRefresh')}
-            </li>
-          </ul>
-        </div>
+        <p className="text-sm text-muted-foreground">{t('autoRefresh')}</p>
         <div className="flex flex-col gap-3">
           <Button onClick={() => window.location.reload()} className="w-full" size="lg">
             <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -57,7 +41,6 @@ export default function OfflinePage() {
             </Link>
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">{t('footnote')}</p>
       </div>
     </div>
   );

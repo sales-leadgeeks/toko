@@ -462,7 +462,10 @@ function Checkout() {
 
     const { error } = result;
     const errorKey = getCheckoutErrorKey(error);
-    if (errorKey === 'shippingCostChanged') {
+    if (errorKey === 'alreadyOrdered') {
+      // An earlier attempt reached the API although its answer never arrived.
+      router.push('/account/orders');
+    } else if (errorKey === 'shippingCostChanged') {
       // The rate moved since the draft: quote again and price a new draft, so the
       // shopper sees (and then confirms) the new total before ordering.
       void requestShippingQuote(selectedAddress);

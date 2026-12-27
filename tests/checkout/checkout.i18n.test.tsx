@@ -295,6 +295,24 @@ describe('review step in English', () => {
     expect(screen.getByRole('button', { name: 'Upload proof' })).toBeInTheDocument();
   });
 
+  it.each([
+    ['a card order, although the store has a bank account', 'credit_card', '123'],
+    ['a transfer without account details', 'bank_transfer', ''],
+  ])('explains the payment page for %s', (_case, channel, accountNumber) => {
+    renderWithIntl(
+      <PaymentInstructionsPanel
+        orderId="order-9"
+        instructions={
+          { provider: 'midtrans', channel, bank: { accountNumber }, qrUrl: '' } as never
+        }
+      />,
+      { locale: 'en' },
+    );
+    expect(screen.getByText(/^Continue to the payment page/)).toBeInTheDocument();
+    expect(screen.queryByText(/^Use the details below/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copy' })).not.toBeInTheDocument();
+  });
+
   it('maps pay-now rules to catalog keys', () => {
     const rule = getPayNowRule({ hasOrderDraft: false, hasOrderId: true });
     expect(getPayNowRuleMessageKey(rule.reasonCode)).toBe('missingOrderDraft');

@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
 
 import { CustomerGuard } from '@/components/customer-guard';
 import { Button } from '@/components/ui/button';
@@ -149,8 +150,10 @@ function ShipmentDetails({ shipment }: { shipment: Shipment }) {
     shipmentStatusLabel(tAccount, status) ?? humanizeStatus(status.toLowerCase());
   const { trackingNumber } = shipment;
   // Newest first; updates without a time go last.
-  const time = (occurredAt: string | null) => Date.parse(occurredAt ?? '') || 0;
-  const events = [...shipment.events].sort((a, b) => time(b.occurredAt) - time(a.occurredAt));
+  const events = useMemo(() => {
+    const time = (occurredAt: string | null) => Date.parse(occurredAt ?? '') || 0;
+    return [...shipment.events].sort((a, b) => time(b.occurredAt) - time(a.occurredAt));
+  }, [shipment.events]);
   const hasLocations = events.some((event) => event.location);
 
   const copyTrackingNumber = async () => {

@@ -47,7 +47,8 @@ function ActivePaymentStatusWatcher({
   const { restart } = statusQuery;
 
   useEffect(() => {
-    if (statusQuery.data?.status === 'PAID') {
+    // A partial refund is only possible after the payment.
+    if (statusQuery.data?.status === 'PAID' || statusQuery.data?.status === 'PARTIALLY_REFUNDED') {
       onPaid();
       return;
     }

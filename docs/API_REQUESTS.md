@@ -312,3 +312,10 @@ variant } } }`, evaluated per tenant and per visitor (`X-Visitor-ID`), cacheable
   as it does for `shippingCost`, instead of creating the order without a voucher that lapsed meanwhile.
 - **Until then:** the client compares the total of the order with the one it showed and asks before
   going on to the payment.
+
+### REQ-035 The order behind a repeated checkout
+
+- **State:** open
+- **Need:** a second `POST /checkout` with the same `Idempotency-Key` answers with the order the first one
+  created (or its id in `error.details`), instead of only `409 IDEMPOTENT_REPLAY`.
+- **Until then:** the client sends the customer to their orders.

@@ -12,7 +12,15 @@ export const PaymentIntentSchema = z.object({
 });
 
 export const PaymentStatusSchema = z.object({
-  status: z.enum(['PENDING', 'PAID', 'FAILED', 'EXPIRED', 'REFUNDED', 'REFUND_PENDING']),
+  status: z.enum([
+    'PENDING',
+    'PAID',
+    'FAILED',
+    'EXPIRED',
+    'REFUNDED',
+    'PARTIALLY_REFUNDED',
+    'REFUND_PENDING',
+  ]),
 });
 
 export const PaymentCreateBodySchema = z.object({

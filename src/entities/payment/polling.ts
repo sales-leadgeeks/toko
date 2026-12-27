@@ -8,6 +8,7 @@ export const TERMINAL_PAYMENT_STATUSES: readonly PaymentStatusValue[] = [
   'FAILED',
   'EXPIRED',
   'REFUNDED',
+  'PARTIALLY_REFUNDED',
   // Paid, but the order can no longer be fulfilled; only a manual refund changes it.
   'REFUND_PENDING',
 ];

@@ -70,3 +70,17 @@ code around each step is finished and has a safe default.
   repository's owner in the delivery report, not here, because this repository is public.
 - **Why:** routine hygiene before opening the shop to more customers.
 - **Setting, verify, roll back:** see the delivery report.
+
+## OP-09 Turn on protection against double orders
+
+- **What:** when the answer to "Bayar" gets lost, a customer who tries again can order twice. The shop
+  can send an `Idempotency-Key` with checkout, cancel and return requests, which the API then accepts
+  only once.
+- **Why it is off:** the API's `main` supports it, but whether that version is deployed could not be seen
+  from here, and with an older version every checkout would fail.
+- **Setting:** first check the deployed API; the answer must name `Idempotency-Key`:
+  `curl -si -X OPTIONS "$NEXT_PUBLIC_API_URL/checkout" -H "Origin: https://<shop>" -H
+"Access-Control-Request-Method: POST" | grep -i allow-headers`. Then set
+  `NEXT_PUBLIC_ORDER_IDEMPOTENCY=true` in Vercel and redeploy.
+- **Verify:** place a test order; its `POST /checkout` request carries `Idempotency-Key`.
+- **Roll back:** set it to `false` and redeploy.
