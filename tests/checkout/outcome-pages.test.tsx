@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,11 +10,11 @@ import { buildOrderDetail } from '@/mocks/factories/order';
 import { server } from '@/mocks/server';
 import { apiPath } from '@/mocks/utils';
 
-const nav = vi.hoisted(() => ({ query: '' }));
+const nav = vi.hoisted(() => ({ query: '', replace: vi.fn() }));
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/checkout/success',
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: nav.replace }),
   useSearchParams: () => new URLSearchParams(nav.query),
 }));
 
@@ -117,5 +117,14 @@ describe('checkout failed page', () => {
 
     expect(await screen.findByText(/tidak bisa dibayar lagi/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Coba bayar lagi' })).not.toBeInTheDocument();
+  });
+
+  it('leads to the confirmation once the payment arrives', async () => {
+    serveOrder('paid');
+    renderWithIntl(<CheckoutFailedPage />, { locale: 'en' });
+    await waitFor(() =>
+      expect(nav.replace).toHaveBeenCalledWith(`/checkout/success?orderId=${ORDER_ID}`),
+    );
+    expect(screen.queryByText(/not successful|can no longer be paid/i)).not.toBeInTheDocument();
   });
 });

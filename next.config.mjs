@@ -65,15 +65,6 @@ const nextConfig = {
         ],
       },
       {
-        source: '/_next/image(.*)',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable, stale-while-revalidate=86400',
-          },
-        ],
-      },
-      {
         // The images in `public/`. Matching any path would also cache pages such as /products/a.png.
         source: '/:file(apple-touch-icon\\.png|icon-[\\w-]+\\.(?:png|svg))',
         headers: [

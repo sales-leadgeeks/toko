@@ -45,11 +45,16 @@ export function SavedForLater({ cartId }: SavedForLaterProps) {
 function SavedLine({ item, cartId }: { item: SavedItem; cartId?: string }) {
   const t = useTranslations('cart.savedForLater');
   const remove = useSavedForLaterStore((state) => state.remove);
+  const save = useSavedForLaterStore((state) => state.save);
   const addToCart = useAddToCartMutation();
   const { data: product } = useProduct(item.slug ?? '', { enabled: Boolean(item.slug) });
   // What the item costs when it goes back, not what it cost when it was parked.
   const regularPrice = product ? regularPriceOf(product, item.variantId) : undefined;
-  const sale = useProductFlashSale(item.productId, { regularPrice, quantity: item.quantity });
+  // The stock can have fallen since, and parked quantities add up; the API refuses too many as a whole.
+  const stock = product?.variants?.find(({ id }) => id === item.variantId)?.stock;
+  const quantity = Math.min(item.quantity, stock ?? item.quantity);
+  const isSoldOut = product !== undefined && (product.inStock === false || quantity === 0);
+  const sale = useProductFlashSale(item.productId, { regularPrice, quantity });
   const unitPrice = regularPrice === undefined ? item.price.amount : (sale?.price ?? regularPrice);
 
   const moveToCart = async () => {
@@ -58,7 +63,7 @@ function SavedLine({ item, cartId }: { item: SavedItem; cartId?: string }) {
         productId: item.productId,
         variantId: item.variantId,
         slug: item.slug,
-        quantity: item.quantity,
+        quantity,
         name: item.name,
         price: { ...item.price, amount: unitPrice },
         image: item.image ?? null,
@@ -72,6 +77,7 @@ function SavedLine({ item, cartId }: { item: SavedItem; cartId?: string }) {
       return;
     }
     remove(item);
+    if (quantity < item.quantity) save({ ...item, quantity: item.quantity - quantity });
   };
 
   return (
@@ -82,6 +88,11 @@ function SavedLine({ item, cartId }: { item: SavedItem; cartId?: string }) {
       <div>
         <p className="font-medium">{item.name}</p>
         <LineItemVariant slug={item.slug} variantId={item.variantId} />
+        {isSoldOut ? (
+          <p className="text-sm text-destructive">{t('soldOut')}</p>
+        ) : quantity < item.quantity ? (
+          <p className="text-sm text-warning">{t('onlyLeft', { count: quantity })}</p>
+        ) : null}
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <GuardedButton
             variant="outline"
@@ -90,6 +101,7 @@ function SavedLine({ item, cartId }: { item: SavedItem; cartId?: string }) {
             isLoading={addToCart.isProductInFlight(item.productId, item.variantId)}
             loadingLabel={t('moving')}
             onClick={moveToCart}
+            disabled={isSoldOut}
           >
             {t('moveToCart')}
           </GuardedButton>

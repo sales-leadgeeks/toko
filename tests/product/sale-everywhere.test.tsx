@@ -150,6 +150,20 @@ describe('a product saved for later', () => {
   const moveBack = () =>
     userEvent.click(screen.getByRole('button', { name: 'Pindahkan ke keranjang' }));
 
+  it('goes back as far as the stock allows and keeps the rest', async () => {
+    const { added } = serve({ ended: true });
+    save(60, 249_000);
+    renderWithIntl(<SavedForLater cartId="cart-1" />);
+
+    expect(await screen.findByText(/Stok tinggal 50/)).toBeInTheDocument();
+    await moveBack();
+
+    await waitFor(() => expect(added).toMatchObject([{ qty: 50 }]));
+    await waitFor(() =>
+      expect(useSavedForLaterStore.getState().items).toMatchObject([{ quantity: 10 }]),
+    );
+  });
+
   it('goes back at the sale price that is running now', async () => {
     const { added } = serve();
     save(2, 249_000);

@@ -79,7 +79,7 @@ describe('VerifyEmailPage', () => {
 
     expect(screen.getByRole('heading', { name: /Verifikasi email/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/Email/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Kirim ulang verifikasi/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Kirim tautan verifikasi/i })).toBeInTheDocument();
   });
 
   it('triggers email verification immediately if token is present', async () => {
@@ -203,7 +203,7 @@ describe('VerifyEmailPage', () => {
     renderWithClient(<VerifyEmailPage />);
 
     const emailInput = screen.getByLabelText(/Email/i);
-    const submitButton = screen.getByRole('button', { name: /Kirim ulang verifikasi/i });
+    const submitButton = screen.getByRole('button', { name: /Kirim tautan verifikasi/i });
 
     await user.type(emailInput, 'test@example.com');
     await user.click(submitButton);

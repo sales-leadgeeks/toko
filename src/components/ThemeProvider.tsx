@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { localStore } from '@/shared/lib/browser-storage';
 
 type Theme = 'light' | 'dark' | 'system';
 type ContrastMode = 'normal' | 'high';
@@ -38,8 +39,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after hydration
     setMounted(true);
-    const storedTheme = localStorage.getItem('theme') as Theme | null;
-    const storedContrast = localStorage.getItem('contrastMode') as ContrastMode | null;
+    const storedTheme = localStore.get('theme') as Theme | null;
+    const storedContrast = localStore.get('contrastMode') as ContrastMode | null;
 
     if (storedTheme) setTheme(storedTheme);
     if (storedContrast) setContrastMode(storedContrast);
@@ -90,12 +91,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const handleSetTheme = useCallback((newTheme: Theme) => {
     setTheme(newTheme);
-    localStorage.setItem('theme', newTheme);
+    localStore.set('theme', newTheme);
   }, []);
 
   const handleSetContrastMode = useCallback((newMode: ContrastMode) => {
     setContrastMode(newMode);
-    localStorage.setItem('contrastMode', newMode);
+    localStore.set('contrastMode', newMode);
   }, []);
 
   return (

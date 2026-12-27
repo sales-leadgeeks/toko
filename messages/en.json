@@ -973,7 +973,9 @@
       "title": "Saved for later ({count})",
       "moving": "Moving…",
       "moveToCart": "Move to cart",
-      "remove": "Remove"
+      "remove": "Remove",
+      "soldOut": "Out of stock",
+      "onlyLeft": "Only {count} left. The rest stays saved here."
     },
     "quantityPicker": {
       "decrease": "Decrease quantity",
@@ -1566,11 +1568,11 @@
       "goToAccount": "Go to account",
       "backToLogin": "Back to login",
       "title": "Verify email",
-      "description": "Enter your email to resend the verification link.",
+      "description": "Enter your email to receive a verification link.",
       "invalidLink": "The verification link is invalid or has expired.",
       "resendSuccess": "Verification email sent.",
-      "submit": "Resend verification",
-      "submitting": "Resending..."
+      "submit": "Send verification link",
+      "submitting": "Sending..."
     },
     "passwordStrength": {
       "label": "Password strength: {level}",
@@ -1988,7 +1990,7 @@
       "banner": {
         "close": "Close",
         "title": "Turn On Push Notifications",
-        "description": "Get order updates, flash sale promos, and price drops in real time",
+        "description": "Hear about the payment and delivery of your orders right away.",
         "enable": "Turn on",
         "enabling": "Turning on..."
       },
@@ -2002,13 +2004,9 @@
             "label": "Order updates",
             "description": "Payment, shipping and order status."
           },
-          "promo_updates": {
-            "label": "Promos and price drops",
-            "description": "Price drops on products you follow."
-          },
           "stock_updates": {
-            "label": "Back in stock",
-            "description": "When a product you are waiting for is available again."
+            "label": "Product stock and price",
+            "description": "When a product you follow is back in stock or its price drops."
           }
         },
         "unsupported": "This browser does not support push notifications.",
@@ -2018,11 +2016,15 @@
         "loadError": "Could not load notification settings.",
         "retry": "Try again",
         "sendingTest": "Sending..."
+      },
+      "alerts": {
+        "title": "Product alerts",
+        "description": "Sent to your notifications page and your email. When this is off, the alerts you set are not sent."
       }
     },
     "searches": {
       "title": "Search History",
-      "description": "Searches are stored on this device only and are never sent to the server.",
+      "description": "This list is stored on this device only.",
       "clearAll": "Clear all",
       "emptyTitle": "No search history yet",
       "emptyDescription": "Terms you search for will appear here so you can repeat them easily.",
@@ -2219,7 +2221,8 @@
     "paymentStatus": {
       "pending": "Not paid yet",
       "paid": "Paid",
-      "failed": "Not successful"
+      "failed": "Not successful",
+      "refunded": "Refunded"
     },
     "returnStatus": {
       "requested": "Requested",

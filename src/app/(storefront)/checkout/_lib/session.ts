@@ -6,6 +6,7 @@ import {
 
 import type { ShippingOption } from '@/entities/checkout/api/hooks';
 import type { PaymentMethod } from '@/lib/api/types';
+import { sessionStore } from '@/shared/lib/browser-storage';
 
 // Client-only sessionStorage helpers for the checkout page. Every helper is a no-op (or returns
 // `null`) during SSR.
@@ -20,8 +21,7 @@ export function getCheckoutStepDraftKey(cartId: string) {
 }
 
 export function loadCachedShippingQuote(storageKey: string | null, cartSignature: string) {
-  const raw =
-    storageKey && typeof window !== 'undefined' ? window.sessionStorage.getItem(storageKey) : null;
+  const raw = storageKey ? sessionStore.get(storageKey) : null;
   return readCachedShippingQuote(raw, cartSignature);
 }
 
@@ -29,18 +29,15 @@ export function saveCachedShippingQuote(
   storageKey: string,
   payload: { cartSignature: string; updatedAt: number; options: ShippingOption[] },
 ) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-  window.sessionStorage.setItem(storageKey, JSON.stringify(payload));
+  sessionStore.set(storageKey, JSON.stringify(payload));
 }
 
 /** Returns the stored step draft, or `null` when missing or invalid. */
 export function loadCheckoutStepDraft(storageKey: string | null): CheckoutStepDraft | null {
-  if (!storageKey || typeof window === 'undefined') {
+  if (!storageKey) {
     return null;
   }
-  const raw = window.sessionStorage.getItem(storageKey);
+  const raw = sessionStore.get(storageKey);
   return raw ? parseCheckoutStepDraft(raw) : null;
 }
 
@@ -49,22 +46,18 @@ export function persistCheckoutStepDraft(
   storageKey: string,
   values: { addressId?: string; shippingId?: string; paymentMethod?: PaymentMethod },
 ) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-
   const payload = { ...values, updatedAt: Date.now() };
   const hasAnyValue = Boolean(payload.addressId || payload.shippingId || payload.paymentMethod);
 
   if (hasAnyValue) {
-    window.sessionStorage.setItem(storageKey, JSON.stringify(payload));
+    sessionStore.set(storageKey, JSON.stringify(payload));
   } else {
-    window.sessionStorage.removeItem(storageKey);
+    sessionStore.remove(storageKey);
   }
 }
 
 export function clearCheckoutStepDraft(storageKey: string | null) {
-  if (storageKey && typeof window !== 'undefined') {
-    window.sessionStorage.removeItem(storageKey);
+  if (storageKey) {
+    sessionStore.remove(storageKey);
   }
 }

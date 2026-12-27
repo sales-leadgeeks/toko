@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '../utils/renderWithIntl';
 
 import { PushNotificationBanner } from '@/entities/web-push/ui/PushNotificationBanner';
-import { PushPreferencesCard } from '@/entities/web-push/ui/PushPreferencesCard';
+import { ProductAlertsCard, PushPreferencesCard } from '@/entities/web-push/ui/PushPreferencesCard';
 import { server } from '@/mocks/server';
 import { apiPath } from '@/mocks/utils';
 
@@ -165,13 +165,29 @@ describe('push settings', () => {
     const bodies = serve();
     const user = renderUi(<PushPreferencesCard />);
 
-    await user.click(await screen.findByRole('switch', { name: 'Promo dan harga turun' }));
+    await user.click(await screen.findByRole('switch', { name: 'Pembaruan pesanan' }));
 
     await waitFor(() =>
       expect(bodies.preferences).toEqual([
         {
           enabled: true,
-          types: { order_update: true, promo_updates: false, stock_updates: true },
+          types: { order_update: false, promo_updates: true, stock_updates: true },
+        },
+      ]),
+    );
+  });
+
+  it('lets a customer without push switch the product alerts', async () => {
+    const bodies = serve();
+    const user = renderUi(<ProductAlertsCard />);
+
+    await user.click(await screen.findByRole('switch', { name: 'Stok dan harga produk' }));
+
+    await waitFor(() =>
+      expect(bodies.preferences).toEqual([
+        {
+          enabled: true,
+          types: { order_update: true, promo_updates: true, stock_updates: false },
         },
       ]),
     );

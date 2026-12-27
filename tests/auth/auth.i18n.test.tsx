@@ -156,10 +156,9 @@ describe('auth pages in English', () => {
     renderWithIntl(<VerifyEmailPage />, { locale: 'en', wrapper: Providers });
 
     expect(await screen.findByRole('heading', { name: 'Verify email' })).toBeInTheDocument();
-    expect(
-      screen.getByText('The verification link is invalid or has expired.'),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Resend verification' })).toBeInTheDocument();
+    // Nobody claimed to have a link, so none can be invalid.
+    expect(screen.queryByText(/invalid or has expired/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send verification link' })).toBeInTheDocument();
   });
 });
 

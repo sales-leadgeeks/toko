@@ -153,7 +153,7 @@ export default function VouchersPage() {
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Calendar className="h-3 w-3" />
                     {voucher.validTo
-                      ? t('validUntil', { date: fmt.date(voucher.validTo) })
+                      ? t('validUntil', { date: fmt.dateTime(voucher.validTo) })
                       : t('noExpiry')}
                   </div>
                 </div>

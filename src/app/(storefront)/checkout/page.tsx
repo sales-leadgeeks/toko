@@ -69,6 +69,7 @@ import { queryKeys } from '@/lib/api/queryKeys';
 import type { CartView } from '@/lib/api/schemas';
 import type { PaymentMethod } from '@/lib/api/types';
 import { useFormat } from '@/shared/i18n/use-format';
+import { localStore } from '@/shared/lib/browser-storage';
 import { useErrorMessage } from '@/shared/lib/error-messages';
 import { emptyCart } from '@/shared/ui/empty-presets';
 import { EmptyState } from '@/shared/ui/EmptyState';
@@ -168,7 +169,7 @@ function Checkout() {
     if (typeof window === 'undefined') {
       return;
     }
-    const existingCartId = window.localStorage.getItem('cartId');
+    const existingCartId = localStore.get('cartId');
     if (existingCartId) {
       setLocalStoredCartId(existingCartId);
     }
@@ -180,7 +181,7 @@ function Checkout() {
       return;
     }
     if (cart?.id) {
-      window.localStorage.setItem('cartId', cart.id);
+      localStore.set('cartId', cart.id);
       setLocalStoredCartId(cart.id);
     }
   }, [cart?.id]);

@@ -1,10 +1,11 @@
 'use client';
 
 import { XCircle } from 'lucide-react';
+import type { Route } from 'next';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 
 import { OrderSummary } from '../_components/OrderSummary';
 import { getOrderIdParam, paymentOutcomeLabel } from '../_lib/payment-status';
@@ -35,6 +36,16 @@ function CheckoutFailedContent() {
   const status = searchParams.get('status');
   const { data: order, isLoading } = useOrderQuery(orderId);
   const isRefundDue = useIsRefundDue(order);
+  const router = useRouter();
+
+  const orderStatus = order?.status.toLowerCase();
+  const isStopped = orderStatus === 'cancelled' || orderStatus === 'expired';
+  // Paid after all, for example in the banking app while this page was open.
+  const isPaid = orderStatus !== undefined && orderStatus !== 'pending_payment' && !isStopped;
+
+  useEffect(() => {
+    if (isPaid) router.replace(`/checkout/success?orderId=${encodeURIComponent(orderId)}` as Route);
+  }, [isPaid, orderId, router]);
 
   if (!orderId) {
     return (
@@ -47,11 +58,10 @@ function CheckoutFailedContent() {
     );
   }
 
-  if (isLoading) return <OrderTrackingSkeleton />;
+  if (isLoading || isPaid) return <OrderTrackingSkeleton />;
 
-  const orderStatus = order?.status.toLowerCase();
   // An expired or cancelled order cannot be paid again; without the order, let the API decide.
-  const canRetry = !orderStatus || orderStatus === 'pending_payment';
+  const canRetry = !isStopped;
   const reference = order ? orderReference(order) : orderId.slice(0, 8).toUpperCase();
   const statusLabel = paymentOutcomeLabel(t, status);
   const strong = (chunks: React.ReactNode) => (

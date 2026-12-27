@@ -139,12 +139,15 @@ function VerifyEmailContent() {
         <p className="text-sm text-muted-foreground">{t('description')}</p>
       </div>
       <div className="space-y-3">
-        <div className="rounded-lg border border-warning-line bg-warning-soft p-4 text-sm text-warning">
-          <div className="flex items-start gap-3">
-            <MailWarning className="mt-0.5 h-5 w-5 text-warning" aria-hidden="true" />
-            <p>{statusMessage ?? t('invalidLink')}</p>
+        {/* Without a link there is nothing that could be invalid: they came to ask for one. */}
+        {token || statusMessage ? (
+          <div className="rounded-lg border border-warning-line bg-warning-soft p-4 text-sm text-warning">
+            <div className="flex items-start gap-3">
+              <MailWarning className="mt-0.5 h-5 w-5 text-warning" aria-hidden="true" />
+              <p>{statusMessage ?? t('invalidLink')}</p>
+            </div>
           </div>
-        </div>
+        ) : null}
         {resendMessage ? (
           <div
             className="rounded-lg border border-success-line bg-success-soft p-3 text-sm text-success"

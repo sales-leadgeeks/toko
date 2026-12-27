@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, Package, PackageCheck, Send, Tag } from 'lucide-react';
+import { Bell, Package, PackageCheck, Send, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import {
@@ -9,7 +9,7 @@ import {
   useSendTestPushMutation,
   useUpdatePushPreferencesMutation,
 } from '../hooks';
-import { PUSH_PREFERENCE_TYPES, type PushPreferenceType } from '../types';
+import type { PushPreferenceType } from '../types';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,17 +23,10 @@ interface PushPreferencesCardProps {
   className?: string;
 }
 
-const TYPE_ICONS: Record<PushPreferenceType, typeof Bell> = {
-  order_update: Package,
-  promo_updates: Tag,
-  stock_updates: PackageCheck,
-};
-
 export function PushPreferencesCard({ className }: PushPreferencesCardProps) {
   const t = useTranslations('account.push');
   const push = usePushSubscription();
   const { data: preferences, isLoading, refetch } = usePushPreferencesQuery();
-  const update = useUpdatePushPreferencesMutation();
   const sendTest = useSendTestPushMutation();
   const isSubscribed = push.status === 'subscribed';
 
@@ -60,10 +53,8 @@ export function PushPreferencesCard({ className }: PushPreferencesCardProps) {
       </CardHeader>
       <CardContent>
         {push.isLoading || isLoading ? (
-          <div className="grid gap-3 sm:grid-cols-3" role="status" aria-label={t('card.loading')}>
-            {PUSH_PREFERENCE_TYPES.map((type) => (
-              <Skeleton key={type} className="h-20 w-full" />
-            ))}
+          <div className="grid gap-3" role="status" aria-label={t('card.loading')}>
+            <Skeleton className="h-20 w-full" />
           </div>
         ) : !push.isAvailable ? (
           <p className="text-sm text-muted-foreground">
@@ -80,39 +71,7 @@ export function PushPreferencesCard({ className }: PushPreferencesCardProps) {
           </div>
         ) : (
           <div className="space-y-4">
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {PUSH_PREFERENCE_TYPES.map((type) => {
-                const Icon = TYPE_ICONS[type];
-                return (
-                  <li key={type} className="flex items-start gap-3 rounded-lg border p-3">
-                    <div className="shrink-0 rounded-lg bg-primary/10 p-2 text-primary">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <Label htmlFor={`push-${type}`} className="cursor-pointer font-medium">
-                          {t(`card.types.${type}.label`)}
-                        </Label>
-                        <Switch
-                          id={`push-${type}`}
-                          checked={preferences.types[type]}
-                          onCheckedChange={(checked) =>
-                            update.mutate({
-                              enabled: true,
-                              types: { ...preferences.types, [type]: checked },
-                            })
-                          }
-                          disabled={!isSubscribed || update.isPending}
-                        />
-                      </div>
-                      <p className="mt-0.5 text-sm text-muted-foreground">
-                        {t(`card.types.${type}.description`)}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            <PreferenceSwitch type="order_update" icon={Package} disabled={!isSubscribed} />
             <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <p className="text-sm text-muted-foreground" role="status">
                 {isSubscribed ? t('card.registered') : t('card.notRegistered')}
@@ -135,5 +94,68 @@ export function PushPreferencesCard({ className }: PushPreferencesCardProps) {
         )}
       </CardContent>
     </Card>
+  );
+}
+
+/**
+ * In-app messages and emails about products the customer asked to be told about. They need no push
+ * subscription, although the API keeps the choice with the push preferences.
+ */
+export function ProductAlertsCard({ className }: PushPreferencesCardProps) {
+  const t = useTranslations('account.push.alerts');
+  const { data: preferences } = usePushPreferencesQuery();
+  if (!preferences) return null;
+  return (
+    <Card className={cn('w-full', className)}>
+      <CardHeader>
+        <CardTitle>{t('title')}</CardTitle>
+        <CardDescription>{t('description')}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <PreferenceSwitch type="stock_updates" icon={PackageCheck} />
+      </CardContent>
+    </Card>
+  );
+}
+
+function PreferenceSwitch({
+  type,
+  icon: Icon,
+  disabled = false,
+}: {
+  type: Exclude<PushPreferenceType, 'promo_updates'>;
+  icon: LucideIcon;
+  disabled?: boolean;
+}) {
+  const t = useTranslations('account.push.card.types');
+  const { data: preferences } = usePushPreferencesQuery();
+  const update = useUpdatePushPreferencesMutation();
+  if (!preferences) return null;
+  return (
+    <div className="flex items-start gap-3 rounded-lg border p-3">
+      <div className="shrink-0 rounded-lg bg-primary/10 p-2 text-primary">
+        <Icon className="h-5 w-5" aria-hidden="true" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor={`push-${type}`} className="cursor-pointer font-medium">
+            {t(`${type}.label`)}
+          </Label>
+          <Switch
+            id={`push-${type}`}
+            checked={preferences.enabled && preferences.types[type]}
+            onCheckedChange={(checked) =>
+              update.mutate({
+                // Off, it would silence every type. Without a subscription nothing is pushed anyway.
+                enabled: true,
+                types: { ...preferences.types, [type]: checked },
+              })
+            }
+            disabled={disabled || update.isPending}
+          />
+        </div>
+        <p className="mt-0.5 text-sm text-muted-foreground">{t(`${type}.description`)}</p>
+      </div>
+    </div>
   );
 }

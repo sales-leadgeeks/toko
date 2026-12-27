@@ -16,6 +16,7 @@ import {
 import { isTargetSellable } from '@/entities/alerts/sellable';
 import type { AlertSubscription } from '@/entities/alerts/types';
 import { alertErrorKind } from '@/entities/alerts/ui/messages';
+import { ProductAlertsCard } from '@/entities/web-push/ui/PushPreferencesCard';
 import { cn } from '@/lib/utils';
 import { useFormat } from '@/shared/i18n/use-format';
 import { EmptyState } from '@/shared/ui/EmptyState';
@@ -95,6 +96,7 @@ export default function AlertsPage() {
         </h1>
         <p className="text-muted-foreground">{t('description')}</p>
       </div>
+      <ProductAlertsCard />
     </>
   );
 

@@ -197,8 +197,10 @@ export function CartView() {
                             cartId: data.id,
                           });
                         } catch {
-                          // Still in the cart; the mutation says what went wrong.
-                          return;
+                          // The mutation says what went wrong. Without an answer the line can still
+                          // be gone, and parking it is then the only record of it.
+                          const { data: current } = await refetch();
+                          if (!current || current.items.some(({ id }) => id === item.id)) return;
                         }
                         saveForLater({
                           productId: item.productId,

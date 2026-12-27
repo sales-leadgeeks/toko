@@ -30,6 +30,7 @@ import { useAuth } from '@/components/providers/AuthProvider';
 import { RecentOrders } from '@/components/recent-orders';
 import { SignInRequired } from '@/components/sign-in-required';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
+import { hasApiCapability } from '@/shared/config/api-capabilities';
 import { AccountDashboardSkeleton } from '@/shared/ui/skeletons/AccountDashboardSkeleton';
 import { useToast } from '@/shared/ui/toast';
 
@@ -109,14 +110,16 @@ export default function AccountPage() {
 
       <nav aria-label={t('menu')}>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {MENU.map(({ key, href, icon: Icon }) => (
-            <li key={key}>
-              <Link href={href} className={MENU_ITEM_CLASS}>
-                <Icon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                {t(`links.${key}`)}
-              </Link>
-            </li>
-          ))}
+          {MENU.filter(({ key }) => key !== 'loyalty' || hasApiCapability('loyaltyEarning')).map(
+            ({ key, href, icon: Icon }) => (
+              <li key={key}>
+                <Link href={href} className={MENU_ITEM_CLASS}>
+                  <Icon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                  {t(`links.${key}`)}
+                </Link>
+              </li>
+            ),
+          )}
           <li>
             <button type="button" onClick={handleLogout} className={MENU_ITEM_CLASS}>
               <LogOut className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
@@ -132,9 +135,11 @@ export default function AccountPage() {
         <LazyPushNotificationBanner />
       </LazyWrapper>
 
-      <LazyWrapper>
-        <LazyLoyaltyDashboard />
-      </LazyWrapper>
+      {hasApiCapability('loyaltyEarning') ? (
+        <LazyWrapper>
+          <LazyLoyaltyDashboard />
+        </LazyWrapper>
+      ) : null}
     </div>
   );
 }

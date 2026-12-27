@@ -5,6 +5,8 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
+import { useReturnFocus } from './use-return-focus';
+
 import { cn } from '@/lib/utils';
 
 const Sheet = DialogPrimitive.Root;
@@ -57,7 +59,8 @@ const SheetContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> &
     VariantProps<typeof sheetVariants>
->(({ side = 'right', className, children, ...props }, ref) => {
+>(({ side = 'right', className, children, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
+  const { rememberOpener, returnFocus } = useReturnFocus();
   const [titleCount, setTitleCount] = React.useState(0);
   const registerTitle = React.useCallback(() => {
     setTitleCount((count) => count + 1);
@@ -72,6 +75,14 @@ const SheetContent = React.forwardRef<
         className={cn(sheetVariants({ side }), className)}
         tabIndex={-1}
         aria-modal="true"
+        onOpenAutoFocus={(event) => {
+          rememberOpener();
+          onOpenAutoFocus?.(event);
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          returnFocus(event);
+        }}
         {...props}
       >
         {/* Two titles would share one id, and the first would name every sheet "Panel". */}

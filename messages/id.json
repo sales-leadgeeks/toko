@@ -973,7 +973,9 @@
       "title": "Disimpan untuk nanti ({count})",
       "moving": "Memindahkan…",
       "moveToCart": "Pindahkan ke keranjang",
-      "remove": "Hapus"
+      "remove": "Hapus",
+      "soldOut": "Stok habis",
+      "onlyLeft": "Stok tinggal {count}. Sisanya tetap disimpan di sini."
     },
     "quantityPicker": {
       "decrease": "Kurangi jumlah",
@@ -1566,11 +1568,11 @@
       "goToAccount": "Pergi ke akun",
       "backToLogin": "Kembali ke login",
       "title": "Verifikasi email",
-      "description": "Masukkan email untuk mengirim ulang tautan verifikasi.",
+      "description": "Masukkan email untuk menerima tautan verifikasi.",
       "invalidLink": "Tautan verifikasi tidak valid atau sudah kedaluwarsa.",
       "resendSuccess": "Email verifikasi berhasil dikirim.",
-      "submit": "Kirim ulang verifikasi",
-      "submitting": "Mengirim ulang..."
+      "submit": "Kirim tautan verifikasi",
+      "submitting": "Mengirim..."
     },
     "passwordStrength": {
       "label": "Kekuatan password: {level}",
@@ -1988,7 +1990,7 @@
       "banner": {
         "close": "Tutup",
         "title": "Aktifkan Notifikasi Push",
-        "description": "Terima pembaruan pesanan, promo flash sale, dan penurunan harga secara real-time",
+        "description": "Terima kabar pembayaran dan pengiriman pesanan Anda secara langsung.",
         "enable": "Aktifkan",
         "enabling": "Mengaktifkan..."
       },
@@ -2002,13 +2004,9 @@
             "label": "Pembaruan pesanan",
             "description": "Pembayaran, pengiriman, dan status pesanan."
           },
-          "promo_updates": {
-            "label": "Promo dan harga turun",
-            "description": "Harga turun pada produk yang Anda pantau."
-          },
           "stock_updates": {
-            "label": "Stok kembali tersedia",
-            "description": "Saat produk yang Anda tunggu tersedia lagi."
+            "label": "Stok dan harga produk",
+            "description": "Saat produk yang Anda pantau tersedia lagi atau harganya turun."
           }
         },
         "unsupported": "Browser ini tidak mendukung notifikasi push.",
@@ -2018,11 +2016,15 @@
         "loadError": "Gagal memuat pengaturan notifikasi.",
         "retry": "Coba lagi",
         "sendingTest": "Mengirim..."
+      },
+      "alerts": {
+        "title": "Pengingat produk",
+        "description": "Dikirim ke halaman notifikasi dan email Anda. Jika dimatikan, pengingat yang Anda buat tidak akan dikirim."
       }
     },
     "searches": {
       "title": "Riwayat Pencarian",
-      "description": "Pencarian tersimpan di perangkat ini saja dan tidak dikirim ke server.",
+      "description": "Daftar ini hanya tersimpan di perangkat ini.",
       "clearAll": "Hapus semua",
       "emptyTitle": "Belum ada riwayat pencarian",
       "emptyDescription": "Istilah yang Anda cari akan muncul di sini agar mudah diulang.",
@@ -2219,7 +2221,8 @@
     "paymentStatus": {
       "pending": "Belum dibayar",
       "paid": "Sudah dibayar",
-      "failed": "Tidak berhasil"
+      "failed": "Tidak berhasil",
+      "refunded": "Dana dikembalikan"
     },
     "returnStatus": {
       "requested": "Diajukan",

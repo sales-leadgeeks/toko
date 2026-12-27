@@ -19,7 +19,7 @@ import { orderReference } from '@/entities/orders/reference';
 import { RETURNABLE_ORDER_STATUSES } from '@/entities/orders/returns';
 import { InvoiceDownloadButton } from '@/entities/orders/ui/InvoiceDownloadButton';
 import { OrderStatusBadge } from '@/entities/orders/ui/OrderStatusBadge';
-import { RefundDueNotice } from '@/entities/payment/ui/RefundDueNotice';
+import { RefundDueNotice, useIsRefunded } from '@/entities/payment/ui/RefundDueNotice';
 import { ApiClientError } from '@/lib/api/apiClient';
 import {
   humanizeStatus,
@@ -39,6 +39,7 @@ export default function OrderDetailPage() {
   const params = useParams();
   const orderId = typeof params?.orderId === 'string' ? params.orderId : '';
   const { data: order, isLoading, error } = useOrderQuery(orderId);
+  const isRefunded = useIsRefunded(order);
   const [isCancelOpen, setCancelOpen] = useState(false);
   const cancelMutation = useCancelOrderMutation(orderId);
   const { toast } = useToast();
@@ -236,7 +237,7 @@ export default function OrderDetailPage() {
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">{t('orderDetail.paymentStatus')}</span>
                     <span className="font-medium">
-                      {paymentStatusLabel(t, order.payment.status) ??
+                      {paymentStatusLabel(t, isRefunded ? 'refunded' : order.payment.status) ??
                         humanizeStatus(order.payment.status)}
                     </span>
                   </div>

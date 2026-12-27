@@ -23,6 +23,13 @@ export function useIsRefundDue(order: PaidOrder | undefined): boolean {
   return isPossible && data?.status === 'REFUND_PENDING';
 }
 
+/** The order calls a refunded payment "failed", so the payment is asked about that as well. */
+export function useIsRefunded(order: PaidOrder | undefined): boolean {
+  const isPossible = order?.payment?.status?.toLowerCase() === 'failed';
+  const { data } = usePaymentStatusQuery(order?.id ?? '', { enabled: isPossible });
+  return isPossible && data?.status === 'REFUNDED';
+}
+
 /** Says so; renders nothing for any other order. */
 export function RefundDueNotice({ order, className }: { order: PaidOrder; className?: string }) {
   const t = useTranslations('checkout.review.payment');

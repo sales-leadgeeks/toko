@@ -4,7 +4,11 @@ export interface PushSubscriptionInput {
   keys: { p256dh: string; auth: string };
 }
 
-/** The notification groups the API lets a customer switch. */
+/**
+ * The notification groups the API stores. Only `order_update` decides about push messages.
+ * `stock_updates` decides about the in-app messages and emails of product alerts, for a drop in price
+ * too; nothing reads `promo_updates`.
+ */
 export const PUSH_PREFERENCE_TYPES = ['order_update', 'promo_updates', 'stock_updates'] as const;
 
 export type PushPreferenceType = (typeof PUSH_PREFERENCE_TYPES)[number];

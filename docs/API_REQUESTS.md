@@ -195,9 +195,11 @@ variant } } }`, evaluated per tenant and per visitor (`X-Visitor-ID`), cacheable
   - `POST /loyalty/redeem` honouring `Idempotency-Key` (the client already sends one key per
     redemption) and accepting the reward `id`.
   - A zero-point profile instead of a 404 for a new customer; `benefits` per tier.
+  - Orders that earn points: nothing creates a profile or earns points today, except the seed data.
   - `GET /referrals/me` (`code`, `url`, `stats`) and an optional `referralCode` at registration.
-- **Until then:** a missing profile is shown as zero points, and rewards, tier benefits and referrals
-  are hidden in production.
+- **Until then:** the account does not link to the loyalty page in production (`loyaltyEarning`). The page
+  still works by its address, shows a missing profile as zero points and hides rewards, tier benefits and
+  referrals.
 
 ### REQ-017 Bundles and quantity pricing
 
@@ -355,3 +357,10 @@ variant } } }`, evaluated per tenant and per visitor (`X-Visitor-ID`), cacheable
 - **Need:** the API passes the shop's return address with the order's id to Midtrans (`callbacks.finish`) and
   Xendit (`success_redirect_url`, `failure_redirect_url`), so no provider setting is needed.
 - **Until then:** OP-10 describes the provider settings.
+
+### REQ-040 Order counts and payment status without gaps
+
+- **State:** open
+- **Need:** `packedOrders` in `GET /admin/analytics/overview`; and `payment.status` of an order that says
+  `refunded` and `partially_refunded` instead of `failed` and `paid`.
+- **Until then:** the chart says that packed orders are missing, and the order page asks the payment.

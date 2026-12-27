@@ -15,6 +15,8 @@ const LIVE_API_CAPABILITIES = {
   savedSearches: false,
   /** REQ-016 */
   loyaltyRewards: false,
+  /** REQ-016: orders earn no points yet, so every customer would see an empty programme. */
+  loyaltyEarning: false,
   /** REQ-025: the API stores the email choices, but the emails it sends do not follow them yet. */
   emailPreferences: false,
 } as const satisfies Record<string, boolean>;
