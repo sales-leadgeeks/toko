@@ -11,7 +11,7 @@ import { AdminError, AdminLoading, AdminPageHeader } from '@/components/admin/ad
 import { productToFormValues, ProductForm } from '@/components/admin/product-form';
 import { Button } from '@/components/ui/button';
 import { adminApi } from '@/entities/admin/api';
-import { catalogSaveError, createdProductId } from '@/entities/admin/catalog-errors';
+import { catalogSaveError, createdProductId, mayBeSaved } from '@/entities/admin/catalog-errors';
 import {
   useAdminBrands,
   useAdminCategories,
@@ -69,6 +69,15 @@ export default function NewProductPage() {
           variant: 'destructive',
         });
         return continueWith(partial);
+      }
+      if (!createdId && mayBeSaved(error)) {
+        toast({
+          title: t('toast.createFailed'),
+          description: t('toast.createMayBeSaved'),
+          variant: 'destructive',
+          duration: Infinity,
+        });
+        return false;
       }
       const refused = catalogSaveError(error);
       toast({

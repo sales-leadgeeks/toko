@@ -53,6 +53,19 @@ export function ConversionReport({
     { key: 'pending', label: t('pending'), value: data.pendingOrders },
     { key: 'cancelled', label: t('cancelled'), value: data.cancelledOrders },
     { key: 'refunded', label: t('refunded'), value: data.refundedOrders },
+    // The API counts every order as a started checkout and names all outcomes but this one.
+    {
+      key: 'expired',
+      label: t('expired'),
+      value: Math.max(
+        0,
+        data.checkoutsStarted -
+          data.paidOrders -
+          data.pendingOrders -
+          data.cancelledOrders -
+          data.refundedOrders,
+      ),
+    },
   ];
   const isEmpty = data.cartsCreated === 0 && data.checkoutsStarted === 0;
 

@@ -36,7 +36,8 @@ export function useCreateAdminProduct() {
   return useMutation({
     mutationFn: (data: AdminProductInput) => adminApi.createProduct(data),
     // New products add inventory rows and can change the dashboard stock counts.
-    onSuccess: () => invalidateCatalog(queryClient),
+    // Also after a failure: the answer can get lost although the product was created.
+    onSettled: () => invalidateCatalog(queryClient),
   });
 }
 

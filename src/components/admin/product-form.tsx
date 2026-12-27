@@ -397,8 +397,9 @@ export function ProductForm({
                 id="product-price"
                 data-testid="product-form-price"
                 type="number"
-                min={0}
-                value={values.price}
+                min={1}
+                // Empty instead of 0, so that a forgotten price is asked for.
+                value={values.price || ''}
                 onChange={(event) => {
                   const price = Number(event.target.value);
                   setValues((current) => ({
@@ -709,8 +710,9 @@ export function ProductForm({
                     <Input
                       id={`variant-price-${index}`}
                       type="number"
-                      min={0}
-                      value={variant.price}
+                      min={1}
+                      required
+                      value={variant.price || ''}
                       onChange={(event) => {
                         const next = [...values.variants];
                         next[index] = {

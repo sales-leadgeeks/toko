@@ -18,12 +18,27 @@ const TRANSITIONS: Record<AdminOrderStatus, AdminOrderStatus[]> = {
   EXPIRED: [],
 };
 
-export function allowedTargets(status: AdminOrderStatus): AdminOrderStatus[] {
-  return TRANSITIONS[status] ?? [];
+/**
+ * The money of an order can go back while the order stays "paid", through a return. The API would
+ * still let it be packed and shipped.
+ */
+const isRefunded = (order: Pick<AdminOrder, 'paymentStatus'>) => order.paymentStatus === 'REFUNDED';
+
+export function allowedTargets(
+  order: Pick<AdminOrder, 'status' | 'paymentStatus'>,
+): AdminOrderStatus[] {
+  const targets = TRANSITIONS[order.status] ?? [];
+  return isRefunded(order)
+    ? targets.filter((target) => target !== 'PACKED' && target !== 'SHIPPED')
+    : targets;
 }
 
 export function canCreateShipment(order: AdminOrder): boolean {
-  return (order.status === 'PAID' || order.status === 'PACKED') && !order.trackingNumber;
+  return (
+    (order.status === 'PAID' || order.status === 'PACKED') &&
+    !order.trackingNumber &&
+    !isRefunded(order)
+  );
 }
 
 export function canConfirmPayment(order: AdminOrder): boolean {
@@ -42,13 +57,23 @@ export function needsRefund(order: Pick<AdminOrder, 'status' | 'paymentStatus'>)
 }
 
 /** A status change that deserves a question first (message keys under `admin.orders.confirm`). */
-export type StatusConfirmation = 'cancelUnpaid' | 'cancelPaid' | 'shipWithoutTracking';
+export type StatusConfirmation =
+  | 'cancelUnpaid'
+  | 'cancelPaid'
+  | 'cancelPartlyRefunded'
+  | 'cancelRefunded'
+  | 'shipWithoutTracking';
 
 export function confirmationFor(
   order: AdminOrder,
   target: AdminOrderStatus,
 ): StatusConfirmation | null {
-  if (target === 'CANCELLED') return order.status === 'PAID' ? 'cancelPaid' : 'cancelUnpaid';
+  if (target === 'CANCELLED') {
+    if (isRefunded(order)) return 'cancelRefunded';
+    // Not on `/admin/refunds`, which lists untouched payments only, so the dialog has to say it.
+    if (order.paymentStatus === 'PARTIALLY_REFUNDED') return 'cancelPartlyRefunded';
+    return order.status === 'PAID' ? 'cancelPaid' : 'cancelUnpaid';
+  }
   if (target === 'SHIPPED' && !order.trackingNumber) return 'shipWithoutTracking';
   return null;
 }

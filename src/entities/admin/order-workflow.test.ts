@@ -40,7 +40,7 @@ describe('order workflow', () => {
     ['CANCELLED', []],
     ['EXPIRED', []],
   ])('from %s only offers what the API accepts', (status, targets) => {
-    expect(allowedTargets(status)).toEqual(targets);
+    expect(allowedTargets(order({ status }))).toEqual(targets);
   });
 
   it('knows which paid orders need a refund', () => {
@@ -55,6 +55,12 @@ describe('order workflow', () => {
     expect(confirmationFor(order({ status: 'PENDING_PAYMENT' }), 'CANCELLED')).toBe('cancelUnpaid');
     expect(confirmationFor(order({}), 'CANCELLED')).toBe('cancelPaid');
     expect(confirmationFor(order({}), 'PACKED')).toBeNull();
+    expect(confirmationFor(order({ paymentStatus: 'REFUNDED' }), 'CANCELLED')).toBe(
+      'cancelRefunded',
+    );
+    expect(confirmationFor(order({ paymentStatus: 'PARTIALLY_REFUNDED' }), 'CANCELLED')).toBe(
+      'cancelPartlyRefunded',
+    );
     expect(confirmationFor(order({ status: 'PACKED' }), 'SHIPPED')).toBe('shipWithoutTracking');
     expect(
       confirmationFor(order({ status: 'PACKED', trackingNumber: 'X1' }), 'SHIPPED'),
@@ -97,5 +103,11 @@ describe('order list URL state', () => {
       startDate: '2026-11-29T17:00:00.000Z',
       endDate: '2026-11-30T17:00:00.000Z',
     });
+  });
+
+  it('does not send goods whose money went back through a return', () => {
+    expect(allowedTargets(order({ paymentStatus: 'REFUNDED' }))).toEqual(['CANCELLED']);
+    expect(canCreateShipment(order({ paymentStatus: 'REFUNDED' }))).toBe(false);
+    expect(canCreateShipment(order({ paymentStatus: 'PARTIALLY_REFUNDED' }))).toBe(true);
   });
 });

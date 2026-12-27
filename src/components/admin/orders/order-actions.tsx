@@ -53,7 +53,7 @@ export function OrderStatusControl({
     /** The status the question is about; the row can change while it is open. */
     from: AdminOrderStatus;
   } | null>(null);
-  const targets = allowedTargets(order.status);
+  const targets = allowedTargets(order);
 
   if (!useAdminAccess().can('orders:write') || targets.length === 0) return null;
 

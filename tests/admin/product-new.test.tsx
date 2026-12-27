@@ -104,4 +104,24 @@ describe('creating a product', () => {
     expect(updates[0]).toMatchObject({ variants: [{ sku: 'S-2' }, { sku: 'S-3' }] });
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/admin/products'));
   });
+
+  it('asks for a price instead of publishing at 0', async () => {
+    const user = userEvent.setup();
+    const created = vi.fn();
+    server.use(
+      http.get(apiPath('/admin/categories'), () => HttpResponse.json({ data: null })),
+      http.get(apiPath('/admin/brands'), () => HttpResponse.json({ data: null })),
+      http.post(apiPath('/admin/products'), () => {
+        created();
+        return HttpResponse.json({ data: { id: 'p1', slug: 'kaos' } }, { status: 201 });
+      }),
+    );
+    renderWithIntl(<NewProductPage />);
+    await screen.findByTestId('product-form');
+    await user.type(screen.getByTestId('product-form-title'), 'Kaos');
+    await user.click(screen.getByTestId('product-form-submit'));
+
+    expect(screen.getByTestId('product-form-price')).toBeInvalid();
+    expect(created).not.toHaveBeenCalled();
+  });
 });
