@@ -364,3 +364,16 @@ variant } } }`, evaluated per tenant and per visitor (`X-Visitor-ID`), cacheable
 - **Need:** `packedOrders` in `GET /admin/analytics/overview`; and `payment.status` of an order that says
   `refunded` and `partially_refunded` instead of `failed` and `paid`.
 - **Until then:** the chart says that packed orders are missing, and the order page asks the payment.
+
+### REQ-041 Refunds that were made by hand, or in part
+
+- **State:** open
+- **Need:**
+  - Recording a refund that staff sent by hand for a return, for example
+    `POST /admin/returns/{id}/mark-refunded`. A payment that staff confirmed by hand never reached the
+    gateway, so the gateway refuses the refund and the return cannot be finished.
+  - Refund-needed orders (`GET /admin/orders?refundNeeded=true`) include cancelled orders that are
+    `PARTIALLY_REFUNDED`, with the amount that is still open.
+  - Creating a shipment, `PACKED` and `SHIPPED` are refused when the payment is `REFUNDED`.
+- **Until then:** the refusal explains the case, cancelling a partly refunded order says that the rest is not
+  listed anywhere, and the shop offers no shipment for a refunded order.

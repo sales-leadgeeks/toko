@@ -397,6 +397,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
       'Stok tinggal 2. Sisanya tetap disimpan di sini.',
       { count: 2 },
     ],
+    'cart.savedForLater.restInCart': 'Semua stok yang tersisa sudah ada di keranjang Anda.',
     'cart.quantityPicker.decrease': 'Kurangi jumlah',
     'cart.quantityPicker.increase': 'Tambah jumlah',
     'cart.toast.added': 'Ditambahkan ke keranjang',
@@ -1878,6 +1879,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.products.toast.createdPartly': 'Produk dibuat, tetapi SKU varian bentrok',
     'admin.products.toast.createdPartlyHint':
       'SKU itu sudah dipakai produk lain, jadi ada varian yang belum tersimpan. Perbaiki SKU-nya, lalu simpan lagi.',
+    'admin.products.toast.createMayBeSaved':
+      'Jawaban server tidak sampai, jadi produk ini mungkin sudah dibuat. Periksa daftar produk sebelum menyimpan lagi.',
     'admin.products.back': 'Kembali ke produk',
     'admin.products.new.title': 'Produk Baru',
     'admin.products.new.description': 'Tambahkan produk baru ke katalog Anda',
@@ -2089,6 +2092,17 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.orders.confirm.shipWithoutTracking.description':
       'Nomor resi tidak bisa ditambahkan setelah pesanan dikirim. Untuk mengisinya, kembali lalu pilih Buat pengiriman.',
     'admin.orders.confirm.shipWithoutTracking.confirm': 'Kirim tanpa resi',
+    'admin.orders.confirm.cancelRefunded.title': ['Batalkan pesanan ORD-1?', { order: 'ORD-1' }],
+    'admin.orders.confirm.cancelRefunded.description':
+      'Dana pelanggan sudah dikembalikan seluruhnya, jadi jangan kirim lagi. Stok tidak kembali otomatis, dan pembatalan tidak bisa diurungkan.',
+    'admin.orders.confirm.cancelRefunded.confirm': 'Ya, batalkan pesanan',
+    'admin.orders.confirm.cancelPartlyRefunded.title': [
+      'Batalkan pesanan ORD-1 yang dananya sudah dikembalikan sebagian?',
+      { order: 'ORD-1' },
+    ],
+    'admin.orders.confirm.cancelPartlyRefunded.description':
+      'Kembalikan sisa dananya secara manual dan catat sendiri: pesanan ini tidak akan muncul di halaman Pengembalian Dana. Stok tidak kembali otomatis, dan pembatalan tidak bisa diurungkan.',
+    'admin.orders.confirm.cancelPartlyRefunded.confirm': 'Ya, batalkan pesanan',
     'admin.orders.refundNeeded.badge': 'Perlu pengembalian dana',
     'admin.orders.refundNeeded.title': 'Pengembalian dana diperlukan',
     'admin.orders.refundNeeded.description': [
@@ -2369,11 +2383,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.returns.apiErrors.notAllowed': 'Setujui retur ini sebelum mengembalikan dananya.',
     'admin.returns.apiErrors.notRefundable':
       'Pesanan ini tidak punya pembayaran lunas yang bisa dikembalikan.',
-    'admin.returns.apiErrors.unsupported':
-      'Penyedia pembayaran pesanan ini tidak mendukung pengembalian otomatis. Kembalikan dananya secara manual.',
     'admin.returns.apiErrors.exceeds': 'Jumlahnya melebihi dana yang masih bisa dikembalikan.',
-    'admin.returns.apiErrors.gatewayRejected':
-      'Penyedia pembayaran menolak pengembalian ini. Dana belum dikirim; periksa akun penyedia pembayaran Anda.',
     'admin.returns.apiErrors.gatewayUnknown':
       'Penyedia pembayaran tidak memberi jawaban pasti. Coba lagi; dana tidak dikirim dua kali.',
     'admin.returns.apiErrors.recordFailed':
@@ -2381,6 +2391,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.returns.apiErrors.notFound': 'Retur ini tidak ditemukan.',
     'admin.returns.apiErrors.statusChanged':
       'Status retur ini sudah diubah orang lain. Daftar sudah dimuat ulang; periksa lagi.',
+    'admin.returns.apiErrors.gatewayRejected':
+      'Penyedia pembayaran menolak pengembalian ini dan dana belum dikirim. Jika pembayarannya dulu dikonfirmasi manual, kembalikan lewat transfer dan catat sendiri: retur ini belum bisa ditandai selesai.',
+    'admin.returns.apiErrors.unsupported':
+      'Penyedia pembayaran pesanan ini tidak mendukung pengembalian otomatis. Kembalikan dananya lewat transfer dan catat sendiri: retur ini belum bisa ditandai selesai.',
     'admin.returns.status.REQUESTED': 'Diajukan',
     'admin.returns.status.APPROVED': 'Disetujui',
     'admin.returns.status.REJECTED': 'Ditolak',
@@ -2794,6 +2808,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.reports.conversion.paidRevenue': 'Pendapatan bersih dibayar',
     'admin.reports.conversion.refundedAmount': 'Jumlah pengembalian dana',
     'admin.reports.conversion.empty': 'Tidak ada keranjang atau checkout pada rentang ini.',
+    'admin.reports.conversion.expired': 'Kedaluwarsa',
     'admin.reports.customers.new': 'Pelanggan baru',
     'admin.reports.customers.returning': 'Pelanggan kembali',
     'admin.reports.customers.total': 'Pelanggan',
@@ -3922,6 +3937,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'cart.savedForLater.remove': 'Remove',
     'cart.savedForLater.soldOut': 'Out of stock',
     'cart.savedForLater.onlyLeft': ['Only 2 left. The rest stays saved here.', { count: 2 }],
+    'cart.savedForLater.restInCart': 'All remaining stock is already in your cart.',
     'cart.quantityPicker.decrease': 'Decrease quantity',
     'cart.quantityPicker.increase': 'Increase quantity',
     'cart.toast.added': 'Added to cart',
@@ -5377,6 +5393,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.products.toast.createdPartly': 'Product created, but a variant SKU clashes',
     'admin.products.toast.createdPartlyHint':
       'Another product already uses that SKU, so a variant was not saved. Change the SKU and save again.',
+    'admin.products.toast.createMayBeSaved':
+      "The server's answer did not arrive, so this product may already exist. Check the product list before you save again.",
     'admin.products.back': 'Back to products',
     'admin.products.new.title': 'New Product',
     'admin.products.new.description': 'Add a new product to your catalog',
@@ -5576,6 +5594,17 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.orders.confirm.shipWithoutTracking.description':
       'A tracking number cannot be added once the order is shipped. To enter one, go back and choose Create shipment.',
     'admin.orders.confirm.shipWithoutTracking.confirm': 'Ship without it',
+    'admin.orders.confirm.cancelRefunded.title': ['Cancel order ORD-1?', { order: 'ORD-1' }],
+    'admin.orders.confirm.cancelRefunded.description':
+      'The customer already got all the money back, so do not send it again. Stock does not come back by itself, and a cancellation cannot be undone.',
+    'admin.orders.confirm.cancelRefunded.confirm': 'Yes, cancel the order',
+    'admin.orders.confirm.cancelPartlyRefunded.title': [
+      'Cancel order ORD-1, which was refunded in part?',
+      { order: 'ORD-1' },
+    ],
+    'admin.orders.confirm.cancelPartlyRefunded.description':
+      'Send the rest of the money back by hand and keep a note of it: this order will not appear on the Refunds page. Stock does not come back by itself, and a cancellation cannot be undone.',
+    'admin.orders.confirm.cancelPartlyRefunded.confirm': 'Yes, cancel the order',
     'admin.orders.refundNeeded.badge': 'Refund needed',
     'admin.orders.refundNeeded.title': 'Refund needed',
     'admin.orders.refundNeeded.description': [
@@ -5857,11 +5886,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.returns.apiErrors.alreadyRefunded': 'This return has already been refunded.',
     'admin.returns.apiErrors.notAllowed': 'Approve this return before refunding it.',
     'admin.returns.apiErrors.notRefundable': 'This order has no paid payment to refund.',
-    'admin.returns.apiErrors.unsupported':
-      'The payment provider of this order does not support automatic refunds. Send the money back by hand.',
     'admin.returns.apiErrors.exceeds': 'That is more than can still be refunded.',
-    'admin.returns.apiErrors.gatewayRejected':
-      'The payment provider refused this refund. No money was sent; check your account at the provider.',
     'admin.returns.apiErrors.gatewayUnknown':
       'The payment provider gave no clear answer. Try again; the money is not sent twice.',
     'admin.returns.apiErrors.recordFailed':
@@ -5869,6 +5894,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.returns.apiErrors.notFound': 'This return was not found.',
     'admin.returns.apiErrors.statusChanged':
       'Somebody else changed this return. The list was reloaded; check it again.',
+    'admin.returns.apiErrors.gatewayRejected':
+      'The payment provider refused this refund and no money was sent. If the payment was confirmed by hand, send it back by transfer and keep a note of it: this return cannot be marked as finished yet.',
+    'admin.returns.apiErrors.unsupported':
+      'The payment provider of this order does not support automatic refunds. Send the money back by transfer and keep a note of it: this return cannot be marked as finished yet.',
     'admin.returns.status.REQUESTED': 'Requested',
     'admin.returns.status.APPROVED': 'Approved',
     'admin.returns.status.REJECTED': 'Rejected',
@@ -6272,6 +6301,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.reports.conversion.paidRevenue': 'Net paid revenue',
     'admin.reports.conversion.refundedAmount': 'Refunded amount',
     'admin.reports.conversion.empty': 'No carts or checkouts in this range.',
+    'admin.reports.conversion.expired': 'Expired',
     'admin.reports.customers.new': 'New customers',
     'admin.reports.customers.returning': 'Returning customers',
     'admin.reports.customers.total': 'Customers',

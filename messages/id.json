@@ -975,7 +975,8 @@
       "moveToCart": "Pindahkan ke keranjang",
       "remove": "Hapus",
       "soldOut": "Stok habis",
-      "onlyLeft": "Stok tinggal {count}. Sisanya tetap disimpan di sini."
+      "onlyLeft": "Stok tinggal {count}. Sisanya tetap disimpan di sini.",
+      "restInCart": "Semua stok yang tersisa sudah ada di keranjang Anda."
     },
     "quantityPicker": {
       "decrease": "Kurangi jumlah",
@@ -2627,7 +2628,8 @@
         "updated": "Produk diperbarui",
         "updateFailed": "Gagal memperbarui produk",
         "createdPartly": "Produk dibuat, tetapi SKU varian bentrok",
-        "createdPartlyHint": "SKU itu sudah dipakai produk lain, jadi ada varian yang belum tersimpan. Perbaiki SKU-nya, lalu simpan lagi."
+        "createdPartlyHint": "SKU itu sudah dipakai produk lain, jadi ada varian yang belum tersimpan. Perbaiki SKU-nya, lalu simpan lagi.",
+        "createMayBeSaved": "Jawaban server tidak sampai, jadi produk ini mungkin sudah dibuat. Periksa daftar produk sebelum menyimpan lagi."
       },
       "back": "Kembali ke produk",
       "new": {
@@ -2822,6 +2824,16 @@
           "title": "Kirim {order} tanpa nomor resi?",
           "description": "Nomor resi tidak bisa ditambahkan setelah pesanan dikirim. Untuk mengisinya, kembali lalu pilih Buat pengiriman.",
           "confirm": "Kirim tanpa resi"
+        },
+        "cancelRefunded": {
+          "title": "Batalkan pesanan {order}?",
+          "description": "Dana pelanggan sudah dikembalikan seluruhnya, jadi jangan kirim lagi. Stok tidak kembali otomatis, dan pembatalan tidak bisa diurungkan.",
+          "confirm": "Ya, batalkan pesanan"
+        },
+        "cancelPartlyRefunded": {
+          "title": "Batalkan pesanan {order} yang dananya sudah dikembalikan sebagian?",
+          "description": "Kembalikan sisa dananya secara manual dan catat sendiri: pesanan ini tidak akan muncul di halaman Pengembalian Dana. Stok tidak kembali otomatis, dan pembatalan tidak bisa diurungkan.",
+          "confirm": "Ya, batalkan pesanan"
         }
       },
       "refundNeeded": {
@@ -3116,7 +3128,8 @@
         "refunded": "Dikembalikan penuh",
         "paidRevenue": "Pendapatan bersih dibayar",
         "refundedAmount": "Jumlah pengembalian dana",
-        "empty": "Tidak ada keranjang atau checkout pada rentang ini."
+        "empty": "Tidak ada keranjang atau checkout pada rentang ini.",
+        "expired": "Kedaluwarsa"
       },
       "customers": {
         "new": "Pelanggan baru",
@@ -3256,9 +3269,9 @@
         "alreadyRefunded": "Dana untuk retur ini sudah dikembalikan.",
         "notAllowed": "Setujui retur ini sebelum mengembalikan dananya.",
         "notRefundable": "Pesanan ini tidak punya pembayaran lunas yang bisa dikembalikan.",
-        "unsupported": "Penyedia pembayaran pesanan ini tidak mendukung pengembalian otomatis. Kembalikan dananya secara manual.",
+        "unsupported": "Penyedia pembayaran pesanan ini tidak mendukung pengembalian otomatis. Kembalikan dananya lewat transfer dan catat sendiri: retur ini belum bisa ditandai selesai.",
         "exceeds": "Jumlahnya melebihi dana yang masih bisa dikembalikan.",
-        "gatewayRejected": "Penyedia pembayaran menolak pengembalian ini. Dana belum dikirim; periksa akun penyedia pembayaran Anda.",
+        "gatewayRejected": "Penyedia pembayaran menolak pengembalian ini dan dana belum dikirim. Jika pembayarannya dulu dikonfirmasi manual, kembalikan lewat transfer dan catat sendiri: retur ini belum bisa ditandai selesai.",
         "gatewayUnknown": "Penyedia pembayaran tidak memberi jawaban pasti. Coba lagi; dana tidak dikirim dua kali.",
         "recordFailed": "Dana sudah diterima penyedia pembayaran, tetapi belum tercatat. Pilih Lanjutkan pengembalian dana untuk menyelesaikannya.",
         "notFound": "Retur ini tidak ditemukan.",

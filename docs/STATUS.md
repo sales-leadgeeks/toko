@@ -201,7 +201,7 @@ All of it is downloaded and started only with analytics consent.
   (opt-in against a live API).
 - Admin E2E: `tests/e2e/admin-products.spec.ts` (create, edit, delete) and
   `tests/e2e/admin-orders.spec.ts` (status transition persists), `tests/e2e/admin-crud.spec.ts`
-  (vouchers, flash sales, webhooks) and `tests/e2e/admin-states.spec.ts` (loading/error states).
+  (taxonomy, vouchers, flash sales, inventory, returns, support) and `tests/e2e/admin-states.spec.ts` (loading/error states).
   `tests/e2e/admin-real-api.spec.ts` walks the daily work of the staff roles on the real API.
 - Coverage thresholds and the ratchet rule are documented in the
   [README](../README.md#testing--quality-gates).

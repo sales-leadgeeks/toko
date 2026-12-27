@@ -4,6 +4,9 @@ import { deleteAlert, listAlerts, subscribeAlert } from './api';
 import { alertsKeys } from './keys';
 import type { AlertListParams, AlertSubscribeInput, AlertSubscription } from './types';
 
+import { webPushApi } from '@/entities/web-push/api';
+import { webPushKeys } from '@/entities/web-push/hooks';
+
 /** Upper bound of one page (backend max); a single product rarely has more than a few alerts. */
 const PRODUCT_ALERTS_LIMIT = 100;
 /**
@@ -60,11 +63,32 @@ export function useAllMyAlertsQuery(options?: { enabled?: boolean }) {
   });
 }
 
+/**
+ * Asking for an alert also turns product alerts on again when they were off: the API would use the
+ * alert up without sending anything.
+ */
+async function allowProductAlerts() {
+  try {
+    const { enabled, types } = await webPushApi.getPreferences();
+    if (enabled && types.stock_updates) return;
+    await webPushApi.updatePreferences({ enabled: true, types: { ...types, stock_updates: true } });
+  } catch {
+    // The alert is stored; the switch on the alerts page shows the rest.
+  }
+}
+
 export function useSubscribeAlertMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: AlertSubscribeInput) => subscribeAlert(input),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: alertsKeys.all }),
+    mutationFn: async (input: AlertSubscribeInput) => {
+      const alert = await subscribeAlert(input);
+      await allowProductAlerts();
+      return alert;
+    },
+    onSettled: async () => {
+      void queryClient.invalidateQueries({ queryKey: webPushKeys.all });
+      await queryClient.invalidateQueries({ queryKey: alertsKeys.all });
+    },
   });
 }
 

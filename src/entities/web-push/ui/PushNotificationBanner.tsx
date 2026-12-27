@@ -8,6 +8,7 @@ import { usePushSubscription } from '../hooks';
 
 import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { localStore } from '@/shared/lib/browser-storage';
 import { GuardedButton } from '@/shared/ui/GuardedButton';
 
 const DISMISSED_KEY = 'push-banner-dismissed';
@@ -21,9 +22,7 @@ export function PushNotificationBanner({ className }: PushBannerProps) {
   const t = useTranslations('account.push');
   const { status, isAvailable, isPending, subscribe } = usePushSubscription();
   // Safe to read here: nothing renders before the browser's push status is known.
-  const [dismissed, setDismissed] = useState(
-    () => typeof window !== 'undefined' && localStorage.getItem(DISMISSED_KEY) === 'true',
-  );
+  const [dismissed, setDismissed] = useState(() => localStore.get(DISMISSED_KEY) === 'true');
 
   if (dismissed || !isAvailable || status !== 'unsubscribed') {
     return null;
@@ -54,7 +53,7 @@ export function PushNotificationBanner({ className }: PushBannerProps) {
         type="button"
         onClick={() => {
           setDismissed(true);
-          localStorage.setItem(DISMISSED_KEY, 'true');
+          localStore.set(DISMISSED_KEY, 'true');
         }}
         className="absolute right-1 top-1 inline-flex h-10 w-10 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         aria-label={t('banner.close')}

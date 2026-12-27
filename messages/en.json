@@ -975,7 +975,8 @@
       "moveToCart": "Move to cart",
       "remove": "Remove",
       "soldOut": "Out of stock",
-      "onlyLeft": "Only {count} left. The rest stays saved here."
+      "onlyLeft": "Only {count} left. The rest stays saved here.",
+      "restInCart": "All remaining stock is already in your cart."
     },
     "quantityPicker": {
       "decrease": "Decrease quantity",
@@ -2627,7 +2628,8 @@
         "updated": "Product updated",
         "updateFailed": "Could not update product",
         "createdPartly": "Product created, but a variant SKU clashes",
-        "createdPartlyHint": "Another product already uses that SKU, so a variant was not saved. Change the SKU and save again."
+        "createdPartlyHint": "Another product already uses that SKU, so a variant was not saved. Change the SKU and save again.",
+        "createMayBeSaved": "The server's answer did not arrive, so this product may already exist. Check the product list before you save again."
       },
       "back": "Back to products",
       "new": {
@@ -2822,6 +2824,16 @@
           "title": "Ship {order} without a tracking number?",
           "description": "A tracking number cannot be added once the order is shipped. To enter one, go back and choose Create shipment.",
           "confirm": "Ship without it"
+        },
+        "cancelRefunded": {
+          "title": "Cancel order {order}?",
+          "description": "The customer already got all the money back, so do not send it again. Stock does not come back by itself, and a cancellation cannot be undone.",
+          "confirm": "Yes, cancel the order"
+        },
+        "cancelPartlyRefunded": {
+          "title": "Cancel order {order}, which was refunded in part?",
+          "description": "Send the rest of the money back by hand and keep a note of it: this order will not appear on the Refunds page. Stock does not come back by itself, and a cancellation cannot be undone.",
+          "confirm": "Yes, cancel the order"
         }
       },
       "refundNeeded": {
@@ -3116,7 +3128,8 @@
         "refunded": "Fully refunded",
         "paidRevenue": "Net paid revenue",
         "refundedAmount": "Refunded amount",
-        "empty": "No carts or checkouts in this range."
+        "empty": "No carts or checkouts in this range.",
+        "expired": "Expired"
       },
       "customers": {
         "new": "New customers",
@@ -3256,9 +3269,9 @@
         "alreadyRefunded": "This return has already been refunded.",
         "notAllowed": "Approve this return before refunding it.",
         "notRefundable": "This order has no paid payment to refund.",
-        "unsupported": "The payment provider of this order does not support automatic refunds. Send the money back by hand.",
+        "unsupported": "The payment provider of this order does not support automatic refunds. Send the money back by transfer and keep a note of it: this return cannot be marked as finished yet.",
         "exceeds": "That is more than can still be refunded.",
-        "gatewayRejected": "The payment provider refused this refund. No money was sent; check your account at the provider.",
+        "gatewayRejected": "The payment provider refused this refund and no money was sent. If the payment was confirmed by hand, send it back by transfer and keep a note of it: this return cannot be marked as finished yet.",
         "gatewayUnknown": "The payment provider gave no clear answer. Try again; the money is not sent twice.",
         "recordFailed": "The provider accepted the refund but it was not recorded. Choose Resume refund to finish it.",
         "notFound": "This return was not found.",

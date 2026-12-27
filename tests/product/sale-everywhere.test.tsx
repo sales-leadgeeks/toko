@@ -164,6 +164,38 @@ describe('a product saved for later', () => {
     );
   });
 
+  it('counts what is in the cart already', async () => {
+    serve({ ended: true });
+    server.use(
+      http.get(apiPath('/carts/cart-1'), () =>
+        HttpResponse.json({
+          data: {
+            id: 'cart-1',
+            items: [
+              {
+                id: 'line-1',
+                productId: 'p1',
+                variantId: 'v1',
+                title: 'Kaos p1',
+                slug: 'p1',
+                qty: 50,
+                unitPrice: 249_000,
+                subtotal: 12_450_000,
+              },
+            ],
+            pricing: { subtotal: 12_450_000 },
+            currency: 'IDR',
+          },
+        }),
+      ),
+    );
+    save(2, 249_000);
+    renderWithIntl(<SavedForLater cartId="cart-1" />);
+
+    expect(await screen.findByText(/sudah ada di keranjang/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pindahkan ke keranjang' })).toBeDisabled();
+  });
+
   it('goes back at the sale price that is running now', async () => {
     const { added } = serve();
     save(2, 249_000);

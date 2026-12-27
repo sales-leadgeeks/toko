@@ -223,11 +223,11 @@ function Checkout() {
     if (!leavingOrderId) return;
     // Back from the payment provider can restore this page as it was left.
     const onPageShow = (event: PageTransitionEvent) => {
-      if (event.persisted) router.replace(getReviewRoute(leavingOrderId));
+      if (event.persisted) window.location.replace(getReviewRoute(leavingOrderId));
     };
     window.addEventListener('pageshow', onPageShow);
     return () => window.removeEventListener('pageshow', onPageShow);
-  }, [leavingOrderId, router]);
+  }, [leavingOrderId]);
 
   useEffect(() => {
     const cached = loadCachedShippingQuote(quoteStorageKey, cartSignature);

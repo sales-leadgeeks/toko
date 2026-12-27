@@ -82,6 +82,8 @@ export async function findPlacedOrder(total: number): Promise<CheckoutResponse |
 /** Leaves for the payment provider, or for the review page when it gave no address. */
 export function goToPayment(router: CheckoutRouter, order: CheckoutResponse) {
   if (order.paymentUrl) {
+    // The back button then opens this order instead of a checkout whose cart is gone.
+    window.history.replaceState(null, '', getReviewRoute(order.orderId));
     window.location.href = order.paymentUrl;
   } else {
     router.replace(getReviewRoute(order.orderId));

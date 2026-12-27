@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { LineItemVariant } from '@/components/line-item-variant';
 import { Price } from '@/components/price';
-import { useAddToCartMutation } from '@/entities/cart/hooks';
+import { useAddToCartMutation, useCartQuery } from '@/entities/cart/hooks';
 import { regularPriceOf } from '@/entities/catalog/availability';
 import { useProduct } from '@/entities/catalog/hooks';
 import { useProductFlashSale } from '@/entities/promo/flash-sales';
@@ -50,11 +50,24 @@ function SavedLine({ item, cartId }: { item: SavedItem; cartId?: string }) {
   const { data: product } = useProduct(item.slug ?? '', { enabled: Boolean(item.slug) });
   // What the item costs when it goes back, not what it cost when it was parked.
   const regularPrice = product ? regularPriceOf(product, item.variantId) : undefined;
-  // The stock can have fallen since, and parked quantities add up; the API refuses too many as a whole.
+  // The stock can have fallen since, and parked quantities add up. The API refuses too many as a
+  // whole, and counts what is in the cart already.
+  const { data: cart } = useCartQuery(cartId);
+  const inCart = (cart?.items ?? [])
+    .filter(
+      (line) =>
+        line.productId === item.productId && (line.variantId ?? null) === (item.variantId ?? null),
+    )
+    .reduce((sum, line) => sum + line.quantity, 0);
   const stock = product?.variants?.find(({ id }) => id === item.variantId)?.stock;
-  const quantity = Math.min(item.quantity, stock ?? item.quantity);
-  const isSoldOut = product !== undefined && (product.inStock === false || quantity === 0);
-  const sale = useProductFlashSale(item.productId, { regularPrice, quantity });
+  const left = stock === undefined ? item.quantity : Math.max(0, stock - inCart);
+  const quantity = Math.min(item.quantity, left);
+  const isSoldOut = product !== undefined && (product.inStock === false || stock === 0);
+  const canMove = !isSoldOut && quantity > 0;
+  const sale = useProductFlashSale(item.productId, {
+    regularPrice,
+    quantity: quantity || item.quantity,
+  });
   const unitPrice = regularPrice === undefined ? item.price.amount : (sale?.price ?? regularPrice);
 
   const moveToCart = async () => {
@@ -90,6 +103,8 @@ function SavedLine({ item, cartId }: { item: SavedItem; cartId?: string }) {
         <LineItemVariant slug={item.slug} variantId={item.variantId} />
         {isSoldOut ? (
           <p className="text-sm text-destructive">{t('soldOut')}</p>
+        ) : !canMove ? (
+          <p className="text-sm text-warning">{t('restInCart')}</p>
         ) : quantity < item.quantity ? (
           <p className="text-sm text-warning">{t('onlyLeft', { count: quantity })}</p>
         ) : null}
@@ -101,7 +116,7 @@ function SavedLine({ item, cartId }: { item: SavedItem; cartId?: string }) {
             isLoading={addToCart.isProductInFlight(item.productId, item.variantId)}
             loadingLabel={t('moving')}
             onClick={moveToCart}
-            disabled={isSoldOut}
+            disabled={!canMove}
           >
             {t('moveToCart')}
           </GuardedButton>
