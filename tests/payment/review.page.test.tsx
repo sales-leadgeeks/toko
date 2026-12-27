@@ -74,9 +74,90 @@ import { buildOrderDetail } from '@/mocks/factories/order';
 import { server } from '@/mocks/server';
 import { apiPath } from '@/mocks/utils';
 
+function serveOrder(status: string) {
+  server.use(
+    http.get(apiPath('/orders/:orderId'), ({ params }) =>
+      HttpResponse.json({
+        data: { ...buildOrderDetail(String(params.orderId)), orderNumber: 'ORD-123', status },
+      }),
+    ),
+  );
+}
+
 describe('CheckoutReviewPage', () => {
+  beforeEach(() => serveOrder('pending_payment'));
+
+  it('shows what the order costs, not what the draft said', async () => {
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <CheckoutReviewPage />
+      </QueryClientProvider>,
+    );
+
+    // The order was priced at 100.000; the draft saved in this tab says 237.000.
+    expect((await screen.findAllByText('Rp 100.000')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Rp 237.000')).not.toBeInTheDocument();
+  });
+
+  it('notices the payment made in another tab, without being asked', async () => {
+    const user = userEvent.setup();
+    let isPaid = false;
+    server.use(
+      http.post(apiPath('/payments/intent'), () => {
+        // The shopper pays right after the payment page opens.
+        isPaid = true;
+        return HttpResponse.json({
+          data: { provider: 'midtrans', token: 't', redirectUrl: 'https://mock.pay/redirect/1' },
+        });
+      }),
+      http.get(apiPath('/payments/:orderId/status'), () =>
+        HttpResponse.json({ data: { status: isPaid ? 'PAID' : 'EXPIRED' } }),
+      ),
+    );
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <CheckoutReviewPage />
+      </QueryClientProvider>,
+    );
+    // The payment made at checkout has expired; that must not end the new attempt.
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /bayar sekarang/i }));
+
+    await waitFor(() =>
+      expect(pushMock).toHaveBeenCalledWith(`/checkout/success?orderId=${currentOrderId}`),
+    );
+  });
+
+  it('checks again when asked to after a failed check', async () => {
+    const user = userEvent.setup();
+    let status = 'FAILED';
+    server.use(
+      http.get(apiPath('/payments/:orderId/status'), () => HttpResponse.json({ data: { status } })),
+    );
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <CheckoutReviewPage />
+      </QueryClientProvider>,
+    );
+    await screen.findByRole('alert');
+
+    status = 'PAID';
+    await user.click(screen.getByRole('button', { name: 'Coba Lagi' }));
+
+    await waitFor(() =>
+      expect(pushMock).toHaveBeenCalledWith(`/checkout/success?orderId=${currentOrderId}`),
+    );
+  });
+
   it('creates a payment intent and redirects after successful status update', async () => {
     const user = userEvent.setup();
+    let isPaid = false;
+    server.use(
+      http.get(apiPath('/payments/:orderId/status'), () =>
+        HttpResponse.json({ data: { status: isPaid ? 'PAID' : 'PENDING' } }),
+      ),
+    );
     const queryClient = createQueryClient();
 
     function Wrapper({ children }: { children: React.ReactNode }) {
@@ -87,6 +168,10 @@ describe('CheckoutReviewPage', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Tinjau Pesanan/i)).toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/Status saat ini:/i)).toHaveTextContent('menunggu pembayaran');
     });
 
     await user.click(screen.getByRole('button', { name: /bayar sekarang/i }));
@@ -100,11 +185,8 @@ describe('CheckoutReviewPage', () => {
     // The provider's token means nothing to a shopper.
     expect(screen.queryByText(/mock-token-123/i)).not.toBeInTheDocument();
 
+    isPaid = true;
     await user.click(screen.getByRole('button', { name: /saya sudah membayar/i }));
-
-    await waitFor(() => {
-      expect(screen.getByText(/Status saat ini:/i)).toHaveTextContent('menunggu pembayaran');
-    });
 
     await waitFor(
       () => {
@@ -235,16 +317,6 @@ describe('CheckoutReviewPage without a saved draft', () => {
     // "Pay again" from the order page, or another tab: only the order itself is known.
     window.sessionStorage.clear();
   });
-
-  function serveOrder(status: string) {
-    server.use(
-      http.get(apiPath('/orders/:orderId'), () =>
-        HttpResponse.json({
-          data: { ...buildOrderDetail('order-123'), orderNumber: 'ORD-123', status },
-        }),
-      ),
-    );
-  }
 
   function renderPage() {
     const queryClient = createQueryClient();

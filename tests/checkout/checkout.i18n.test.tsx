@@ -237,7 +237,6 @@ describe('review step in English', () => {
           }
           onOpenGateway={() => {}}
           onStartWatcher={() => {}}
-          watcherActive={false}
           countdownLabel="00:10:00"
           paymentExpired={false}
           pendingTooLong

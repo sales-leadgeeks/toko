@@ -10,11 +10,7 @@ import { queryKeys } from '@/lib/api/queryKeys';
 import { apiArraySchema } from '@/lib/api/schemas';
 import { ordersApi } from '@/lib/api/services';
 import { type ApiResponse } from '@/lib/api/types';
-import {
-  isIdempotentReplay,
-  isOrderIdempotencyEnabled,
-  useIdempotencyKey,
-} from '@/shared/lib/idempotency';
+import { isOrderIdempotencyEnabled, useIdempotencyKey } from '@/shared/lib/idempotency';
 
 const orderPageSchema = z.object({
   data: apiArraySchema(OrderListItemSchema),
@@ -37,10 +33,21 @@ export function useOrderHistoryQuery(limit = 20) {
   });
 }
 
+const UNPAID_REFRESH_MS = 30_000;
+
+/** Unpaid, so the payment provider can change it at any time. A session that ended stops asking. */
+function awaitsPayment({ state }: { state: { data?: OrderDetail; error: ApiClientError | null } }) {
+  const isRefused = state.error?.status === 401 || state.error?.status === 403;
+  return !isRefused && state.data?.status.toLowerCase() === 'pending_payment';
+}
+
+/** An order; while it is unpaid it is read again regularly and when the shopper returns. */
 export function useOrderQuery(orderId: string) {
   return useQuery<OrderDetail, ApiClientError>({
     queryKey: queryKeys.order(orderId),
     enabled: Boolean(orderId),
+    refetchInterval: (query) => (awaitsPayment(query) ? UNPAID_REFRESH_MS : false),
+    refetchOnWindowFocus: awaitsPayment,
     queryFn: async () => {
       const response = await apiClient<ApiResponse<any>>(`/orders/${orderId}`, {
         requiresAuth: true,
@@ -72,8 +79,8 @@ export function useCancelOrderMutation(orderId: string) {
     },
     onError: async (error) => {
       idempotency.settle(error);
-      if (isIdempotentReplay(error)) {
-        // An earlier attempt with this key reached the server; refresh to show its outcome.
+      if (error instanceof ApiClientError && error.status < 500) {
+        // Refused: it was paid, expired or cancelled meanwhile. Show what it is now.
         await queryClient.invalidateQueries({ queryKey: queryKeys.order(orderId) });
         await queryClient.invalidateQueries({ queryKey: ['orders'] });
       }

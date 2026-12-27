@@ -8,10 +8,11 @@ import { addresses, shippingRates } from '../fixtures';
 
 import { cartTotal } from './cart';
 import { appliedVoucher, voucherDiscount } from './promo';
-import { paidOrders } from './session';
+import { paidOrders, placedOrder } from './session';
 import type { MockResolver } from './types';
 
-const ORDER_ID = 'order-success-id';
+/** The one order a session can place. */
+export const ORDER_ID = 'order-success-id';
 
 /** Subtotal and voucher discount of the session's cart, as the cart endpoint reports them. */
 function sessionCartPricing(sessionId: string) {
@@ -39,6 +40,7 @@ export const resolveCheckout: MockResolver = ({ path, method, body, sessionId })
     if (isMockCheckoutError(priced)) return priced;
     // A fresh order starts unpaid again.
     paidOrders(sessionId).delete(ORDER_ID);
+    placedOrder(sessionId).pricing = priced.totals;
     return {
       status: 201,
       data: {

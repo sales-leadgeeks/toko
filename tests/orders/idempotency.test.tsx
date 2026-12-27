@@ -212,11 +212,36 @@ describe('Idempotency-Key on order cancel and return creation', () => {
     });
   });
 
-  it('does not refresh on an ordinary cancel failure', async () => {
+  it('refreshes when the cancellation is refused, because the order has moved on', async () => {
+    server.use(
+      http.post('*/orders/:orderId/cancel', () =>
+        HttpResponse.json(
+          { error: { code: 'INVALID_STATE', message: 'only pending orders can be canceled' } },
+          { status: 400 },
+        ),
+      ),
+    );
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    const { result } = renderHook(() => useCancelOrderMutation('o1'), {
+      wrapper: makeWrapper(queryClient),
+    });
+
+    await act(async () => {
+      await expect(result.current.mutateAsync()).rejects.toBeInstanceOf(ApiClientError);
+    });
+
+    expect(invalidate.mock.calls.map(([filters]) => filters?.queryKey)).toEqual([
+      ['order', 'o1'],
+      ['orders'],
+    ]);
+  });
+
+  it('does not refresh when the server failed', async () => {
     vi.stubEnv(FLAG, 'true');
     server.use(
       http.post('*/orders/:orderId/cancel', () =>
-        HttpResponse.json({ error: { code: 'CONFLICT', message: 'nope' } }, { status: 409 }),
+        HttpResponse.json({ error: { code: 'INTERNAL', message: 'nope' } }, { status: 500 }),
       ),
     );
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

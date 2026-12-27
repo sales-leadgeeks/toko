@@ -149,6 +149,8 @@ export function useCreatePaymentIntentMutation() {
       return { previousState, toastId } satisfies PaymentIntentMutationContext;
     },
     onSuccess: (data, variables, context) => {
+      // The status known so far belongs to the previous attempt, for example "expired".
+      queryClient.removeQueries({ queryKey: queryKeys.paymentStatus(variables.orderId) });
       if (context?.toastId) {
         dismiss(context.toastId);
       }
@@ -261,6 +263,9 @@ export function usePaymentStatusQuery(orderId: string, options: PaymentStatusQue
         ? false
         : getPaymentPollInterval(current.state.data?.status, Date.now() - startedAt),
     refetchIntervalInBackground: false,
+    // Back from the payment page: the answer matters now, not at the next interval.
+    refetchOnWindowFocus: (current) =>
+      !isTerminalPaymentStatus(current.state.data?.status) && !isAuthFailure(current.state.error),
     queryFn: async () => {
       const validatedOrderId = paymentStatusInputSchema.parse(orderId);
       const response = await fetchWithCreds(

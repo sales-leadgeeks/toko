@@ -51,7 +51,6 @@ export function PaymentMethodPanel({
   paymentIntent,
   onOpenGateway,
   onStartWatcher,
-  watcherActive,
   countdownLabel,
   paymentExpired,
   pendingTooLong,
@@ -69,7 +68,6 @@ export function PaymentMethodPanel({
   paymentIntent: PaymentIntent | null;
   onOpenGateway: () => void;
   onStartWatcher: () => void;
-  watcherActive: boolean;
   countdownLabel: string | null;
   paymentExpired: boolean;
   pendingTooLong: boolean;
@@ -127,7 +125,7 @@ export function PaymentMethodPanel({
                 {t('openPayment')}
               </Button>
             ) : null}
-            <Button type="button" size="sm" onClick={onStartWatcher} disabled={watcherActive}>
+            <Button type="button" size="sm" onClick={onStartWatcher}>
               {t('alreadyPaid')}
             </Button>
           </div>
