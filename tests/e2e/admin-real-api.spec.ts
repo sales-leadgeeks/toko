@@ -152,10 +152,18 @@ test('a product is created, edited and archived', async ({ page, request }) => {
   await page.goto(`/admin/products?q=${encodeURIComponent(title)}`);
   await page.getByTestId('admin-product-edit').click();
   await expect(page.locator('#product-title')).toHaveValue(title);
+  // Stock that is sold while the form is open stays sold.
+  const owner = await signIn(request, EMAIL!, PASSWORD!);
+  const [variant] = (await visitor('GET', `/products/${slug}`)).data.variants;
+  await owner('PATCH', `/admin/inventory/${variant.id}`, { stock: 4 });
   await page.locator('#product-price').fill('125000');
   await page.getByTestId('product-form-submit').click();
   await expect(page).toHaveURL(/\/admin\/products$/);
-  expect((await visitor('GET', `/products/${slug}`)).data.price).toBe(125000);
+  // Customers pay the price of the variant.
+  expect((await visitor('GET', `/products/${slug}`)).data).toMatchObject({
+    price: 125_000,
+    variants: [{ price: 125_000, stock: 4, attributes: variant.attributes }],
+  });
 
   await page.goto(`/admin/products?q=${encodeURIComponent(title)}`);
   await page.getByTestId('admin-product-edit').click();
@@ -277,6 +285,19 @@ test('a flash sale goes live for customers and can be ended', async ({ page, req
   expect((await live())?.items).toEqual([
     expect.objectContaining({ productId: product.id, salePrice: 75_000 }),
   ]);
+
+  // The product's own page sells at the sale price too, and the API charges it.
+  await page.goto(`/products/${product.slug}`);
+  await expect(page.getByTestId('product-price')).toContainText('75.000');
+  const added = page.waitForResponse((response) => /\/carts\/[^/]+\/items$/.test(response.url()));
+  await page.getByTestId('add-to-cart').click();
+  await added;
+  await page.goto('/cart');
+  await expect(page.getByTestId('cart-item').filter({ hasText: product.title })).toContainText(
+    '75.000',
+  );
+  await page.goBack();
+  await page.goBack();
 
   await page.getByRole('button', { name: 'Berakhir', exact: true }).click();
   await expect(page.getByTestId('flash-sale-state')).toHaveAttribute('data-state', 'ended');
