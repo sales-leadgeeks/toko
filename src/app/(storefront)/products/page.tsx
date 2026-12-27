@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = t('title');
   const description = t('description');
   const canonical = localizedCanonical(locale, PATH);
-  const ogImage = ogImageUrl(locale, title);
+  const ogImage = ogImageUrl(locale, { page: 'products' });
 
   return {
     title,

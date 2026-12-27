@@ -80,7 +80,7 @@ describe('storefront metadata in the default locale (id)', () => {
     expect(productsMeta.title).toBe('Produk');
     expect(productsMeta.alternates?.canonical).toBe('https://example.com/products');
     expect(productsMeta.openGraph?.images).toEqual([
-      { url: 'https://example.com/api/og?title=Produk' },
+      { url: 'https://example.com/api/og?page=products' },
     ]);
   }, 15_000);
 });
@@ -112,7 +112,7 @@ describe('storefront metadata when the locale is en', () => {
     const productsMeta = await products.generateMetadata();
     expect(productsMeta.title).toBe('Products');
     expect(productsMeta.openGraph?.images).toEqual([
-      { url: 'https://example.com/api/og?title=Products&locale=en' },
+      { url: 'https://example.com/api/og?page=products&locale=en' },
     ]);
   }, 15_000);
 
