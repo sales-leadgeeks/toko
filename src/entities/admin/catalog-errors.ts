@@ -60,3 +60,29 @@ export function apiErrorInfo(
   if (!(error instanceof ApiClientError)) return null;
   return { code: error.code, status: error.status, details: error.details ?? {} };
 }
+
+/** Message keys under `admin.catalog.saveErrors`. */
+export type CatalogSaveError = 'slugTaken' | 'skuTaken' | 'nameTaken' | 'inUse' | 'notFound';
+
+/**
+ * Why a product, category or brand could not be saved or deleted. Every 409 shares the code
+ * `CONFLICT`, so the cases are told apart by the API's message.
+ */
+export function catalogSaveError(error: unknown): CatalogSaveError | null {
+  if (!(error instanceof ApiClientError)) return null;
+  if (error.status === 404) return 'notFound';
+  if (error.status !== 409) return null;
+  if (/sku/i.test(error.message)) return 'skuTaken';
+  if (/referenced/i.test(error.message)) return 'inUse';
+  return /name or slug/i.test(error.message) ? 'nameTaken' : 'slugTaken';
+}
+
+/**
+ * The id of a product that was created although the request failed: the API saves the product
+ * first and answers 409 with its id when one of the variant SKUs is taken.
+ */
+export function createdProductId(error: unknown): string | null {
+  if (!(error instanceof ApiClientError) || error.status !== 409) return null;
+  const id: unknown = error.details?.id;
+  return typeof id === 'string' ? id : null;
+}

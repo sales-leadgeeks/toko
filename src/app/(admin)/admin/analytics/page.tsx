@@ -1,10 +1,16 @@
 'use client';
 
-import { DollarSign, Package, ShoppingCart, TrendingUp, Users } from 'lucide-react';
+import { Banknote, Package, ShoppingCart, TrendingUp, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { AdminEmpty, AdminError, AdminLoading, AdminPageHeader } from '@/components/admin/admin-ui';
+import {
+  AdminEmpty,
+  AdminError,
+  AdminLoading,
+  AdminPageHeader,
+  AdminStatTile,
+} from '@/components/admin/admin-ui';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Select,
@@ -49,11 +55,11 @@ export default function AnalyticsPage() {
   const overview = useAdminAnalyticsOverview(range);
   const data = overview.data;
 
-  const summary: { label: string; value: string; icon: typeof DollarSign; hint?: string }[] = [
+  const summary: { label: string; value: string; icon: typeof Banknote; hint?: string }[] = [
     {
       label: t('summary.revenue'),
       value: currency(data?.totalRevenue ?? 0),
-      icon: DollarSign,
+      icon: Banknote,
       hint: t('summary.revenueBasis'),
     },
     { label: t('summary.orders'), value: String(data?.totalOrders ?? 0), icon: ShoppingCart },
@@ -100,26 +106,10 @@ export default function AnalyticsPage() {
         <AdminError error={overview.error} onRetry={() => void overview.refetch()} />
       ) : data ? (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {summary.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Card key={item.label}>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium text-muted-foreground">
-                      {item.label}
-                    </CardTitle>
-                    <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-2xl font-bold">{item.value}</p>
-                    {item.hint ? (
-                      <p className="mt-1 text-xs text-muted-foreground">{item.hint}</p>
-                    ) : null}
-                  </CardContent>
-                </Card>
-              );
-            })}
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-5">
+            {summary.map((item) => (
+              <AdminStatTile key={item.label} {...item} />
+            ))}
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
@@ -186,7 +176,7 @@ export default function AnalyticsPage() {
                 <AdminEmpty message={t('noSales')} />
               ) : (
                 <div className="overflow-x-auto">
-                  <Table>
+                  <Table className="table-cards">
                     <TableHeader>
                       <TableRow>
                         <TableHead className="w-12">#</TableHead>
@@ -198,17 +188,22 @@ export default function AnalyticsPage() {
                     <TableBody>
                       {data.topProducts.map((product, index) => (
                         <TableRow key={product.productId}>
-                          <TableCell className="text-muted-foreground">{index + 1}</TableCell>
+                          <TableCell className="cards-hidden text-muted-foreground">
+                            {index + 1}
+                          </TableCell>
                           <TableCell>
                             <p className="font-medium">{product.title}</p>
-                            <p className="font-mono text-xs text-muted-foreground">
-                              {product.slug}
-                            </p>
                           </TableCell>
-                          <TableCell className="text-right font-mono">
+                          <TableCell
+                            data-label={t('columns.unitsSold')}
+                            className="text-right tabular-nums"
+                          >
                             {product.unitsSold}
                           </TableCell>
-                          <TableCell className="text-right font-mono">
+                          <TableCell
+                            data-label={t('columns.revenue')}
+                            className="text-right tabular-nums"
+                          >
                             {currency(product.revenue)}
                           </TableCell>
                         </TableRow>

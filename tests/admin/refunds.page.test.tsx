@@ -6,10 +6,9 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AdminRefundsPage from '@/app/(admin)/admin/refunds/page';
-import {
-  mockRefundNeededPayments,
-  resetMockRefundNeededPayments,
-} from '@/mocks/handlers.customerOperations';
+import { setAccessToken } from '@/lib/api/apiClient';
+import { MOCK_ADMIN_TOKEN } from '@/mocks/fixtures';
+import { resetMockState } from '@/mocks/resolvers/session';
 import { server } from '@/mocks/server';
 import { apiPath } from '@/mocks/utils';
 import { Toaster, useToast } from '@/shared/ui/toast';
@@ -19,14 +18,10 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/admin/refunds',
 }));
 
-// The admin layout gates on an admin session; the page itself is rendered here
-// as an authenticated admin would see it.
-vi.mock('@/components/providers/AuthProvider', () => ({
-  useAuth: () => ({
-    isAuthenticated: true,
-    user: { id: 'admin-1', name: 'Admin', email: 'admin@toko.com', role: 'admin' },
-  }),
-}));
+vi.mock(
+  '@/components/providers/AuthProvider',
+  async () => (await import('../utils/admin-auth')).authProviderMock,
+);
 
 function renderPage() {
   const queryClient = new QueryClient({
@@ -48,11 +43,12 @@ function rowFor(orderNumber: string) {
 }
 
 beforeEach(() => {
-  resetMockRefundNeededPayments();
+  resetMockState();
+  setAccessToken(MOCK_ADMIN_TOKEN);
 });
 
 afterEach(() => {
-  resetMockRefundNeededPayments();
+  setAccessToken(null);
   const { result, unmount } = renderHook(() => useToast());
   act(() => result.current.dismiss());
   unmount();
@@ -62,18 +58,20 @@ describe('AdminRefundsPage', () => {
   it('lists every refund-needed payment with rupiah amounts', async () => {
     renderPage();
 
-    expect(await screen.findByRole('link', { name: 'ORD-20261001-0001' })).toBeInTheDocument();
-    const first = rowFor('ORD-20261001-0001');
-    const second = rowFor('ORD-20261002-0002');
+    expect(
+      await screen.findByRole('link', { name: 'Pesanan ORD-20261001-0001' }),
+    ).toBeInTheDocument();
+    const first = rowFor('Pesanan ORD-20261001-0001');
+    const second = rowFor('Pesanan ORD-20261002-0002');
 
     expect(within(first).getByText(/Rp\s?249\.000/)).toBeInTheDocument();
     expect(within(first).getByText('Dibatalkan')).toBeInTheDocument();
     expect(within(first).getByText('budi@example.com')).toBeInTheDocument();
     expect(within(second).getByText(/Rp\s?1\.500\.000/)).toBeInTheDocument();
     expect(within(second).getByText('Menunggu Pembayaran')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'ORD-20261001-0001' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Pesanan ORD-20261001-0001' })).toHaveAttribute(
       'href',
-      '/admin/orders?search=ORD-20261001-0001',
+      '/admin/orders?order=b2e4d3c5-0000-4000-8000-000000000001',
     );
   });
 
@@ -81,23 +79,24 @@ describe('AdminRefundsPage', () => {
     const user = userEvent.setup();
     renderPage();
 
-    await screen.findByRole('link', { name: 'ORD-20261001-0001' });
+    await screen.findByRole('link', { name: 'Pesanan ORD-20261001-0001' });
     await user.click(
-      within(rowFor('ORD-20261001-0001')).getByRole('button', { name: 'Tandai sudah direfund' }),
+      within(rowFor('Pesanan ORD-20261001-0001')).getByRole('button', {
+        name: 'Tandai sudah dikembalikan',
+      }),
     );
 
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('ORD-20261001-0001')).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Ya, tandai sudah direfund' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Ya, sudah dikembalikan' }));
 
-    expect(await screen.findByText('Pembayaran ditandai sudah direfund')).toBeInTheDocument();
+    expect(await screen.findByText('Dana ditandai sudah dikembalikan')).toBeInTheDocument();
     await waitFor(() =>
-      expect(screen.queryByRole('link', { name: 'ORD-20261001-0001' })).not.toBeInTheDocument(),
+      expect(
+        screen.queryByRole('link', { name: 'Pesanan ORD-20261001-0001' }),
+      ).not.toBeInTheDocument(),
     );
-    expect(screen.getByRole('link', { name: 'ORD-20261002-0002' })).toBeInTheDocument();
-    expect(mockRefundNeededPayments.map((payment) => payment.orderNumber)).toEqual([
-      'ORD-20261002-0002',
-    ]);
+    expect(screen.getByRole('link', { name: 'Pesanan ORD-20261002-0002' })).toBeInTheDocument();
   });
 
   it('shows an error toast and keeps the row when the server answers 409', async () => {
@@ -117,27 +116,33 @@ describe('AdminRefundsPage', () => {
     const user = userEvent.setup();
     renderPage();
 
-    await screen.findByRole('link', { name: 'ORD-20261001-0001' });
+    await screen.findByRole('link', { name: 'Pesanan ORD-20261001-0001' });
     await user.click(
-      within(rowFor('ORD-20261001-0001')).getByRole('button', { name: 'Tandai sudah direfund' }),
+      within(rowFor('Pesanan ORD-20261001-0001')).getByRole('button', {
+        name: 'Tandai sudah dikembalikan',
+      }),
     );
     await user.click(
       within(await screen.findByRole('dialog')).getByRole('button', {
-        name: 'Ya, tandai sudah direfund',
+        name: 'Ya, sudah dikembalikan',
       }),
     );
 
-    expect(await screen.findByText('Gagal menandai refund')).toBeInTheDocument();
-    expect(screen.queryByText('Pembayaran ditandai sudah direfund')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'ORD-20261001-0001' })).toBeInTheDocument();
-    expect(mockRefundNeededPayments).toHaveLength(2);
+    expect(await screen.findByText('Gagal menandai pengembalian dana')).toBeInTheDocument();
+    expect(screen.queryByText('Dana ditandai sudah dikembalikan')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Pesanan ORD-20261001-0001' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Pesanan ORD-20261002-0002' })).toBeInTheDocument();
   });
 
   it('renders the empty state when nothing needs a refund', async () => {
-    mockRefundNeededPayments.splice(0, mockRefundNeededPayments.length);
+    server.use(
+      http.get(apiPath('/admin/payments/refund-needed'), () =>
+        HttpResponse.json({ data: [], pagination: { page: 1, perPage: 20, totalItems: 0 } }),
+      ),
+    );
     renderPage();
 
-    expect(await screen.findByText('Tidak ada pembayaran yang perlu direfund')).toBeInTheDocument();
+    expect(await screen.findByText('Tidak ada dana yang harus dikembalikan.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 });

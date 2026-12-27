@@ -60,8 +60,8 @@ function StatusControl({ sale }: { sale: AdminFlashSale }) {
             size="sm"
             variant={sale.status === status ? 'default' : 'outline'}
             aria-pressed={sale.status === status}
-            disabled={sale.status === status || updateStatus.isPending}
-            onClick={() => void change(status)}
+            disabled={updateStatus.isPending}
+            onClick={() => sale.status !== status && void change(status)}
           >
             {t(`status.${status}`)}
           </Button>

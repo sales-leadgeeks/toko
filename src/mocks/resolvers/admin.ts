@@ -1,4 +1,5 @@
-import { buildAdminTaxonomy, toAdminOrderRow } from '../factories/admin';
+import { toAdminOrderRow } from '../factories/admin';
+import { buildInvoicePdf } from '../factories/invoice';
 import { stableUuid } from '../factories/product';
 import { adminOrders, adminProducts, brands, categories } from '../fixtures';
 
@@ -18,27 +19,30 @@ import {
   syncProductStock,
   validateProductCatalogFields,
 } from './admin-catalog';
+import { paginate, resolveAdminOps, resolveTaxonomy } from './admin-ops';
 import { isAdminRequest, tokenTenantRole } from './auth';
+import { mockBinary } from './binary';
 import { isRevenueOrder, resolveReports } from './reports';
 import { adminStore, sessionValue, type AdminStore } from './session';
 import { adminRoutePermission, effectiveTenantRole, ROLE_PERMISSIONS, resolveStaff } from './staff';
 import type { MockRequest, MockResult } from './types';
 
 import type {
+  AdminOrderDetail,
   AdminOrderStatus,
   AdminProductDetail,
   AdminProductInput,
   AdminRefundNeededPayment,
 } from '@/entities/admin/types';
 
-/** `AdminOrderStatusPatchRequest`: PENDING_PAYMENT, PAID and EXPIRED are never settable. */
-const ADMIN_SETTABLE_ORDER_STATUSES = [
-  'PACKED',
-  'SHIPPED',
-  'OUT_FOR_DELIVERY',
-  'DELIVERED',
-  'CANCELLED',
-];
+/** `allowedOrderTransitions` in internal/order/admin_handlers.go, without the payment flow's PAID. */
+const ORDER_TRANSITIONS: Partial<Record<AdminOrderStatus, AdminOrderStatus[]>> = {
+  PENDING_PAYMENT: ['CANCELLED'],
+  PAID: ['PACKED', 'CANCELLED'],
+  PACKED: ['SHIPPED'],
+  SHIPPED: ['OUT_FOR_DELIVERY'],
+  OUT_FOR_DELIVERY: ['DELIVERED'],
+};
 
 function forbidden(message: string, required: string): MockResult {
   return { status: 403, error: { code: 'FORBIDDEN', message, details: { required } } };
@@ -47,16 +51,6 @@ const NOT_FOUND = { status: 404, error: { code: 'NOT_FOUND', message: 'Not Found
 
 function store(sessionId: string): AdminStore {
   return adminStore(sessionId, () => ({ products: adminProducts, orders: adminOrders }));
-}
-
-function paginate<T>(rows: T[], searchParams: URLSearchParams) {
-  const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
-  const perPage = Math.max(1, parseInt(searchParams.get('limit') || '20', 10));
-  const start = (page - 1) * perPage;
-  return {
-    data: rows.slice(start, start + perPage),
-    pagination: { page, perPage, totalItems: rows.length },
-  };
 }
 
 function slugify(value: string) {
@@ -275,7 +269,10 @@ function resolveOrders(
   if (parts.length === 1 && method === 'GET') {
     const status = searchParams.get('status');
     const search = (searchParams.get('search') || '').toLowerCase();
+    const start = Date.parse(searchParams.get('startDate') ?? '');
+    const end = Date.parse(searchParams.get('endDate') ?? '');
     const rows = admin.orders
+      .filter((o) => !(Date.parse(o.createdAt) < start) && !(Date.parse(o.createdAt) >= end))
       .filter((o) => !status || status === 'all' || o.status === status)
       .filter(
         (o) =>
@@ -297,13 +294,54 @@ function resolveOrders(
   const order = admin.orders.find((o) => o.id === parts[1]);
   if (!order) return NOT_FOUND;
   if (parts.length === 2 && method === 'GET') return { data: order };
+  const touch = (patch: Partial<AdminOrderDetail>) =>
+    Object.assign(order, patch, { updatedAt: new Date().toISOString() });
+  const conflict = (message: string, code = 'INVALID_STATE'): MockResult => ({
+    status: 409,
+    error: { code, message },
+  });
   if (parts.length === 3 && parts[2] === 'status' && method === 'PATCH') {
-    if (!ADMIN_SETTABLE_ORDER_STATUSES.includes(body?.status)) {
-      return { status: 400, error: { code: 'VALIDATION_ERROR', message: 'Invalid order status' } };
+    const target = body?.status as AdminOrderStatus;
+    if (!Object.values(ORDER_TRANSITIONS).flat().includes(target)) {
+      return { status: 400, error: { code: 'BAD_REQUEST', message: 'unsupported status' } };
     }
-    order.status = body.status;
-    order.updatedAt = new Date().toISOString();
-    return { data: toAdminOrderRow(order) };
+    if (!ORDER_TRANSITIONS[order.status]?.includes(target)) {
+      return conflict('cannot transition to equal or previous state');
+    }
+    // An unpaid order's pending payment expires with it; a paid one stays PAID until refunded.
+    const expires = target === 'CANCELLED' && order.paymentStatus === 'PENDING';
+    touch({ status: target, ...(expires ? { paymentStatus: 'EXPIRED' } : {}) });
+    return { status: 204 };
+  }
+  if (parts.length === 3 && parts[2] === 'confirm-payment' && method === 'POST') {
+    if (order.status !== 'PENDING_PAYMENT') {
+      return conflict('only pending_payment orders can be confirmed');
+    }
+    touch({ status: 'PAID', paymentStatus: 'PAID' });
+    return { data: { orderId: order.id, orderStatus: 'PAID', paymentStatus: 'PAID' } };
+  }
+  if (parts.length === 3 && parts[2] === 'shipment' && method === 'POST') {
+    if (order.status !== 'PAID' && order.status !== 'PACKED') {
+      return conflict('order is not eligible for shipment');
+    }
+    if (order.trackingNumber) return conflict('shipment already exists', 'ALREADY_EXISTS');
+    touch({ status: 'PACKED', courier: body?.courier, trackingNumber: body?.trackingNumber });
+    return { status: 201, data: { orderId: order.id, trackingNumber: order.trackingNumber } };
+  }
+  if (parts.length === 3 && parts[2] === 'invoice' && method === 'GET') {
+    if (!isRevenueOrder(order)) {
+      return conflict('invoice is available once the order is paid', 'INVOICE_NOT_AVAILABLE');
+    }
+    const pdf = buildInvoicePdf([
+      `Order ${order.orderNumber}`,
+      `Customer: ${order.customerName}`,
+      `Total: Rp ${order.total}`,
+    ]);
+    return mockBinary(pdf, {
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="invoice-${order.orderNumber}.pdf"`,
+      'Cache-Control': 'private, no-store',
+    });
   }
   return undefined;
 }
@@ -336,15 +374,33 @@ const REFUND_NEEDED_PAYMENTS: readonly AdminRefundNeededPayment[] = [
   },
 ];
 
-function resolvePayments(req: MockRequest, parts: string[]): MockResult | undefined {
+function resolvePayments(
+  admin: AdminStore,
+  req: MockRequest,
+  parts: string[],
+): MockResult | undefined {
   const refunded = sessionValue('refunded-payments', req.sessionId, () => new Set<string>());
+  // Paid orders cancelled in this session, besides the fixtures.
+  const cancelled: AdminRefundNeededPayment[] = admin.orders
+    .filter((order) => order.status === 'CANCELLED' && order.paymentStatus === 'PAID')
+    .map((order) => ({
+      id: stableUuid(`payment:${order.id}`),
+      orderId: order.id,
+      orderNumber: order.orderNumber ?? undefined,
+      provider: 'midtrans',
+      amount: order.total,
+      orderStatus: 'cancelled',
+      paidAt: order.updatedAt,
+      customerEmail: order.customerEmail ?? undefined,
+    }));
+  const payments = [...cancelled, ...REFUND_NEEDED_PAYMENTS];
   if (parts.length === 2 && parts[1] === 'refund-needed' && req.method === 'GET') {
-    const rows = REFUND_NEEDED_PAYMENTS.filter((payment) => !refunded.has(payment.id));
+    const rows = payments.filter((payment) => !refunded.has(payment.id));
     return paginate(rows, req.searchParams);
   }
   if (parts.length === 3 && parts[2] === 'mark-refunded' && req.method === 'POST') {
     const id = decodeURIComponent(parts[1]);
-    const payment = REFUND_NEEDED_PAYMENTS.find((entry) => entry.id === id);
+    const payment = payments.find((entry) => entry.id === id);
     if (!payment || refunded.has(id)) {
       return {
         status: 409,
@@ -352,6 +408,8 @@ function resolvePayments(req: MockRequest, parts: string[]): MockResult | undefi
       };
     }
     refunded.add(id);
+    const order = admin.orders.find((entry) => entry.id === payment.orderId);
+    if (order) order.paymentStatus = 'REFUNDED';
     return { data: { id: payment.id, orderId: payment.orderId, status: 'refunded' } };
   }
   return undefined;
@@ -423,19 +481,14 @@ export function resolveAdmin(req: MockRequest): MockResult | undefined {
   if (staff) return staff;
 
   const admin = store(req.sessionId);
-  const countBy = (key: 'categoryId' | 'brandId', id: string) =>
-    admin.products.filter((p) => p[key] === id).length;
-
   let result: MockResult | undefined;
   if (parts[0] === 'products') result = resolveProducts(admin, req, parts);
   else if (parts[0] === 'orders') result = resolveOrders(admin, req, parts);
-  else if (parts[0] === 'payments') result = resolvePayments(req, parts);
+  else if (parts[0] === 'payments') result = resolvePayments(admin, req, parts);
   else if (parts[0] === 'reports')
     result = resolveReports(admin, req.method, parts, req.searchParams);
-  else if (parts.length === 1 && req.method === 'GET' && parts[0] === 'categories') {
-    result = { data: categories.map((c) => buildAdminTaxonomy(c, countBy('categoryId', c.id))) };
-  } else if (parts.length === 1 && req.method === 'GET' && parts[0] === 'brands') {
-    result = { data: brands.map((b) => buildAdminTaxonomy(b, countBy('brandId', b.id))) };
+  else if (parts[0] === 'categories' || parts[0] === 'brands') {
+    result = resolveTaxonomy(parts[0], admin, req, parts);
   } else if (parts.join('/') === 'analytics/overview' && req.method === 'GET') {
     result = {
       data: analyticsOverview(
@@ -455,6 +508,8 @@ export function resolveAdmin(req: MockRequest): MockResult | undefined {
     );
   } else if (parts.length === 1 && parts[0] === 'settings') {
     result = resolveSettings(adminSettings(req.sessionId), req.method, req.body);
+  } else {
+    result = resolveAdminOps(admin, req, parts);
   }
   return result ?? NOT_FOUND;
 }

@@ -411,6 +411,7 @@ export function ProductForm({
           <div className="flex items-center gap-3">
             <Switch
               id="product-in-stock"
+              aria-label={t('inStock')}
               data-testid="product-form-in-stock"
               checked={values.inStock}
               onCheckedChange={(checked) => update('inStock', checked)}

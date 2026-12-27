@@ -20,6 +20,10 @@ import { resetMockState } from '@/mocks/resolvers/session';
 import { server } from '@/mocks/server';
 
 const nav = vi.hoisted(() => ({ search: '', replace: vi.fn() }));
+vi.mock(
+  '@/components/providers/AuthProvider',
+  async () => (await import('../utils/admin-auth')).authProviderMock,
+);
 vi.mock('next/navigation', () => ({
   usePathname: () => '/admin/products',
   useRouter: () => ({ replace: nav.replace, push: vi.fn(), prefetch: vi.fn() }),

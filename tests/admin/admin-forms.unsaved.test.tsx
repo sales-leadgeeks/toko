@@ -9,6 +9,10 @@ const { toast, updateSettings } = vi.hoisted(() => ({
   updateSettings: vi.fn(),
 }));
 
+vi.mock(
+  '@/components/providers/AuthProvider',
+  async () => (await import('../utils/admin-auth')).authProviderMock,
+);
 vi.mock('@/shared/ui/toast', () => ({ useToast: () => ({ toast }) }));
 
 vi.mock('@/entities/admin/hooks', () => ({

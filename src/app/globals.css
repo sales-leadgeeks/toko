@@ -102,10 +102,13 @@
     .table-cards td[data-label]::before {
       content: attr(data-label);
       flex-shrink: 0;
-      font-family: inherit;
       font-size: 0.75rem;
       font-weight: 400;
       color: hsl(var(--muted-foreground));
+    }
+
+    .table-cards td.cards-hidden {
+      display: none;
     }
 
     .table-cards td:not([data-label]) {

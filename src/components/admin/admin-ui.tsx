@@ -6,11 +6,12 @@
 
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 import { AdminForbidden, sharedErrorKey } from '@/components/admin/admin-access-ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { forbiddenInfo } from '@/entities/admin/access';
 import { orderStatusLabel } from '@/entities/admin/format';
 import type { AdminOrderStatus } from '@/entities/admin/types';
@@ -105,6 +106,34 @@ export function AdminEmpty({ message, action }: { message: string; action?: Reac
   );
 }
 
+/** A headline number; tiles sit two abreast on phones so the list below stays within reach. */
+export function AdminStatTile({
+  label,
+  value,
+  hint,
+  icon: Icon,
+}: {
+  label: string;
+  value: string | number;
+  hint?: string;
+  icon?: ComponentType<{ className?: string; 'aria-hidden'?: 'true' }>;
+}) {
+  return (
+    <Card className="min-w-0">
+      <CardContent className="p-4 sm:p-6">
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          {Icon ? (
+            <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          ) : null}
+        </div>
+        <p className="mt-2 break-words text-lg font-bold tabular-nums sm:text-2xl">{value}</p>
+        {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
+      </CardContent>
+    </Card>
+  );
+}
+
 /** "Page X of Y" with previous/next buttons; renders nothing for a single page. */
 export function AdminPagination({
   page,
@@ -169,7 +198,7 @@ export function OrderStatusBadge({ status }: { status: AdminOrderStatus }) {
   return (
     <Badge
       variant="outline"
-      className={cn('font-medium', ORDER_STATUS_CLASSES[status])}
+      className={cn('whitespace-nowrap font-medium', ORDER_STATUS_CLASSES[status])}
       data-testid="order-status-badge"
       data-status={status}
     >

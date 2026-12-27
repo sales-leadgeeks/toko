@@ -9,8 +9,9 @@ import type {
 
 import { buildQuery } from './query';
 
-import { apiClient } from '@/lib/api/apiClient';
+import { apiClient, apiDownload } from '@/lib/api/apiClient';
 import type { ApiResponse, PaginatedResponse } from '@/lib/api/types';
+import { saveBlob } from '@/shared/lib/download';
 
 export const adminOrdersApi = {
   async getOrders(params: AdminOrderListParams = {}): Promise<PaginatedResponse<AdminOrder>> {
@@ -42,6 +43,23 @@ export const adminOrdersApi = {
       body: JSON.stringify({ status }),
       requiresAuth: true,
     });
+  },
+
+  /** Settles a manual transfer: the order becomes PAID and its stock is committed. */
+  async confirmOrderPayment(id: string, note?: string): Promise<void> {
+    await apiClient<unknown>(`/admin/orders/${id}/confirm-payment`, {
+      method: 'POST',
+      body: JSON.stringify({ note: note ?? '' }),
+      requiresAuth: true,
+    });
+  },
+
+  /** Saves the PDF invoice; the server's file name wins. */
+  async downloadOrderInvoice(id: string, orderNumber?: string | null): Promise<void> {
+    const { blob, filename } = await apiDownload(`/admin/orders/${id}/invoice`, {
+      requiresAuth: true,
+    });
+    saveBlob(blob, filename ?? `invoice-${orderNumber || id}.pdf`);
   },
 
   async createShipment(orderId: string, data: ShipmentData): Promise<unknown> {

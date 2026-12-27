@@ -215,7 +215,8 @@ describe('admin reports page', () => {
     renderPage();
 
     const error = await screen.findByTestId('admin-error');
-    expect(error).toHaveTextContent('failed to load report');
+    // A server failure reads the same everywhere, in the user's language.
+    expect(error).toHaveTextContent('A server error occurred');
     await user.click(within(error).getByTestId('admin-error-retry'));
     expect(await screen.findByTestId('admin-empty')).toBeInTheDocument();
   });

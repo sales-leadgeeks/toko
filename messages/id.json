@@ -2294,7 +2294,7 @@
         "vouchers": "Voucher",
         "flashSales": "Flash Sale",
         "returns": "Retur",
-        "refunds": "Refund",
+        "refunds": "Pengembalian dana",
         "support": "Dukungan",
         "analytics": "Analitik",
         "reports": "Laporan",
@@ -2338,7 +2338,8 @@
       "actions": "Aksi",
       "status": "Status",
       "guest": "Tamu",
-      "pagination": "Navigasi halaman"
+      "pagination": "Navigasi halaman",
+      "back": "Kembali"
     },
     "unsavedChanges": {
       "title": "Buang perubahan yang belum disimpan?",
@@ -2380,7 +2381,7 @@
         "products": "Produk",
         "customers": "Pelanggan",
         "averageOrderValue": "Rata-rata Nilai Pesanan",
-        "pending": "Tertunda",
+        "pending": "Menunggu pembayaran",
         "shipped": "Dikirim",
         "delivered": "Diterima",
         "lowStock": "Stok menipis",
@@ -2388,7 +2389,7 @@
         "lowStockLink": "Lihat inventaris stok menipis",
         "outOfStockLink": "Lihat inventaris stok habis",
         "productsCount": "{count, plural, other {# produk}}",
-        "revenueBasis": "Bersih setelah refund, pesanan dibayar hingga diterima",
+        "revenueBasis": "Setelah pengembalian dana, dari pesanan dibayar hingga diterima",
         "averageOrderValueBasis": "Dari {count, number} pesanan dibayar"
       },
       "recentOrders": "Pesanan Terbaru",
@@ -2424,7 +2425,7 @@
       "stockDialogTitle": "Perbarui Stok: {title}",
       "stockQuantity": "Jumlah stok",
       "deleteDialogTitle": "Hapus Produk",
-      "deleteConfirm": "Yakin ingin menghapus <strong>{title}</strong>? Tindakan ini tidak dapat dibatalkan.",
+      "deleteConfirm": "Yakin ingin menghapus <strong>{title}</strong>? Tindakan ini tidak dapat dibatalkan. Untuk menyembunyikannya saja, ubah statusnya menjadi Diarsipkan.",
       "toast": {
         "stockUpdated": "Stok diperbarui",
         "stockFailed": "Gagal memperbarui stok",
@@ -2433,7 +2434,9 @@
         "created": "Produk dibuat",
         "createFailed": "Gagal membuat produk",
         "updated": "Produk diperbarui",
-        "updateFailed": "Gagal memperbarui produk"
+        "updateFailed": "Gagal memperbarui produk",
+        "createdPartly": "Produk dibuat, tetapi SKU varian bentrok",
+        "createdPartlyHint": "SKU itu sudah dipakai produk lain, jadi ada varian yang belum tersimpan. Perbaiki SKU-nya, lalu simpan lagi."
       },
       "back": "Kembali ke produk",
       "new": {
@@ -2446,7 +2449,10 @@
         "description": "Perbarui detail produk",
         "loading": "Memuat produk...",
         "submit": "Simpan Perubahan"
-      }
+      },
+      "stockDialogDescription": "Isi jumlah stok yang benar-benar ada.",
+      "variantStock": "Stok per varian",
+      "variantStockFor": "Perbarui stok varian {title}"
     },
     "productForm": {
       "basics": "Informasi Dasar",
@@ -2552,7 +2558,10 @@
         "deleted": "Merek dihapus",
         "saveFailed": "Gagal menyimpan merek",
         "deleteFailed": "Gagal menghapus merek"
-      }
+      },
+      "editName": "Ubah {name}",
+      "deleteName": "Hapus {name}",
+      "slugHint": "Dipakai di alamat halaman. Kosongkan untuk dibuat dari nama."
     },
     "orders": {
       "title": "Pesanan",
@@ -2560,13 +2569,13 @@
       "stats": {
         "total": "Total Pesanan",
         "revenue": "Pendapatan",
-        "pending": "Tertunda",
+        "pending": "Menunggu pembayaran",
         "averageOrderValue": "Rata-rata Nilai Pesanan",
-        "revenueBasis": "Bersih setelah refund, pesanan dibayar hingga diterima",
+        "revenueBasis": "Setelah pengembalian dana, dari pesanan dibayar hingga diterima",
         "averageOrderValueBasis": "Dari {count, number} pesanan dibayar"
       },
       "all": "Semua Pesanan",
-      "searchPlaceholder": "Cari pesanan...",
+      "searchPlaceholder": "Nomor pesanan, nama, atau email",
       "searchLabel": "Cari pesanan",
       "filterLabel": "Filter berdasarkan status",
       "allStatuses": "Semua Status",
@@ -2585,43 +2594,120 @@
         "FAILED": "Gagal",
         "EXPIRED": "Kedaluwarsa",
         "REFUNDED": "Dikembalikan",
-        "none": "Tidak ada"
+        "none": "Belum ada",
+        "PARTIALLY_REFUNDED": "Dikembalikan sebagian",
+        "unknown": "Tidak dikenal"
       },
       "changeStatusFor": "Ubah status pesanan {order}",
       "advanceTo": "Ubah ke...",
-      "viewDetails": "Lihat detail pesanan",
       "createShipment": "Buat pengiriman",
       "toast": {
         "statusUpdated": "Status diperbarui",
         "statusChange": "{order} → {status}",
         "statusFailed": "Gagal memperbarui status",
         "transitionNotAllowed": "Perubahan status tidak diizinkan",
-        "shipmentRequired": "Kurir dan nomor resi wajib diisi",
         "shipmentCreated": "Pengiriman dibuat",
-        "shipmentFailed": "Gagal membuat pengiriman"
+        "shipmentFailed": "Gagal membuat pengiriman",
+        "shipmentPacked": "{order} sekarang berstatus Dikemas.",
+        "paymentConfirmed": "Pembayaran dikonfirmasi",
+        "paymentFailed": "Gagal mengonfirmasi pembayaran"
       },
       "detail": {
         "title": "Pesanan {order}",
         "loading": "Memuat pesanan...",
         "customer": "Pelanggan",
         "placed": "Dibuat {date}",
-        "items": "Item",
+        "items": "Barang",
         "subtotal": "Subtotal",
         "discount": "Diskon",
         "discountWithCode": "Diskon ({code})",
         "shipping": "Ongkos kirim",
         "tax": "Pajak",
         "total": "Total",
-        "notes": "Catatan"
+        "notes": "Catatan",
+        "description": "Rincian pelanggan, pengiriman, barang, dan pembayaran.",
+        "address": "Alamat pengiriman",
+        "shippingChoice": "Layanan pengiriman",
+        "etd": "estimasi {etd} hari",
+        "noTracking": "Belum ada nomor resi"
       },
       "shipment": {
-        "title": "Buat Pengiriman untuk {order}",
+        "title": "Buat pengiriman untuk {order}",
         "courier": "Kurir",
         "selectCourier": "Pilih kurir",
-        "trackingNumber": "Nomor Resi",
+        "trackingNumber": "Nomor resi",
         "trackingPlaceholder": "Masukkan nomor resi",
-        "submit": "Buat Pengiriman",
-        "submitting": "Membuat..."
+        "submit": "Buat pengiriman",
+        "submitting": "Membuat...",
+        "description": "Pesanan menjadi Dikemas, dan pelanggan bisa melihat nomor resinya.",
+        "chosen": "Pilihan pelanggan saat checkout: {option}",
+        "errors": {
+          "courier": "Pilih kurir.",
+          "tracking": "Isi nomor resi."
+        }
+      },
+      "reference": "Pesanan {order}",
+      "none": "Belum ada pesanan.",
+      "clearFilters": "Hapus filter",
+      "dates": {
+        "from": "Dari tanggal (WIB)",
+        "to": "Sampai tanggal (WIB)"
+      },
+      "viewDetailsFor": "Lihat detail pesanan {order}",
+      "createShipmentFor": "Buat pengiriman untuk {order}",
+      "targets": {
+        "PACKED": "Tandai dikemas",
+        "SHIPPED": "Tandai dikirim",
+        "OUT_FOR_DELIVERY": "Tandai dalam pengiriman",
+        "DELIVERED": "Tandai diterima",
+        "CANCELLED": "Batalkan pesanan"
+      },
+      "viewDetails": "Lihat detail",
+      "confirmPayment": {
+        "button": "Konfirmasi pembayaran",
+        "buttonFor": "Konfirmasi pembayaran {order}",
+        "title": "Konfirmasi pembayaran manual?",
+        "description": "Pastikan transfer <strong>{amount}</strong> untuk pesanan <strong>{order}</strong> sudah masuk ke rekening toko. Pesanan akan menjadi Dibayar.",
+        "note": "Catatan (opsional)",
+        "noteHint": "Tersimpan di riwayat pembayaran, misalnya bank dan jam transfer.",
+        "submit": "Ya, sudah dibayar"
+      },
+      "confirm": {
+        "back": "Kembali",
+        "cancelUnpaid": {
+          "title": "Batalkan pesanan {order}?",
+          "description": "Pesanan belum dibayar. Stoknya kembali tersedia, dan pembatalan tidak bisa diurungkan.",
+          "confirm": "Ya, batalkan pesanan"
+        },
+        "cancelPaid": {
+          "title": "Batalkan pesanan {order} yang sudah dibayar?",
+          "description": "Dana pelanggan harus dikembalikan secara manual, dan stok tidak kembali otomatis. Pembatalan tidak bisa diurungkan.",
+          "confirm": "Ya, batalkan pesanan"
+        },
+        "shipWithoutTracking": {
+          "title": "Kirim {order} tanpa nomor resi?",
+          "description": "Nomor resi tidak bisa ditambahkan setelah pesanan dikirim. Untuk mengisinya, kembali lalu pilih Buat pengiriman.",
+          "confirm": "Kirim tanpa resi"
+        }
+      },
+      "refundNeeded": {
+        "badge": "Perlu pengembalian dana",
+        "title": "Pengembalian dana diperlukan",
+        "description": "Pesanan {order} sudah dibayar tetapi tidak akan diproses. Kembalikan dananya, lalu tandai di halaman Pengembalian dana.",
+        "descriptionNoAccess": "Pesanan {order} sudah dibayar tetapi tidak akan diproses. Minta manajer atau admin toko mengembalikan dananya.",
+        "open": "Buka pengembalian dana",
+        "dismiss": "Tutup pemberitahuan"
+      },
+      "invoice": {
+        "download": "Unduh faktur",
+        "failed": "Gagal mengunduh faktur",
+        "notAvailable": "Faktur tersedia setelah pesanan dibayar.",
+        "notAvailableCancelled": "Belum ada faktur yang terbit sebelum pesanan ini dibatalkan."
+      },
+      "apiErrors": {
+        "statusChanged": "Status pesanan ini sudah berubah. Daftar sudah dimuat ulang; periksa lagi sebelum mencoba.",
+        "shipmentExists": "Pesanan ini sudah punya pengiriman.",
+        "notFound": "Pesanan ini tidak ditemukan."
       }
     },
     "voucher": {
@@ -2637,9 +2723,9 @@
       "create": "Buat Voucher",
       "edit": "Ubah Voucher",
       "stats": {
-        "total": "Total Voucher",
+        "total": "Total",
         "active": "Aktif",
-        "redemptions": "Total Penukaran"
+        "redemptions": "Dipakai"
       },
       "all": "Semua Voucher",
       "searchPlaceholder": "Cari voucher...",
@@ -2744,7 +2830,7 @@
         "averageOrderValue": "Rata-rata Nilai Pesanan",
         "customers": "Pelanggan",
         "products": "Produk",
-        "revenueBasis": "Bersih setelah refund, pesanan dibayar hingga diterima",
+        "revenueBasis": "Setelah pengembalian dana, dari pesanan dibayar hingga diterima",
         "averageOrderValueBasis": "Dari {count, number} pesanan dibayar"
       },
       "ordersByStatus": "Pesanan per Status",
@@ -2864,7 +2950,7 @@
     },
     "inventory": {
       "title": "Inventaris",
-      "description": "Kelola stok varian dengan pembaruan per tenant.",
+      "description": "Kelola stok setiap varian produk.",
       "loading": "Memuat inventaris…",
       "available": "{count, number} tersedia",
       "stockFor": "Stok untuk {title}",
@@ -2876,7 +2962,7 @@
       },
       "filterLabel": "Tingkat stok",
       "filterAll": "Semua varian",
-      "emptyFiltered": "Tidak ada varian yang sesuai filter ini.",
+      "emptyFiltered": "Tidak ada varian yang cocok.",
       "thresholdHint": "Menipis pada {threshold, number} atau kurang",
       "thresholdOff": "Peringatan stok menipis nonaktif",
       "threshold": {
@@ -2887,38 +2973,106 @@
         "saved": "Batas stok menipis disimpan",
         "failed": "Gagal menyimpan batas",
         "invalid": "Masukkan bilangan bulat dari 0 sampai 1.000.000."
-      }
+      },
+      "searchLabel": "Cari nama produk atau SKU",
+      "variantWithoutSku": "Varian tanpa SKU ({reference})"
     },
     "customers": {
       "title": "Pelanggan",
-      "description": "Pelanggan yang beraktivitas di toko ini.",
+      "description": "Pelanggan yang pernah memesan, dan pelanggan newsletter.",
       "loading": "Memuat pelanggan…",
       "joined": "Bergabung {date}",
-      "empty": "Tidak ada pelanggan."
+      "empty": "Belum ada pelanggan yang memesan.",
+      "tabs": {
+        "customers": "Pembeli",
+        "newsletter": "Newsletter"
+      },
+      "search": "Cari nama atau email",
+      "count": "{count, plural, other {# pelanggan}}",
+      "noMatches": "Tidak ada pelanggan yang cocok.",
+      "orders": "Lihat pesanan",
+      "ordersOf": "Lihat pesanan {name}",
+      "newsletter": {
+        "empty": "Belum ada pelanggan newsletter.",
+        "since": "Sejak {date}",
+        "unsubscribed": "Berhenti berlangganan"
+      }
     },
     "returns": {
       "title": "Retur",
-      "description": "Tinjau permintaan retur pelanggan dan kelayakan pengembalian dana",
+      "description": "Tinjau permintaan retur dan kembalikan dana pelanggan.",
       "empty": "Tidak ada permintaan retur.",
-      "order": "Pesanan {orderId}",
-      "refund": "Kembalikan Dana",
-      "updateFailed": "Gagal memperbarui status.",
-      "refundFailed": "Refund gagal.",
+      "refund": "Kembalikan dana",
+      "updateFailed": "Gagal memperbarui retur",
+      "refundFailed": "Pengembalian dana gagal. Coba lagi.",
       "status": {
         "REQUESTED": "Diajukan",
         "APPROVED": "Disetujui",
         "REJECTED": "Ditolak",
-        "RECEIVED": "Diterima",
-        "REFUNDED": "Dana Dikembalikan",
+        "RECEIVED": "Barang diterima",
+        "REFUNDED": "Dana dikembalikan",
         "CANCELLED": "Dibatalkan"
+      },
+      "filterLabel": "Filter status retur",
+      "allStatuses": "Semua status",
+      "emptyFiltered": "Tidak ada retur dengan status ini.",
+      "requestedAt": "Diajukan {date}",
+      "actions": {
+        "APPROVED": "Setujui",
+        "REJECTED": "Tolak",
+        "RECEIVED": "Barang sudah diterima",
+        "CANCELLED": "Batalkan retur"
+      },
+      "confirm": {
+        "REJECTED": {
+          "title": "Tolak permintaan retur ini?",
+          "description": "Pelanggan akan melihat returnya ditolak. Anda masih bisa menyetujuinya nanti."
+        },
+        "CANCELLED": {
+          "title": "Batalkan retur ini?",
+          "description": "Retur ditutup tanpa pengembalian dana. Pelanggan harus mengajukan retur baru."
+        }
+      },
+      "updated": "Retur: {status}",
+      "refundTitle": "Kembalikan dana pelanggan?",
+      "refundDescription": "Dana dikirim lewat penyedia pembayaran pesanan ini. Setelah berhasil, pengembalian tidak bisa dibatalkan.",
+      "refundResume": "Lanjutkan pengembalian dana",
+      "refundResumeTitle": "Lanjutkan pengembalian dana?",
+      "refundResumeDescription": "Pengembalian {amount} sebelumnya belum tercatat selesai. Melanjutkan akan memeriksa hasilnya di penyedia pembayaran; dana tidak dikirim dua kali.",
+      "refundAmount": "Jumlah (Rp)",
+      "refundAmountAll": "Seluruh sisa dana",
+      "refundAmountHint": "Kosongkan untuk mengembalikan seluruh dana yang tersisa.",
+      "refundAmountInvalid": "Isi jumlah rupiah utuh minimal 1, atau kosongkan.",
+      "refundReason": "Alasan (opsional)",
+      "refundSending": "Mengembalikan dana...",
+      "refundSent": "Dana dikembalikan",
+      "refundWait": "Pengembalian dana sedang berjalan. Coba lagi dalam satu menit.",
+      "refundByManager": "Pengembalian dana dilakukan oleh manajer atau admin toko.",
+      "refundState": {
+        "done": "Dana kembali: {amount}",
+        "failed": "Pengembalian {amount} ditolak penyedia pembayaran.",
+        "unfinished": "Pengembalian {amount} belum selesai."
+      },
+      "exceedsAmount": "Jumlahnya melebihi dana yang masih bisa dikembalikan ({amount}).",
+      "apiErrors": {
+        "inProgress": "Pengembalian dana untuk retur ini sedang diproses. Tunggu sekitar satu menit, lalu coba lagi; dana tidak dikirim dua kali.",
+        "alreadyRefunded": "Dana untuk retur ini sudah dikembalikan.",
+        "notAllowed": "Setujui retur ini sebelum mengembalikan dananya.",
+        "notRefundable": "Pesanan ini tidak punya pembayaran lunas yang bisa dikembalikan.",
+        "unsupported": "Penyedia pembayaran pesanan ini tidak mendukung pengembalian otomatis. Kembalikan dananya secara manual.",
+        "exceeds": "Jumlahnya melebihi dana yang masih bisa dikembalikan.",
+        "gatewayRejected": "Penyedia pembayaran menolak pengembalian ini. Dana belum dikirim; periksa akun penyedia pembayaran Anda.",
+        "gatewayUnknown": "Penyedia pembayaran tidak memberi jawaban pasti. Coba lagi; dana tidak dikirim dua kali.",
+        "recordFailed": "Dana sudah diterima penyedia pembayaran, tetapi belum tercatat. Pilih Lanjutkan pengembalian dana untuk menyelesaikannya.",
+        "notFound": "Retur ini tidak ditemukan."
       }
     },
     "refunds": {
-      "title": "Refunds",
-      "description": "Pembayaran yang diterima untuk pesanan yang tidak bisa diproses. Refund dilakukan manual di penyedia pembayaran, lalu tandai di sini.",
-      "needsRefund": "Perlu direfund",
+      "title": "Pengembalian dana",
+      "description": "Pembayaran yang masuk untuk pesanan yang tidak diproses. Kembalikan dananya di penyedia pembayaran, lalu tandai di sini.",
+      "needsRefund": "Dana yang harus dikembalikan",
       "loading": "Memuat pembayaran...",
-      "empty": "Tidak ada pembayaran yang perlu direfund",
+      "empty": "Tidak ada dana yang harus dikembalikan.",
       "columns": {
         "orderNumber": "Nomor Pesanan",
         "amount": "Jumlah",
@@ -2926,36 +3080,33 @@
         "paidAt": "Dibayar pada",
         "email": "Email"
       },
-      "orderStatus": {
-        "pending_payment": "Menunggu Pembayaran",
-        "cancelled": "Dibatalkan"
-      },
-      "markRefunded": "Tandai sudah direfund",
-      "markedTitle": "Pembayaran ditandai sudah direfund",
+      "markRefunded": "Tandai sudah dikembalikan",
+      "markedTitle": "Dana ditandai sudah dikembalikan",
       "markedDescription": "Pesanan {order}",
-      "markFailed": "Gagal menandai refund",
-      "confirmTitle": "Tandai sudah direfund?",
-      "confirmDescription": "Pesanan <strong>{order}</strong> sebesar <strong>{amount}</strong>. Tindakan ini tidak mengirim refund ke penyedia pembayaran; pastikan dana sudah dikembalikan secara manual.",
-      "confirm": "Ya, tandai sudah direfund"
+      "markFailed": "Gagal menandai pengembalian dana",
+      "confirmTitle": "Dana sudah dikembalikan?",
+      "confirmDescription": "Pesanan <strong>{order}</strong> sebesar <strong>{amount}</strong>. Tindakan ini hanya mencatat; dana tidak dikirim otomatis. Pastikan Anda sudah mengembalikannya.",
+      "confirm": "Ya, sudah dikembalikan",
+      "paidWith": "Dibayar lewat {provider}",
+      "notRefundable": "Pembayaran ini sudah ditandai atau pesanannya berubah. Daftar sudah dimuat ulang."
     },
     "support": {
       "title": "Dukungan",
       "description": "Tanggapi tiket dukungan pelanggan",
       "empty": "Tidak ada tiket dukungan.",
-      "order": "Pesanan {orderId}",
       "statusLabel": "Status tiket {subject}",
       "replyPlaceholder": "Balas pelanggan",
-      "send": "Kirim",
+      "send": "Kirim balasan",
       "author": {
         "customer": "Pelanggan",
-        "agent": "Agen"
+        "agent": "Staf"
       },
-      "updateFailed": "Gagal memperbarui tiket.",
-      "sendFailed": "Gagal mengirim balasan.",
+      "updateFailed": "Gagal memperbarui tiket. Coba lagi.",
+      "sendFailed": "Balasan gagal dikirim. Teks Anda masih ada; coba lagi.",
       "status": {
         "OPEN": "Terbuka",
         "PENDING_CUSTOMER": "Menunggu Pelanggan",
-        "PENDING_AGENT": "Menunggu Agen",
+        "PENDING_AGENT": "Menunggu Staf",
         "RESOLVED": "Terselesaikan",
         "CLOSED": "Ditutup"
       },
@@ -2964,29 +3115,41 @@
         "NORMAL": "Normal",
         "HIGH": "Tinggi",
         "URGENT": "Mendesak"
-      }
+      },
+      "filterLabel": "Filter tiket",
+      "allTickets": "Semua tiket",
+      "needsReply": "Perlu dibalas",
+      "emptyFiltered": "Tidak ada tiket yang cocok.",
+      "loadingMessages": "Memuat percakapan...",
+      "conversation": "Percakapan",
+      "priorityLabel": "Prioritas {priority}",
+      "updatedAt": "Diperbarui {date}",
+      "statusUpdated": "Tiket: {status}",
+      "replySent": "Balasan terkirim",
+      "sending": "Mengirim..."
     },
     "settings": {
       "title": "Pengaturan toko",
-      "description": "Konfigurasi etalase per tenant dan onboarding.",
+      "description": "Identitas toko yang tercetak di faktur.",
       "loading": "Memuat pengaturan toko…",
       "profile": "Profil toko",
       "storeName": "Nama toko",
       "contactEmail": "Email kontak",
       "contactPhone": "Telepon kontak",
-      "currency": "Mata uang",
       "storeDescription": "Deskripsi",
-      "shippingOrigin": "Kode asal pengiriman",
       "save": "Simpan pengaturan",
       "saving": "Menyimpan…",
-      "onboarding": "Onboarding",
-      "onboardingHint": "Selesaikan onboarding setelah profil toko, katalog, pembayaran, dan kredensial pengiriman dikonfigurasi.",
+      "onboarding": "Penyiapan toko",
+      "onboardingHint": "Tandai selesai setelah profil toko, katalog, pembayaran, dan pengiriman siap.",
       "markComplete": "Tandai selesai",
       "toast": {
         "saved": "Pengaturan toko disimpan",
         "saveFailed": "Gagal menyimpan pengaturan",
-        "onboardingComplete": "Onboarding ditandai selesai"
-      }
+        "onboardingComplete": "Penyiapan toko ditandai selesai"
+      },
+      "profileHint": "Nama, kontak, dan deskripsi ini tampil di faktur pelanggan.",
+      "readOnly": "Peran Anda hanya bisa melihat pengaturan. Pemilik atau admin toko bisa mengubahnya.",
+      "emailInvalid": "Isi alamat email yang benar, atau kosongkan."
     },
     "staff": {
       "title": "Staf",
@@ -3063,25 +3226,22 @@
     },
     "webhooks": {
       "title": "Webhook",
-      "description": "Endpoint event keluar dan riwayat pengirimannya",
-      "add": "Tambah Endpoint",
-      "edit": "Ubah Endpoint",
+      "description": "Kirim pemberitahuan kejadian toko ke layanan lain, dan pantau pengirimannya.",
+      "add": "Tambah endpoint",
+      "edit": "Ubah endpoint",
       "endpoints": "Endpoint",
       "loadingEndpoints": "Memuat endpoint...",
       "noEndpoints": "Belum ada endpoint webhook.",
       "columns": {
         "name": "Nama",
-        "url": "URL",
-        "topics": "Topik",
-        "secret": "Kunci rahasia",
+        "topics": "Kejadian",
         "endpoint": "Endpoint",
         "attempt": "Percobaan",
         "response": "Respons",
-        "error": "Galat",
         "when": "Waktu"
       },
       "deleteName": "Hapus {name}",
-      "recentDeliveries": "Pengiriman Terbaru",
+      "recentDeliveries": "Riwayat pengiriman",
       "filterEndpoint": "Filter berdasarkan endpoint",
       "allEndpoints": "Semua endpoint",
       "filterStatus": "Filter berdasarkan status",
@@ -3090,29 +3250,24 @@
       "loadingDeliveries": "Memuat pengiriman...",
       "noDeliveries": "Belum ada pengiriman tercatat.",
       "replay": "Kirim ulang",
-      "deliveryStatus": {
-        "PENDING": "Menunggu",
-        "SUCCESS": "Berhasil",
-        "FAILED": "Gagal",
-        "DEAD": "Mati"
-      },
       "form": {
         "name": "Nama",
         "namePlaceholder": "Layanan pemenuhan pesanan",
         "url": "URL",
-        "secret": "Secret penandatanganan",
-        "secretPlaceholder": "Secret HMAC bersama",
-        "secretHint": "Dipakai untuk menandatangani setiap payload. Simpan hanya di layanan penerima.",
-        "topics": "Topik",
+        "secret": "Kunci rahasia",
+        "secretPlaceholder": "Kunci HMAC bersama",
+        "secretHint": "Dipakai untuk menandatangani setiap kiriman. Simpan juga di layanan penerima.",
+        "topics": "Kejadian yang dikirim",
         "active": "Aktif",
         "create": "Buat",
-        "update": "Perbarui"
+        "update": "Perbarui",
+        "description": "Setiap kejadian dikirim sebagai POST berisi JSON yang ditandatangani.",
+        "showSecret": "Tampilkan",
+        "hideSecret": "Sembunyikan"
       },
       "deleteTitle": "Hapus Endpoint",
       "deleteConfirm": "Hapus <strong>{name}</strong>? Pengiriman tertunda ke endpoint ini akan dihentikan.",
       "toast": {
-        "required": "Nama, URL, dan secret wajib diisi",
-        "topicRequired": "Pilih minimal satu topik",
         "updated": "Endpoint diperbarui",
         "created": "Endpoint dibuat",
         "saveFailed": "Gagal menyimpan endpoint",
@@ -3120,34 +3275,103 @@
         "deleteFailed": "Gagal menghapus endpoint",
         "replayQueued": "Pengiriman dijadwalkan ulang",
         "replayFailed": "Gagal mengirim ulang"
+      },
+      "editName": "Ubah {name}",
+      "deletedEndpoint": "Endpoint terhapus",
+      "attempts": "{attempt} dari {max}",
+      "deliveryStatus": {
+        "PENDING": "Menunggu",
+        "DELIVERING": "Sedang dikirim",
+        "DELIVERED": "Terkirim",
+        "FAILED": "Gagal, akan dicoba lagi",
+        "DLQ": "Gagal permanen",
+        "unknown": "Tidak dikenal"
+      },
+      "topics": {
+        "order_created": "Pesanan dibuat",
+        "order_paid": "Pesanan dibayar",
+        "order_canceled": "Pesanan dibatalkan",
+        "payment_failed": "Pembayaran gagal",
+        "payment_expired": "Pembayaran kedaluwarsa",
+        "payment_late": "Pembayaran terlambat masuk",
+        "payment_proof_unreviewed": "Bukti transfer belum diperiksa",
+        "shipment_shipped": "Paket dikirim",
+        "shipment_out_for_delivery": "Paket dalam pengantaran",
+        "shipment_delivered": "Paket diterima",
+        "product_price_changed": "Harga produk berubah",
+        "product_stock_changed": "Stok produk berubah",
+        "product_status_changed": "Status produk berubah"
+      },
+      "errors": {
+        "nameRequired": "Isi nama endpoint.",
+        "urlInvalid": "Isi URL https:// yang lengkap.",
+        "secretRequired": "Isi kunci rahasia.",
+        "topicRequired": "Pilih minimal satu kejadian."
+      },
+      "deadLetters": {
+        "title": "Tugas yang gagal permanen",
+        "description": "Email dan pengiriman webhook yang tetap gagal setelah semua percobaan. Perbaiki penyebabnya, lalu jalankan lagi.",
+        "empty": "Tidak ada tugas yang gagal.",
+        "kinds": {
+          "webhook_delivery": "Pengiriman webhook",
+          "email_delivery": "Email",
+          "other": "Tugas lain"
+        },
+        "columns": {
+          "kind": "Tugas",
+          "attempts": "Percobaan",
+          "error": "Kesalahan terakhir",
+          "failedAt": "Gagal pada"
+        },
+        "replay": "Jalankan lagi",
+        "replayPage": "Jalankan lagi semua di halaman ini",
+        "replayed": "{count, plural, other {# tugas dijalankan lagi}}",
+        "replayFailedCount": "{count, plural, other {# tugas tidak bisa dijalankan lagi.}}",
+        "replayFailed": "Gagal menjalankan lagi"
       }
     },
     "auditLogs": {
       "title": "Log Audit",
       "clearFilters": "Hapus filter",
       "filters": "Filter",
-      "actionPlaceholder": "Aksi mengandung…",
-      "resourcePlaceholder": "Jenis resource…",
-      "startDate": "Dari tanggal",
-      "endDate": "Sampai tanggal",
+      "actionPlaceholder": "Cari aksi, misalnya orders atau vouchers",
+      "startDate": "Dari tanggal (WIB)",
+      "endDate": "Sampai tanggal (WIB)",
       "columns": {
-        "id": "ID",
-        "actor": "Aktor",
+        "actor": "Pelaku",
         "action": "Aksi",
         "resource": "Sumber daya",
-        "method": "Metode",
-        "ip": "IP",
-        "created": "Dibuat"
+        "ip": "Alamat IP",
+        "created": "Waktu (WIB)",
+        "result": "Hasil",
+        "path": "Alamat permintaan",
+        "userId": "ID pelaku",
+        "userAgent": "Peramban",
+        "requestId": "ID permintaan",
+        "metadata": "Data tambahan"
       },
       "actor": {
-        "user": "pengguna",
-        "system": "sistem",
-        "anonymous": "anonim"
+        "user": "Pengguna lain",
+        "system": "Sistem",
+        "anonymous": "Pengunjung"
       },
-      "empty": "Tidak ada log audit.",
-      "pageSummary": "Halaman {page} dari {total} — {count, number} total",
-      "previousPage": "Halaman sebelumnya",
-      "nextPage": "Halaman berikutnya"
+      "empty": "Tidak ada catatan yang cocok.",
+      "description": "Permintaan yang tercatat di server, terbaru lebih dulu.",
+      "methodLabel": "Jenis tindakan",
+      "allMethods": "Semua tindakan",
+      "methods": {
+        "POST": "Membuat (POST)",
+        "PUT": "Mengganti (PUT)",
+        "PATCH": "Mengubah (PATCH)",
+        "DELETE": "Menghapus (DELETE)",
+        "GET": "Melihat (GET)"
+      },
+      "actorLabel": "Staf",
+      "allActors": "Semua pelaku",
+      "total": "{count, plural, other {# catatan}}",
+      "details": "Rincian",
+      "detailsOf": "Rincian {action}",
+      "detailTitle": "Rincian catatan"
     },
     "flashSales": {
       "title": "Flash Sale",
@@ -3288,7 +3512,17 @@
         "clear": "Hapus filter"
       },
       "sort": {
-        "by": "Urutkan menurut {column}"
+        "by": "Urutkan menurut {column}",
+        "label": "Urutkan produk",
+        "options": {
+          "created_desc": "Terbaru dibuat",
+          "updated_desc": "Terbaru diperbarui",
+          "name_asc": "Nama A-Z",
+          "price_asc": "Harga terendah",
+          "price_desc": "Harga tertinggi",
+          "stock_asc": "Stok tersedikit",
+          "stock_desc": "Stok terbanyak"
+        }
       },
       "columns": {
         "status": "Status",
@@ -3299,7 +3533,8 @@
         "selectRow": "Pilih {title}",
         "selected": "{count, plural, other {# produk dipilih}}",
         "clear": "Batalkan pilihan",
-        "limit": "Anda dapat memilih hingga {max, number} produk sekaligus."
+        "limit": "Anda dapat memilih hingga {max, number} produk sekaligus.",
+        "select": "Pilih"
       },
       "bulk": {
         "toolbar": "Aksi massal",
@@ -3487,6 +3722,13 @@
           "STALE_STOCK": "Stok berubah sejak ekspor (ada penjualan atau perubahan lain). Ekspor ulang lalu ulangi baris ini.",
           "STOCK_BASELINE_REQUIRED": "Sertakan kolom stock_baseline dari hasil ekspor untuk mengubah stok varian yang sudah ada."
         }
+      },
+      "saveErrors": {
+        "slugTaken": "Slug ini sudah dipakai produk lain. Pilih slug yang berbeda.",
+        "skuTaken": "Salah satu SKU varian sudah dipakai produk lain, jadi varian itu belum tersimpan. Ubah SKU-nya, lalu simpan lagi.",
+        "nameTaken": "Nama atau slug ini sudah dipakai.",
+        "inUse": "Produk ini ada di pesanan sehingga tidak bisa dihapus. Ubah statusnya menjadi Diarsipkan.",
+        "notFound": "Data ini sudah tidak ada. Muat ulang halaman."
       }
     }
   }

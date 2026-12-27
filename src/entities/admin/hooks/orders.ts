@@ -1,15 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
 import { adminApi } from '../api';
 import { adminKeys } from '../keys';
 import type { AdminOrderListParams, AdminOrderStatus, ShipmentData } from '../types';
 
+import { invalidateCatalog } from './catalog-ops';
 import { ADMIN_STALE_TIME as STALE_TIME } from './shared';
 
-export function useAdminOrders(params: AdminOrderListParams = {}) {
+export function useAdminOrders(
+  params: AdminOrderListParams = {},
+  options: { enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: adminKeys.orders(params),
     queryFn: () => adminApi.getOrders(params),
+    enabled: options.enabled ?? true,
     staleTime: STALE_TIME,
   });
 }
@@ -31,26 +37,74 @@ export function useAdminOrderStats(params: { startDate?: string; endDate?: strin
   });
 }
 
-export function useUpdateAdminOrderStatus() {
+/**
+ * Order changes also move the refund list, the revenue figures and, when a payment is settled or
+ * an unpaid order cancelled, the stock. A refused change means the list on screen is out of date,
+ * so refresh after failures too.
+ */
+function useOrderMutation<TVariables, TData>(
+  mutationFn: (variables: TVariables) => Promise<TData>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: AdminOrderStatus }) =>
-      adminApi.updateOrderStatus(id, status),
-    onSuccess: (_result, { id }) => {
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] });
-      void queryClient.invalidateQueries({ queryKey: adminKeys.order(id) });
+    mutationFn,
+    onSettled: () => {
+      for (const queryKey of [
+        ['admin', 'orders'],
+        ['admin', 'order'],
+        ['admin', 'payments'],
+        ['admin', 'reports'],
+      ]) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
+      invalidateCatalog(queryClient);
     },
   });
 }
 
+export function useUpdateAdminOrderStatus() {
+  return useOrderMutation(({ id, status }: { id: string; status: AdminOrderStatus }) =>
+    adminApi.updateOrderStatus(id, status),
+  );
+}
+
+export function useConfirmAdminOrderPayment() {
+  return useOrderMutation(({ id, note }: { id: string; note?: string }) =>
+    adminApi.confirmOrderPayment(id, note),
+  );
+}
+
 export function useCreateAdminShipment() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ orderId, courier, trackingNumber }: { orderId: string } & ShipmentData) =>
+  return useOrderMutation(
+    ({ orderId, courier, trackingNumber }: { orderId: string } & ShipmentData) =>
       adminApi.createShipment(orderId, { courier, trackingNumber }),
-    onSuccess: (_result, { orderId }) => {
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] });
-      void queryClient.invalidateQueries({ queryKey: adminKeys.order(orderId) });
-    },
+  );
+}
+
+export function useDownloadAdminInvoice() {
+  return useMutation({
+    mutationFn: ({ id, orderNumber }: { id: string; orderNumber?: string | null }) =>
+      adminApi.downloadOrderInvoice(id, orderNumber),
   });
+}
+
+/**
+ * Order numbers by id for lists that only carry the order's UUID (returns, tickets). One request
+ * for the most recent orders covers nearly all of them; older ones keep a short reference.
+ */
+export function useAdminOrderNumbers(
+  options: { enabled?: boolean } = {},
+): ReadonlyMap<string, string> {
+  const params = { page: 1, limit: 100 };
+  const { data } = useQuery({
+    queryKey: adminKeys.orders(params),
+    queryFn: () => adminApi.getOrders(params),
+    enabled: options.enabled ?? true,
+    staleTime: 5 * 60_000,
+  });
+  return useMemo(
+    () =>
+      new Map((data?.data ?? []).flatMap((o) => (o.orderNumber ? [[o.id, o.orderNumber]] : []))),
+    [data],
+  );
 }

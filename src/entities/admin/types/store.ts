@@ -33,6 +33,13 @@ export interface AdminCustomer {
   createdAt: string;
 }
 
+export interface AdminSubscriber {
+  id: string;
+  email: string;
+  status: 'SUBSCRIBED' | 'UNSUBSCRIBED';
+  createdAt: string;
+}
+
 export interface StoreSettings {
   [key: string]: unknown;
 }

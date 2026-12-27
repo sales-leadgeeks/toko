@@ -11,6 +11,7 @@ import {
   AdminLoading,
   AdminPageHeader,
   AdminPagination,
+  AdminStatTile,
 } from '@/components/admin/admin-ui';
 import { VoucherDialog } from '@/components/admin/vouchers/voucher-dialog';
 import { Badge } from '@/components/ui/badge';
@@ -152,31 +153,10 @@ export default function VouchersPage() {
       />
 
       {stats.data ? (
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {t('stats.total')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-2xl font-bold">{stats.data.totalVouchers}</CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {t('stats.active')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-2xl font-bold">{stats.data.activeVouchers}</CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {t('stats.redemptions')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-2xl font-bold">{stats.data.totalUsage}</CardContent>
-          </Card>
+        <div className="grid grid-cols-3 gap-3 sm:gap-4">
+          <AdminStatTile label={t('stats.total')} value={stats.data.totalVouchers} />
+          <AdminStatTile label={t('stats.active')} value={stats.data.activeVouchers} />
+          <AdminStatTile label={t('stats.redemptions')} value={stats.data.totalUsage} />
         </div>
       ) : null}
 
@@ -264,13 +244,13 @@ export default function VouchersPage() {
                           </TableCell>
                           <TableCell
                             data-label={t('columns.value')}
-                            className="text-right font-mono"
+                            className="whitespace-nowrap text-right tabular-nums"
                           >
                             {voucherValueLabel(tAdmin, format, voucher)}
                           </TableCell>
                           <TableCell
                             data-label={t('columns.minSpend')}
-                            className="text-right font-mono"
+                            className="whitespace-nowrap text-right tabular-nums"
                           >
                             {voucher.minSpend > 0 ? currency(voucher.minSpend) : '-'}
                           </TableCell>
