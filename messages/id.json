@@ -9,8 +9,7 @@
       "title": "Sesi akan berakhir",
       "description": "Anda tidak aktif selama beberapa menit. Sesi Anda akan berakhir dalam <strong>{countdown}</strong>. Klik “Lanjutkan” untuk tetap masuk.",
       "logout": "Keluar",
-      "extend": "Lanjutkan",
-      "processing": "Memproses..."
+      "extend": "Lanjutkan"
     },
     "cookieConsent": {
       "openPreferences": "Preferensi cookie",

@@ -1,203 +1,143 @@
 'use client';
 
-import { AlertCircle, X } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useAuth } from '@/components/providers/AuthProvider';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from '@/components/ui/dialog';
 
 interface IdleTimeoutWarningProps {
-  /** Time in milliseconds before showing warning (default: 13 minutes - 1 min before token refresh) */
+  /** Idle milliseconds before the warning. */
   warningTime?: number;
-  /** Time in milliseconds before auto-logout (default: 15 minutes - token expiry) */
+  /** Idle milliseconds before the user is signed out. */
   logoutTime?: number;
-  /** Callback when user extends session */
-  onExtendSession?: () => Promise<void>;
-  /** Callback when user is logged out due to inactivity */
-  onAutoLogout?: () => void;
 }
 
-const DEFAULT_WARNING_TIME = 13 * 60 * 1000; // 13 minutes
-const DEFAULT_LOGOUT_TIME = 15 * 60 * 1000; // 15 minutes
+const DEFAULT_WARNING_TIME = 28 * 60 * 1000;
+const DEFAULT_LOGOUT_TIME = 30 * 60 * 1000;
 
+/** Shared between tabs: working in one keeps the others signed in. */
+const ACTIVITY_KEY = 'toko:last-activity';
+const ACTIVITY_WRITE_INTERVAL_MS = 10_000;
+const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart'] as const;
+
+function readSharedActivity(): number {
+  try {
+    return Number(window.localStorage.getItem(ACTIVITY_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeSharedActivity(time: number) {
+  try {
+    window.localStorage.setItem(ACTIVITY_KEY, String(time));
+  } catch {
+    // Storage denied: only this tab counts.
+  }
+}
+
+/** Warns an idle signed-in user, then signs them out, for people who share a device. */
 export function IdleTimeoutWarning({
   warningTime = DEFAULT_WARNING_TIME,
   logoutTime = DEFAULT_LOGOUT_TIME,
-  onExtendSession,
-  onAutoLogout,
 }: IdleTimeoutWarningProps) {
   const t = useTranslations('common.idleTimeout');
-  const { isAuthenticated, refreshUser } = useAuth();
-  const [isOpen, setIsOpen] = useState(false);
-  const [countdown, setCountdown] = useState(0);
+  const { isAuthenticated, refreshUser, logout } = useAuth();
+  /** Seconds left, or null while there is nothing to warn about. */
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const lastActivityRef = useRef(0);
+  const isWarningRef = useRef(false);
+  const logoutRef = useRef(logout);
+  useEffect(() => {
+    logoutRef.current = logout;
+  }, [logout]);
 
-  const warningTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const logoutTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const countdownIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const lastActivityRef = useRef<number>(Date.now());
-  const isExtendingRef = useRef(false);
+  const markActive = (now = Date.now()) => {
+    lastActivityRef.current = now;
+    writeSharedActivity(now);
+  };
 
-  // Reset all timers
-  const resetTimers = useCallback(() => {
-    if (warningTimerRef.current) clearTimeout(warningTimerRef.current);
-    if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
-    if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
-
-    lastActivityRef.current = Date.now();
-
+  useEffect(() => {
     if (!isAuthenticated) return;
 
-    // Set warning timer
-    warningTimerRef.current = setTimeout(() => {
-      setIsOpen(true);
-      const remaining = logoutTime - warningTime;
-      setCountdown(Math.ceil(remaining / 1000));
+    lastActivityRef.current = Date.now();
+    let lastWrite = 0;
+    const onActivity = () => {
+      // Moving the mouse must not silently dismiss the warning; the buttons do.
+      if (isWarningRef.current) return;
+      const now = Date.now();
+      lastActivityRef.current = now;
+      if (now - lastWrite < ACTIVITY_WRITE_INTERVAL_MS) return;
+      lastWrite = now;
+      writeSharedActivity(now);
+    };
 
-      // Start countdown
-      countdownIntervalRef.current = setInterval(() => {
-        setCountdown((prev) => {
-          if (prev <= 1) {
-            if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    }, warningTime);
-
-    // Set logout timer
-    logoutTimerRef.current = setTimeout(() => {
-      if (!isExtendingRef.current) {
-        setIsOpen(false);
-        if (onAutoLogout) {
-          onAutoLogout();
-        } else {
-          // Force logout by clearing auth state
-          // The AuthProvider will handle the actual logout
-        }
+    // Compares clock times instead of arming one long timer, so a laptop that wakes up after hours
+    // is signed out at once.
+    const interval = setInterval(() => {
+      const idle = Date.now() - Math.max(lastActivityRef.current, readSharedActivity());
+      isWarningRef.current = idle >= warningTime;
+      if (idle >= logoutTime) {
+        clearInterval(interval);
+        void logoutRef.current();
+        return;
       }
-    }, logoutTime);
-  }, [isAuthenticated, warningTime, logoutTime, onAutoLogout]);
-
-  // Handle user activity
-  const handleActivity = useCallback(() => {
-    if (isOpen) return; // Don't reset if warning is showing
-    resetTimers();
-  }, [resetTimers, isOpen]);
-
-  // Extend session
-  const handleExtend = async () => {
-    isExtendingRef.current = true;
-    setIsOpen(false);
-
-    try {
-      if (onExtendSession) {
-        await onExtendSession();
-      } else {
-        // Default: refresh the token/user
-        await refreshUser();
-      }
-    } catch (error) {
-      console.error('Failed to extend session:', error);
-    } finally {
-      isExtendingRef.current = false;
-      resetTimers();
-    }
-  };
-
-  // Handle logout from dialog
-  const handleLogout = () => {
-    setIsOpen(false);
-    if (onAutoLogout) {
-      onAutoLogout();
-    }
-  };
-
-  // Initialize and cleanup
-  useEffect(() => {
-    if (!isAuthenticated) {
-      if (warningTimerRef.current) clearTimeout(warningTimerRef.current);
-      if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
-      if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
-      setIsOpen(false);
-      return;
-    }
-
-    resetTimers();
-
-    // Add activity listeners
-    const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
-    events.forEach((event) => window.addEventListener(event, handleActivity, { passive: true }));
+      setCountdown(isWarningRef.current ? Math.ceil((logoutTime - idle) / 1000) : null);
+    }, 1000);
+    ACTIVITY_EVENTS.forEach((event) =>
+      window.addEventListener(event, onActivity, { passive: true }),
+    );
 
     return () => {
-      if (warningTimerRef.current) clearTimeout(warningTimerRef.current);
-      if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
-      if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
-      events.forEach((event) => window.removeEventListener(event, handleActivity));
+      clearInterval(interval);
+      isWarningRef.current = false;
+      setCountdown(null);
+      ACTIVITY_EVENTS.forEach((event) => window.removeEventListener(event, onActivity));
     };
-  }, [isAuthenticated, resetTimers, handleActivity]);
+  }, [isAuthenticated, warningTime, logoutTime]);
 
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (warningTimerRef.current) clearTimeout(warningTimerRef.current);
-      if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
-      if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
-    };
-  }, []);
+  if (!isAuthenticated || countdown === null) return null;
 
-  if (!isAuthenticated) return null;
+  const extend = () => {
+    markActive();
+    isWarningRef.current = false;
+    setCountdown(null);
+    void refreshUser();
+  };
 
-  const minutes = Math.floor(countdown / 60);
-  const seconds = countdown % 60;
-  const countdownText = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  const remaining = `${Math.floor(countdown / 60)}:${String(countdown % 60).padStart(2, '0')}`;
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open onOpenChange={(open) => !open && extend()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <AlertCircle className="mx-auto h-12 w-12 text-amber-500" aria-hidden="true" />
           <DialogTitle className="text-center">{t('title')}</DialogTitle>
           <DialogDescription className="text-center">
             {t.rich('description', {
-              countdown: countdownText,
+              countdown: remaining,
               strong: (chunks) => <strong>{chunks}</strong>,
             })}
           </DialogDescription>
         </DialogHeader>
         <div className="mt-6 flex gap-3">
-          <Button
-            variant="outline"
-            className="flex-1"
-            onClick={handleLogout}
-            disabled={isExtendingRef.current}
-          >
+          <Button variant="outline" className="flex-1" onClick={() => void logout()}>
             {t('logout')}
           </Button>
-          <Button
-            className="flex-1 bg-primary"
-            onClick={handleExtend}
-            disabled={isExtendingRef.current}
-          >
-            {isExtendingRef.current ? t('processing') : t('extend')}
+          <Button className="flex-1" onClick={extend}>
+            {t('extend')}
           </Button>
         </div>
       </DialogContent>
     </Dialog>
   );
-}
-
-// Hook for easy integration
-export function useIdleTimeoutWarning() {
-  const { isAuthenticated } = useAuth();
-
-  return isAuthenticated ? <IdleTimeoutWarning /> : null;
 }

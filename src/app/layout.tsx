@@ -5,6 +5,7 @@ import { ReactNode, Suspense } from 'react';
 
 import './globals.css';
 
+import { IdleTimeoutWarning } from '@/components/IdleTimeoutWarning';
 import { AppInitializer } from '@/components/providers/AppInitializer';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { QueryProvider } from '@/components/providers/query-provider';
@@ -92,6 +93,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                   <ThemeProvider>
                     <AppInitializer />
                     <AccountConsentSync />
+                    <IdleTimeoutWarning />
                     <div
                       id="main-content"
                       tabIndex={-1}

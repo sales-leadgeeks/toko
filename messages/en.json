@@ -9,8 +9,7 @@
       "title": "Your session is about to expire",
       "description": "You have been inactive for a few minutes. Your session will end in <strong>{countdown}</strong>. Click “Continue” to stay signed in.",
       "logout": "Sign out",
-      "extend": "Continue",
-      "processing": "Processing..."
+      "extend": "Continue"
     },
     "cookieConsent": {
       "openPreferences": "Cookie preferences",
