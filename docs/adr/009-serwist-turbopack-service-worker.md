@@ -14,9 +14,9 @@ ADR-008 used `@ducanh2912/next-pwa`, a webpack plugin. It forced `next build --w
 
 - **One worker**, `src/app/sw.ts`, bundled by `createSerwistRoute` in `src/app/serwist/[path]/route.ts` (native `esbuild`) and served at `/serwist/sw.js` with `Service-Worker-Allowed: /` and `Cache-Control: no-cache, no-store, must-revalidate`. Push handlers live in `src/app/sw-push.ts` and are part of the same worker.
 - **Precache**: the build manifest (`.next/static`, `public/` minus `mockServiceWorker.js`) plus `/offline`, revisioned by the commit SHA.
-- **Runtime caching**: Google Fonts and gstatic (CacheFirst, 4 entries, 1 year) and images (CacheFirst, 100 entries, 30 days, never same-origin `/api/`). Serwist's `defaultCache` is deliberately not used.
+- **Runtime caching**: product photos from `/_next/image` (StaleWhileRevalidate, 100 entries, 30 days). Serwist's `defaultCache` is deliberately not used. Until 2026-12-27 there were rules for Google Fonts, which the site does not load, and for image addresses with an extension, which photos do not have.
 - **No API or document caching**: navigations go to the network (`NetworkOnly`); when that fails the precached `/offline` page is served. `SerwistProvider` runs with `cacheOnNavigation={false}` so visited pages are not cached either.
-- **Updates**: `skipWaiting` + `clientsClaim`. On `activate` the worker deletes caches prefixed `workbox-` or `toko-push-` left by the next-pwa worker.
+- **Updates**: `skipWaiting` + `clientsClaim`. On `activate` the worker deletes caches prefixed `workbox-` or `toko-push-` left by the next-pwa worker, and the font caches.
 - **Registration**: `SerwistProvider` (`src/components/providers/serwist-provider.tsx`) mounted in the root layout only when `NODE_ENV === 'production'` or `NEXT_PUBLIC_SW_DEV === 'true'`, with `reloadOnOnline={false}` so reconnecting does not wipe checkout form state.
 - **Push**: `src/entities/web-push/registration.ts` resolves the active registration or rejects after a timeout, so subscribing in development (no worker) fails with a clear message instead of hanging on `navigator.serviceWorker.ready`.
 - **Build tooling**: `pnpm build` uses Turbopack; `pnpm analyze` runs `next experimental-analyze --output` (writes `.next/diagnostics/analyze`). `@next/bundle-analyzer`, `webpack` and `babel-loader` were removed.
@@ -27,6 +27,6 @@ ADR-008 used `@ducanh2912/next-pwa`, a webpack plugin. It forced `next build --w
 - **Positive:** Turbopack builds in production. One worker owns caching, offline and push.
 - **Positive:** The ADR-008 "no API caching" invariant now actually holds.
 - **Positive:** Development no longer registers a worker by default, so MSW owns the scope.
-- **Negative:** `pnpm e2e` runs on `pnpm dev` and never exercises the production worker. `pnpm e2e:prod` (`playwright.prod.config.ts`: `build:mock` + `start:mock`, service workers allowed) covers the worker script and registration. The offline fallback and DevTools push test remain manual Chrome checks.
+- **Negative:** `pnpm e2e` runs on `pnpm dev` and never exercises the production worker. `pnpm e2e:prod` (`playwright.prod.config.ts`: `build:mock` + `start:mock`, service workers allowed) covers registration, the photo cache, the offline fallback and push.
 - **Negative:** The worker is bundled at build time by a route handler, so `esbuild` must be allowed to run its install script (`pnpm.onlyBuiltDependencies`).
 - **Migration:** Installed clients still have `pwa-sw.js` registered at scope `/`. The new worker registers at the same scope and replaces it; old Workbox caches are removed on activation.

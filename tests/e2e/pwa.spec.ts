@@ -114,6 +114,28 @@ test.describe('service worker (production)', () => {
     expect(registration.hasInstalling).toBe(false);
   });
 
+  test('keeps optimized photos for later, and nothing from the API', async ({ page }) => {
+    await page.goto('/');
+    await waitForControlledPage(page);
+    const photo = '/_next/image?url=%2Ficon-512.png&w=256&q=75';
+    const statuses = await page.evaluate(
+      async (urls) => Promise.all(urls.map(async (url) => (await fetch(url)).status)),
+      [photo, '/api/v1/categories'],
+    );
+    expect(statuses).toEqual([200, 200]);
+
+    const cached = () =>
+      page.evaluate(async () => {
+        const names = await caches.keys();
+        const requests = await Promise.all(
+          names.map(async (name) => (await caches.open(name)).keys()),
+        );
+        return requests.flat().map(({ url }) => url.replace(location.origin, ''));
+      });
+    await expect.poll(cached).toContain(photo);
+    expect((await cached()).filter((url) => url.startsWith('/api/'))).toEqual([]);
+  });
+
   test('falls back to the precached /offline page when a navigation fails offline', async ({
     page,
     baseURL,
