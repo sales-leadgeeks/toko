@@ -1169,7 +1169,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'account.profile.emailUnverified': 'Email belum terverifikasi',
     'account.profile.verifiedDescription': 'Terima kasih, email Anda sudah aktif.',
     'account.profile.unverifiedDescription': 'Verifikasi email untuk memastikan akun Anda aman.',
-    'account.profile.resendVerification': 'Kirim tautan verifikasi',
+    'account.profile.resendVerification': 'Kirim ulang verifikasi',
     'account.profile.openVerification': 'Buka halaman verifikasi',
     'account.profile.fields.name': 'Nama lengkap',
     'account.profile.fields.email': 'Email',
