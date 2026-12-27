@@ -44,7 +44,7 @@ test.describe('Checkout error handling', () => {
       await proceedButton.click();
 
       // Should show error toast
-      await expectToast(page, /Gagal membuat draft pesanan|Draft creation failed|error/i);
+      await expectToast(page, /Terjadi gangguan di server kami/);
 
       // Button should still be enabled for retry
       await expect(proceedButton).toBeEnabled();
@@ -202,12 +202,14 @@ test.describe('Checkout error handling', () => {
       });
 
       await page.getByRole('button', { name: /Bayar sekarang/i }).click();
-      await expect(page.getByText(/stok habis|out of stock|tidak tersedia/i).first()).toBeVisible();
+      await expect(page.getByText(/stok produk tidak mencukupi/i).first()).toBeVisible();
     });
   });
 
   test.describe('Session and authentication errors', () => {
-    test('expired session during checkout shows login prompt', async ({ page }) => {
+    test('an expired session during checkout asks for the password on the same page', async ({
+      page,
+    }) => {
       await seedCartFromHome(page);
       await navigateToCheckout(page);
 
@@ -226,13 +228,8 @@ test.describe('Checkout error handling', () => {
       const proceedButton = page.getByRole('button', { name: /Bayar sekarang/i });
       await proceedButton.click();
 
-      // Should show login prompt or redirect to login
-      await page.waitForURL(/\/login|\/auth/, { timeout: 10_000 }).catch(() => {});
-      const loginPrompt = page.getByText(/login|masuk|sesi berakhir|session expired/i);
-      const hasLoginPrompt = await loginPrompt.isVisible().catch(() => false);
-      const isLoginRedirect = page.url().includes('/login') || page.url().includes('/auth');
-
-      expect(hasLoginPrompt || isLoginRedirect).toBe(true);
+      await expect(page.getByRole('dialog', { name: 'Sesi Anda telah berakhir' })).toBeVisible();
+      await expect(page).toHaveURL(/\/checkout$/);
     });
   });
 

@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { CookieConsentBanner } from '@/components/CookieConsentBanner';
@@ -63,6 +64,10 @@ describe('consent rules', () => {
 });
 
 describe('cookie banner', () => {
+  it('renders nothing on the server, where the answer is unknown', () => {
+    expect(renderToString(<CookieConsentBanner />)).not.toMatch(/<button|role="dialog"/);
+  });
+
   it('asks once, and refusing takes one click', async () => {
     setAccountConsent(null);
     const { unmount } = render(<CookieConsentBanner />);

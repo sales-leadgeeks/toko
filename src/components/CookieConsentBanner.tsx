@@ -57,8 +57,10 @@ export function CookieConsentBanner() {
         >
           <Cookie className="h-5 w-5" aria-hidden="true" />
         </Button>
-      ) : (
-        <section
+      ) : null}
+      {decided === false ? (
+        <div
+          role="dialog"
           aria-label={t('bannerTitle')}
           className="fixed bottom-20 left-4 right-4 z-40 mx-auto max-w-lg rounded-xl border bg-background/95 p-4 shadow-xl backdrop-blur-md sm:left-auto sm:right-6 md:bottom-4"
         >
@@ -88,8 +90,8 @@ export function CookieConsentBanner() {
               </div>
             </div>
           </div>
-        </section>
-      )}
+        </div>
+      ) : null}
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="max-w-md sm:max-w-lg">

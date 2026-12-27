@@ -88,13 +88,14 @@ describe('session refresh', () => {
     expect(refresh?.headers.get('Authorization')).toBe('Bearer old');
   });
 
-  it('does not loop when the API refuses the new token too', async () => {
+  it('does not loop when the API refuses the new token too, and ends the session', async () => {
     const api = stubApi(({ path }) =>
       path.endsWith('/auth/refresh') ? json({ accessToken: 'new' }) : json({}, 401),
     );
 
     await expect(apiClient('/orders', { requiresAuth: true })).rejects.toBeInstanceOf(AuthError);
     expect(api.calls).toHaveLength(3);
+    expect(events).toEqual(['expired']);
   });
 
   it('ends the session when the refresh is refused', async () => {

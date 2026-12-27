@@ -8,7 +8,7 @@ import {
   isCsrfError,
 } from './csrf';
 import { AbortError, ApiClientError, AuthError, NetworkError, TimeoutError } from './errors';
-import { getAccessToken, refreshAccessToken, setAccessToken } from './session';
+import { endSession, getAccessToken, refreshAccessToken, setAccessToken } from './session';
 import {
   createResponseError,
   type Deadline,
@@ -108,6 +108,8 @@ async function sendRequest(
     if (newToken) {
       headers.set('Authorization', `Bearer ${newToken}`);
       response = await send();
+      // Refused with a brand-new token as well: only signing in again can help.
+      if (response.status === 401) endSession('expired');
     }
   }
 

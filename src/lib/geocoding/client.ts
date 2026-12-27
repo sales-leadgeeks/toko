@@ -28,13 +28,16 @@ export interface ReverseGeocodingResult {
 /** The route refuses shorter queries. */
 const MIN_QUERY_LENGTH = 3;
 
+/** Longer than the route's own limit for the provider. */
+const TIMEOUT_MS = 12_000;
+
 /** POST, although it only reads: a home address must not end up in URLs and access logs. */
 function postGeocode(action: 'search' | 'reverse', body: unknown, signal?: AbortSignal) {
   return fetch(`/api/geocode/${action}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify(body),
-    signal,
+    signal: signal ?? AbortSignal.timeout(TIMEOUT_MS),
   });
 }
 

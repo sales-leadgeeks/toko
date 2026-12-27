@@ -20,14 +20,14 @@ const DECIDED_KEY = 'toko-cookie-consent';
 const NOTHING: ConsentChoices = { analytics: false, personalization: false };
 
 interface ConsentState {
-  /** The banner has been answered in this browser. */
-  decided: boolean;
+  /** The banner has been answered in this browser; undefined while rendering on the server. */
+  decided: boolean | undefined;
   choices: ConsentChoices;
   /** `null`: signed out, no account to ask. `undefined`: not known (yet). */
   account: ConsentChoices | null | undefined;
 }
 
-const SERVER_STATE: ConsentState = { decided: true, choices: NOTHING, account: undefined };
+const SERVER_STATE: ConsentState = { decided: undefined, choices: NOTHING, account: undefined };
 
 let state: ConsentState | null = null;
 const listeners = new Set<() => void>();
@@ -100,7 +100,7 @@ export function consentStatus(category: ConsentCategory): ConsentStatus {
 
 const getServerState = () => SERVER_STATE;
 
-/** The banner's own state. On the server it counts as answered, so nothing is rendered. */
+/** The banner's own state. */
 export function useConsentState(): ConsentState {
   return useSyncExternalStore(subscribeToConsent, getState, getServerState);
 }
