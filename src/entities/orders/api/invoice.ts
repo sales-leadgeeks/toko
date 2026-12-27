@@ -35,7 +35,9 @@ export function canOfferInvoice(
 ): boolean {
   if (isInvoiceIssuable(status)) return true;
   if (!isCancelledStatus(status)) return false;
-  return payment?.status === 'paid' || Boolean(payment?.paidAt);
+  // Once issued, the invoice stays available, also after the money went back.
+  const wasPaid = ['paid', 'partially_refunded', 'refunded'].includes(payment?.status ?? '');
+  return wasPaid || Boolean(payment?.paidAt);
 }
 
 /**

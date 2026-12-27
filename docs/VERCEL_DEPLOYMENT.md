@@ -60,8 +60,10 @@ hosts: the Content Security Policy blocks the rest ([ADR-012](adr/012-content-se
 Preview builds use the real API with the dedicated test tenant. Protect Preview
 deployments with Vercel Deployment Protection. Use the stable staging hostname
 for authenticated tests; do not add every ephemeral \*.vercel.app URL to API
-CORS or cookie policy. The stable staging hostname should be attached to the
-approved main-branch Preview deployment after its checks pass.
+CORS or cookie policy. `main` is the production branch and has no Preview
+deployments, so assign the staging hostname to another branch, for example
+`staging` (Settings → Domains → Git Branch), and update that branch to the commit
+that is to be released.
 
 ## Domain, CORS, and cookie prerequisites
 
@@ -133,23 +135,29 @@ must be verified separately against the API's /health/ready endpoint.
 
 ## Manual production promotion and rollback
 
-Production promotion is intentionally manual. After merging to main, deploy
-the commit with the Production environment but leave the current domain in
-place:
+By default Vercel puts every push to main live as soon as it is built. Promotion
+is a separate step only after Settings → Environments → Production →
+Auto-assign Custom Production Domains is turned off (OP-02). A push to main then
+builds a production deployment without the domain; without the Git connection,
+deploy the commit by hand:
 
 ```bash
 vercel pull --environment=production
 vercel deploy --prod --skip-domain
 ```
 
-The deploy command prints an immutable deployment URL. Run the release smoke
-checks against that URL, then promote that exact deployment:
+Every production deployment has its own `*.vercel.app` URL. The API refuses
+browser requests from it, so check there only what the server renders: the
+homepage, a product page, /api/health, /robots.txt, /sitemap.xml and the security
+headers. Check login, cart and checkout with the same commit on the staging host,
+then promote that exact deployment:
 
 ```bash
 vercel promote <deployment-url-or-id>
 ```
 
-Record the promoted deployment URL and commit with the release. If a critical
+Check login, cart and checkout on the shop's domain right after promoting. Record
+the promoted deployment URL and commit with the release. If a critical
 smoke check or backend compatibility check fails, promote the previous
 known-good deployment instead:
 

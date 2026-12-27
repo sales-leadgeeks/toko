@@ -59,7 +59,7 @@ export default function RegisterPage() {
       router.push(readRedirectParam() as Route);
     } catch (error) {
       if ((error as { code?: string } | null)?.code === 'REGISTERED_LOGIN_FAILED') {
-        router.push('/login?registered=1');
+        router.push(withRedirectParam('/login?registered=1', readRedirectParam()) as Route);
         return;
       }
       const message = errorMessage(error, tErrors);

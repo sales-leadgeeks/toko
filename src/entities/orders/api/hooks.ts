@@ -70,8 +70,22 @@ export function useCancelOrderMutation(orderId: string) {
   const idempotency = useIdempotencyKey({ enabled: isOrderIdempotencyEnabled() });
 
   return useMutation({
-    mutationFn: () =>
-      ordersApi.cancelOrder(orderId, { idempotencyKey: idempotency.getKey(`cancel:${orderId}`) }),
+    mutationFn: async () => {
+      try {
+        return await ordersApi.cancelOrder(orderId, {
+          idempotencyKey: idempotency.getKey(`cancel:${orderId}`),
+        });
+      } catch (error) {
+        // Refused because it is cancelled already, for example by an attempt whose answer got lost.
+        if (error instanceof ApiClientError && error.code === 'INVALID_STATE') {
+          const { data } = await apiClient<ApiResponse<{ status: string }>>(`/orders/${orderId}`, {
+            requiresAuth: true,
+          });
+          if (['cancelled', 'expired'].includes(data.status.toLowerCase())) return data;
+        }
+        throw error;
+      }
+    },
     onSuccess: async () => {
       idempotency.settle();
       await queryClient.invalidateQueries({ queryKey: queryKeys.order(orderId) });

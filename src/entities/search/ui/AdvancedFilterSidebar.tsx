@@ -64,6 +64,8 @@ function FilterSection({
   return (
     <div className="py-2">
       <button
+        type="button"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         className="flex w-full items-center justify-between py-2 text-sm font-medium transition-colors hover:text-primary"
       >

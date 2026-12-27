@@ -180,4 +180,38 @@ describe('checkout transitions', () => {
     window.history.replaceState(null, '', '/');
     vi.useRealTimers();
   });
+
+  it('leaves the scroll position to the browser when the visitor goes back', () => {
+    vi.useFakeTimers();
+    const main = document.createElement('main');
+    main.id = 'main-content';
+    main.scrollIntoView = vi.fn();
+    const heading = document.createElement('h1');
+    main.append(heading);
+    document.body.appendChild(main);
+    window.history.replaceState(null, '', '/products/kaos');
+    navigationState.pathname = '/products/kaos';
+    const { rerender, unmount } = render(<RouteFocusHandler />);
+
+    window.history.replaceState(null, '', '/products');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    navigationState.pathname = '/products';
+    rerender(<RouteFocusHandler />);
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(heading).toHaveFocus();
+    expect(main.scrollIntoView).not.toHaveBeenCalled();
+
+    navigationState.pathname = '/cart';
+    rerender(<RouteFocusHandler />);
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(main.scrollIntoView).toHaveBeenCalled();
+    unmount();
+    main.remove();
+    window.history.replaceState(null, '', '/');
+    vi.useRealTimers();
+  });
 });

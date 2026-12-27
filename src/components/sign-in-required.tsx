@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { SessionUnknown } from '@/components/session-unknown';
 import { Button } from '@/components/ui/button';
+import { withRedirectParam } from '@/shared/lib/use-redirect-param';
 
 interface SignInRequiredProps {
   title: string;
@@ -23,7 +24,9 @@ export function SignInRequired({ title, description }: SignInRequiredProps) {
   const t = useTranslations('auth.guard');
   const pathname = usePathname();
   const { isSessionUnknown } = useAuth();
-  const redirect = pathname ? `?redirect=${encodeURIComponent(pathname)}` : '';
+  // Shown after the session was checked, so in the browser only.
+  const search = typeof window === 'undefined' ? '' : window.location.search;
+  const target = `${pathname ?? '/'}${search}`;
 
   if (isSessionUnknown) return <SessionUnknown />;
 
@@ -34,10 +37,10 @@ export function SignInRequired({ title, description }: SignInRequiredProps) {
       <p className="mt-2 text-muted-foreground">{description}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Button asChild>
-          <Link href={`/login${redirect}` as Route}>{t('signIn')}</Link>
+          <Link href={withRedirectParam('/login', target) as Route}>{t('signIn')}</Link>
         </Button>
         <Button asChild variant="outline">
-          <Link href="/register">{t('createAccount')}</Link>
+          <Link href={withRedirectParam('/register', target) as Route}>{t('createAccount')}</Link>
         </Button>
       </div>
     </div>

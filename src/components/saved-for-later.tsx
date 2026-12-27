@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useEffect } from 'react';
 
 import { LineItemVariant } from '@/components/line-item-variant';
 import { Price } from '@/components/price';
@@ -9,7 +10,12 @@ import { regularPriceOf } from '@/entities/catalog/availability';
 import { useProduct } from '@/entities/catalog/hooks';
 import { useProductFlashSale } from '@/entities/promo/flash-sales';
 import { GuardedButton } from '@/shared/ui/GuardedButton';
-import { useSavedForLaterStore, type SavedItem } from '@/stores/saved-for-later-store';
+import {
+  followSavedItems,
+  savedItemKey,
+  useSavedForLaterStore,
+  type SavedItem,
+} from '@/stores/saved-for-later-store';
 
 interface SavedForLaterProps {
   /** Cart the items are moved back into; a new one is started without it. */
@@ -19,6 +25,7 @@ interface SavedForLaterProps {
 export function SavedForLater({ cartId }: SavedForLaterProps) {
   const t = useTranslations('cart.savedForLater');
   const items = useSavedForLaterStore((state) => state.items);
+  useEffect(() => followSavedItems(), []);
 
   if (items.length === 0) {
     return null;
@@ -31,11 +38,7 @@ export function SavedForLater({ cartId }: SavedForLaterProps) {
       </h2>
       <ul className="space-y-4">
         {items.map((item) => (
-          <SavedLine
-            key={`${item.productId}:${item.variantId ?? 'base'}`}
-            item={item}
-            cartId={cartId}
-          />
+          <SavedLine key={savedItemKey(item)} item={item} cartId={cartId} />
         ))}
       </ul>
     </section>
@@ -47,6 +50,8 @@ function SavedLine({ item, cartId }: { item: SavedItem; cartId?: string }) {
   const remove = useSavedForLaterStore((state) => state.remove);
   const save = useSavedForLaterStore((state) => state.save);
   const addToCart = useAddToCartMutation();
+  const isMoving = useSavedForLaterStore((state) => state.moving.includes(savedItemKey(item)));
+  const setMoving = useSavedForLaterStore((state) => state.setMoving);
   const { data: product } = useProduct(item.slug ?? '', { enabled: Boolean(item.slug) });
   // What the item costs when it goes back, not what it cost when it was parked.
   const regularPrice = product ? regularPriceOf(product, item.variantId) : undefined;
@@ -71,6 +76,9 @@ function SavedLine({ item, cartId }: { item: SavedItem; cartId?: string }) {
   const unitPrice = regularPrice === undefined ? item.price.amount : (sale?.price ?? regularPrice);
 
   const moveToCart = async () => {
+    // The list is drawn anew when the first item enters an empty cart, so the guard lives in the store.
+    if (isMoving) return;
+    setMoving(item, true);
     try {
       await addToCart.mutateAsync({
         productId: item.productId,
@@ -88,6 +96,8 @@ function SavedLine({ item, cartId }: { item: SavedItem; cartId?: string }) {
       // parked: this snapshot is the only remaining record of it,
       // so dropping it on failure would lose the selection.
       return;
+    } finally {
+      setMoving(item, false);
     }
     remove(item);
     if (quantity < item.quantity) save({ ...item, quantity: item.quantity - quantity });
@@ -113,7 +123,7 @@ function SavedLine({ item, cartId }: { item: SavedItem; cartId?: string }) {
             variant="outline"
             size="sm"
             className="min-h-[44px]"
-            isLoading={addToCart.isProductInFlight(item.productId, item.variantId)}
+            isLoading={isMoving}
             loadingLabel={t('moving')}
             onClick={moveToCart}
             disabled={!canMove}

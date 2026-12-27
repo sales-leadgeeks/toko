@@ -2561,7 +2561,8 @@
       "7d": "7 hari terakhir",
       "30d": "30 hari terakhir",
       "90d": "90 hari terakhir",
-      "all": "Sepanjang waktu"
+      "all": "Sepanjang waktu",
+      "note": "Rentang dihitung mundur dari saat ini; laporan menghitung hari kalender."
     },
     "dashboard": {
       "title": "Dasbor",

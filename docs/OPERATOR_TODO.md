@@ -10,7 +10,9 @@ code around each step is finished and has a safe default.
 - **Why:** work pushed to the fork is not live until the project deploys from it, or until it is
   merged upstream.
 - **Setting:** Vercel → project → Settings → Git → connect `sales-leadgeeks/toko`, production branch
-  `main`; or merge the fork into `noah-isme/toko`. Keep the variables listed in
+  `main`; or merge the fork into `noah-isme/toko`. Then decide how releases go live: by default
+  every push to `main` is live as soon as it is built. For a manual promotion, turn off
+  Settings → Environments → Production → Auto-assign Custom Production Domains. Keep the variables listed in
   [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md).
 - **Verify:** the next push shows a deployment on the commit, and `/api/health` answers 200.
 - **Roll back:** Vercel → Deployments → promote the previous deployment.

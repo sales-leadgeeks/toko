@@ -22,7 +22,7 @@ export function ShippingOptions({ options, selectedId, onChange, disabled }: Shi
   }
 
   return (
-    <div className="space-y-3">
+    <div role="radiogroup" aria-label={t('title')} className="space-y-3">
       {options.map((option) => {
         const isSelected = option.id === selectedId;
         const etaLabel = option.etd
@@ -32,7 +32,7 @@ export function ShippingOptions({ options, selectedId, onChange, disabled }: Shi
           <label
             key={option.id}
             className={cn(
-              'flex cursor-pointer flex-col gap-2 rounded-lg border p-4 transition-colors',
+              'flex cursor-pointer flex-col gap-2 rounded-lg border p-4 transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
               isSelected ? 'border-ring bg-muted' : 'border-border hover:border-ring',
               disabled && 'cursor-not-allowed opacity-60',
             )}

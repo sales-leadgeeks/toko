@@ -16,7 +16,8 @@ export function readRedirectParam(): string {
  * the page the shopper came from.
  */
 export function withRedirectParam(path: string, redirect: string): string {
-  return redirect === '/' ? path : `${path}?redirect=${encodeURIComponent(redirect)}`;
+  if (redirect === '/') return path;
+  return `${path}${path.includes('?') ? '&' : '?'}redirect=${encodeURIComponent(redirect)}`;
 }
 
 const subscribe = () => () => undefined;

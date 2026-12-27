@@ -19,6 +19,9 @@ export interface SavedItem {
 
 interface SavedForLaterState {
   items: SavedItem[];
+  /** Lines on their way to the cart, wherever the list is shown at the moment. Not stored. */
+  moving: string[];
+  setMoving: (item: Pick<SavedItem, 'productId' | 'variantId'>, isMoving: boolean) => void;
   /** Adds an item, replacing any existing entry for the same product and variant. */
   save: (item: SavedItem) => void;
   remove: (item: Pick<SavedItem, 'productId' | 'variantId'>) => void;
@@ -32,12 +35,46 @@ function isSameLine(
   return a.productId === b.productId && (a.variantId ?? null) === (b.variantId ?? null);
 }
 
+export const savedItemKey = ({
+  productId,
+  variantId,
+}: Pick<SavedItem, 'productId' | 'variantId'>) => `${productId}:${variantId ?? 'base'}`;
+
+const STORAGE_KEY = 'saved-for-later-storage';
+
+/**
+ * Takes over what other tabs stored. A parked item is in no cart any more, so a tab that wrote its
+ * own older list would lose it for good.
+ */
+function readSharedList() {
+  void useSavedForLaterStore.persist?.rehydrate();
+}
+
+/** Shows this tab what other tabs parked or moved. Returns how to stop. */
+export function followSavedItems(): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY && event.newValue) readSharedList();
+  };
+  window.addEventListener('storage', onStorage);
+  return () => window.removeEventListener('storage', onStorage);
+}
+
 export const useSavedForLaterStore = create<SavedForLaterState>()(
   persist(
     (set) => ({
       items: [],
+      moving: [],
 
-      save: (item) =>
+      setMoving: (item, isMoving) =>
+        set((state) => ({
+          moving: [
+            ...state.moving.filter((key) => key !== savedItemKey(item)),
+            ...(isMoving ? [savedItemKey(item)] : []),
+          ],
+        })),
+
+      save: (item) => {
+        readSharedList();
         set((state) => {
           // The same product can be parked twice: again later, or from a sale and a regular line.
           const parked = state.items.find((entry) => isSameLine(entry, item))?.quantity ?? 0;
@@ -47,17 +84,20 @@ export const useSavedForLaterStore = create<SavedForLaterState>()(
               ...state.items.filter((entry) => !isSameLine(entry, item)),
             ],
           };
-        }),
+        });
+      },
 
-      remove: (item) =>
+      remove: (item) => {
+        readSharedList();
         set((state) => ({
           items: state.items.filter((entry) => !isSameLine(entry, item)),
-        })),
+        }));
+      },
 
       clear: () => set({ items: [] }),
     }),
     {
-      name: 'saved-for-later-storage',
+      name: STORAGE_KEY,
       partialize: (state) => ({ items: state.items }),
     },
   ),

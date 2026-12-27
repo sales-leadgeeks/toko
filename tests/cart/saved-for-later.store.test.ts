@@ -90,4 +90,18 @@ describe('saved for later store', () => {
     remove({ productId: 'p1', variantId: 'size-m' });
     expect(useSavedForLaterStore.getState().items.map((i) => i.variantId)).toEqual(['size-l']);
   });
+
+  it('keeps what another tab parked meanwhile', () => {
+    useSavedForLaterStore.getState().save(item({ productId: 'mine' }));
+    // The other tab has its own copy of the store and writes the shared list.
+    const stored = JSON.parse(localStorage.getItem('saved-for-later-storage')!);
+    stored.state.items.unshift(item({ productId: 'theirs' }));
+    localStorage.setItem('saved-for-later-storage', JSON.stringify(stored));
+
+    useSavedForLaterStore.getState().remove(item({ productId: 'mine' }));
+
+    const list = JSON.parse(localStorage.getItem('saved-for-later-storage')!).state.items;
+    expect(list).toMatchObject([{ productId: 'theirs' }]);
+    expect(useSavedForLaterStore.getState().items).toHaveLength(1);
+  });
 });

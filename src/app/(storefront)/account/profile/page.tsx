@@ -59,14 +59,12 @@ export default function ProfilePage() {
     reValidateMode: 'onChange',
   });
 
+  const savedName = user?.name ?? '';
+  const savedPhone = user?.phone ?? '';
   useEffect(() => {
-    if (user) {
-      form.reset({
-        name: user.name ?? '',
-        phone: user.phone ?? '',
-      });
-    }
-  }, [form, user]);
+    form.reset({ name: savedName, phone: savedPhone });
+    // Not `user` itself: it is a new object after every refresh, also while somebody is typing.
+  }, [form, savedName, savedPhone]);
 
   const onSubmit = async (values: ProfileForm) => {
     setIsSubmitting(true);

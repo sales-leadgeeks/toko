@@ -8,7 +8,7 @@ type FocusTarget = HTMLElement | null;
 /** How long a linked section such as `#reviews` may take to appear. */
 const HASH_TARGET_MS = 5_000;
 
-function focusElement(element: FocusTarget) {
+function focusElement(element: FocusTarget, preventScroll = false) {
   if (!element) {
     return;
   }
@@ -18,7 +18,7 @@ function focusElement(element: FocusTarget) {
     element.setAttribute('tabindex', '-1');
   }
 
-  element.focus({ preventScroll: false });
+  element.focus({ preventScroll });
 
   if (previousTabIndex === null) {
     element.addEventListener(
@@ -41,15 +41,27 @@ export function useRouteFocus() {
   const pathname = usePathname();
   // The first page keeps the browser's own focus order, which starts at the skip link.
   const focusedPathRef = useRef(pathname);
+  // Back and forward return to where the visitor was on that page, which the browser restores.
+  const isHistoryMoveRef = useRef(false);
+  useEffect(() => {
+    const onPopState = () => {
+      // Going back between filters of one page changes no page.
+      isHistoryMoveRef.current = window.location.pathname !== focusedPathRef.current;
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   useEffect(() => {
     if (focusedPathRef.current === pathname) return;
     focusedPathRef.current = pathname;
+    const isHistoryMove = isHistoryMoveRef.current;
+    isHistoryMoveRef.current = false;
 
     const target = decodeURIComponent(window.location.hash.slice(1));
     let search: number | undefined;
     const timeout = window.setTimeout(() => {
-      if (target) {
+      if (target && !isHistoryMove) {
         // The section can still be loading. Give up when it does not come.
         const giveUpAt = Date.now() + HASH_TARGET_MS;
         const focusTarget = () => {
@@ -65,16 +77,16 @@ export function useRouteFocus() {
       const mainContent = document.getElementById('main-content');
       const heading = mainContent?.querySelector('h1');
 
-      if (mainContent) {
+      if (mainContent && !isHistoryMove) {
         mainContent.scrollIntoView({ block: 'start' });
       }
 
       if (heading instanceof HTMLElement) {
-        focusElement(heading);
+        focusElement(heading, isHistoryMove);
         return;
       }
 
-      focusElement(mainContent ?? document.body);
+      focusElement(mainContent ?? document.body, isHistoryMove);
     }, 0);
 
     return () => {

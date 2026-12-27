@@ -116,7 +116,7 @@ export default function OrderDetailPage() {
             <Link href={`/order/tracking/${order.id}`}>{t('orderDetail.trackShipment')}</Link>
           </Button>
         ) : null}
-        {canOfferInvoice(order.status, order.payment) ? (
+        {canOfferInvoice(order.status, isRefunded ? { status: 'refunded' } : order.payment) ? (
           <InvoiceDownloadButton
             orderId={order.id}
             orderNumber={reference}
