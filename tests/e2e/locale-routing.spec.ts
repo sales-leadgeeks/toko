@@ -1,4 +1,4 @@
-import { expect, test, type APIResponse } from '@playwright/test';
+import { expect, test, type APIResponse, type Page } from '@playwright/test';
 
 function setCookies(response: APIResponse): string[] {
   return response
@@ -9,6 +9,16 @@ function setCookies(response: APIResponse): string[] {
 
 function localeCookie(response: APIResponse): string | undefined {
   return setCookies(response).find((cookie) => cookie.startsWith('toko-locale='));
+}
+
+/** The button is in the server's HTML, so a click before React attaches opens nothing: try again. */
+async function chooseLanguage(page: Page, menu: string, language: RegExp) {
+  const option = page.getByRole('menuitemradio', { name: language });
+  await expect(async () => {
+    if (!(await option.isVisible())) await page.getByRole('button', { name: menu }).first().click();
+    await expect(option).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  await option.click();
 }
 
 test.describe('locale routing proxy', () => {
@@ -87,8 +97,7 @@ test.describe('locale routing proxy', () => {
     await page.goto('/products');
     await expect(page.locator('html')).toHaveAttribute('lang', 'id');
 
-    await page.getByRole('button', { name: 'Pilih bahasa' }).first().click();
-    await page.getByRole('menuitemradio', { name: /english/i }).click();
+    await chooseLanguage(page, 'Pilih bahasa', /english/i);
 
     await expect(page).toHaveURL(/\/en\/products$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -96,8 +105,7 @@ test.describe('locale routing proxy', () => {
     const cookies = await page.context().cookies();
     expect(cookies.find((cookie) => cookie.name === 'toko-locale')?.value).toBe('en');
 
-    await page.getByRole('button', { name: 'Choose language' }).first().click();
-    await page.getByRole('menuitemradio', { name: /bahasa indonesia/i }).click();
+    await chooseLanguage(page, 'Choose language', /bahasa indonesia/i);
 
     await expect(page).toHaveURL(/\/products$/);
     await expect(page).not.toHaveURL(/\/en\//);
