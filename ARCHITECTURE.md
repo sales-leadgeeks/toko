@@ -12,7 +12,7 @@ Toko is a Next.js 16 App Router application written in TypeScript. It acts as a 
                        │
 ┌──────────────────────▼──────────────────────────┐
 │              Next.js App Router                 │
-│  Middleware (locale rewrite, cookie)            │
+│  Proxy (locale rewrite, CSP nonce)              │
 │  ┌────────────────┐  ┌────────────────────────┐ │
 │  │ (storefront)   │  │ (admin)                │ │
 │  │  layout.tsx    │  │  layout.tsx             │ │
@@ -57,31 +57,35 @@ Each route group has its own `layout.tsx` controlling shared navigation, provide
 
 Organized by business domain, each entity folder contains:
 
-| Entity      | Contents                                                                   |
-| ----------- | -------------------------------------------------------------------------- |
-| `address`   | Types, Zod schemas, hooks, API service, AddressForm/AddressBook components |
-| `auth`      | Schemas, hooks (useAuth), login/register logic                             |
-| `cart`      | Hooks (useCart, useAddToCart), API integration                             |
-| `checkout`  | Multi-step checkout hooks and API                                          |
-| `compare`   | Product comparison hooks                                                   |
-| `favorites` | Wishlist hooks                                                             |
-| `loyalty`   | Loyalty points hooks                                                       |
-| `orders`    | Order hooks and API                                                        |
-| `payment`   | Payment method types                                                       |
-| `promo`     | Voucher/promotion hooks                                                    |
-| `qa`        | Product Q&A hooks                                                          |
-| `reviews`   | Review hooks and API                                                       |
-| `search`    | Search hooks and types                                                     |
-| `web-push`  | Push notification types and hooks                                          |
+| Entity          | Contents                                                                   |
+| --------------- | -------------------------------------------------------------------------- |
+| `address`       | Types, Zod schemas, hooks, API service, AddressForm/AddressBook components |
+| `admin`         | Types, API, hooks, permissions and form rules of the admin area            |
+| `alerts`        | Back-in-stock and price-drop alerts                                        |
+| `catalog`       | Product, category and recommendation hooks, availability rules             |
+| `cart`          | Hooks (useCart, useAddToCart), API integration                             |
+| `checkout`      | Multi-step checkout hooks and API                                          |
+| `compare`       | Product comparison hooks                                                   |
+| `favorites`     | Wishlist hooks                                                             |
+| `loyalty`       | Loyalty points hooks                                                       |
+| `orders`        | Order hooks and API                                                        |
+| `payment`       | Payment method types                                                       |
+| `notifications` | In-app notifications                                                       |
+| `privacy`       | Privacy preferences, data export, account deletion                         |
+| `promo`         | Vouchers and flash sales                                                   |
+| `qa`            | Product Q&A hooks                                                          |
+| `reviews`       | Review hooks and API                                                       |
+| `search`        | Search hooks and types                                                     |
+| `support`       | Support tickets                                                            |
+| `web-push`      | Push notification types and hooks                                          |
 
 ### `src/lib/` — API & Utilities
 
 - **`api/apiClient.ts`** — Central fetch-based HTTP client: tenant headers, CSRF, time limits, Zod validation. The session and its shared token refresh are in `api/session.ts` (ADR-011)
-- **`api/hooks.admin.ts`** / **`api/hooks.react-query.ts`** — TanStack React Query hooks for admin and storefront data fetching
 - **`api/services/`** — Low-level service functions grouped by domain
 - **`api/generated/schema.d.ts`** — TypeScript types auto-generated from `openapi.yaml` via `openapi-typescript`
 - **`api/generated/conformance.ts`** — Compile-time assertion that hand-written types match generated ones
-- **`utils.ts`** — `cn()` utility (clsx + tailwind-merge), the most-connected node in the codebase (244 edges)
+- **`utils.ts`** — `cn()` utility (clsx + tailwind-merge)
 - **`geocoding/`** — Geocoding API client for address lookup
 - **`keyboard-shortcuts.ts`** — Global keyboard shortcut handling
 
@@ -119,6 +123,7 @@ Component → React Query Hook → apiClient.ts → fetch → toko-api (or MSW)
                               Typed response
 ```
 
+- Query and mutation hooks live in `src/entities/<domain>/` (ADR-007)
 - All API calls go through `apiClient` which handles auth headers, tenant ID injection, token refresh, and error normalization
 - Response data is validated at runtime with Zod schemas
 - TanStack React Query manages server-state caching, refetching, and optimistic updates
@@ -137,11 +142,28 @@ CI runs `pnpm api:check` to ensure generated types haven't drifted from the Open
 
 Heavy components are lazily loaded via `React.lazy` + `Suspense`:
 
-- Product detail: ReviewStats, ReviewForm, ReviewList
+- Product detail: ReviewStats, ReviewForm, ReviewList, Q&A
 - Checkout: ShippingOptions, PaymentMethodSelector, OrderSummary
-- Product image gallery: inner gallery component
+- Header: cart drawer and notification bell, for signed-in customers
+- The personal home page, the quick view, maps and the telemetry SDKs
 
-This produces 100+ chunks, reducing initial JS payload.
+Anything visible on the first screen is not lazy: it would only arrive later and move the page.
+Lighthouse CI fails above 400 KB of script. Import zod as `import * as z from 'zod'` (ESLint
+enforces it), because the named import brings every locale along.
+
+### Server rendering
+
+The home page (for guests), the product list and the product detail load their data on the server with
+`serverCatalogApi` and hydrate React Query, so the first HTML is complete. Categories and brands are
+reused for 5 minutes and products for 30 seconds (`src/lib/api/server-catalog.ts`); prices in the
+cart and at checkout always come fresh from the API. The session is only known in the browser. The
+cookie `toko-signed-in` tells the server which placeholder fits a returning customer.
+
+### Features that wait for the API
+
+UI whose endpoint is not live yet is finished but hidden by `src/shared/config/api-capabilities.ts`:
+off in production, on with mocks. The matching requests are in `docs/API_REQUESTS.md`, and
+`scripts/contract/planned-endpoints.json` lists the calls that may miss from `openapi.yaml`.
 
 ### Proxy
 
@@ -149,14 +171,14 @@ A single proxy (`src/proxy.ts`) handles locale routing for the supported locales
 
 ### PWA and Service Workers
 
-Two workers coexist. The hand-written `public/sw.js` (registered for push) handles push and notification clicks, serves `/api/` requests network-first, and serves HTML documents and RSC payloads (navigations, `RSC: 1`, `?_rsc=`, `Accept: text/html`) network-first with no runtime caching at all; only the `/` entry precached at install is an offline fallback, and redirected responses are returned as fetched. Other static assets stay cache-first. The generated `public/pwa-sw.js` (`@ducanh2912/next-pwa`, git-ignored) owns the Workbox precache and runtime caching: the plugin default routes are kept (`extendDefaultRuntimeCaching: true`, including the NetworkFirst `pages` route) and the project's CacheFirst rules for Google Fonts and images live under `workboxOptions.runtimeCaching`, the only place the plugin honours them.
+One worker, `src/app/sw.ts` with the push handlers of `src/app/sw-push.ts`, compiled by Serwist for Turbopack and served at `/serwist/sw.js` (ADR-009). It is registered in production only. It caches fonts and images; pages and API answers are never cached, and an offline navigation shows the precached `/offline` page. `pnpm e2e:prod` checks registration, the offline fallback and push on a production build.
 
 ## Technology Stack
 
 | Layer           | Technology                                              |
 | --------------- | ------------------------------------------------------- |
 | Framework       | Next.js 16 (App Router, React 19)                       |
-| Language        | TypeScript 5.6                                          |
+| Language        | TypeScript 5                                            |
 | Styling         | Tailwind CSS 3.4 + CVA + tailwind-merge                 |
 | Components      | Radix UI primitives + custom shadcn/ui-style components |
 | State (server)  | TanStack React Query 5                                  |

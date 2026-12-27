@@ -1,6 +1,6 @@
 # Implementation Status — Toko Storefront
 
-> Last updated: 2026-10-12
+> Last updated: 2026-12-27
 >
 > This is the single living status document. It replaces `STATUS_IMPLEMENTASI.md`,
 > `P0`–`P3_IMPLEMENTATION_STATUS.md`, the completed lists in `BACKLOG_AKTIF.md` and
@@ -10,19 +10,19 @@
 
 ## Summary
 
-| Area                           | Status                                                                         |
-| ------------------------------ | ------------------------------------------------------------------------------ |
-| Storefront features (P0–P3)    | Done — all 41 UX audit items closed (2026-08-07)                               |
-| Admin dashboard                | Done — CRUD, orders, campaigns, operations; loading/error states on every page |
-| API integration                | Done — typed REST client, OpenAPI codegen with CI drift check                  |
-| Module structure (ADR-007)     | Done — all data hooks live in `src/entities/*`; no hooks under `src/lib/api/`  |
-| Mock API                       | Done — shared resolvers and seeded fixtures for MSW, the route and SSR         |
-| Error boundaries               | Done — global, segment and not-found boundaries                                |
-| Server Components              | Done — product list and detail prefetch on the server and hydrate React Query  |
-| PWA / service worker (ADR-009) | Done — Serwist on Turbopack; manual Chrome checks pending                      |
-| i18n (ADR-010)                 | Done — `id` (default) and `en`, storefront and admin, locale-aware formatting  |
-| Testing                        | Vitest with enforced coverage thresholds; Playwright incl. admin flows         |
-| Lighthouse CI                  | Job in place; "two consecutive green CI runs" check pending (manual)           |
+| Area                           | Status                                                                                       |
+| ------------------------------ | -------------------------------------------------------------------------------------------- |
+| Storefront features (P0–P3)    | Done — all 41 UX audit items closed (2026-08-07)                                             |
+| Admin dashboard                | Done — CRUD, orders, campaigns, operations; loading/error states on every page               |
+| API integration                | Done — typed REST client, OpenAPI codegen with CI drift check                                |
+| Module structure (ADR-007)     | Done — all data hooks live in `src/entities/*`; no hooks under `src/lib/api/`                |
+| Mock API                       | Done — shared resolvers and seeded fixtures for MSW, the route and SSR                       |
+| Error boundaries               | Done — global, segment and not-found boundaries                                              |
+| Server Components              | Done — home (guests), product list and detail prefetch on the server and hydrate React Query |
+| PWA / service worker (ADR-009) | Done — Serwist on Turbopack; checked on a production build by `pnpm e2e:prod`                |
+| i18n (ADR-010)                 | Done — `id` (default) and `en`, storefront and admin, locale-aware formatting                |
+| Testing                        | Vitest with enforced coverage thresholds; Playwright incl. admin flows                       |
+| Lighthouse CI                  | Blocking budgets on five pages                                                               |
 
 ## Architecture and data flow
 
@@ -30,8 +30,8 @@
   Bundle analysis uses `pnpm analyze` (`next experimental-analyze`).
 - **HTTP client:** `apiClient` (native `fetch`) with JWT refresh via http-only cookies and CSRF
   handling (`src/lib/api/apiClient.ts`). Server Components use `serverApiGet`
-  (`src/lib/api/server.ts`, `server-only`): absolute URL plus `X-Tenant-ID` and `cache: 'no-store'`
-  against a real API, or the in-process mock resolvers in mock mode.
+  (`src/lib/api/server.ts`, `server-only`): absolute URL plus `X-Tenant-ID`; public catalog
+  answers are reused for a short time (`server-catalog.ts`), everything else is `no-store`, or the in-process mock resolvers in mock mode.
 - **State:** TanStack Query v5 for server state, Zustand for client state (cart id, favorites,
   compare, search history, saved-for-later).
 - **Types:** `src/lib/api/generated/schema.d.ts` is generated from `openapi.yaml`;
@@ -60,7 +60,7 @@
   (signed-in users), the latest order. Shown values come from the API; nothing is invented.
 - Search autocomplete with recent searches (persisted, max 8) and a search history page
   (`/account/searches`).
-- Product comparison (up to 3 products, `/compare`), product quick view with a variant picker. Favorites are stored in the account, or on
+- Product comparison (up to 3 products and their specifications, `/compare`), product quick view with a variant picker. Favorites are stored in the account, or on
   the device for guests, and move into the account at sign-in.
 - Vouchers (`/vouchers`) and flash sales (`/flash-sales`) read live campaigns from the API.
 
@@ -94,20 +94,19 @@
   `(storefront)/error.tsx` and `(admin)/error.tsx` via `RouteErrorFallback` (reports to Sentry
   once per error), root and segment `not-found.tsx`.
 - Newsletter signup in the footer: the UI is enabled and calls `POST /newsletter/subscribe`
-  (`newsletterApi.subscribe`). toko-api implements it (`internal/newsletter`), and both mock
-  layers now serve it from `src/mocks/resolvers/newsletter.ts` (idempotent re-subscribe, 400
-  `VALIDATION_ERROR` for a malformed address). The endpoint is still missing from the backend
-  `openapi.yaml` (ROADMAP M9 keeps it open).
+  (`newsletterApi.subscribe`). Confirmation and unsubscribe wait for REQ-009.
 
 ## Admin dashboard
 
-- Pages under `src/app/(admin)/admin/`: overview, products (list, create, edit), categories,
-  brands, orders (status transitions), inventory, vouchers, flash sales, customers, returns,
-  support tickets, analytics, audit logs, webhooks, settings.
+- Pages under `src/app/(admin)/admin/`: overview, products (list, create, edit, CSV import), categories,
+  brands, orders, refunds, returns, inventory, vouchers, flash sales, customers, support tickets, staff,
+  reports, analytics, audit logs, webhooks and settings.
 - Data layer in `src/entities/admin/` (`api/`, `hooks/`, `types/`, `keys.ts`, `format.ts`).
 - Every page shows `AdminLoading` while pending and `AdminError` (with retry) on failure (brands and
   categories through `TaxonomyManager`); list pages use `AdminEmpty` for empty results.
-- Access requires a user with the `admin` role (`AdminGuard`).
+- Access follows the permissions the API reports (`/auth/me`). Pages and buttons a role may not use are
+  hidden (`useAdminAccess`); the API decides. `tests/admin/role-access.test.tsx` compares every role with
+  the API routes.
 - Fully translated (`admin` namespace, Indonesian in `id`, English in `en`).
 
 ## Mock API
@@ -122,7 +121,7 @@
 - Mock code is excluded from real-API builds by inline `process.env` guards around every
   `import('@/mocks/…')`; `tests/config/mock-gate.test.ts` enforces this and
   `production-validation.yml` greps the build output for fixture leaks.
-- Modes: `pnpm dev` (MSW + route), `pnpm dev:e2e` (route, used by Playwright),
+- Modes: `pnpm dev` (MSW + route), `pnpm dev:e2e` (route only),
   `pnpm build:mock && pnpm start:mock` (production build against the in-process mock, no MSW).
 
 ## PWA and service worker (ADR-009)
@@ -134,13 +133,10 @@
 - Runtime caching: Google Fonts and images only. API responses and pages are never cached.
   Offline navigations fall back to the precached `/offline` page. The `activate` handler removes
   caches left by the old next-pwa worker.
-- Web App Manifest (`public/manifest.json`, maskable SVG icons) and long-lived `Cache-Control`
+- Web App Manifest (`public/manifest.json`, SVG, PNG and maskable icons) and long-lived `Cache-Control`
   headers for images.
-- Automated: `pnpm e2e:prod` (`tests/e2e/pwa.spec.ts`) checks `/serwist/sw.js` and `/offline` on a
-  `build:mock` build.
-- **Pending (manual):** in Chrome DevTools after `pnpm build:mock && pnpm start:mock`, confirm one
-  registration at scope `/`, the offline fallback, and a push test notification (see
-  [README](../README.md#pwa--offline-support)).
+- `pnpm e2e:prod` (`tests/e2e/pwa.spec.ts`) checks one registration at scope `/`, the offline fallback
+  and a push notification on a `build:mock` build.
 
 ## Internationalisation (ADR-010)
 
@@ -148,8 +144,7 @@
   (`/en/...`). `src/proxy.ts` rewrites `/en/...`, forwards the locale in the `x-toko-locale`
   request header and stores the `toko-locale` cookie; legacy `/zh`, `/ja`, `/ko` URLs redirect (308)
   to the unprefixed page.
-- Catalogs `messages/id.json` and `messages/en.json` (13 namespaces, ~2,100 keys each, storefront
-  and admin). `pnpm i18n:check` (part of `pnpm lint`) fails on key mismatch or empty values.
+- Catalogs `messages/id.json` and `messages/en.json` (storefront and admin). `pnpm i18n:check` (part of `pnpm lint`) fails on key mismatch or empty values.
 - `<html lang>` follows the request locale. Metadata and hreflang alternates (`id`, `en`,
   `x-default`) are translated; the sitemap lists both locales.
 - Formatting through `useFormatter`/`getFormatter` and `src/shared/i18n/format.ts`: time zone
@@ -212,10 +207,7 @@ All of it is downloaded and started only with analytics consent.
 
 ## Pending and known gaps
 
-- Manual service-worker checks in Chrome (scope, offline fallback, push) — see above.
-- Newsletter endpoint (`POST /newsletter/subscribe`) still missing from the backend `openapi.yaml`;
-  it is implemented in toko-api and mocked in both mock layers.
-- Remaining Indonesian-only fallback strings outside the message catalogs.
-- Admin E2E covers product CRUD and order status only.
+- Features that wait for the API: see [API_REQUESTS.md](API_REQUESTS.md).
+- Steps for an operator: see [OPERATOR_TODO.md](OPERATOR_TODO.md).
 
 See [ROADMAP.md](../ROADMAP.md) for the full list of planned work and technical debt.

@@ -188,7 +188,7 @@ The storefront is a Progressive Web App ([ADR-009](docs/adr/009-serwist-turbopac
 - **Runtime caching**: Google Fonts (1 year) and images (30 days). API responses and pages are never cached.
 - **Offline fallback**: navigations that fail fall back to the precached `/offline` page, which reloads when the connection returns.
 - **Push notifications**: handled by the same worker (`src/app/sw-push.ts`); see [docs/contracts/push.md](docs/contracts/push.md).
-- **Web App Manifest**: installable with `display: standalone`, SVG maskable icons.
+- **Web App Manifest**: installable with `display: standalone`, PNG, SVG and maskable icons.
 
 The worker is not registered under `pnpm dev`, so it never competes with MSW. Set `NEXT_PUBLIC_SW_DEV=true` to opt in locally. `pnpm e2e` runs on `pnpm dev` and never exercises the production worker; use `pnpm e2e:prod`, which runs `pnpm build:mock && pnpm start:mock` and checks, in [`tests/e2e/pwa.spec.ts`](tests/e2e/pwa.spec.ts):
 
@@ -208,17 +208,20 @@ The worker is not registered under `pnpm dev`, so it never competes with MSW. Se
 | [DESIGN.md](DESIGN.md)             | Design system, component library, and interaction patterns         |
 | [ROADMAP.md](ROADMAP.md)           | Planned milestones, future work, and technical debt                |
 | [AGENTS.md](AGENTS.md)             | Guidelines for AI coding agents working in this repo               |
-| [docs/adr/](docs/adr/README.md)    | Architecture Decision Records (10 ADRs)                            |
+| [docs/adr/](docs/adr/README.md)    | Architecture Decision Records (12 ADRs)                            |
 
 ### Detailed Guides
 
-| Document                                       | Purpose                                                  |
-| ---------------------------------------------- | -------------------------------------------------------- |
-| [Implementation Status](docs/STATUS.md)        | Current state of features, pending checks and known gaps |
-| [API Contract Index](docs/contracts/README.md) | Frontend-facing API modules and adapters                 |
-| [API Client Layer](src/lib/api/README.md)      | `apiClient`, services, mappers and where hooks live      |
-| [Vercel Deployment](docs/VERCEL_DEPLOYMENT.md) | Deployment setup and environment configuration           |
-| [Archive](docs/archive/README.md)              | Historical status reports and guides (not maintained)    |
+| Document                                       | Purpose                                                     |
+| ---------------------------------------------- | ----------------------------------------------------------- |
+| [Implementation Status](docs/STATUS.md)        | Current state of features, pending checks and known gaps    |
+| [API Contract Index](docs/contracts/README.md) | Frontend-facing API modules and adapters                    |
+| [API Client Layer](src/lib/api/README.md)      | `apiClient`, services, mappers and where hooks live         |
+| [Vercel Deployment](docs/VERCEL_DEPLOYMENT.md) | Deployment setup and environment configuration              |
+| [API Requests](docs/API_REQUESTS.md)           | Backend changes the storefront waits for                    |
+| [Operator Tasks](docs/OPERATOR_TODO.md)        | Settings that need a person: accounts, domains, legal texts |
+| [Delivery Status](docs/DELIVERY_STATUS.md)     | Work items of the current delivery, with evidence           |
+| [Archive](docs/archive/README.md)              | Historical status reports and guides (not maintained)       |
 
 ## Contributing
 

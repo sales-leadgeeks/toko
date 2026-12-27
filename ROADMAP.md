@@ -1,6 +1,6 @@
 # Roadmap — Toko Storefront
 
-> Last updated: 2026-10-12
+> Last updated: 2026-12-27
 >
 > For implementation status, pending manual checks and known gaps, see [docs/STATUS.md](docs/STATUS.md).
 > The completed 41-item UX audit and the former backlog are kept in [docs/archive/](docs/archive/README.md)
@@ -49,14 +49,14 @@
 
 - [x] Migrate from Webpack to Turbopack (next-pwa replaced by `@serwist/turbopack`, ADR-009)
 - [x] Server Components adoption for data-heavy pages (catalog, product detail): server prefetch + React Query hydration, also in mock mode
-- [ ] Streaming SSR for above-the-fold content
-- [ ] Image optimization audit (WebP/AVIF adoption, lazy loading tuning)
-- [ ] Bundle size audit and tree-shaking improvements
+- [x] Server-rendered home page for guests, with its data
+- [x] Image audit: sizes per breakpoint, WebP/AVIF through `next/image`, a placeholder for photos that fail
+- [x] Bundle size audit: about 580 KB to 311–346 KB of script (telemetry SDKs, zod locales, admin texts, unused packages)
 - [x] Lighthouse CI integration in GitHub Actions (`lighthouse` job, `lighthouserc.json`)
-  - Pending (manual): confirm the job passes on two consecutive CI runs after the branch is pushed.
-- [ ] Ratchet Lighthouse thresholds up: a11y/SEO hard gates start at min(target, baseline − 0.02); promote performance (baseline 0.80–0.97) and best-practices (`/` at 0.74: third-party cookies, console errors) from warn to error once they hold the 0.8/0.9 targets, and bring script size under the 400 KB budget (currently ~580–640 KB)
-- [ ] ISR/`revalidate` for catalog server fetches (`serverApiGet` uses `cache: 'no-store'` and every route is dynamic since i18n reads the locale per request)
-- [ ] Manual service-worker checks in Chrome: one registration at scope `/`, offline fallback to `/offline`, DevTools push test (see README "PWA / Offline Support")
+- [x] Lighthouse thresholds block CI: performance and best practices 0.9, accessibility 0.95, SEO 0.9, script 400 KB
+- [x] `revalidate` for public catalog answers on the server (`src/lib/api/server-catalog.ts`)
+- [x] Service-worker checks on a production build: one registration, offline fallback, push (`tests/e2e/pwa.spec.ts`)
+- [ ] Faster start on slow phones: 0.71 to 0.93 in Lighthouse's mobile preset, dominated by framework start-up
 
 ### 🔲 M6 — Full Internationalization
 
@@ -72,13 +72,13 @@
 
 ### 🔲 M7 — Testing & Observability
 
-- [ ] Increase Vitest coverage to ≥ 80% (2026-10-12 baseline: 53.89% statements/lines, 72.5% branches, 62.59% functions)
+- [x] Vitest coverage of at least 80% (83.6% of statements on 2026-12-27)
 - [x] Vitest coverage thresholds (ratchet): enforced in CI via `pnpm test:ci --coverage`; rules in README "Testing & Quality Gates"
-- [ ] E2E coverage for all critical user flows (checkout, auth, admin CRUD)
+- [x] E2E coverage for all critical user flows (checkout, auth, account, privacy, admin)
   - [x] Admin CRUD on mocks: products, orders, categories, brands, vouchers, flash sales, inventory, returns, support (`tests/e2e/admin-products.spec.ts`, `tests/e2e/admin-orders.spec.ts`, `tests/e2e/admin-crud.spec.ts`)
   - [x] Admin journeys on the real API (`tests/e2e/admin-real-api.spec.ts`)
-- [ ] Visual regression testing with Playwright screenshots
-- [ ] Contract testing against live API (expand `contract-real-api.spec.ts`)
+- [x] Visual regression testing with Playwright screenshots (`pnpm e2e:visual`)
+- [x] Contract testing: `pnpm api:paths`, compile-time conformance for every domain, and journeys on the real API
 - [ ] Synthetic monitoring in production
 - [ ] Error budget and SLO dashboards
 
@@ -90,14 +90,19 @@
 - [ ] Automated OpenAPI sync from backend repo
 - [ ] Contribution onboarding guide improvements
 
-### 🔲 M9 — Advanced Features (Tentative)
+### 🔲 M9 — Advanced Features
 
-- [ ] Real-time order status via WebSocket/SSE
-- [ ] Customer chat/messaging with support agents
-- [ ] Personalized product recommendations (ML-backed)
-- [ ] A/B testing framework integration
-- [ ] Multi-store/tenant UI support
-- [ ] Newsletter signup (backend endpoint pending)
+Each waits for its API. The requested shapes are in [docs/API_REQUESTS.md](docs/API_REQUESTS.md).
+
+- [ ] Live order status (REQ-011)
+- [ ] Live support chat (REQ-012)
+- [ ] Personalized recommendations that follow the customer (REQ-013)
+- [ ] Feature flags and experiments (REQ-014)
+- [ ] Notification preferences (REQ-015)
+- [ ] Loyalty rewards, tiers and referrals (REQ-016)
+- [ ] Bundles and quantity pricing (REQ-017)
+- [ ] Tenant branding (REQ-018)
+- [ ] Newsletter confirmation and unsubscribe (REQ-009); the signup works
 
 ## Technical Debt
 
