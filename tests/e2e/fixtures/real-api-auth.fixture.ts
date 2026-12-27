@@ -9,6 +9,15 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080/api/v1
 // The API's CSRF middleware only compares the header with the cookie value.
 export const CSRF_PAIR = { 'X-CSRF-Token': 'e2e-csrf', Cookie: 'X-CSRF-Token=e2e-csrf' };
 
+/**
+ * Whether a listed product can be bought by any spec. `inStock` alone is not enough: it is also set
+ * for products whose variants are sold out. Products made by a spec belong to that spec, which may
+ * sell them out while the API still lists them from its cache.
+ */
+export function isSeededAndInStock({ slug, stock }: { slug: string; stock: number }): boolean {
+  return stock > 0 && !slug.startsWith('e2e-');
+}
+
 export async function loginWithRealApi(page: Page, email: string, password: string) {
   await page.goto('/login');
 

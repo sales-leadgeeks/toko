@@ -1,6 +1,12 @@
 import type { APIRequestContext, Page } from '@playwright/test';
 
-import { CSRF_PAIR, expect, registerWithRealApi, test } from './fixtures/real-api-auth.fixture';
+import {
+  CSRF_PAIR,
+  expect,
+  registerWithRealApi,
+  test,
+  isSeededAndInStock,
+} from './fixtures/real-api-auth.fixture';
 
 /**
  * A customer looks after their account against the real toko-api: profile, address book, orders,
@@ -137,8 +143,7 @@ test.describe('Customer account (real API)', () => {
 
   test('keeps favorites in the account', async ({ request }) => {
     const products = await call<Product[]>(request, 'GET', '/products?limit=20&inStock=true');
-    // `inStock` alone is not enough: it is also set for products whose variants are sold out.
-    product = products.find(({ stock }) => stock > 0)!;
+    product = products.find(isSeededAndInStock)!;
 
     await open(page, `/products/${product.slug}`);
     await page.getByRole('button', { name: 'Tambahkan ke favorit' }).first().click();

@@ -2,7 +2,11 @@ import { createHash } from 'node:crypto';
 
 import { expect, test, type APIResponse, type Page } from '@playwright/test';
 
-import { CSRF_PAIR, registerWithRealApi } from './fixtures/real-api-auth.fixture';
+import {
+  CSRF_PAIR,
+  registerWithRealApi,
+  isSeededAndInStock,
+} from './fixtures/real-api-auth.fixture';
 
 /**
  * Order flow against the REAL toko-api (no MSW, no NEXT_PUBLIC_API_URL=mock).
@@ -241,7 +245,7 @@ test.describe('Order flow (real API)', () => {
       await request.get(`${API_URL}/products?limit=50`, { headers: apiHeaders() }),
     );
     let chosen: { product: ApiProduct; variant: ApiVariant } | undefined;
-    for (const candidate of list.filter((item) => item.inStock && item.stock >= 2)) {
+    for (const candidate of list.filter((item) => isSeededAndInStock(item) && item.stock >= 2)) {
       const detail = await readData<{ variants: ApiVariant[] }>(
         await request.get(`${API_URL}/products/${candidate.slug}`, { headers: apiHeaders() }),
       );
@@ -802,7 +806,7 @@ test.describe('Order flow negative checks (real API)', () => {
     const products = await readData<ApiProduct[]>(
       await request.get(`${API_URL}/products?limit=50`, { headers: apiHeaders() }),
     );
-    product = products.find((item) => item.inStock && item.stock >= 1)!;
+    product = products.find(isSeededAndInStock)!;
     expect(product, 'the seeded catalog needs an in-stock product').toBeDefined();
     const detail = await readData<{ variants: ApiVariant[] }>(
       await request.get(`${API_URL}/products/${product.slug}`, { headers: apiHeaders() }),
@@ -997,7 +1001,7 @@ test.describe('Cart of a signed-in customer (real API)', () => {
     const listed = await readData<ApiProduct[]>(
       await request.get(`${API_URL}/products?limit=50&inStock=true`, { headers: apiHeaders() }),
     );
-    products = listed.filter(({ stock }) => stock > 0).slice(0, 2);
+    products = listed.filter(isSeededAndInStock).slice(0, 2);
     expect(products).toHaveLength(2);
   });
 
@@ -1121,7 +1125,7 @@ test('two tabs share one cart, and nothing ordered or removed in one comes back 
   const listed = await readData<ApiProduct[]>(
     await request.get(`${API_URL}/products?limit=50&inStock=true`, { headers: apiHeaders() }),
   );
-  const [ordered, removed, later] = listed.filter(({ stock }) => stock > 0);
+  const [ordered, removed, later] = listed.filter(isSeededAndInStock);
 
   const context = await browser.newContext({ serviceWorkers: 'block' });
   await context.route(/^https:\/\/app\.(sandbox\.)?midtrans\.com\//, (route) =>

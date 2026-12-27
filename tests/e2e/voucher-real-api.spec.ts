@@ -1,6 +1,12 @@
 import type { APIRequestContext, Page } from '@playwright/test';
 
-import { CSRF_PAIR, expect, registerWithRealApi, test } from './fixtures/real-api-auth.fixture';
+import {
+  CSRF_PAIR,
+  expect,
+  registerWithRealApi,
+  test,
+  isSeededAndInStock,
+} from './fixtures/real-api-auth.fixture';
 
 /**
  * Cart vouchers against the real toko-api, with the codes that
@@ -47,7 +53,7 @@ test('a customer applies, is refused and removes a voucher', async ({ page, requ
     headers: TENANT_ID ? { 'X-Tenant-ID': TENANT_ID } : undefined,
   });
   const { data } = (await response.json()) as { data: { slug: string; stock: number }[] };
-  const product = data.find(({ stock }) => stock > 0)!;
+  const product = data.find(isSeededAndInStock)!;
 
   await registerWithRealApi(page, {
     name: 'E2E Voucher',
@@ -122,7 +128,7 @@ test('an order that became dearer waits for the customer', async ({ page, reques
     },
   });
   const products = await api<{ slug: string; stock: number }[]>('GET', '/products?inStock=true');
-  await page.goto(`/products/${products.find(({ stock }) => stock > 0)!.slug}`);
+  await page.goto(`/products/${products.find(isSeededAndInStock)!.slug}`);
   const accept = page.getByRole('button', { name: 'Terima Semua' });
   if (await accept.isVisible().catch(() => false)) await accept.click();
   await page.locator('#main-content').getByTestId('add-to-cart').click();
