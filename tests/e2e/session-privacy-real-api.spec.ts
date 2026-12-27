@@ -59,7 +59,8 @@ test('an ended session asks for the password and keeps the form', async ({ page,
 
   await context.clearCookies();
   await spoilAccessToken(page);
-  await page.getByRole('button', { name: 'Simpan perubahan' }).click();
+  // Not `click()`: a background request may notice first, and then the dialog already covers the form.
+  await page.getByRole('button', { name: 'Simpan perubahan' }).dispatchEvent('click');
 
   const dialog = page.getByRole('dialog', { name: 'Sesi Anda telah berakhir' });
   await dialog.getByLabel('Password').fill(PASSWORD);
