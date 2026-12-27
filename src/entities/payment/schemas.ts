@@ -1,11 +1,13 @@
 import { z } from 'zod';
 
+import { safeHttpUrl } from '@/shared/lib/safe-url';
+
 const optionalString = z.string().min(1).nullish();
 
 export const PaymentIntentSchema = z.object({
   provider: z.string(),
   token: optionalString,
-  redirectUrl: z.string().url().nullish(),
+  redirectUrl: z.string().url().nullish().transform(safeHttpUrl),
   expiresAt: z.string().nullish(),
 });
 

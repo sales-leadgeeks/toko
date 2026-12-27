@@ -65,23 +65,20 @@ export function registerPushHandlers(): void {
     event.notification.close();
 
     const action = event.action;
-    const url: string = event.notification.data?.url || '/';
     if (action === 'dismiss') return;
+    // A notification only ever opens this site, whatever the payload says.
+    const requested = new URL(event.notification.data?.url || '/', self.location.origin);
+    const target = requested.origin === self.location.origin ? requested.href : '/';
 
     event.waitUntil(
       self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-        const target = new URL(url, self.location.origin).toString();
         for (const client of clientList) {
           if (client.url === target && 'focus' in client) {
             return client.focus();
           }
         }
-        return self.clients.openWindow(url);
+        return self.clients.openWindow(target);
       }),
     );
-  });
-
-  self.addEventListener('notificationclose', (event) => {
-    console.log('Notification closed:', event.notification.tag);
   });
 }
