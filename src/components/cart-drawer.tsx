@@ -80,7 +80,13 @@ export function CartDrawer() {
             </Button>
           </SheetClose>
         </div>
-        <div className="flex-1 space-y-4 overflow-y-auto">
+        {/* Any link in here leaves for another page; the drawer must not stay open over it. */}
+        <div
+          className="flex-1 space-y-4 overflow-y-auto"
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest('a')) setOpen(false);
+          }}
+        >
           {isBusy ? (
             <CartSkeleton items={3} />
           ) : !data || data.items.length === 0 ? (

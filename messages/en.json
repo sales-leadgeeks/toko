@@ -376,7 +376,7 @@
     "links": {
       "home": "Home",
       "products": "Products",
-      "featured": "Featured",
+      "featured": "Top Rated",
       "cart": "Cart",
       "orders": "Orders"
     },
@@ -958,7 +958,6 @@
       "viewCart": "View cart"
     },
     "view": {
-      "eyebrow": "Your bag",
       "title": "Shopping Cart",
       "subtitle": "Check your items and quantities before checkout.",
       "savingChanges": "Saving cart changes…",

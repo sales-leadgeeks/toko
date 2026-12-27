@@ -376,7 +376,7 @@
     "links": {
       "home": "Beranda",
       "products": "Produk",
-      "featured": "Pilihan",
+      "featured": "Rating Tertinggi",
       "cart": "Keranjang",
       "orders": "Pesanan"
     },
@@ -958,7 +958,6 @@
       "viewCart": "Lihat keranjang"
     },
     "view": {
-      "eyebrow": "Tas belanja Anda",
       "title": "Keranjang Belanja",
       "subtitle": "Periksa barang dan jumlahnya sebelum checkout.",
       "savingChanges": "Menyimpan perubahan keranjang…",

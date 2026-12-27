@@ -288,4 +288,33 @@ describe('cart optimistic add mutation', () => {
       expect(useCartStore.getState().cartId).toBe('cart-new');
     });
   });
+
+  it('adds a product without variants, whose variant id is null', async () => {
+    const bodies: unknown[] = [];
+    server.use(
+      http.post(apiPath('/carts/:cartId/items'), async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json({
+          data: { id: 'cart-1', items: [], pricing: { subtotal: 0 }, currency: 'IDR' },
+        });
+      }),
+    );
+    const { result } = renderHook(() => useAddToCartMutation(), {
+      wrapper: withQueryClient(createQueryClient()),
+    });
+
+    await act(async () => {
+      await result.current.mutateAsync({
+        productId: 'p1',
+        variantId: null,
+        campaignId: null,
+        quantity: 1,
+        name: 'Buku',
+        price: { amount: 1000, currency: 'IDR' },
+        cartId: 'cart-1',
+      });
+    });
+
+    expect(bodies).toEqual([expect.objectContaining({ productId: 'p1', qty: 1 })]);
+  });
 });

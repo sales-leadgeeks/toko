@@ -1,6 +1,6 @@
 'use client';
 
-import { variantLabel } from '@/entities/catalog/availability';
+import { hasVariantName, variantLabel } from '@/entities/catalog/availability';
 import { useProduct } from '@/entities/catalog/hooks';
 
 interface LineItemVariantProps {
@@ -17,6 +17,6 @@ export function LineItemVariant({ slug, variantId, className }: LineItemVariantP
   const { data: product } = useProduct(slug ?? '', { enabled: Boolean(slug && variantId) });
   const variant = product?.variants?.find((candidate) => candidate.id === variantId);
 
-  if (!variant) return null;
+  if (!variant || !hasVariantName(variant)) return null;
   return <p className={className ?? 'text-xs text-muted-foreground'}>{variantLabel(variant)}</p>;
 }
