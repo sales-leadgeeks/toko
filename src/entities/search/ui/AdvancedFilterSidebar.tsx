@@ -22,6 +22,7 @@ import {
 import type { SearchFilters, SearchFacet } from '@/entities/search/types';
 import type { ProductFacets, ProductPriceBucket } from '@/lib/api/types';
 import { cn } from '@/lib/utils';
+import { hasApiCapability } from '@/shared/config/api-capabilities';
 import { NUMERIC_DATE, useFormat } from '@/shared/i18n/use-format';
 
 /**
@@ -550,36 +551,40 @@ export function AdvancedFilterSidebar({
         </div>
         <Separator className="mb-4" />
         {renderFilterContent('desktop')}
-        <Separator className="my-4" />
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            className="flex-1"
-            onClick={() =>
-              saveSearch.mutate({
-                name: t('savedSearchName', { date: fmt.date(new Date(), NUMERIC_DATE) }),
-                filters,
-              })
-            }
-          >
-            <Save className="mr-1 h-4 w-4" />
-            {t('save')}
-          </Button>
-          <Button
-            variant="ghost"
-            className="flex-1"
-            onClick={() =>
-              saveSearch.mutate({
-                name: t('savedSearchName', { date: fmt.date(new Date(), NUMERIC_DATE) }),
-                filters,
-                alertEnabled: true,
-              })
-            }
-          >
-            <Bell className="mr-1 h-4 w-4" />
-            {t('notify')}
-          </Button>
-        </div>
+        {hasApiCapability('savedSearches') && (
+          <>
+            <Separator className="my-4" />
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() =>
+                  saveSearch.mutate({
+                    name: t('savedSearchName', { date: fmt.date(new Date(), NUMERIC_DATE) }),
+                    filters,
+                  })
+                }
+              >
+                <Save className="mr-1 h-4 w-4" />
+                {t('save')}
+              </Button>
+              <Button
+                variant="ghost"
+                className="flex-1"
+                onClick={() =>
+                  saveSearch.mutate({
+                    name: t('savedSearchName', { date: fmt.date(new Date(), NUMERIC_DATE) }),
+                    filters,
+                    alertEnabled: true,
+                  })
+                }
+              >
+                <Bell className="mr-1 h-4 w-4" />
+                {t('notify')}
+              </Button>
+            </div>
+          </>
+        )}
       </div>
     </>
   );

@@ -1,16 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import { searchApi } from './api';
 import { parseSearchStateFromUrl } from './lib/apiParams';
-import type {
-  SearchFilters,
-  SearchFacet,
-  SearchResult,
-  SearchSuggestion,
-  SavedSearch,
-} from './types';
+import type { SearchFacet, SearchFilters } from './types';
 import { SORT_OPTIONS } from './types';
 
 import { normalizeError } from '@/shared/lib/normalizeError';
@@ -20,48 +14,13 @@ import { useToast } from '@/shared/ui/toast';
 
 export { SORT_OPTIONS, parseSearchStateFromUrl };
 
-const SEARCH_KEYS_BASE = ['search'] as const;
-
-type SearchKeys = {
-  all: readonly ['search'];
-  results: (filters: SearchFilters) => readonly unknown[];
-  facets: (filters: SearchFilters) => readonly unknown[];
-  suggestions: (query: string) => readonly unknown[];
-  trending: readonly ['search', 'trending'];
-  recent: readonly ['search', 'recent'];
-  saved: readonly ['search', 'saved'];
-};
-
-export const searchKeys: SearchKeys = {
-  all: SEARCH_KEYS_BASE,
-  results: (filters: SearchFilters) => [...SEARCH_KEYS_BASE, 'results', filters] as const,
-  // Catalog taxonomy does not change with the active search filters. Keep a
-  // stable key so selecting a category or brand does not refetch both lists.
-  facets: (_filters: SearchFilters) => [...SEARCH_KEYS_BASE, 'facets'] as const,
-  suggestions: (query: string) => [...SEARCH_KEYS_BASE, 'suggestions', query] as const,
-  trending: [...SEARCH_KEYS_BASE, 'trending'] as const,
-  recent: [...SEARCH_KEYS_BASE, 'recent'] as const,
-  saved: [...SEARCH_KEYS_BASE, 'saved'] as const,
-};
-
-export function useSearchQuery<T>(
-  filters: SearchFilters,
-  dataSchema: unknown,
-  options?: { enabled?: boolean },
-) {
-  return useQuery<SearchResult<T>>({
-    queryKey: searchKeys.results(filters),
-    queryFn: () => searchApi.search(filters, dataSchema as any),
-    enabled:
-      options?.enabled !== false &&
-      (!!filters.query || !!filters.categories?.length || !!filters.brands?.length),
-    placeholderData: (previousData) => previousData,
-  });
-}
+// Catalog taxonomy does not change with the active search filters, so the key is
+// stable and selecting a category or brand does not refetch both lists.
+const FACETS_KEY = ['search', 'facets'] as const;
 
 export function useSearchFacetsQuery(filters: SearchFilters, options?: { enabled?: boolean }) {
   return useQuery<SearchFacet[]>({
-    queryKey: searchKeys.facets(filters),
+    queryKey: FACETS_KEY,
     queryFn: () => searchApi.getFacets(filters),
     // Catalog taxonomy is available even before a query or filter is active.
     enabled: options?.enabled !== false,
@@ -69,40 +28,7 @@ export function useSearchFacetsQuery(filters: SearchFilters, options?: { enabled
   });
 }
 
-export function useSearchSuggestionsQuery(query: string, limit = 10) {
-  return useQuery<SearchSuggestion[]>({
-    queryKey: searchKeys.suggestions(query),
-    queryFn: () => searchApi.getSuggestions(query, limit),
-    enabled: query.length >= 2,
-    staleTime: 1000 * 60 * 2, // 2 minutes
-  });
-}
-
-export function useTrendingSearchesQuery(limit = 10) {
-  return useQuery<SearchSuggestion[]>({
-    queryKey: searchKeys.trending,
-    queryFn: () => searchApi.getTrendingSearches(limit),
-    staleTime: 1000 * 60 * 10, // 10 minutes
-  });
-}
-
-export function useRecentSearchesQuery(limit = 10) {
-  return useQuery<SearchSuggestion[]>({
-    queryKey: searchKeys.recent,
-    queryFn: () => searchApi.getRecentSearches(limit),
-    staleTime: 1000 * 60 * 5, // 5 minutes
-  });
-}
-
-export function useSavedSearchesQuery() {
-  return useQuery<SavedSearch[]>({
-    queryKey: searchKeys.saved,
-    queryFn: searchApi.getSavedSearches,
-  });
-}
-
 export function useSaveSearchMutation() {
-  const queryClient = useQueryClient();
   const { toast } = useToast();
   const t = useTranslations('catalog.savedSearch');
 
@@ -117,7 +43,6 @@ export function useSaveSearchMutation() {
       alertEnabled?: boolean;
     }) => searchApi.saveSearch(name, filters, alertEnabled),
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: searchKeys.saved });
       capturePosthogEvent('search_save', { searchId: data.id, name: data.name });
       toast({
         id: 'search-save-success',
@@ -138,113 +63,10 @@ export function useSaveSearchMutation() {
   });
 }
 
-export function useDeleteSavedSearchMutation() {
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
-  const t = useTranslations('catalog.savedSearch');
-
-  return useMutation({
-    mutationFn: (id: string) => searchApi.deleteSavedSearch(id),
-    onSuccess: (_, id) => {
-      queryClient.invalidateQueries({ queryKey: searchKeys.saved });
-      capturePosthogEvent('search_delete', { searchId: id });
-      toast({
-        id: 'search-delete-success',
-        title: t('deleted'),
-        description: t('deletedDescription'),
-        variant: 'success',
-      });
-    },
-    onError: (error) => {
-      captureSentryException(error, { tags: { feature: 'search', action: 'delete' } });
-      toast({
-        id: 'search-delete-error',
-        title: t('deleteError'),
-        description: normalizeError(error),
-        variant: 'destructive',
-      });
-    },
-  });
-}
-
-export function useToggleSavedSearchAlertMutation() {
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
-  const t = useTranslations('catalog.savedSearch');
-
-  return useMutation({
-    mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
-      searchApi.toggleSavedSearchAlert(id, enabled),
-    onMutate: async ({ id, enabled }) => {
-      await queryClient.cancelQueries({ queryKey: searchKeys.saved });
-      const previous = queryClient.getQueryData<SavedSearch[]>(searchKeys.saved);
-
-      if (previous) {
-        queryClient.setQueryData(
-          searchKeys.saved,
-          previous.map((s) => (s.id === id ? { ...s, alertEnabled: enabled } : s)),
-        );
-      }
-      return { previous };
-    },
-    onSuccess: (data) => {
-      capturePosthogEvent('search_alert_toggle', { searchId: data.id, enabled: data.alertEnabled });
-      toast({
-        id: 'search-alert-success',
-        title: data.alertEnabled ? t('alertOn') : t('alertOff'),
-        description: data.alertEnabled ? t('alertOnDescription') : t('alertOffDescription'),
-        variant: 'success',
-      });
-    },
-    onError: (error, _, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(searchKeys.saved, context.previous);
-      }
-      captureSentryException(error, { tags: { feature: 'search', action: 'toggle_alert' } });
-      toast({
-        id: 'search-alert-error',
-        title: t('alertError'),
-        description: normalizeError(error),
-        variant: 'destructive',
-      });
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: searchKeys.saved });
-    },
-  });
-}
-
 export function useSearchUrl(filters: SearchFilters, basePath = '/products') {
-  return useMemo(() => {
-    const params = new URLSearchParams();
-
-    if (filters.query) params.set('q', filters.query);
-    if (filters.categories?.length) params.set('categories', filters.categories.join(','));
-    if (filters.brands?.length) params.set('brands', filters.brands.join(','));
-    if (filters.priceRange)
-      params.set('price', `${filters.priceRange[0]},${filters.priceRange[1]}`);
-    if (filters.rating !== null && filters.rating !== undefined)
-      params.set('rating', filters.rating.toString());
-    if (filters.inStockOnly) params.set('inStock', 'true');
-    if (filters.discountOnly) params.set('discount', 'true');
-    if (filters.sortBy && filters.sortBy !== 'relevance') params.set('sort', filters.sortBy);
-    if (filters.page && filters.page > 1) params.set('page', filters.page.toString());
-    if (filters.pageSize && filters.pageSize !== 12)
-      params.set('limit', filters.pageSize.toString());
-    if (filters.attributes) {
-      Object.entries(filters.attributes).forEach(([key, values]) => {
-        if (values.length) params.set(`attr_${key}`, values.join(','));
-      });
-    }
-
-    return `${basePath}?${params.toString()}`;
-  }, [filters, basePath]);
+  return useMemo(() => buildSearchUrl(filters, basePath), [filters, basePath]);
 }
 
-/**
- * Plain function version of search URL builder for use outside React hooks context
- * (e.g., inside useCallback callbacks)
- */
 export function buildSearchUrl(filters: SearchFilters, basePath = '/products'): string {
   const params = new URLSearchParams();
 

@@ -1,6 +1,6 @@
 import { z, type ZodType } from 'zod';
 
-import { mapApiReviewToReview, mapApiReviewStatsToReviewStats } from './mappers';
+import { mapApiReviewStatsToReviewStats, mapApiReviewToReview } from './mappers';
 import { reviewCreateInputSchema } from './types';
 import type {
   ApiReview,
@@ -8,201 +8,107 @@ import type {
   Review,
   ReviewCreateInput,
   ReviewListParams,
-  ReviewListMeta,
   ReviewListResponse,
-  ReviewRating,
-  ReviewRatingDistribution,
   ReviewStats,
   ReviewVoteDirection,
 } from './types';
 
 import { apiClient } from '@/lib/api/apiClient';
+import { apiArraySchema } from '@/lib/api/schemas';
+
+const DEFAULT_PAGE_SIZE = 10;
 
 const productIdSchema = z.string().min(1, 'productId is required');
 const reviewIdSchema = z.string().min(1, 'reviewId is required');
 
-// Backend returns raw snake_case review objects. These fields are the only
-// ones actually present in the API response; status/helpfulCount/myVote are
-// frontend-only defaults injected by the mapper.
+// Rows are raw snake_case database columns. `author_name`, `helpful_count` and
+// `my_vote` are requested (REQ-003) and optional until the API sends them.
 const apiReviewSchema: ZodType<ApiReview> = z.object({
   id: z.string(),
   product_id: z.string(),
   user_id: z.string(),
   rating: z.number().int().min(1).max(5),
-  comment: z.string(),
+  comment: z.string().nullable(),
   photos: z.array(z.string().url()).optional(),
   created_at: z.string(),
-  updated_at: z.string(),
-  tenant_id: z.string(),
+  author_name: z.string().nullish(),
+  helpful_count: z.number().int().nonnegative().optional(),
+  my_vote: z.literal('up').nullish(),
 });
 
-const apiReviewListSchema = z.array(apiReviewSchema);
-
-const ratingDistributionSchema: ZodType<ReviewRatingDistribution> = z.object({
-  1: z.number().int().nonnegative().default(0),
-  2: z.number().int().nonnegative().default(0),
-  3: z.number().int().nonnegative().default(0),
-  4: z.number().int().nonnegative().default(0),
-  5: z.number().int().nonnegative().default(0),
+const apiReviewStatsSchema: ZodType<ApiReviewStats> = z.object({
+  total_reviews: z.number().int().nonnegative(),
+  average_rating: z.number().min(0).max(5),
+  count_5_star: z.number().int().nonnegative(),
+  count_4_star: z.number().int().nonnegative(),
+  count_3_star: z.number().int().nonnegative(),
+  count_2_star: z.number().int().nonnegative(),
+  count_1_star: z.number().int().nonnegative(),
 });
 
-const reviewStatsSchema: ZodType<ReviewStats> = z.object({
-  productId: z.string(),
-  averageRating: z.number().min(0).max(5).default(0),
-  totalCount: z.number().int().nonnegative().default(0),
-  distribution: ratingDistributionSchema,
-});
-
-const reviewListParamsSchema = z.object({
-  page: z.number().int().min(1).optional(),
-  pageSize: z.number().int().min(1).max(50).optional(),
-  sort: z.enum(['recent', 'rating', 'rating-high']).optional(),
-});
-
-// The backend returns the full raw review object on create. We only need id
-// and can infer status as pending for a freshly created review.
-const reviewCreateResponseSchema: ZodType<ApiReview> = apiReviewSchema;
-
-const reviewVoteDirectionSchema = z.union([z.literal('up'), z.literal('clear')]);
+const reviewVoteDirectionSchema = z.enum(['up', 'clear']);
 
 const reviewVoteResponseSchema = z.object({
   helpfulCount: z.number().int().nonnegative(),
-  myVote: z.union([z.literal('up'), z.null()]).default(null),
+  myVote: z.literal('up').nullable(),
 });
 
-function buildReviewListPath(productId: string, params?: ReviewListParams) {
-  const parsedParams = reviewListParamsSchema.parse(params ?? {});
-  const searchParams = new URLSearchParams();
-
-  if (parsedParams.page) {
-    searchParams.set('page', String(parsedParams.page));
-  }
-
-  if (parsedParams.pageSize) {
-    searchParams.set('limit', String(parsedParams.pageSize));
-  }
-
-  if (parsedParams.sort) {
-    searchParams.set('sort', mapSortToApiValue(parsedParams.sort));
-  }
-
-  const queryString = searchParams.toString();
-  const encodedProductId = encodeURIComponent(productId);
-  const basePath = `/products/${encodedProductId}/reviews`;
-  return (queryString ? `${basePath}?${queryString}` : basePath) as string;
-}
-
-function mapSortToApiValue(sort: ReviewListParams['sort']): string {
-  if (!sort) {
-    return 'recent';
-  }
-
-  if (sort === 'rating-high') {
-    return 'rating';
-  }
-
-  return sort;
-}
+const reviewsPath = (productId: string) =>
+  `/products/${encodeURIComponent(productIdSchema.parse(productId))}/reviews`;
 
 export async function listReviews(
   productId: string,
-  params?: ReviewListParams,
+  params: ReviewListParams = {},
 ): Promise<ReviewListResponse> {
-  const parsedProductId = productIdSchema.parse(productId);
-  const path = buildReviewListPath(parsedProductId, params);
+  const page = params.page ?? 1;
+  const pageSize = params.pageSize ?? DEFAULT_PAGE_SIZE;
+  const query = new URLSearchParams({ page: String(page), limit: String(pageSize) });
 
-  // Backend returns a raw array of snake_case review objects.
-  const apiReviews = await apiClient(path, {
-    schema: apiReviewListSchema,
+  const reviews = await apiClient(`${reviewsPath(productId)}?${query.toString()}`, {
+    schema: apiArraySchema(apiReviewSchema),
   });
 
-  return {
-    data: apiReviews.map(mapApiReviewToReview),
-    meta: {
-      page: params?.page ?? 1,
-      pageSize: params?.pageSize ?? 10,
-    },
-  };
+  return { data: reviews.map(mapApiReviewToReview), meta: { page, pageSize } };
 }
 
 export async function getReviewStats(productId: string): Promise<ReviewStats> {
-  const parsedProductId = productIdSchema.parse(productId);
-  const path = `/products/${encodeURIComponent(parsedProductId)}/reviews/stats`;
-
-  // Backend returns snake_case stats
-  const apiStats = await apiClient<ApiReviewStats>(path);
-  return mapApiReviewStatsToReviewStats(parsedProductId, apiStats);
+  const stats = await apiClient(`${reviewsPath(productId)}/stats`, {
+    schema: apiReviewStatsSchema,
+  });
+  return mapApiReviewStatsToReviewStats(productId, stats);
 }
 
-export async function createReview(
-  productId: string,
-  payload: ReviewCreateInput,
-): Promise<Pick<Review, 'id' | 'status'>> {
-  const parsedProductId = productIdSchema.parse(productId);
-  const parsedPayload = reviewCreateInputSchema.parse(payload);
+export async function createReview(productId: string, payload: ReviewCreateInput): Promise<Review> {
+  const { rating, body } = reviewCreateInputSchema.parse(payload);
 
-  const photos = parsedPayload.photos;
-  const hasPhotos = photos && photos.length > 0;
-
-  if (hasPhotos) {
-    // Use FormData for multipart upload with photos
-    const formData = new FormData();
-    formData.append('rating', String(parsedPayload.rating));
-    formData.append('comment', parsedPayload.body);
-
-    for (const photo of photos!) {
-      formData.append('photos', photo);
-    }
-
-    const response = await apiClient(`/products/${encodeURIComponent(parsedProductId)}/reviews`, {
-      method: 'POST',
-      body: formData,
-      schema: reviewCreateResponseSchema,
-      requiresAuth: true,
-    });
-
-    return {
-      id: response.id,
-      status: 'pending',
-    };
-  }
-
-  // Backend expects { rating, comment } - map body to comment
-  const response = await apiClient(`/products/${encodeURIComponent(parsedProductId)}/reviews`, {
+  const review = await apiClient(reviewsPath(productId), {
     method: 'POST',
-    body: JSON.stringify({
-      rating: parsedPayload.rating,
-      comment: parsedPayload.body,
-    }),
-    schema: reviewCreateResponseSchema,
+    body: JSON.stringify({ rating, comment: body }),
+    schema: apiReviewSchema,
     requiresAuth: true,
   });
-
-  return {
-    id: response.id,
-    status: 'pending',
-  };
+  return mapApiReviewToReview(review);
 }
 
+/** Behind the `reviewVotes` capability until the endpoint exists (REQ-003). */
 export async function voteHelpful(
+  productId: string,
   reviewId: string,
   dir: ReviewVoteDirection,
 ): Promise<{ helpfulCount: number; myVote: Review['myVote'] }> {
-  const parsedReviewId = reviewIdSchema.parse(reviewId);
-  const parsedDir = reviewVoteDirectionSchema.parse(dir);
+  const direction = reviewVoteDirectionSchema.parse(dir);
 
-  return apiClient(`/reviews/${encodeURIComponent(parsedReviewId)}/vote`, {
-    method: 'POST',
-    body: JSON.stringify({ dir: parsedDir }),
-    schema: reviewVoteResponseSchema,
-  });
+  return apiClient(
+    `${reviewsPath(productId)}/${encodeURIComponent(reviewIdSchema.parse(reviewId))}/vote`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ direction }),
+      schema: reviewVoteResponseSchema,
+      requiresAuth: true,
+    },
+  );
 }
 
 export async function deleteReview(productId: string): Promise<void> {
-  const parsedProductId = productIdSchema.parse(productId);
-
-  await apiClient(`/products/${encodeURIComponent(parsedProductId)}/reviews`, {
-    method: 'DELETE',
-    requiresAuth: true,
-  });
+  await apiClient(reviewsPath(productId), { method: 'DELETE', requiresAuth: true });
 }

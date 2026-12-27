@@ -49,7 +49,7 @@
 ### Catalog and discovery
 
 - Product list (`/products`) with search, price range, brand and category filters, sort options,
-  pagination, empty-state presets and saved searches (`src/entities/search`). The page is a Server Component that
+  pagination and empty-state presets (`src/entities/search`). Saving a search waits for the API (REQ-004). The page is a Server Component that
   prefetches the product query and hydrates the client island (`AdvancedSearchResults`); server and
   client build the query key from the same function (`src/entities/search/lib/apiParams.ts`).
 - Product detail (`/products/[slug]`) with image gallery (swipe gestures on touch), variants
@@ -173,6 +173,7 @@
 | Types              | `pnpm typecheck`          | App and service-worker `tsconfig`s                                     |
 | Unit / integration | `pnpm test:ci --coverage` | Vitest + Testing Library; coverage thresholds enforced (ratchet)       |
 | API contract       | `pnpm api:check`          | Generated types match `openapi.yaml`                                   |
+| API paths          | `pnpm api:paths`          | Every client request exists in `openapi.yaml`                          |
 | E2E                | `pnpm e2e`                | Playwright on `pnpm dev:e2e`; storefront, checkout, locale, SSR, admin |
 | Production PWA     | `pnpm e2e:prod`           | Service worker on a `build:mock` build                                 |
 | Lighthouse         | CI `lighthouse` job       | a11y/SEO hard, performance/best-practices warn                         |

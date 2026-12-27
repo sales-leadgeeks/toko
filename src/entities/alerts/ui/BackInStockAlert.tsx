@@ -8,9 +8,9 @@ import { useState } from 'react';
 import { useDeleteAlertMutation, useProductAlertsQuery, useSubscribeAlertMutation } from '../hooks';
 import { findAlert } from '../sellable';
 
-import { AlertLoginPrompt, currentReturnPath } from './AlertLoginPrompt';
 import { alertErrorKind } from './messages';
 
+import { LoginPrompt } from '@/components/login-prompt';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { Button } from '@/components/ui/button';
 import { catalogKeys } from '@/entities/catalog/keys';
@@ -34,7 +34,6 @@ export function BackInStockAlert({ productId, productSlug, variantId }: BackInSt
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [loginOpen, setLoginOpen] = useState(false);
-  const [returnTo, setReturnTo] = useState('/');
 
   const alertsQuery = useProductAlertsQuery(productId, { enabled: isAuthenticated });
   const subscribe = useSubscribeAlertMutation();
@@ -48,7 +47,6 @@ export function BackInStockAlert({ productId, productSlug, variantId }: BackInSt
 
   const handleSubscribe = () => {
     if (!isAuthenticated) {
-      setReturnTo(currentReturnPath());
       setLoginOpen(true);
       return;
     }
@@ -121,7 +119,12 @@ export function BackInStockAlert({ productId, productSlug, variantId }: BackInSt
           </Button>
         </div>
       )}
-      <AlertLoginPrompt open={loginOpen} onOpenChange={setLoginOpen} returnTo={returnTo} />
+      <LoginPrompt
+        open={loginOpen}
+        onOpenChange={setLoginOpen}
+        title={t('login.title')}
+        icon={<BellRing className="h-5 w-5" aria-hidden="true" />}
+      />
     </div>
   );
 }

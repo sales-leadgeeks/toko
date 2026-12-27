@@ -1,81 +1,38 @@
 'use client';
 
-import {
-  Loader2,
-  ChevronLeft,
-  ChevronRight,
-  ArrowUpDown,
-  TrendingUp,
-  HelpCircle,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, HelpCircle, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 
 import { useQuestionListQuery } from '../hooks';
-import type { Question, QuestionListParams, QuestionSort } from '../types';
 
 import { QuestionItem } from './QuestionItem';
 
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
 interface QuestionListProps {
   productId: string;
-  initialParams?: QuestionListParams;
   canAnswer?: boolean;
   className?: string;
 }
 
-/** Keys under `product.qa.list.sort` in the message catalogs. */
-type QuestionSortLabelKey = 'recent' | 'popular' | 'unanswered';
+const PAGE_SIZE = 10;
 
-const SORT_OPTIONS: {
-  value: QuestionSort;
-  labelKey: QuestionSortLabelKey;
-  icon: React.ReactNode;
-}[] = [
-  { value: 'recent', labelKey: 'recent', icon: <HelpCircle className="h-4 w-4" /> },
-  { value: 'popular', labelKey: 'popular', icon: <TrendingUp className="h-4 w-4" /> },
-  { value: 'unanswered', labelKey: 'unanswered', icon: <HelpCircle className="h-4 w-4" /> },
-];
-
-export function QuestionList({
-  productId,
-  initialParams,
-  canAnswer = false,
-  className,
-}: QuestionListProps) {
+export function QuestionList({ productId, canAnswer = false, className }: QuestionListProps) {
   const t = useTranslations('product.qa.list');
-  const [params, setParams] = useState<QuestionListParams>({
-    page: 1,
-    pageSize: 10,
-    sort: 'recent',
-    ...initialParams,
+  const [page, setPage] = useState(1);
+
+  const { data, isLoading, isFetching, error, refetch } = useQuestionListQuery(productId, {
+    page,
+    pageSize: PAGE_SIZE,
   });
-
-  const { data, isLoading, isFetching, error, refetch } = useQuestionListQuery(productId, params);
   const questions = data?.data ?? [];
-  const meta = data?.meta;
-
-  const handleSortChange = (sort: QuestionSort) => {
-    setParams((prev) => ({ ...prev, sort, page: 1 }));
-  };
-
-  const handlePageChange = (page: number) => {
-    setParams((prev) => ({ ...prev, page }));
-  };
-
-  const handleRefresh = () => {
-    refetch();
-  };
+  const totalPages = data?.meta.totalPages;
+  const total = data?.meta.total;
+  // Without a total, a full page is the only sign that there may be another one.
+  const hasNext = totalPages === undefined ? questions.length === PAGE_SIZE : page < totalPages;
 
   if (isLoading) {
     return (
@@ -104,7 +61,7 @@ export function QuestionList({
         )}
       >
         {t('loadError')}{' '}
-        <Button variant="link" size="sm" onClick={handleRefresh} className="h-auto p-0">
+        <Button variant="link" size="sm" onClick={() => void refetch()} className="h-auto p-0">
           {t('retry')}
         </Button>
       </div>
@@ -113,32 +70,13 @@ export function QuestionList({
 
   return (
     <div className={cn('space-y-6', className)} data-testid="question-list">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="flex items-center gap-2 text-xl font-semibold">
-          <HelpCircle className="h-5 w-5 text-primary" />
-          {t('title')}
-          {meta?.total ? (
-            <span className="text-sm font-normal text-muted-foreground">({meta.total})</span>
-          ) : null}
-        </h2>
-        <div className="flex items-center gap-3">
-          <Select value={params.sort} onValueChange={handleSortChange}>
-            <SelectTrigger className="w-[180px]" aria-label={t('sortLabel')}>
-              <SelectValue placeholder={t('sortPlaceholder')} />
-            </SelectTrigger>
-            <SelectContent>
-              {SORT_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  <div className="flex items-center gap-2">
-                    {option.icon}
-                    {t(`sort.${option.labelKey}`)}
-                  </div>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <h2 className="flex items-center gap-2 text-xl font-semibold">
+        <HelpCircle className="h-5 w-5 text-primary" />
+        {t('title')}
+        {total ? (
+          <span className="text-sm font-normal text-muted-foreground">({total})</span>
+        ) : null}
+      </h2>
 
       {questions.length === 0 ? (
         <div
@@ -146,8 +84,10 @@ export function QuestionList({
           data-testid="qa-empty-state"
         >
           <HelpCircle className="mx-auto mb-3 h-12 w-12 text-muted-foreground/50" />
-          <p className="text-muted-foreground">{t('emptyTitle')}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{t('emptyDescription')}</p>
+          <p className="text-muted-foreground">{page > 1 ? t('noMore') : t('emptyTitle')}</p>
+          {page === 1 ? (
+            <p className="mt-1 text-sm text-muted-foreground">{t('emptyDescription')}</p>
+          ) : null}
         </div>
       ) : (
         <div className="space-y-4" role="list" aria-label={t('listLabel')}>
@@ -159,7 +99,7 @@ export function QuestionList({
         </div>
       )}
 
-      {meta?.totalPages !== undefined && meta.totalPages > 1 && (
+      {(page > 1 || hasNext) && (
         <nav
           className="flex items-center justify-center gap-2"
           aria-label={t('paginationLabel')}
@@ -168,21 +108,25 @@ export function QuestionList({
           <Button
             variant="outline"
             size="sm"
-            onClick={() => handlePageChange((params.page ?? 1) - 1)}
-            disabled={(params.page ?? 1) <= 1 || isFetching}
+            onClick={() => setPage(page - 1)}
+            disabled={page <= 1 || isFetching}
+            aria-label={t('previousPage')}
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </Button>
           <span className="px-3 text-sm text-muted-foreground">
-            {t('page', { page: params.page ?? 1, total: meta.totalPages })}
+            {totalPages === undefined
+              ? t('pageOnly', { page })
+              : t('page', { page, total: totalPages })}
           </span>
           <Button
             variant="outline"
             size="sm"
-            onClick={() => handlePageChange((params.page ?? 1) + 1)}
-            disabled={(params.page ?? 1) >= meta.totalPages || isFetching}
+            onClick={() => setPage(page + 1)}
+            disabled={!hasNext || isFetching}
+            aria-label={t('nextPage')}
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </nav>
       )}

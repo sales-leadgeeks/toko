@@ -4,7 +4,7 @@ export interface ApiFavoriteItem {
   product_name: string;
   product_slug: string;
   price: number;
-  image_url: string;
+  image_url?: string | null;
   created_at: string;
 }
 
@@ -14,7 +14,7 @@ export interface FavoriteItem {
   productName: string;
   productSlug: string;
   price: number;
-  imageUrl: string;
+  imageUrl?: string;
   createdAt: string;
 }
 

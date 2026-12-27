@@ -58,6 +58,27 @@ maxPrice?, inStock?, sort? }, alertEnabled, createdAt, lastNotifiedAt }`, with f
   `GET /search/trending?limit=` answering `{ data: [{ query }] }`.
 - **Until then:** autocomplete uses the product list and local history.
 
+### REQ-019 Spec corrections
+
+- **State:** open
+- **Need:** `openapi.yaml` differs from the handlers in these places; please correct one of them:
+  - `created_at` and `updated_at` are sent snake_case but documented camelCase in `Review`, `Favorite`,
+    `WebhookEndpoint` and `WebhookDelivery`.
+  - `AuditLog` is sent camelCase (`actorKind`, `userId`, `ipAddress`) but documented snake_case.
+  - No 200 schema for `/payments/{orderId}/instructions`, `/users/me/privacy`,
+    `/users/me/data-export`, `/admin/settings`, `/checkout/draft` and the cart voucher endpoints.
+  - Raw lists (reviews, questions, favorites, loyalty transactions) answer `null` when empty; `[]` is
+    expected.
+- **Until then:** the client follows the handlers.
+
+### REQ-020 Order items name their variant
+
+- **State:** open
+- **Need:** `variantId` and `variantName` (or `attributes`) on the items of `GET /orders/{orderId}` and
+  `GET /admin/orders/{id}`.
+- **Why:** a customer cannot see which size or colour was ordered, and staff cannot pack it.
+- **Until then:** the order shows the product title only.
+
 ## Wave 3: security and privacy
 
 ### REQ-006 Staff two-factor authentication

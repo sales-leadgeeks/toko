@@ -6,7 +6,7 @@ export function mapApiFavoriteToFavorite(api: ApiFavoriteItem): FavoriteItem {
     productName: api.product_name,
     productSlug: api.product_slug,
     price: api.price,
-    imageUrl: api.image_url,
+    imageUrl: api.image_url || undefined,
     createdAt: api.created_at,
   };
 }

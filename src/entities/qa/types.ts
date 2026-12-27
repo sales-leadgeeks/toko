@@ -5,11 +5,12 @@ export type QAStatus = 'pending' | 'answered' | 'rejected';
 export interface Question {
   id: string;
   productId: string;
-  author?: string;
   authorId?: string;
+  /** Display name; absent until the API sends one (REQ-001). */
+  authorName?: string;
   question: string;
   answer?: string;
-  answeredBy?: string;
+  answeredByName?: string;
   answeredAt?: string;
   createdAt: string;
   status: QAStatus;
@@ -17,12 +18,9 @@ export interface Question {
   myVote?: 'up' | null;
 }
 
-export type QuestionSort = 'recent' | 'popular' | 'unanswered';
-
 export interface QuestionListParams {
   page?: number;
   pageSize?: number;
-  sort?: QuestionSort;
 }
 
 export interface QuestionListMeta {
@@ -86,26 +84,34 @@ export const voteDirectionSchema = z.union([z.literal('up'), z.literal('clear')]
 
 export type VoteDirection = z.infer<typeof voteDirectionSchema>;
 
+export interface QuestionVoteResult {
+  helpfulCount: number;
+  myVote: 'up' | null;
+}
+
 // Raw API types (snake_case from backend)
 export interface ApiQuestion {
   id: string;
   product_id: string;
   user_id: string;
   question: string;
-  answer: string | null;
-  answered_by: string | null;
-  answered_at: string | null;
+  answer?: string | null;
+  answered_at?: string | null;
+  helpful_count: number;
   created_at: string;
-  updated_at: string;
-  tenant_id: string;
+  author_name?: string | null;
+  answered_by_name?: string | null;
+  my_vote?: 'up' | null;
 }
 
-export interface ApiQuestionListResponse {
-  data: ApiQuestion[];
-  meta: {
-    page: number;
-    limit: number;
-    total: number;
-    total_pages: number;
-  };
+export type ApiQuestionListResponse =
+  | ApiQuestion[]
+  | {
+      data: ApiQuestion[];
+      meta: { page: number; limit: number; total: number; total_pages: number };
+    };
+
+export interface ApiQuestionVote {
+  helpfulCount: number;
+  myVote?: { hasVoted: boolean } | 'up' | null;
 }

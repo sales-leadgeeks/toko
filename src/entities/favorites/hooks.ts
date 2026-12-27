@@ -117,7 +117,6 @@ export function useAddFavoriteMutation(userIdOrGuestId?: string) {
           productName: t('placeholderName'),
           productSlug: productId,
           price: 0,
-          imageUrl: '',
           createdAt: new Date().toISOString(),
         };
         const optimisticFavorites = [...previousFavorites, optimisticItem];

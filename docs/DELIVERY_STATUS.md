@@ -8,49 +8,49 @@ steps in [OPERATOR_TODO.md](OPERATOR_TODO.md).
 
 ## Work items
 
-| ID   | Item                                                          | State            | Evidence                                       |
-| ---- | ------------------------------------------------------------- | ---------------- | ---------------------------------------------- |
-| W0-1 | CSV export test on Node 22                                    | done             | `bd5b838`; the full suite passes on Node 22.13 |
-| W0-2 | Green CI and deployment on `main`                             | blocked-operator | OP-01, OP-02: the fork has no workflow runs    |
-| W0-3 | Reliable `webhooks.unsaved` test                              | todo             |                                                |
-| W0-4 | Contract check for client paths, conformance for every domain | doing            |                                                |
-| W0-5 | Real-API E2E on pushes to `main`, drift as a warning          | todo             |                                                |
-| W1-1 | Checkout idempotency key                                      | awaiting-api     | needs a `live` handoff entry                   |
-| W1-2 | Voucher error messages and admin percentage limits            | todo             |                                                |
-| W1-3 | Loyalty redemption key and pending state                      | todo             |                                                |
-| W1-4 | Refund conflict message and "refund needed" notice            | todo             |                                                |
-| W2-1 | Q&A paths, bodies, response types, helpful count              | doing            |                                                |
-| W2-2 | Q&A answering for staff                                       | awaiting-api     | REQ-002                                        |
-| W2-3 | Review helpful vote                                           | awaiting-api     | REQ-003                                        |
-| W2-4 | Saved searches, alerts, suggestions, trending                 | awaiting-api     | REQ-004, REQ-005                               |
-| W2-5 | Other mismatches found by the contract check                  | todo             |                                                |
-| W3-1 | Token, CSRF, redirect, HTML and upload review; strict CSP     | todo             |                                                |
-| W3-2 | Admin pages and actions follow real permissions               | todo             |                                                |
-| W3-3 | Staff two-factor flow                                         | awaiting-api     | REQ-006                                        |
-| W3-4 | Consent for analytics; data export; account deletion          | todo             |                                                |
-| W3-5 | Consistent network and API error handling                     | todo             |                                                |
-| W3-6 | Dependency audit and secret scanning in CI                    | todo             |                                                |
-| W4-1 | Journey walk-through against the real API                     | todo             |                                                |
-| W4-2 | Product image upload                                          | awaiting-api     | REQ-007                                        |
-| W4-3 | Typo-tolerant search, facets, no-result states                | awaiting-api     | REQ-008                                        |
-| W4-4 | Admin operations                                              | todo             | REQ-010 for low-stock alerts                   |
-| W4-5 | Scheduled campaigns with WIB times                            | todo             |                                                |
-| W4-6 | Newsletter confirmation and unsubscribe                       | awaiting-api     | REQ-009                                        |
-| W5-1 | Live order status                                             | awaiting-api     | REQ-011                                        |
-| W5-2 | Live support chat                                             | awaiting-api     | REQ-012                                        |
-| W5-3 | Consent-aware recommendations                                 | awaiting-api     | REQ-013                                        |
-| W5-4 | Feature flags and experiments                                 | awaiting-api     | REQ-014                                        |
-| W5-5 | Notification preferences                                      | awaiting-api     | REQ-015                                        |
-| W5-6 | Loyalty tiers and referrals                                   | awaiting-api     | REQ-016                                        |
-| W5-7 | Bundles and quantity pricing                                  | awaiting-api     | REQ-017                                        |
-| W5-8 | Tenant branding                                               | awaiting-api     | REQ-018                                        |
-| W6-1 | Design system pass                                            | todo             |                                                |
-| W6-2 | Accessibility (WCAG 2.2 AA) with automated checks             | todo             |                                                |
-| W6-3 | Performance budgets                                           | todo             |                                                |
-| W6-4 | SEO                                                           | todo             |                                                |
-| W6-5 | PWA                                                           | todo             |                                                |
-| W6-6 | Coverage of 80%, critical journeys, visual regression         | todo             |                                                |
-| W6-7 | Dead code and documentation                                   | todo             |                                                |
+| ID   | Item                                                          | State            | Evidence                                                                             |
+| ---- | ------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------ |
+| W0-1 | CSV export test on Node 22                                    | done             | `bd5b838`; the full suite passes on Node 22.13                                       |
+| W0-2 | Green CI and deployment on `main`                             | blocked-operator | OP-01, OP-02: the fork has no workflow runs                                          |
+| W0-3 | Reliable `webhooks.unsaved` test                              | done             | one change per field instead of one per key: `tests/admin/webhooks.unsaved.test.tsx` |
+| W0-4 | Contract check for client paths, conformance for every domain | done             | `pnpm api:paths`, `tests/contract/client-paths.test.ts`, `conformance.ts`            |
+| W0-5 | Real-API E2E on pushes to `main`, drift as a warning          | done             | `real-api-e2e.yml`; the first run on GitHub waits for OP-01                          |
+| W1-1 | Checkout idempotency key                                      | awaiting-api     | needs a `live` handoff entry                                                         |
+| W1-2 | Voucher error messages and admin percentage limits            | todo             |                                                                                      |
+| W1-3 | Loyalty redemption key and pending state                      | todo             |                                                                                      |
+| W1-4 | Refund conflict message and "refund needed" notice            | todo             |                                                                                      |
+| W2-1 | Q&A paths, bodies, response types, helpful count              | done             | `tests/product/qa.contract.test.tsx`, `product-engagement-real-api.spec.ts`          |
+| W2-2 | Q&A answering for staff                                       | awaiting-api     | REQ-002                                                                              |
+| W2-3 | Review helpful vote                                           | awaiting-api     | REQ-003                                                                              |
+| W2-4 | Saved searches, alerts, suggestions, trending                 | awaiting-api     | REQ-004, REQ-005                                                                     |
+| W2-5 | Other mismatches found by the contract check                  | doing            | voucher responses, loyalty, push preference types                                    |
+| W3-1 | Token, CSRF, redirect, HTML and upload review; strict CSP     | todo             |                                                                                      |
+| W3-2 | Admin pages and actions follow real permissions               | todo             |                                                                                      |
+| W3-3 | Staff two-factor flow                                         | awaiting-api     | REQ-006                                                                              |
+| W3-4 | Consent for analytics; data export; account deletion          | todo             |                                                                                      |
+| W3-5 | Consistent network and API error handling                     | todo             |                                                                                      |
+| W3-6 | Dependency audit and secret scanning in CI                    | todo             |                                                                                      |
+| W4-1 | Journey walk-through against the real API                     | todo             |                                                                                      |
+| W4-2 | Product image upload                                          | awaiting-api     | REQ-007                                                                              |
+| W4-3 | Typo-tolerant search, facets, no-result states                | awaiting-api     | REQ-008                                                                              |
+| W4-4 | Admin operations                                              | todo             | REQ-010 for low-stock alerts                                                         |
+| W4-5 | Scheduled campaigns with WIB times                            | todo             |                                                                                      |
+| W4-6 | Newsletter confirmation and unsubscribe                       | awaiting-api     | REQ-009                                                                              |
+| W5-1 | Live order status                                             | awaiting-api     | REQ-011                                                                              |
+| W5-2 | Live support chat                                             | awaiting-api     | REQ-012                                                                              |
+| W5-3 | Consent-aware recommendations                                 | awaiting-api     | REQ-013                                                                              |
+| W5-4 | Feature flags and experiments                                 | awaiting-api     | REQ-014                                                                              |
+| W5-5 | Notification preferences                                      | awaiting-api     | REQ-015                                                                              |
+| W5-6 | Loyalty tiers and referrals                                   | awaiting-api     | REQ-016                                                                              |
+| W5-7 | Bundles and quantity pricing                                  | awaiting-api     | REQ-017                                                                              |
+| W5-8 | Tenant branding                                               | awaiting-api     | REQ-018                                                                              |
+| W6-1 | Design system pass                                            | todo             |                                                                                      |
+| W6-2 | Accessibility (WCAG 2.2 AA) with automated checks             | todo             |                                                                                      |
+| W6-3 | Performance budgets                                           | todo             |                                                                                      |
+| W6-4 | SEO                                                           | todo             |                                                                                      |
+| W6-5 | PWA                                                           | todo             |                                                                                      |
+| W6-6 | Coverage of 80%, critical journeys, visual regression         | todo             |                                                                                      |
+| W6-7 | Dead code and documentation                                   | todo             |                                                                                      |
 
 ## Decision log
 
@@ -58,3 +58,8 @@ steps in [OPERATOR_TODO.md](OPERATOR_TODO.md).
   code on `toko-api` `6d3608e`.
 - 2026-12-27: the Go handlers win over `openapi.yaml` where they differ. The Q&A list differs, so the
   client accepts both shapes.
+- 2026-12-27: UI that waits for an endpoint is gated by `src/shared/config/api-capabilities.ts`: off in
+  production, on with mocks.
+- 2026-12-27: removed controls the API cannot serve: review photos and moderation state, sorting of
+  reviews and questions. Unused search client functions were deleted; REQ-004 and REQ-005 bring the
+  features back.

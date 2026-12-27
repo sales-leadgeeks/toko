@@ -1,111 +1,62 @@
-# Product Q&A — Frontend Contract
+# Product Q&A: Frontend Contract
 
-> **Canonical contract:** The authoritative contract lives in the [backend Q&A documentation](../../../toko-api/docs/contracts/qa.md).
+> **Canonical contract:** the [backend Q&A documentation](../../../toko-api/docs/contracts/qa.md). Where it and
+> the handler (`internal/qa`) differ, this page describes the handler. Differences are tracked as
+> REQ-001 and REQ-002 in [API_REQUESTS.md](../API_REQUESTS.md).
 
-> **Last Updated:** 2026-08-07
+> **Last Updated:** 2026-12-27
 
-Frontend consumes Q&A through the `qa` entity module. All routes are product-scoped; `{id}` is the product UUID.
+The frontend uses Q&A through `src/entities/qa`. `{id}` is the product UUID or slug.
 
-## API Surface
+| Method | Path                                           | Auth | Frontend function                                  |
+| ------ | ---------------------------------------------- | ---- | -------------------------------------------------- |
+| GET    | `/products/{id}/questions?page=&limit=`        | No   | `listQuestions()`                                  |
+| POST   | `/products/{id}/questions`                     | Yes  | `createQuestion()`                                 |
+| POST   | `/products/{id}/questions/{questionId}/vote`   | Yes  | `voteQuestionHelpful()`                            |
+| POST   | `/products/{id}/questions/{questionId}/answer` | Yes  | `answerQuestion()`, hidden in production (REQ-002) |
 
-| Method | Path                                          | Auth | Frontend Function          |
-| ------ | --------------------------------------------- | ---- | -------------------------- |
-| GET    | `/products/{id}/questions?page=&limit=&sort=` | No   | `listQuestions()`          |
-| POST   | `/products/{id}/questions`                    | Yes  | `createQuestion()`         |
-| POST   | `/questions/{questionId}/answer`              | Yes  | `answerQuestion()` (admin) |
-| POST   | `/questions/{questionId}/vote`                | Yes  | `voteQuestionHelpful()`    |
+## List
 
-## Request / Response Contracts
-
-### List Questions
-
-```
-GET /products/{productId}/questions?page=1&limit=10&sort=recent
-```
-
-**Response envelope:** `{ data: ApiQuestion[], meta: { page, limit, total, total_pages } }`
-
-**`ApiQuestion` (raw backend shape):**
-
-```ts
-{
-  id: string; // UUID
-  product_id: string; // UUID
-  user_id: string; // UUID
-  question: string;
-  answer: string | null;
-  answered_by: string | null; // UUID
-  answered_at: string | null; // ISO datetime
-  created_at: string; // ISO datetime
-  updated_at: string; // ISO datetime
-  tenant_id: string; // UUID
-}
-```
-
-**Frontend domain model (`Question`):** mapped via `mapApiQuestionListResponse` / `mapApiQuestionToQuestion`:
+Newest first. The handler answers a bare array of rows, or `null` when there are none. The client
+also accepts the documented envelope `{ data, meta: { page, limit, total, total_pages } }`. Without a
+total, the UI offers a next page while the current one is full.
 
 ```ts
 {
   id: string;
-  productId: string;
-  authorId?: string;
-  author?: string;          // resolved from user context
+  product_id: string;
+  user_id: string;
   question: string;
-  answer?: string;
-  answeredBy?: string;
-  answeredAt?: string;
-  createdAt: string;
-  status: 'pending' | 'answered' | 'rejected';
-  helpfulCount: number;
-  myVote?: 'up' | null;
+  answer: string | null;
+  answered_by: string | null; // user id
+  answered_at: string | null;
+  helpful_count: number;
+  created_at: string;
+  updated_at: string;
+  tenant_id: string;
 }
 ```
 
-### Create Question
+There is no author name and no vote of the caller. The UI shows "Pelanggan" or "Anda", and remembers a
+vote only until the list is loaded again.
 
-```
-POST /products/{productId}/questions
-Body: { question: string }  // 10–500 chars
-```
+## Create
 
-Returns the created `ApiQuestion` with `status: "pending"`.
+`{ "question": string }` (10 to 500 characters). Answers `201` with the row.
 
-### Answer Question (Admin)
+## Vote
 
-```
-POST /questions/{questionId}/answer
-Body: { answer: string }  // 10–1000 chars
-```
-
-Returns the updated `ApiQuestion` with `status: "answered"`.
-
-### Vote
-
-```
-POST /questions/{questionId}/vote
-Body: { direction: 'up' | 'clear' }
-```
-
-**Response:**
+The body is `{ "direction": "up" | "clear", "dir": "up" | "clear" }`: the handler reads `dir`, the spec
+documents `direction`.
 
 ```json
-{
-  "helpful_count": 13,
-  "my_vote": "up"
-}
+{ "helpfulCount": 5, "myVote": { "hasVoted": true } }
 ```
 
-## Frontend Hooks
+Guests get a sign-in prompt instead of a request.
 
-- `useQuestions(productId, params)` — paginated list with sort
-- `useCreateQuestion(productId)` — mutation
-- `useAnswerQuestion(questionId)` — mutation (admin)
-- `useVoteQuestion(questionId)` — mutation
+## Answer
 
-## Error Handling
-
-All Q&A API calls use `apiClient` which throws on non-2xx. Common codes surfaced to the UI:
-
-- `UNAUTHORIZED` → redirect to login
-- `NOT_FOUND` → empty state on product detail
-- `VALIDATION_ERROR` → inline form error
+`{ "answer": string }` (10 to 1000 characters). Answers the updated row. The UI appears for staff with
+the `support:write` permission once the `questionAnswers` entry in
+`src/shared/config/api-capabilities.ts` is turned on.

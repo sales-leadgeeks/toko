@@ -13,6 +13,7 @@ import {
 } from './types';
 
 import { apiClient } from '@/lib/api/apiClient';
+import { apiArraySchema } from '@/lib/api/schemas';
 
 const userIdSchema = z.string().min(1, 'userId is required');
 
@@ -23,8 +24,8 @@ const apiLoyaltyProfileSchema: ZodType<ApiLoyaltyProfile> = z.object({
   tier_progress: z.number().int().min(0).max(100),
   lifetime_points: z.number().int().nonnegative(),
   joined_at: z.string(),
-  next_tier_threshold: z.number().int().nonnegative().optional(),
-  next_tier_name: z.enum(['bronze', 'silver', 'gold', 'platinum']).optional(),
+  next_tier_threshold: z.number().int().nonnegative().nullish(),
+  next_tier_name: z.string().nullish(),
 });
 
 const apiLoyaltyTransactionSchema: ZodType<ApiLoyaltyTransaction> = z.object({
@@ -34,13 +35,13 @@ const apiLoyaltyTransactionSchema: ZodType<ApiLoyaltyTransaction> = z.object({
   points: z.number().int(),
   balance: z.number().int().nonnegative(),
   description: z.string(),
-  reference_id: z.string().nullable(),
-  reference_type: z.enum(['order', 'review', 'referral', 'promo', 'manual']).nullable(),
+  reference_id: z.string().nullish(),
+  reference_type: z.string().nullish(),
   created_at: z.string(),
 });
 
 const apiLoyaltyTransactionListResponseSchema = z.object({
-  data: z.array(apiLoyaltyTransactionSchema),
+  data: apiArraySchema(apiLoyaltyTransactionSchema),
   meta: z.object({
     page: z.number().int().positive(),
     limit: z.number().int().positive(),

@@ -1,25 +1,66 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Controller, useForm } from 'react-hook-form';
 
-import { useCreateReviewMutation } from '../hooks';
+import { useCreateReviewMutation, useHasReviewedProduct } from '../hooks';
 import { isReviewValidationKey, reviewCreateInputSchema, type ReviewCreateInput } from '../types';
 
 import { Stars } from './Stars';
 
-import { ImageUpload } from '@/components/image-upload';
+import { useAuth } from '@/components/providers/AuthProvider';
 import { cn } from '@/lib/utils';
 import { GuardedButton } from '@/shared/ui/GuardedButton';
-import { useToast } from '@/shared/ui/toast';
 
 export interface ReviewFormProps {
   productId: string;
   className?: string;
 }
 
+/** The review form, or why the visitor cannot write a review here. */
 export function ReviewForm({ productId, className }: ReviewFormProps) {
+  const t = useTranslations('product.reviews.form');
+  const { user, isAuthenticated, isLoading } = useAuth();
+  const { hasReviewed } = useHasReviewedProduct(productId, user?.id);
+
+  if (isAuthenticated && !hasReviewed) {
+    return <ReviewFormFields productId={productId} className={className} />;
+  }
+
+  return (
+    <div className={cn('space-y-2', className)}>
+      <h2 className="text-xl font-semibold">{t('title')}</h2>
+      <p className="text-sm text-muted-foreground">
+        {isLoading
+          ? t('subtitle')
+          : isAuthenticated
+            ? t('alreadyReviewed')
+            : t.rich('signInPrompt', {
+                login: (chunks) => (
+                  <Link
+                    href="/login"
+                    className="font-medium text-primary underline hover:no-underline"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+                register: (chunks) => (
+                  <Link
+                    href="/register"
+                    className="font-medium text-primary underline hover:no-underline"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
+      </p>
+    </div>
+  );
+}
+
+function ReviewFormFields({ productId, className }: ReviewFormProps) {
   const t = useTranslations('product.reviews.form');
   const tv = useTranslations('product.reviews.validation');
   // Schema errors are catalog keys; anything else (e.g. a server message) is shown as is.
@@ -29,15 +70,12 @@ export function ReviewForm({ productId, className }: ReviewFormProps) {
     defaultValues: {
       rating: undefined,
       body: '',
-      photos: [],
     },
   });
 
-  const { mutate, isPending, isProductInFlight } = useCreateReviewMutation(productId);
+  const { mutate, isPending: isSubmitting } = useCreateReviewMutation(productId);
   const bodyValue = form.watch('body') ?? '';
-  const photoFiles = form.watch('photos') ?? [];
   const remaining = 1000 - bodyValue.length;
-  const { toast } = useToast();
   const ratingError = errorText(form.formState.errors.rating?.message);
   const ratingErrorId = ratingError ? 'review-rating-error' : undefined;
   const bodyError = errorText(form.formState.errors.body?.message);
@@ -54,8 +92,6 @@ export function ReviewForm({ productId, className }: ReviewFormProps) {
       },
     });
   });
-
-  const isSubmitting = isPending || isProductInFlight();
 
   return (
     <form onSubmit={handleSubmit} className={cn('space-y-4', className)} noValidate>
@@ -131,17 +167,6 @@ export function ReviewForm({ productId, className }: ReviewFormProps) {
           </span>
         </div>
       </div>
-      <div className="space-y-2">
-        <label className="text-sm font-medium">{t('photos')}</label>
-        <ImageUpload
-          value={photoFiles}
-          onChange={(files) => form.setValue('photos', files, { shouldValidate: true })}
-          maxFiles={5}
-          maxSizeMB={5}
-          disabled={isSubmitting}
-        />
-        <p className="text-xs text-muted-foreground">{t('photosHint')}</p>
-      </div>
       <div className="flex flex-wrap items-center gap-3">
         <GuardedButton
           type="submit"
@@ -152,7 +177,7 @@ export function ReviewForm({ productId, className }: ReviewFormProps) {
         >
           {t('submit')}
         </GuardedButton>
-        <p className="text-xs text-muted-foreground">{t('moderationNote')}</p>
+        <p className="text-xs text-muted-foreground">{t('publicNote')}</p>
       </div>
     </form>
   );

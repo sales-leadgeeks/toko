@@ -23,6 +23,7 @@ Complete TypeScript API client implementation for the Toko e-commerce platform.
 pnpm api:sync       # refresh the vendored spec from ../toko-api
 pnpm api:generate   # openapi.yaml -> src/lib/api/generated/schema.d.ts
 pnpm api:check      # fails when the committed types are stale
+pnpm api:paths      # fails when the client calls something the spec does not list
 ```
 
 `src/lib/api/generated/schema.d.ts` is generated — never edit it by hand;
@@ -43,6 +44,18 @@ fields simply arrived as `undefined`:
 
 Pagination is asserted as an _exact_ key match rather than mere assignability,
 since that is precisely how it broke.
+
+### Building ahead of the API
+
+`pnpm api:paths` (`scripts/contract/`) finds every request the client can send and compares its path
+and method with the spec. For an endpoint that is planned but not in the spec yet:
+
+1. Add it to `scripts/contract/planned-endpoints.json` with its handoff or `docs/API_REQUESTS.md` ID.
+   The check fails once the entry is no longer needed.
+2. Add an entry to `src/shared/config/api-capabilities.ts` and show the UI only when it is on. Mock
+   environments show it, production does not.
+
+Lists go through `apiArraySchema`, because Go encodes an empty slice as `null`.
 
 ### Updating the contract
 

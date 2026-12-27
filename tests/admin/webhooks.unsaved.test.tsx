@@ -49,6 +49,15 @@ function fireBeforeUnload() {
   return event.defaultPrevented;
 }
 
+/**
+ * Enters `text` in one change. `user.type` re-renders the page for every key,
+ * which took most of this file's run time and timed out on a loaded machine.
+ */
+async function fill(user: ReturnType<typeof userEvent.setup>, label: string, text: string) {
+  await user.click(screen.getByLabelText(label));
+  await user.paste(text);
+}
+
 /** The page header's add button (the empty state repeats it). */
 function openCreate(user: ReturnType<typeof userEvent.setup>) {
   return user.click(screen.getAllByRole('button', { name: 'Tambah Endpoint' })[0]);
@@ -63,7 +72,7 @@ describe('admin webhooks dialog guards unsaved changes', () => {
   });
   beforeEach(() => vi.clearAllMocks());
 
-  it('closes a clean dialog straight away and asks before dropping edits', async () => {
+  it('closes a clean dialog straight away', async () => {
     const user = userEvent.setup();
     render(<WebhooksPage />);
 
@@ -71,9 +80,14 @@ describe('admin webhooks dialog guards unsaved changes', () => {
     expect(fireBeforeUnload()).toBe(false);
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('asks before dropping edits', async () => {
+    const user = userEvent.setup();
+    render(<WebhooksPage />);
 
     await openCreate(user);
-    await user.type(screen.getByLabelText('Nama'), 'Gudang');
+    await fill(user, 'Nama', 'Gudang');
     expect(fireBeforeUnload()).toBe(true);
 
     await user.keyboard('{Escape}');
@@ -93,9 +107,9 @@ describe('admin webhooks dialog guards unsaved changes', () => {
     render(<WebhooksPage />);
 
     await openCreate(user);
-    await user.type(screen.getByLabelText('Nama'), 'Gudang');
-    await user.type(screen.getByLabelText('URL'), 'https://gudang.test/hooks');
-    await user.type(screen.getByLabelText('Secret penandatanganan'), 'rahasia');
+    await fill(user, 'Nama', 'Gudang');
+    await fill(user, 'URL', 'https://gudang.test/hooks');
+    await fill(user, 'Secret penandatanganan', 'rahasia');
     await user.click(screen.getByLabelText('order.paid'));
     expect(fireBeforeUnload()).toBe(true);
 

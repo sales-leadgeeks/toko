@@ -2,8 +2,6 @@ import { z } from 'zod';
 
 export type ReviewRating = 1 | 2 | 3 | 4 | 5;
 
-export type ReviewStatus = 'pending' | 'approved' | 'rejected';
-
 export type ReviewVoteDirection = 'up' | 'clear';
 
 export type ReviewVoteValue = 'up' | null;
@@ -11,29 +9,27 @@ export type ReviewVoteValue = 'up' | null;
 export interface Review {
   id: string;
   productId: string;
-  author?: string;
+  /** The reviewer's user id. */
+  authorId?: string;
+  /** Display name; absent until the API sends one (REQ-003). */
+  authorName?: string;
   rating: ReviewRating;
   body: string;
   photos?: string[];
   createdAt: string;
-  status: ReviewStatus;
   helpfulCount: number;
   myVote?: ReviewVoteValue;
 }
 
-export type ReviewSort = 'recent' | 'rating' | 'rating-high';
-
 export interface ReviewListParams {
   page?: number;
   pageSize?: number;
-  sort?: ReviewSort;
 }
 
+/** The list endpoint sends no total; `ReviewStats.totalCount` has it. */
 export interface ReviewListMeta {
   page: number;
   pageSize: number;
-  total?: number;
-  totalPages?: number;
 }
 
 export interface ReviewListResponse {
@@ -62,7 +58,6 @@ export const REVIEW_VALIDATION_KEYS = [
   'bodyRequired',
   'bodyMin',
   'bodyMax',
-  'photosMax',
 ] as const;
 
 export type ReviewValidationKey = (typeof REVIEW_VALIDATION_KEYS)[number];
@@ -88,7 +83,6 @@ export const reviewCreateInputSchema = z.object({
     .trim()
     .min(10, reviewMessage('bodyMin'))
     .max(1000, reviewMessage('bodyMax')),
-  photos: z.array(z.instanceof(File)).max(5, reviewMessage('photosMax')).optional(),
 });
 
 export type ReviewCreateInput = z.infer<typeof reviewCreateInputSchema>;
@@ -99,11 +93,12 @@ export interface ApiReview {
   product_id: string;
   user_id: string;
   rating: number;
-  comment: string;
+  comment: string | null;
   photos?: string[];
   created_at: string;
-  updated_at: string;
-  tenant_id: string;
+  author_name?: string | null;
+  helpful_count?: number;
+  my_vote?: ReviewVoteValue;
 }
 
 export interface ApiReviewStats {

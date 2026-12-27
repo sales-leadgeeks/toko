@@ -8,22 +8,12 @@ function assertCartId(cartId: string | undefined): asserts cartId is string {
   }
 }
 
-function buildPromoPath(cartId: string, action: 'validate' | 'apply' | 'remove') {
-  const normalizedId = encodeURIComponent(cartId);
-  switch (action) {
-    case 'validate':
-      return `/carts/${normalizedId}/apply-voucher` as const;
-    case 'apply':
-      return `/carts/${normalizedId}/apply-voucher` as const;
-    case 'remove':
-      return `/carts/${normalizedId}/voucher` as const;
-  }
-}
+const cartPath = (cartId: string) => `/carts/${encodeURIComponent(cartId)}`;
 
 export async function validatePromo(cartId: string | undefined, code: string) {
   assertCartId(cartId);
   const payload = promoApplyInputSchema.parse({ code });
-  return apiClient(buildPromoPath(cartId, 'validate'), {
+  return apiClient(`${cartPath(cartId)}/apply-voucher`, {
     method: 'POST',
     body: JSON.stringify(payload),
     schema: promoResultSchema,
@@ -33,7 +23,7 @@ export async function validatePromo(cartId: string | undefined, code: string) {
 export async function applyPromo(cartId: string | undefined, code: string) {
   assertCartId(cartId);
   const payload = promoApplyInputSchema.parse({ code });
-  return apiClient(buildPromoPath(cartId, 'apply'), {
+  return apiClient(`${cartPath(cartId)}/apply-voucher`, {
     method: 'POST',
     body: JSON.stringify(payload),
     schema: promoResultSchema,
@@ -42,7 +32,7 @@ export async function applyPromo(cartId: string | undefined, code: string) {
 
 export async function removePromo(cartId: string | undefined) {
   assertCartId(cartId);
-  return apiClient(buildPromoPath(cartId, 'remove'), {
+  return apiClient(`${cartPath(cartId)}/voucher`, {
     method: 'DELETE',
     schema: promoResultSchema,
   });

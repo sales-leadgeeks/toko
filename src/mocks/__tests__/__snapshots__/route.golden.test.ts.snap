@@ -5344,7 +5344,78 @@ exports[`mock API route golden responses > catalog > GET products/:slug found an
 
 exports[`mock API route golden responses > catalog > GET products/:slug reviews and stats 1`] = `
 {
-  "body": [],
+  "body": [
+    {
+      "comment": "Kualitasnya bagus dan sesuai deskripsi. Pengiriman juga cepat.",
+      "created_at": "2026-03-14T09:30:00.000Z",
+      "id": "b3574c49-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "product_id": "macbook-pro-14-m3",
+      "rating": 5,
+      "tenant_id": "tenant-mock",
+      "updated_at": "2026-03-14T09:30:00.000Z",
+      "user_id": "70fcd998-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    },
+    {
+      "comment": "Barang sesuai pesanan, kemasannya rapi.",
+      "created_at": "2026-03-13T09:30:00.000Z",
+      "id": "b3574c4a-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "product_id": "macbook-pro-14-m3",
+      "rating": 4,
+      "tenant_id": "tenant-mock",
+      "updated_at": "2026-03-13T09:30:00.000Z",
+      "user_id": "70fcd997-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    },
+    {
+      "comment": "Sudah dipakai seminggu, nyaman dan tidak ada masalah.",
+      "created_at": "2026-03-12T09:30:00.000Z",
+      "id": "b3574c4b-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "product_id": "macbook-pro-14-m3",
+      "rating": 5,
+      "tenant_id": "tenant-mock",
+      "updated_at": "2026-03-12T09:30:00.000Z",
+      "user_id": "70fcd996-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    },
+    {
+      "comment": "Lumayan, tetapi warnanya sedikit berbeda dari foto.",
+      "created_at": "2026-03-11T09:30:00.000Z",
+      "id": "b3574c4c-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "product_id": "macbook-pro-14-m3",
+      "rating": 3,
+      "tenant_id": "tenant-mock",
+      "updated_at": "2026-03-11T09:30:00.000Z",
+      "user_id": "70fcd995-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    },
+    {
+      "comment": "Pembelian kedua di toko ini. Tetap memuaskan.",
+      "created_at": "2026-03-10T09:30:00.000Z",
+      "id": "b3574c4d-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "product_id": "macbook-pro-14-m3",
+      "rating": 5,
+      "tenant_id": "tenant-mock",
+      "updated_at": "2026-03-10T09:30:00.000Z",
+      "user_id": "70fcd994-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    },
+    {
+      "comment": "Bagus untuk harganya. Penjual cepat membalas pesan.",
+      "created_at": "2026-03-09T09:30:00.000Z",
+      "id": "b3574c4e-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "product_id": "macbook-pro-14-m3",
+      "rating": 4,
+      "tenant_id": "tenant-mock",
+      "updated_at": "2026-03-09T09:30:00.000Z",
+      "user_id": "70fcd993-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    },
+    {
+      "comment": "Suka sekali. Ukurannya pas seperti di panduan.",
+      "created_at": "2026-03-08T09:30:00.000Z",
+      "id": "b3574c4f-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "product_id": "macbook-pro-14-m3",
+      "rating": 5,
+      "tenant_id": "tenant-mock",
+      "updated_at": "2026-03-08T09:30:00.000Z",
+      "user_id": "70fcd992-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    },
+  ],
   "cacheControl": "private, no-store, max-age=0, must-revalidate",
   "setCookie": [],
   "status": 200,
@@ -5354,13 +5425,13 @@ exports[`mock API route golden responses > catalog > GET products/:slug reviews 
 exports[`mock API route golden responses > catalog > GET products/:slug reviews and stats 2`] = `
 {
   "body": {
-    "average_rating": 0,
+    "average_rating": 4.428571428571429,
     "count_1_star": 0,
     "count_2_star": 0,
-    "count_3_star": 0,
-    "count_4_star": 0,
-    "count_5_star": 0,
-    "total_reviews": 0,
+    "count_3_star": 1,
+    "count_4_star": 2,
+    "count_5_star": 4,
+    "total_reviews": 7,
   },
   "cacheControl": "private, no-store, max-age=0, must-revalidate",
   "setCookie": [],
@@ -5490,76 +5561,73 @@ exports[`mock API route golden responses > catalog > GET products/:slug/related 
 
 exports[`mock API route golden responses > catalog > product Q&A endpoints 1`] = `
 {
-  "body": {
-    "data": [
-      {
-        "answer": "Jawaban untuk pertanyaan 1",
-        "answered_at": "2026-03-15T09:30:00.000Z",
-        "answered_by": "Admin",
-        "created_at": "2026-03-15T09:30:00.000Z",
-        "id": "question-prod-1-0",
-        "product_id": "prod-1",
-        "question": "Pertanyaan 1 untuk produk prod-1",
-        "tenant_id": "tenant-mock",
-        "updated_at": "2026-03-15T09:30:00.000Z",
-        "user_id": "user-0",
-      },
-      {
-        "answer": "Jawaban untuk pertanyaan 2",
-        "answered_at": "2026-03-14T09:30:00.000Z",
-        "answered_by": "Admin",
-        "created_at": "2026-03-14T09:30:00.000Z",
-        "id": "question-prod-1-1",
-        "product_id": "prod-1",
-        "question": "Pertanyaan 2 untuk produk prod-1",
-        "tenant_id": "tenant-mock",
-        "updated_at": "2026-03-14T09:30:00.000Z",
-        "user_id": "user-1",
-      },
-      {
-        "answer": "Jawaban untuk pertanyaan 3",
-        "answered_at": "2026-03-13T09:30:00.000Z",
-        "answered_by": "Admin",
-        "created_at": "2026-03-13T09:30:00.000Z",
-        "id": "question-prod-1-2",
-        "product_id": "prod-1",
-        "question": "Pertanyaan 3 untuk produk prod-1",
-        "tenant_id": "tenant-mock",
-        "updated_at": "2026-03-13T09:30:00.000Z",
-        "user_id": "user-2",
-      },
-      {
-        "answer": null,
-        "answered_at": null,
-        "answered_by": null,
-        "created_at": "2026-03-12T09:30:00.000Z",
-        "id": "question-prod-1-3",
-        "product_id": "prod-1",
-        "question": "Pertanyaan 4 untuk produk prod-1",
-        "tenant_id": "tenant-mock",
-        "updated_at": "2026-03-12T09:30:00.000Z",
-        "user_id": "user-3",
-      },
-      {
-        "answer": null,
-        "answered_at": null,
-        "answered_by": null,
-        "created_at": "2026-03-11T09:30:00.000Z",
-        "id": "question-prod-1-4",
-        "product_id": "prod-1",
-        "question": "Pertanyaan 5 untuk produk prod-1",
-        "tenant_id": "tenant-mock",
-        "updated_at": "2026-03-11T09:30:00.000Z",
-        "user_id": "user-4",
-      },
-    ],
-    "meta": {
-      "limit": 10,
-      "page": 1,
-      "total": 5,
-      "total_pages": 1,
+  "body": [
+    {
+      "answer": "Ya, garansi resmi berlaku satu tahun sejak tanggal pembelian.",
+      "answered_at": "2026-03-14T09:30:00.000Z",
+      "answered_by": "521fe2f4-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "created_at": "2026-03-14T09:30:00.000Z",
+      "helpful_count": 3,
+      "id": "132dd9c2-5aaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "product_id": "prod-1",
+      "question": "Apakah produk ini bergaransi resmi?",
+      "tenant_id": "tenant-mock",
+      "updated_at": "2026-03-14T09:30:00.000Z",
+      "user_id": "2a72cef7-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     },
-  },
+    {
+      "answer": "Biasanya dua sampai tiga hari kerja dengan layanan reguler.",
+      "answered_at": "2026-03-13T09:30:00.000Z",
+      "answered_by": "521fe2f4-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "created_at": "2026-03-13T09:30:00.000Z",
+      "helpful_count": 2,
+      "id": "132dd9c2-6aaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "product_id": "prod-1",
+      "question": "Berapa lama pengiriman ke Surabaya?",
+      "tenant_id": "tenant-mock",
+      "updated_at": "2026-03-13T09:30:00.000Z",
+      "user_id": "2a72cef6-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    },
+    {
+      "answer": "Bisa, selama barang belum dipakai dan labelnya masih lengkap.",
+      "answered_at": "2026-03-12T09:30:00.000Z",
+      "answered_by": "521fe2f4-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "created_at": "2026-03-12T09:30:00.000Z",
+      "helpful_count": 1,
+      "id": "132dd9c2-7aaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "product_id": "prod-1",
+      "question": "Apakah bisa ditukar kalau ukurannya tidak pas?",
+      "tenant_id": "tenant-mock",
+      "updated_at": "2026-03-12T09:30:00.000Z",
+      "user_id": "2a72cef5-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    },
+    {
+      "answer": null,
+      "answered_at": null,
+      "answered_by": null,
+      "created_at": "2026-03-11T09:30:00.000Z",
+      "helpful_count": 0,
+      "id": "132dd9c2-8aaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "product_id": "prod-1",
+      "question": "Apakah tersedia warna lain selain yang di foto?",
+      "tenant_id": "tenant-mock",
+      "updated_at": "2026-03-11T09:30:00.000Z",
+      "user_id": "2a72cef4-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    },
+    {
+      "answer": null,
+      "answered_at": null,
+      "answered_by": null,
+      "created_at": "2026-03-10T09:30:00.000Z",
+      "helpful_count": 0,
+      "id": "132dd9c2-9aaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "product_id": "prod-1",
+      "question": "Apakah kemasannya cocok untuk dijadikan hadiah?",
+      "tenant_id": "tenant-mock",
+      "updated_at": "2026-03-10T09:30:00.000Z",
+      "user_id": "2a72cef3-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    },
+  ],
   "cacheControl": "private, no-store, max-age=0, must-revalidate",
   "setCookie": [],
   "status": 200,
@@ -5568,40 +5636,34 @@ exports[`mock API route golden responses > catalog > product Q&A endpoints 1`] =
 
 exports[`mock API route golden responses > catalog > product Q&A endpoints 2`] = `
 {
-  "body": {
-    "data": [
-      {
-        "answer": "Jawaban untuk pertanyaan 3",
-        "answered_at": "2026-03-13T09:30:00.000Z",
-        "answered_by": "Admin",
-        "created_at": "2026-03-13T09:30:00.000Z",
-        "id": "question-prod-1-2",
-        "product_id": "prod-1",
-        "question": "Pertanyaan 3 untuk produk prod-1",
-        "tenant_id": "tenant-mock",
-        "updated_at": "2026-03-13T09:30:00.000Z",
-        "user_id": "user-2",
-      },
-      {
-        "answer": null,
-        "answered_at": null,
-        "answered_by": null,
-        "created_at": "2026-03-12T09:30:00.000Z",
-        "id": "question-prod-1-3",
-        "product_id": "prod-1",
-        "question": "Pertanyaan 4 untuk produk prod-1",
-        "tenant_id": "tenant-mock",
-        "updated_at": "2026-03-12T09:30:00.000Z",
-        "user_id": "user-3",
-      },
-    ],
-    "meta": {
-      "limit": 2,
-      "page": 2,
-      "total": 5,
-      "total_pages": 3,
+  "body": [
+    {
+      "answer": "Bisa, selama barang belum dipakai dan labelnya masih lengkap.",
+      "answered_at": "2026-03-12T09:30:00.000Z",
+      "answered_by": "521fe2f4-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "created_at": "2026-03-12T09:30:00.000Z",
+      "helpful_count": 1,
+      "id": "132dd9c2-7aaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "product_id": "prod-1",
+      "question": "Apakah bisa ditukar kalau ukurannya tidak pas?",
+      "tenant_id": "tenant-mock",
+      "updated_at": "2026-03-12T09:30:00.000Z",
+      "user_id": "2a72cef5-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     },
-  },
+    {
+      "answer": null,
+      "answered_at": null,
+      "answered_by": null,
+      "created_at": "2026-03-11T09:30:00.000Z",
+      "helpful_count": 0,
+      "id": "132dd9c2-8aaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "product_id": "prod-1",
+      "question": "Apakah tersedia warna lain selain yang di foto?",
+      "tenant_id": "tenant-mock",
+      "updated_at": "2026-03-11T09:30:00.000Z",
+      "user_id": "2a72cef4-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    },
+  ],
   "cacheControl": "private, no-store, max-age=0, must-revalidate",
   "setCookie": [],
   "status": 200,
@@ -5611,56 +5673,45 @@ exports[`mock API route golden responses > catalog > product Q&A endpoints 2`] =
 exports[`mock API route golden responses > catalog > product Q&A endpoints 3`] = `
 {
   "body": {
-    "answer": null,
-    "answered_at": null,
-    "answered_by": null,
-    "created_at": "2026-03-15T09:30:00.000Z",
-    "id": "question-new-1773567000000",
-    "product_id": "prod-1",
-    "question": "Garansi?",
-    "tenant_id": "tenant-mock",
-    "updated_at": "2026-03-15T09:30:00.000Z",
-    "user_id": "current-user",
+    "error": {
+      "code": "UNAUTHORIZED",
+      "message": "login required",
+    },
   },
   "cacheControl": "private, no-store, max-age=0, must-revalidate",
   "setCookie": [],
-  "status": 200,
+  "status": 401,
 }
 `;
 
 exports[`mock API route golden responses > catalog > product Q&A endpoints 4`] = `
 {
   "body": {
-    "answer": "Jawaban contoh",
-    "answered_at": "2026-03-15T09:30:00.000Z",
-    "answered_by": "Admin",
+    "answer": null,
+    "answered_at": null,
+    "answered_by": null,
     "created_at": "2026-03-15T09:30:00.000Z",
-    "id": "question-1",
-    "product_id": "mock-product",
-    "question": "Pertanyaan contoh",
+    "helpful_count": 0,
+    "id": "1185260b-daaa-aaaa-aaaa-aaaaaaaaaaaa",
+    "product_id": "prod-1",
+    "question": "Garansi?",
     "tenant_id": "tenant-mock",
     "updated_at": "2026-03-15T09:30:00.000Z",
-    "user_id": "user-1",
+    "user_id": "user-123",
   },
   "cacheControl": "private, no-store, max-age=0, must-revalidate",
   "setCookie": [],
-  "status": 200,
+  "status": 201,
 }
 `;
 
 exports[`mock API route golden responses > catalog > product Q&A endpoints 5`] = `
 {
   "body": {
-    "answer": "Ya, 1 tahun",
-    "answered_at": "2026-03-15T09:30:00.000Z",
-    "answered_by": "Admin",
-    "created_at": "2026-03-15T09:30:00.000Z",
-    "id": "question-1",
-    "product_id": "mock-product",
-    "question": "Pertanyaan contoh",
-    "tenant_id": "tenant-mock",
-    "updated_at": "2026-03-15T09:30:00.000Z",
-    "user_id": "user-1",
+    "helpfulCount": 4,
+    "myVote": {
+      "hasVoted": true,
+    },
   },
   "cacheControl": "private, no-store, max-age=0, must-revalidate",
   "setCookie": [],
@@ -5671,8 +5722,10 @@ exports[`mock API route golden responses > catalog > product Q&A endpoints 5`] =
 exports[`mock API route golden responses > catalog > product Q&A endpoints 6`] = `
 {
   "body": {
-    "helpfulCount": 1,
-    "myVote": "up",
+    "helpfulCount": 3,
+    "myVote": {
+      "hasVoted": false,
+    },
   },
   "cacheControl": "private, no-store, max-age=0, must-revalidate",
   "setCookie": [],
@@ -5683,12 +5736,99 @@ exports[`mock API route golden responses > catalog > product Q&A endpoints 6`] =
 exports[`mock API route golden responses > catalog > product Q&A endpoints 7`] = `
 {
   "body": {
-    "helpfulCount": 0,
-    "myVote": null,
+    "answer": "Ya, 1 tahun",
+    "answered_at": "2026-03-15T09:30:00.000Z",
+    "answered_by": "user-123",
+    "created_at": "2026-03-14T09:30:00.000Z",
+    "helpful_count": 3,
+    "id": "132dd9c2-5aaa-aaaa-aaaa-aaaaaaaaaaaa",
+    "product_id": "prod-1",
+    "question": "Apakah produk ini bergaransi resmi?",
+    "tenant_id": "tenant-mock",
+    "updated_at": "2026-03-15T09:30:00.000Z",
+    "user_id": "2a72cef7-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
   },
   "cacheControl": "private, no-store, max-age=0, must-revalidate",
   "setCookie": [],
   "status": 200,
+}
+`;
+
+exports[`mock API route golden responses > catalog > product review writes 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHORIZED",
+      "message": "login required",
+    },
+  },
+  "cacheControl": "private, no-store, max-age=0, must-revalidate",
+  "setCookie": [],
+  "status": 401,
+}
+`;
+
+exports[`mock API route golden responses > catalog > product review writes 2`] = `
+{
+  "body": {
+    "comment": "Bagus dan cepat sampai.",
+    "created_at": "2026-03-15T09:30:00.000Z",
+    "id": "20e2b30f-3aaa-aaaa-aaaa-aaaaaaaaaaaa",
+    "product_id": "prod-1",
+    "rating": 4,
+    "tenant_id": "tenant-mock",
+    "updated_at": "2026-03-15T09:30:00.000Z",
+    "user_id": "user-123",
+  },
+  "cacheControl": "private, no-store, max-age=0, must-revalidate",
+  "setCookie": [],
+  "status": 201,
+}
+`;
+
+exports[`mock API route golden responses > catalog > product review writes 3`] = `
+{
+  "body": [
+    {
+      "comment": "Bagus dan cepat sampai.",
+      "created_at": "2026-03-15T09:30:00.000Z",
+      "id": "20e2b30f-3aaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "product_id": "prod-1",
+      "rating": 4,
+      "tenant_id": "tenant-mock",
+      "updated_at": "2026-03-15T09:30:00.000Z",
+      "user_id": "user-123",
+    },
+  ],
+  "cacheControl": "private, no-store, max-age=0, must-revalidate",
+  "setCookie": [],
+  "status": 200,
+}
+`;
+
+exports[`mock API route golden responses > catalog > product review writes 4`] = `
+{
+  "body": {
+    "average_rating": 4.375,
+    "count_1_star": 0,
+    "count_2_star": 0,
+    "count_3_star": 1,
+    "count_4_star": 3,
+    "count_5_star": 4,
+    "total_reviews": 8,
+  },
+  "cacheControl": "private, no-store, max-age=0, must-revalidate",
+  "setCookie": [],
+  "status": 200,
+}
+`;
+
+exports[`mock API route golden responses > catalog > product review writes 5`] = `
+{
+  "body": null,
+  "cacheControl": "private, no-store, max-age=0, must-revalidate",
+  "setCookie": [],
+  "status": 204,
 }
 `;
 

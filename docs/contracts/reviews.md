@@ -2,7 +2,7 @@
 
 > **Canonical contract:** The authoritative contract lives in the [backend reviews documentation](../../../toko-api/docs/contracts/reviews.md).
 
-> **Last Updated:** 2026-08-07
+> **Last Updated:** 2026-12-27
 
 All review routes are scoped to a product. The `{id}` path parameter is the product UUID.
 
@@ -36,7 +36,7 @@ Public endpoint. Returns reviews for the product ordered by newest first.
 ]
 ```
 
-Note: the backend currently returns a raw array, not the standard `{ "data": ... }` envelope. The frontend maps `comment` to `body`, `user_id` to `author`, and defaults `status` to `approved` and `helpfulCount` to `0`.
+Note: the backend returns a raw array, or `null` when there are no reviews, not the standard `{ "data": ... }` envelope. There is no total (the UI pages by `total_reviews` from the stats), no sorting, no author name and no helpful vote (REQ-003 in [API_REQUESTS.md](../API_REQUESTS.md)).
 
 ---
 
@@ -103,7 +103,7 @@ Requires authentication.
 }
 ```
 
-Note: the backend currently returns a plain review object, not the standard `{ "data": ... }` envelope.
+Note: the backend returns a plain review object, not the standard `{ "data": ... }` envelope. The review is public at once. A customer has one review per product; the form is replaced by a note after that. Photos are not supported.
 
 ---
 

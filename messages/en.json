@@ -278,6 +278,11 @@
       "minutesAgo": "{count, plural, =1 {# minute ago} other {# minutes ago}}",
       "hoursAgo": "{count, plural, =1 {# hour ago} other {# hours ago}}",
       "daysAgo": "{count, plural, =1 {# day ago} other {# days ago}}"
+    },
+    "loginPrompt": {
+      "description": "After signing in you'll come right back to this page.",
+      "signIn": "Sign in",
+      "cancel": "Not now"
     }
   },
   "nav": {
@@ -453,15 +458,7 @@
     "savedSearch": {
       "saved": "Search saved",
       "savedDescription": "\"{name}\" has been saved for quick access",
-      "saveError": "Failed to save search",
-      "deleted": "Search deleted",
-      "deletedDescription": "The saved search has been deleted",
-      "deleteError": "Failed to delete search",
-      "alertOn": "Alerts enabled",
-      "alertOff": "Alerts disabled",
-      "alertOnDescription": "You will receive alerts for this search",
-      "alertOffDescription": "You will no longer receive alerts for this search",
-      "alertError": "Failed to update alerts"
+      "saveError": "Failed to save search"
     },
     "card": {
       "quickView": "Quick View",
@@ -771,11 +768,11 @@
         "body": "Your story",
         "placeholder": "Share details about product quality, shipping, or anything else you experienced.",
         "remaining": "{count} characters left",
-        "photos": "Photos (optional)",
-        "photosHint": "Add up to 5 photos to show the product as it really is. Formats: JPEG, PNG, WebP, GIF (max 5MB per file).",
         "submitting": "Submitting review…",
         "submit": "Submit review",
-        "moderationNote": "Your review will be moderated before it is published."
+        "publicNote": "Your review is shown to all shoppers right away.",
+        "signInPrompt": "<login>Sign in</login> or <register>register</register> to write a review.",
+        "alreadyReviewed": "You already reviewed this product. Delete your review to write a new one."
       },
       "validation": {
         "ratingRequired": "Choose a rating",
@@ -784,35 +781,28 @@
         "ratingMax": "Rating can be at most 5 stars",
         "bodyRequired": "Write your review",
         "bodyMin": "At least 10 characters",
-        "bodyMax": "At most 1000 characters",
-        "photosMax": "At most 5 photos"
+        "bodyMax": "At most 1000 characters"
       },
       "stars": {
         "label": "{count, plural, one {# star} other {# stars}}"
       },
       "item": {
-        "anonymous": "Anonymous",
         "label": "Review by {author}",
-        "status": {
-          "pending": "Awaiting moderation",
-          "rejected": "Rejected"
-        },
         "deleteConfirm": "Delete this review? This action cannot be undone.",
         "deleteLabel": "Delete this review",
         "delete": "Delete",
         "ratingOutOf": "{rating}/5",
         "markHelpful": "Mark this review as helpful",
-        "helpful": "Helpful"
+        "helpful": "Helpful",
+        "customer": "Customer",
+        "you": "You",
+        "voteLogin": "Sign in to mark this as helpful",
+        "imageAlt": "Review image"
       },
       "list": {
         "label": "Product review list",
         "title": "Customer reviews",
         "subtitle": "Read what other shoppers experienced.",
-        "sortLabel": "Sort",
-        "sort": {
-          "recent": "Newest",
-          "ratingHigh": "Highest rating"
-        },
         "pageStatus": "Showing page {page} of {total}",
         "loadError": "Failed to load reviews: {message}",
         "emptyTitle": "No reviews yet",
@@ -836,7 +826,7 @@
         "you": "You",
         "created": {
           "title": "Review submitted",
-          "description": "Awaiting moderation before it is shown."
+          "description": "Your review is now shown on this page."
         },
         "createFailed": "Failed to submit review",
         "voteFailed": "Failed to update vote",
@@ -845,22 +835,6 @@
           "title": "Review deleted",
           "description": "Your review has been deleted."
         }
-      },
-      "upload": {
-        "unsupported": "Unsupported file format. Use JPEG, PNG, WebP, or GIF.",
-        "tooLarge": "File size exceeds {max}MB.",
-        "readFailed": "Failed to read file",
-        "maxReached": "Maximum number of files reached",
-        "maxReachedDescription": "You can upload at most {max} images.",
-        "invalid": "Invalid file",
-        "disabled": "Upload disabled",
-        "dropzoneLabel": "Click or drag images here to upload",
-        "inputLabel": "Choose images to upload",
-        "dropzone": "Click or drag images here",
-        "limits": "Up to {maxFiles} files, {maxSize}MB per file (JPEG, PNG, WebP, GIF)",
-        "previewAlt": "Image preview {index}",
-        "removeLabel": "Remove image {index}",
-        "reviewImageAlt": "Review image"
       }
     },
     "qa": {
@@ -871,7 +845,7 @@
       },
       "form": {
         "title": "Ask about this product",
-        "subtitle": "Your question will be answered by our team or other shoppers.",
+        "subtitle": "Your question will be answered by the store team.",
         "label": "Your question",
         "placeholder": "Example: Is this product suitable for sensitive skin?",
         "submitting": "Sending...",
@@ -886,7 +860,6 @@
         "answerMax": "At most 1000 characters"
       },
       "item": {
-        "anonymous": "Anonymous",
         "status": {
           "answered": "Answered",
           "pending": "Awaiting answer",
@@ -900,30 +873,28 @@
         "submitAnswer": "Send Answer",
         "cancel": "Cancel",
         "helpful": "Helpful",
-        "answer": "Answer"
+        "customer": "Customer",
+        "you": "You",
+        "voteLogin": "Sign in to mark this as helpful"
       },
       "list": {
         "loadError": "Failed to load questions.",
         "retry": "Try again",
         "title": "Questions & Answers",
-        "sortLabel": "Sort questions",
-        "sortPlaceholder": "Sort",
-        "sort": {
-          "recent": "Newest",
-          "popular": "Popular",
-          "unanswered": "Unanswered"
-        },
         "emptyTitle": "No questions for this product yet.",
         "emptyDescription": "Be the first to ask!",
         "listLabel": "Question list",
         "paginationLabel": "Pagination",
-        "page": "Page {page} of {total}"
+        "page": "Page {page} of {total}",
+        "pageOnly": "Page {page}",
+        "previousPage": "Previous page",
+        "nextPage": "Next page",
+        "noMore": "There are no more questions."
       },
       "toast": {
-        "you": "You",
         "questionSent": {
           "title": "Question sent",
-          "description": "Your question will be reviewed and answered soon."
+          "description": "The store team will answer it on this page."
         },
         "questionFailed": "Failed to send question",
         "answerSent": {
@@ -959,10 +930,7 @@
         "failed": "Could not save the alert. Please try again."
       },
       "login": {
-        "title": "Sign in to turn on alerts",
-        "description": "After signing in you'll come right back to this page.",
-        "signIn": "Sign in",
-        "cancel": "Not now"
+        "title": "Sign in to turn on alerts"
       }
     }
   },

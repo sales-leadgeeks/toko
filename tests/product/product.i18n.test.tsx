@@ -55,6 +55,7 @@ vi.mock('@/components/providers/AuthProvider', () => ({
   useAuth: () => ({ isAuthenticated: state.isAuthenticated, user: null }),
 }));
 vi.mock('@/entities/reviews/hooks', () => ({
+  useHasReviewedProduct: () => ({ hasReviewed: false, isLoading: false }),
   useReviewStatsQuery: () =>
     query({
       productId: 'p1',
@@ -71,7 +72,6 @@ vi.mock('@/entities/reviews/hooks', () => ({
           rating: 4,
           body: 'Kursinya kokoh dan nyaman.',
           createdAt: '2026-10-01T00:00:00Z',
-          status: 'pending',
           helpfulCount: 2,
           myVote: null,
         },
@@ -237,6 +237,10 @@ describe('product quick view in English', () => {
 });
 
 describe('reviews', () => {
+  beforeEach(() => {
+    state.isAuthenticated = true;
+  });
+
   it('translates the review form and its validation messages', async () => {
     const user = userEvent.setup();
     renderWithIntl(<ReviewForm productId="p1" />, { locale: 'en' });
@@ -273,9 +277,7 @@ describe('reviews', () => {
     expect(screen.getByRole('heading', { name: 'Product rating' })).toBeInTheDocument();
     expect(screen.getByText('2 reviews')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Customer reviews' })).toBeInTheDocument();
-    expect(screen.getByRole('article', { name: 'Review by Anonymous' })).toBeInTheDocument();
-    expect(screen.getByText('Awaiting moderation')).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'Highest rating' })).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Review by Customer' })).toBeInTheDocument();
     expect(screen.getByText('Page 1 of 1')).toBeInTheDocument();
   });
 });

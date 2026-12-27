@@ -4,17 +4,18 @@ import { mapApiFavoriteToFavorite } from './mappers';
 import type { ApiFavoriteItem, FavoriteItem, ToggleFavoriteResponse } from './types';
 
 import { apiClient } from '@/lib/api/apiClient';
+import { apiArraySchema } from '@/lib/api/schemas';
 
 const apiFavoriteItemSchema: ZodType<ApiFavoriteItem> = z.object({
   product_id: z.string(),
   product_name: z.string(),
   product_slug: z.string(),
   price: z.number(),
-  image_url: z.string(),
+  image_url: z.string().nullish(),
   created_at: z.string(),
 });
 
-const apiFavoriteListSchema = z.array(apiFavoriteItemSchema);
+const apiFavoriteListSchema = apiArraySchema(apiFavoriteItemSchema);
 
 const toggleFavoriteResponseSchema: ZodType<ToggleFavoriteResponse> = z.object({
   favorited: z.boolean(),

@@ -1,4 +1,12 @@
-import { z } from 'zod';
+import { z, type ZodType } from 'zod';
+
+/** A list from the API. Go encodes an empty slice as `null`, which means "no items". */
+export function apiArraySchema<T>(item: ZodType<T>) {
+  return z
+    .array(item)
+    .nullable()
+    .transform((items): T[] => items ?? []);
+}
 
 export const priceSchema = z.object({
   amount: z.number(),

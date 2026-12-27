@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithIntl } from '../utils/renderWithIntl';
 
@@ -12,6 +12,10 @@ import { QuestionItem } from '@/entities/qa/ui/QuestionItem';
 
 // Testing Library collapses the no-break space Intl puts after the currency.
 const money = (text: string) => (content: string) => content.replace(/\s+/g, ' ') === text;
+
+vi.mock('@/components/providers/AuthProvider', () => ({
+  useAuth: () => ({ user: null, isAuthenticated: false }),
+}));
 
 const TOTALS = {
   subtotal: 1_000_000,
@@ -28,10 +32,10 @@ function QueryWrapper({ children }: { children: ReactNode }) {
 const question: Question = {
   id: 'q-1',
   productId: 'p-1',
-  author: 'Budi',
+  authorName: 'Budi',
   question: 'Apakah tersedia warna lain?',
   answer: 'Ya, tersedia.',
-  answeredBy: 'Toko',
+  answeredByName: 'Toko',
   answeredAt: new Date(Date.now() - 5 * 60_000).toISOString(),
   createdAt: '2026-08-16T20:00:00Z',
   status: 'answered',

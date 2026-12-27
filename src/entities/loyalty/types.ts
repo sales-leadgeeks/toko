@@ -21,7 +21,7 @@ export interface LoyaltyTransaction {
   balance: number;
   description: string;
   referenceId?: string;
-  referenceType?: 'order' | 'review' | 'referral' | 'promo' | 'manual';
+  referenceType?: string;
   createdAt: string;
 }
 
@@ -202,8 +202,8 @@ export interface ApiLoyaltyProfile {
   tier_progress: number;
   lifetime_points: number;
   joined_at: string;
-  next_tier_threshold?: number;
-  next_tier_name?: LoyaltyTier;
+  next_tier_threshold?: number | null;
+  next_tier_name?: string | null;
 }
 
 export interface ApiLoyaltyTransaction {
@@ -213,7 +213,7 @@ export interface ApiLoyaltyTransaction {
   points: number;
   balance: number;
   description: string;
-  reference_id: string | null;
-  reference_type: 'order' | 'review' | 'referral' | 'promo' | 'manual' | null;
+  reference_id?: string | null;
+  reference_type?: string | null;
   created_at: string;
 }

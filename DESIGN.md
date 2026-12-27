@@ -97,7 +97,6 @@ This is the **most-connected function** in the codebase (244 edges). It enables 
 - **Admin Page Header** (`AdminPageHeader`) — consistent header with title, description, and action buttons
 - **Admin Loading / Error / Empty** — standardized states for admin data views
 - **Taxonomy Manager** (`taxonomy-manager.tsx`) — category/brand management with dialog-based CRUD
-- **Image Upload** (`image-upload.tsx`) — drag-and-drop image upload with preview
 
 ## Interaction Patterns
 

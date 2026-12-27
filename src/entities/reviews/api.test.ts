@@ -9,7 +9,7 @@ import { server } from '@/mocks/server';
 const BASE_URL = 'http://localhost:8080/api/v1';
 
 describe('Reviews API', () => {
-  it('listReviews validates the raw backend shape and maps fabricated fields', async () => {
+  it('listReviews validates the raw backend shape and maps it', async () => {
     server.use(
       http.get(`${BASE_URL}/products/:productId/reviews`, () => {
         return HttpResponse.json([
@@ -33,11 +33,11 @@ describe('Reviews API', () => {
     expect(result.data[0]).toEqual({
       id: 'review-1',
       productId: 'product-1',
-      author: 'user-1',
+      authorId: 'user-1',
+      authorName: undefined,
       rating: 5,
       body: 'Great product!',
       createdAt: '2026-07-24T10:00:00Z',
-      status: 'approved',
       helpfulCount: 0,
       myVote: null,
       photos: [],
@@ -67,7 +67,7 @@ describe('Reviews API', () => {
     await expect(listReviews('product-1')).rejects.toThrow();
   });
 
-  it('createReview validates the raw backend response and returns id with pending status', async () => {
+  it('createReview validates the raw backend response and returns the review', async () => {
     server.use(
       http.post(`${BASE_URL}/products/:productId/reviews`, () => {
         return HttpResponse.json(
@@ -89,6 +89,6 @@ describe('Reviews API', () => {
     const input = reviewCreateInputSchema.parse({ rating: 4, body: 'Good enough' });
     const result = await createReview('product-1', input);
 
-    expect(result).toEqual({ id: 'review-new', status: 'pending' });
+    expect(result).toMatchObject({ id: 'review-new', body: 'Good enough' });
   });
 });

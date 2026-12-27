@@ -9,7 +9,6 @@ import { isQAValidationKey, questionCreateInputSchema, type QuestionCreateInput 
 
 import { cn } from '@/lib/utils';
 import { GuardedButton } from '@/shared/ui/GuardedButton';
-import { useToast } from '@/shared/ui/toast';
 
 export interface QuestionFormProps {
   productId: string;
@@ -28,14 +27,11 @@ export function QuestionForm({ productId, className }: QuestionFormProps) {
     },
   });
 
-  const { mutate, isPending, isProductInFlight } = useCreateQuestionMutation(productId);
-  const { toast } = useToast();
+  const { mutate, isPending: isSubmitting } = useCreateQuestionMutation(productId);
 
   const questionError = errorText(form.formState.errors.question?.message);
   const questionErrorId = questionError ? 'question-error' : undefined;
   const rootError = errorText(form.formState.errors.root?.message);
-
-  const isSubmitting = isPending || isProductInFlight();
 
   const handleSubmit = form.handleSubmit((values) => {
     mutate(values, {

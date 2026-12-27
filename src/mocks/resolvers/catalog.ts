@@ -2,6 +2,7 @@ import type { MockProduct } from '../factories/product';
 import { brands, categories, products, soldOutDemoProduct } from '../fixtures';
 
 import { resolveQa } from './qa';
+import { resolveReviews } from './reviews';
 import type { MockResolver, MockResult } from './types';
 
 type FacetTerm = { id: string; name: string; slug: string; count: number };
@@ -258,16 +259,6 @@ export function getRelated(slug: string): MockProduct[] {
   return products.filter((product) => product.slug !== slug).slice(0, 4);
 }
 
-const REVIEW_STATS = {
-  average_rating: 0,
-  total_reviews: 0,
-  count_1_star: 0,
-  count_2_star: 0,
-  count_3_star: 0,
-  count_4_star: 0,
-  count_5_star: 0,
-};
-
 /** Taxonomy, product list, detail, related, reviews and Q&A. */
 export const resolveCatalog: MockResolver = (req): MockResult | undefined => {
   const { path, method } = req;
@@ -279,12 +270,10 @@ export const resolveCatalog: MockResolver = (req): MockResult | undefined => {
   }
 
   const isProductGet = path.startsWith('products/') && method === 'GET';
-  if (isProductGet && path.endsWith('/reviews/stats')) return { ...REVIEW_STATS };
-  if (isProductGet && path.endsWith('/reviews')) return [];
   if (isProductGet && path.endsWith('/related')) return { data: getRelated(path.split('/')[1]) };
 
-  const qa = resolveQa(req);
-  if (qa !== undefined) return qa;
+  const subResource = resolveReviews(req) ?? resolveQa(req);
+  if (subResource !== undefined) return subResource;
 
   if (isProductGet) {
     const product = getProduct(path.split('/')[1]);

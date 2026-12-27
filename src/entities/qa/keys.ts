@@ -1,14 +1,11 @@
+/** Prefix of every question list, for all products or for one. */
+export function getQuestionListsKey(productId?: string) {
+  return productId ? (['questions', 'list', productId] as const) : (['questions', 'list'] as const);
+}
+
 export function getQuestionListKey(
   productId: string,
-  params?: { page?: number; pageSize?: number; sort?: string },
+  params?: { page?: number; pageSize?: number },
 ) {
-  return ['questions', 'list', productId, params ?? {}] as const;
-}
-
-export function getQuestionKey(questionId: string) {
-  return ['questions', 'detail', questionId] as const;
-}
-
-export function getQuestionStatsKey(productId: string) {
-  return ['questions', 'stats', productId] as const;
+  return [...getQuestionListsKey(productId), params ?? {}] as const;
 }

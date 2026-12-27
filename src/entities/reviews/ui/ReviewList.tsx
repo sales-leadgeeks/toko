@@ -2,25 +2,15 @@
 
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
-import { useReviewListQuery } from '../hooks';
-import type { ReviewListParams, ReviewSort } from '../types';
+import { useReviewListQuery, useReviewStatsQuery } from '../hooks';
 
 import { ReviewItem } from './ReviewItem';
 
-import { useAuth } from '@/components/providers/AuthProvider';
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { BaseSkeleton } from '@/shared/ui/skeletons/BaseSkeleton';
-
-/** Keys under `product.reviews.list.sort` in the message catalogs. */
-type ReviewSortLabelKey = 'recent' | 'ratingHigh';
-
-const SORT_OPTIONS: { value: ReviewSort; labelKey: ReviewSortLabelKey }[] = [
-  { value: 'recent', labelKey: 'recent' },
-  { value: 'rating-high', labelKey: 'ratingHigh' },
-];
 
 export interface ReviewListProps {
   productId: string;
@@ -31,21 +21,11 @@ export interface ReviewListProps {
 export function ReviewList({ productId, pageSize = 5, className }: ReviewListProps) {
   const t = useTranslations('product.reviews.list');
   const [page, setPage] = useState(1);
-  const [sort, setSort] = useState<ReviewSort>('recent');
-  const { user } = useAuth();
+  const { data, isLoading, isFetching, error } = useReviewListQuery(productId, { page, pageSize });
+  // The list has no total of its own; the stats count the same reviews.
+  const { data: stats } = useReviewStatsQuery(productId);
 
-  const queryParams = useMemo<ReviewListParams>(
-    () => ({
-      page,
-      pageSize,
-      sort,
-    }),
-    [page, pageSize, sort],
-  );
-
-  const { data, isLoading, isFetching, error } = useReviewListQuery(productId, queryParams);
-
-  const totalPages = data?.meta.totalPages ?? 1;
+  const totalPages = Math.max(1, Math.ceil((stats?.totalCount ?? 0) / pageSize));
   const hasNext = page < totalPages;
   const hasPrev = page > 1;
 
@@ -57,35 +37,11 @@ export function ReviewList({ productId, pageSize = 5, className }: ReviewListPro
     setPage((current) => current + 1);
   };
 
-  const handleSortChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    setSort(event.target.value as ReviewSort);
-    setPage(1);
-  };
-
   return (
     <section className={cn('space-y-4', className)} aria-label={t('label')}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-semibold">{t('title')}</h2>
-          <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
-        </div>
-        <div className="flex items-center gap-2 text-sm">
-          <label htmlFor="review-sort" className="text-muted-foreground">
-            {t('sortLabel')}
-          </label>
-          <select
-            id="review-sort"
-            value={sort}
-            onChange={handleSortChange}
-            className="rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            {SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {t(`sort.${option.labelKey}`)}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div>
+        <h2 className="text-2xl font-semibold">{t('title')}</h2>
+        <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
       </div>
       <span aria-live="polite" className="sr-only">
         {t('pageStatus', { page: data?.meta.page ?? page, total: totalPages })}
@@ -99,12 +55,7 @@ export function ReviewList({ productId, pageSize = 5, className }: ReviewListPro
       ) : data && data.data.length > 0 ? (
         <div className="space-y-3" aria-busy={isFetching ? 'true' : undefined}>
           {data.data.map((review) => (
-            <ReviewItem
-              key={review.id}
-              review={review}
-              isOwner={Boolean(user && review.author === user.id)}
-              productId={productId}
-            />
+            <ReviewItem key={review.id} review={review} />
           ))}
         </div>
       ) : (
@@ -121,7 +72,7 @@ export function ReviewList({ productId, pageSize = 5, className }: ReviewListPro
           {t('previous')}
         </button>
         <p className="text-muted-foreground">
-          {t('page', { page: data?.meta.page ?? page, total: Math.max(totalPages, 1) })}
+          {t('page', { page: data?.meta.page ?? page, total: totalPages })}
         </p>
         <button
           type="button"

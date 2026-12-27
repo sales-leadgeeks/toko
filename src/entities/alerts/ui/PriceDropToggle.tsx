@@ -1,6 +1,6 @@
 'use client';
 
-import { TrendingDown } from 'lucide-react';
+import { BellRing, TrendingDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
@@ -8,9 +8,9 @@ import { useDeleteAlertMutation, useProductAlertsQuery, useSubscribeAlertMutatio
 import { findAlert } from '../sellable';
 import type { AlertSubscription } from '../types';
 
-import { AlertLoginPrompt, currentReturnPath } from './AlertLoginPrompt';
 import { alertErrorKind } from './messages';
 
+import { LoginPrompt } from '@/components/login-prompt';
 import { useOptionalAuth } from '@/components/providers/AuthProvider';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -42,7 +42,6 @@ export function PriceDropToggle({ productId, productName, alertState }: PriceDro
   const isAuthenticated = auth?.isAuthenticated ?? false;
   const { toast } = useToast();
   const [loginOpen, setLoginOpen] = useState(false);
-  const [returnTo, setReturnTo] = useState('/');
 
   const alertsQuery = useProductAlertsQuery(productId, {
     enabled: isAuthenticated && !alertState,
@@ -64,7 +63,6 @@ export function PriceDropToggle({ productId, productName, alertState }: PriceDro
 
   const handleChange = (checked: boolean) => {
     if (!isAuthenticated) {
-      setReturnTo(currentReturnPath());
       setLoginOpen(true);
       return;
     }
@@ -98,7 +96,12 @@ export function PriceDropToggle({ productId, productName, alertState }: PriceDro
         disabled={isBusy || (isAuthenticated && alertsLoading)}
         aria-busy={isBusy || undefined}
       />
-      <AlertLoginPrompt open={loginOpen} onOpenChange={setLoginOpen} returnTo={returnTo} />
+      <LoginPrompt
+        open={loginOpen}
+        onOpenChange={setLoginOpen}
+        title={t('login.title')}
+        icon={<BellRing className="h-5 w-5" aria-hidden="true" />}
+      />
     </div>
   );
 }

@@ -1,22 +1,22 @@
 'use client';
 
-import { MessageSquare, MessageSquareMore, ThumbsUp, Check, Loader2 } from 'lucide-react';
+import { Check, MessageSquare, MessageSquareMore, ThumbsUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { memo, useState } from 'react';
+import { memo, useId, useState } from 'react';
 
-import { useVoteQuestionHelpfulMutation, useAnswerQuestionMutation } from '../hooks';
-import type { Question } from '../types';
+import { useAnswerQuestionMutation, useVoteQuestionHelpfulMutation } from '../hooks';
+import { answerCreateInputSchema, isQAValidationKey, type Question } from '../types';
 
+import { LoginPrompt } from '@/components/login-prompt';
+import { useAuth } from '@/components/providers/AuthProvider';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { PADDED_SHORT_DATE, useFormat } from '@/shared/i18n/use-format';
 import { GuardedButton } from '@/shared/ui/GuardedButton';
-import { useToast } from '@/shared/ui/toast';
 
 interface QuestionItemProps {
   question: Question;
-  onAnswer?: (questionId: string) => void;
   canAnswer?: boolean;
 }
 
@@ -25,7 +25,7 @@ function QuestionStatusBadge({ status }: { status: Question['status'] }) {
   if (status === 'answered') {
     return (
       <span className="inline-flex items-center rounded-full border border-green-200 bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">
-        <Check className="mr-1 h-3 w-3" />
+        <Check className="mr-1 h-3 w-3" aria-hidden="true" />
         {t('answered')}
       </span>
     );
@@ -49,48 +49,97 @@ function QuestionStatusBadge({ status }: { status: Question['status'] }) {
   );
 }
 
+function AnswerForm({ question }: { question: Question }) {
+  const t = useTranslations('product.qa.item');
+  const tv = useTranslations('product.qa.validation');
+  const fieldId = useId();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const [error, setError] = useState<string>();
+  const { mutate, isPending } = useAnswerQuestionMutation(question);
+
+  const submit = () => {
+    const parsed = answerCreateInputSchema.safeParse({ answer: text });
+    if (!parsed.success) {
+      const key = parsed.error.issues[0]?.message;
+      setError(isQAValidationKey(key) ? tv(key) : key);
+      return;
+    }
+    setError(undefined);
+    // On success the item re-renders as answered, which unmounts this form.
+    mutate(parsed.data);
+  };
+
+  if (!open) {
+    return (
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setOpen(true)}
+        className="w-full justify-start gap-2"
+      >
+        <MessageSquareMore className="h-4 w-4" aria-hidden="true" />
+        {t('answerThis')}
+      </Button>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <Textarea
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        placeholder={t('answerPlaceholder')}
+        aria-label={t('answerThis')}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? `${fieldId}-error` : undefined}
+        maxLength={1000}
+        rows={3}
+        disabled={isPending}
+        className="min-h-[80px]"
+      />
+      {error ? (
+        <p id={`${fieldId}-error`} role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      ) : null}
+      <div className="flex gap-2">
+        <GuardedButton
+          size="sm"
+          onClick={submit}
+          isLoading={isPending}
+          loadingLabel={t('submitting')}
+        >
+          {t('submitAnswer')}
+        </GuardedButton>
+        <Button variant="ghost" size="sm" disabled={isPending} onClick={() => setOpen(false)}>
+          {t('cancel')}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export const QuestionItem = memo(function QuestionItem({
   question,
-  onAnswer,
   canAnswer = false,
 }: QuestionItemProps) {
   const t = useTranslations('product.qa.item');
-  const tToast = useTranslations('product.qa.toast');
   const fmt = useFormat();
-  const { mutate, isPending, isInFlight } = useVoteQuestionHelpfulMutation(question.id);
-  const { mutate: answerMutate, isPending: answerPending } = useAnswerQuestionMutation(question.id);
+  const { user, isAuthenticated } = useAuth();
+  const { mutate: vote, isPending: votePending } = useVoteQuestionHelpfulMutation(question);
+  const [loginOpen, setLoginOpen] = useState(false);
   const helpfulActive = question.myVote === 'up';
-  const voteInFlight = isPending || isInFlight();
-  const [showAnswerForm, setShowAnswerForm] = useState(false);
-  const [answerText, setAnswerText] = useState('');
-  const { toast } = useToast();
 
   const handleHelpfulToggle = () => {
-    const nextDir = helpfulActive ? 'clear' : 'up';
-    mutate(nextDir);
+    if (!isAuthenticated) {
+      setLoginOpen(true);
+      return;
+    }
+    vote(helpfulActive ? 'clear' : 'up');
   };
 
-  const handleAnswer = async () => {
-    if (!answerText.trim()) return;
-
-    answerMutate(
-      { answer: answerText },
-      {
-        onSuccess: () => {
-          setShowAnswerForm(false);
-          setAnswerText('');
-          toast({ title: tToast('answerSent.title'), variant: 'success' });
-        },
-        onError: (error) => {
-          toast({
-            title: tToast('answerFailed'),
-            description: error.message,
-            variant: 'destructive',
-          });
-        },
-      },
-    );
-  };
+  const isOwn = Boolean(user && question.authorId === user.id);
 
   return (
     <article
@@ -100,7 +149,7 @@ export const QuestionItem = memo(function QuestionItem({
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-foreground">
-            {question.author ?? t('anonymous')}
+            {isOwn ? t('you') : (question.authorName ?? t('customer'))}
           </p>
           <p className="text-xs text-muted-foreground">
             {fmt.date(question.createdAt, PADDED_SHORT_DATE)}
@@ -114,68 +163,30 @@ export const QuestionItem = memo(function QuestionItem({
           className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground"
           aria-hidden="true"
         />
-        <p className="flex-1 text-sm leading-relaxed text-foreground">{question.question}</p>
+        <p className="min-w-0 flex-1 break-words text-sm leading-relaxed text-foreground">
+          {question.question}
+        </p>
       </div>
 
       {question.answer && (
         <div className="space-y-2 rounded-lg border border-primary/10 bg-primary/5 p-4">
           <div className="flex items-center gap-2 text-xs text-primary">
-            <Check className="h-3 w-3" />
-            <span>{t('answeredBy', { name: question.answeredBy ?? t('admin') })}</span>
+            <Check className="h-3 w-3" aria-hidden="true" />
+            <span>{t('answeredBy', { name: question.answeredByName ?? t('admin') })}</span>
             {question.answeredAt && (
               <>
-                <span>•</span>
+                <span aria-hidden="true">•</span>
                 <span>{fmt.relative(question.answeredAt)}</span>
               </>
             )}
           </div>
-          <p className="text-sm leading-relaxed text-foreground">{question.answer}</p>
+          <p className="break-words text-sm leading-relaxed text-foreground">{question.answer}</p>
         </div>
       )}
 
       {canAnswer && question.status !== 'answered' && (
-        <div className="space-y-2 border-t border-border/60 pt-4">
-          {!showAnswerForm ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowAnswerForm(true)}
-              className="w-full justify-start gap-2"
-            >
-              <MessageSquareMore className="h-4 w-4" />
-              {t('answerThis')}
-            </Button>
-          ) : (
-            <div className="space-y-2">
-              <Textarea
-                value={answerText}
-                onChange={(e) => setAnswerText(e.target.value)}
-                placeholder={t('answerPlaceholder')}
-                rows={3}
-                className="min-h-[80px]"
-              />
-              <div className="flex gap-2">
-                <GuardedButton
-                  size="sm"
-                  onClick={handleAnswer}
-                  isLoading={isPending || isInFlight()}
-                  loadingLabel={t('submitting')}
-                >
-                  {t('submitAnswer')}
-                </GuardedButton>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setShowAnswerForm(false);
-                    setAnswerText('');
-                  }}
-                >
-                  {t('cancel')}
-                </Button>
-              </div>
-            </div>
-          )}
+        <div className="border-t border-border/60 pt-4">
+          <AnswerForm question={question} />
         </div>
       )}
 
@@ -188,25 +199,14 @@ export const QuestionItem = memo(function QuestionItem({
             helpfulActive ? 'text-primary' : 'text-muted-foreground hover:text-primary',
           )}
           onClick={handleHelpfulToggle}
-          disabled={voteInFlight}
+          disabled={votePending}
           aria-pressed={helpfulActive}
         >
-          <ThumbsUp className={cn('h-4 w-4', helpfulActive && 'fill-current')} />
+          <ThumbsUp className={cn('h-4 w-4', helpfulActive && 'fill-current')} aria-hidden="true" />
           {t('helpful')}
           <span className="text-xs text-muted-foreground">({question.helpfulCount})</span>
         </Button>
-
-        {onAnswer && question.status !== 'answered' && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onAnswer(question.id)}
-            className="gap-1.5"
-          >
-            <MessageSquareMore className="h-4 w-4" />
-            {t('answer')}
-          </Button>
-        )}
+        <LoginPrompt open={loginOpen} onOpenChange={setLoginOpen} title={t('voteLogin')} />
       </div>
     </article>
   );

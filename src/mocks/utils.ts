@@ -2,7 +2,7 @@ import { HttpResponse } from 'msw';
 
 import { MOCK_SESSION_COOKIE } from './fixtures';
 import { isMockBinary } from './resolvers/binary';
-import { isMockFileResult, type MockResult } from './resolvers/types';
+import { isMockFileResult, type MockRequest, type MockResult } from './resolvers/types';
 
 import type { CartView } from '@/lib/api/schemas';
 
@@ -56,6 +56,26 @@ export function mockResultResponse(result: MockResult) {
     return HttpResponse.json(rest, { status });
   }
   return HttpResponse.json(result);
+}
+
+/** Answers an MSW request with the resolver the `/api/v1` route uses for the same path. */
+export async function resolveWith(
+  resolver: (req: MockRequest) => MockResult | undefined,
+  request: Request,
+) {
+  const url = new URL(request.url);
+  const hasBody = request.method !== 'GET' && request.method !== 'DELETE';
+  const result = resolver({
+    path: url.pathname.replace(/^.*?\/api\/v1\//, ''),
+    method: request.method,
+    body: hasBody ? await request.json().catch(() => null) : null,
+    sessionId: mockSessionId(request),
+    searchParams: url.searchParams,
+    headers: request.headers,
+  });
+  return mockResultResponse(
+    result ?? { status: 404, error: { code: 'NOT_FOUND', message: 'Not Found' } },
+  );
 }
 
 /**

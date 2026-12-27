@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the real-API order-flow Playwright spec against a freshly built toko-api.
+# Runs the real-API Playwright specs against a freshly built toko-api.
 #
 # The same script is the GitHub Actions job (.github/workflows/real-api-e2e.yml)
 # and its local reproduction:
@@ -16,7 +16,7 @@
 #   API_PORT        58082        WEB_PORT   3100
 #   DATABASE_URL    required     REDIS_URL  redis://localhost:6379/3
 #   MIDTRANS_KEY    ci-midtrans-key (API MIDTRANS_SERVER_KEY = spec webhook key)
-#   SPEC            tests/e2e/order-flow-real-api.spec.ts
+#   SPEC            space-separated specs; default: order flow and product engagement
 #   API_LOG         ${RUNNER_TEMP:-/tmp}/toko-api.log
 #   NEXT_DIST_DIR   .next-real-api-e2e
 #   ALLOW_LOCAL_PORTS=1 allows API_PORT 8080/58081 and WEB_PORT 3000 (CI only).
@@ -33,7 +33,7 @@ API_PORT=${API_PORT:-58082}
 WEB_PORT=${WEB_PORT:-3100}
 REDIS_URL=${REDIS_URL:-redis://localhost:6379/3}
 MIDTRANS_KEY=${MIDTRANS_KEY:-ci-midtrans-key}
-SPEC=${SPEC:-tests/e2e/order-flow-real-api.spec.ts}
+SPEC=${SPEC:-tests/e2e/order-flow-real-api.spec.ts tests/e2e/product-engagement-real-api.spec.ts}
 API_LOG=${API_LOG:-${RUNNER_TEMP:-/tmp}/toko-api.log}
 NEXT_DIST_DIR=${NEXT_DIST_DIR:-.next-real-api-e2e}
 ALLOW_LOCAL_PORTS=${ALLOW_LOCAL_PORTS:-0}
@@ -164,14 +164,15 @@ if [ "$healthy" != "1" ]; then
 fi
 echo "real-api-e2e: toko-api is live"
 
-echo "real-api-e2e: running $SPEC"
+read -ra SPECS <<<"$SPEC"
+echo "real-api-e2e: running ${SPECS[*]}"
 PORT="$WEB_PORT" \
   NEXT_DIST_DIR="$NEXT_DIST_DIR" \
   PLAYWRIGHT_BASE_URL="http://localhost:$WEB_PORT" \
   NEXT_PUBLIC_API_URL="http://localhost:$API_PORT/api/v1" \
   NEXT_PUBLIC_API_MOCKING=false \
   PLAYWRIGHT_MIDTRANS_SERVER_KEY="$MIDTRANS_KEY" \
-  pnpm e2e:real-api "$SPEC"
+  pnpm e2e:real-api "${SPECS[@]}"
 
 restore_files
 dirty=$(git status --porcelain -- tsconfig.json next-env.d.ts)

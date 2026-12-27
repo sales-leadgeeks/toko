@@ -4,16 +4,14 @@ export function mapApiReviewToReview(apiReview: ApiReview): Review {
   return {
     id: apiReview.id,
     productId: apiReview.product_id,
-    author: apiReview.user_id, // Map user_id to author for display
+    authorId: apiReview.user_id,
+    authorName: apiReview.author_name ?? undefined,
     rating: apiReview.rating as ReviewRating,
-    body: apiReview.comment, // Map comment -> body
-    photos: apiReview.photos ?? [], // Map photos if present
+    body: apiReview.comment ?? '',
+    photos: apiReview.photos ?? [],
     createdAt: apiReview.created_at,
-    // The backend API does not return these fields. They are frontend-only
-    // defaults so the Review entity shape stays consistent with the UI.
-    status: 'approved',
-    helpfulCount: 0,
-    myVote: null,
+    helpfulCount: apiReview.helpful_count ?? 0,
+    myVote: apiReview.my_vote ?? null,
   };
 }
 

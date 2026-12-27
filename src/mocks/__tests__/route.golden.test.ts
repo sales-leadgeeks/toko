@@ -113,23 +113,38 @@ describe('mock API route golden responses', () => {
       expect(await call('GET', 'products/macbook-pro-14-m3/reviews/stats')).toMatchSnapshot();
     });
 
+    it('product review writes', async () => {
+      const headers = { authorization: 'Bearer mock-access-token-12345' };
+      const path = 'products/prod-1/reviews';
+      const body = { rating: 4, comment: 'Bagus dan cepat sampai.' };
+      expect(await call('POST', path, { body })).toMatchSnapshot();
+      expect(await call('POST', path, { body, headers })).toMatchSnapshot();
+      expect(await call('GET', path, { query: { page: '1', limit: '1' } })).toMatchSnapshot();
+      expect(await call('GET', `${path}/stats`)).toMatchSnapshot();
+      expect(await call('DELETE', path, { headers })).toMatchSnapshot();
+    });
+
     it('product Q&A endpoints', async () => {
-      expect(await call('GET', 'products/prod-1/questions')).toMatchSnapshot();
+      const headers = { authorization: 'Bearer mock-access-token-12345' };
+      const path = 'products/prod-1/questions';
+      const list = await call('GET', path);
+      expect(list).toMatchSnapshot();
+      expect(await call('GET', path, { query: { page: '2', limit: '2' } })).toMatchSnapshot();
+      expect(await call('POST', path, { body: { question: 'Garansi?' } })).toMatchSnapshot();
       expect(
-        await call('GET', 'products/prod-1/questions', { query: { page: '2', limit: '2' } }),
+        await call('POST', path, { body: { question: 'Garansi?' }, headers }),
       ).toMatchSnapshot();
+
+      const [first] = list.body as { id: string }[];
+      const vote = (dir: string) =>
+        call('POST', `${path}/${first.id}/vote`, { body: { dir }, headers });
+      expect(await vote('up')).toMatchSnapshot();
+      expect(await vote('clear')).toMatchSnapshot();
       expect(
-        await call('POST', 'products/prod-1/questions', { body: { question: 'Garansi?' } }),
-      ).toMatchSnapshot();
-      expect(await call('GET', 'questions/question-1')).toMatchSnapshot();
-      expect(
-        await call('POST', 'questions/question-1/answer', { body: { answer: 'Ya, 1 tahun' } }),
-      ).toMatchSnapshot();
-      expect(
-        await call('POST', 'questions/question-1/vote', { body: { dir: 'up' } }),
-      ).toMatchSnapshot();
-      expect(
-        await call('POST', 'questions/question-1/vote', { body: { dir: 'down' } }),
+        await call('POST', `${path}/${first.id}/answer`, {
+          body: { answer: 'Ya, 1 tahun' },
+          headers,
+        }),
       ).toMatchSnapshot();
     });
   });

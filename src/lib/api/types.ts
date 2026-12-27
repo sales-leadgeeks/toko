@@ -477,7 +477,7 @@ export interface OrderShippingAddress {
   receiverName: string;
   phone: string;
   addressLine1: string;
-  addressLine2?: string;
+  addressLine2?: string | null;
   city: string;
   province: string;
   postalCode: string;
@@ -500,18 +500,18 @@ export interface OrderVoucher {
 export interface OrderShipping {
   courier: string;
   service: string;
-  trackingNumber?: string;
-  estimatedDelivery?: string;
-  shippedAt?: string;
+  trackingNumber?: string | null;
+  estimatedDelivery?: string | null;
+  shippedAt?: string | null;
 }
 
 export interface OrderPayment {
   method: PaymentMethod;
   methodLabel: string;
   status: 'pending' | 'paid' | 'failed';
-  paidAt?: string;
+  paidAt?: string | null;
   paymentUrl?: string;
-  expiryAt?: string;
+  expiryAt?: string | null;
 }
 
 export interface OrderStatusHistory {
@@ -566,7 +566,7 @@ export interface CheckoutResponse {
   currency: string;
   paymentMethod: PaymentMethod;
   paymentUrl?: string;
-  paymentExpiry?: string;
+  paymentExpiry?: string | null;
   createdAt: string;
 }
 

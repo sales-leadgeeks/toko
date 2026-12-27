@@ -6,6 +6,7 @@ import type {
   LoyaltyTransactionListResponse,
   LoyaltyTransactionListMeta,
 } from './types';
+import { TIER_ORDER } from './types';
 
 export function mapApiLoyaltyProfile(apiProfile: ApiLoyaltyProfile): LoyaltyProfile {
   return {
@@ -15,8 +16,8 @@ export function mapApiLoyaltyProfile(apiProfile: ApiLoyaltyProfile): LoyaltyProf
     tierProgress: apiProfile.tier_progress,
     lifetimePoints: apiProfile.lifetime_points,
     joinedAt: apiProfile.joined_at,
-    nextTierThreshold: apiProfile.next_tier_threshold,
-    nextTierName: apiProfile.next_tier_name,
+    nextTierThreshold: apiProfile.next_tier_threshold ?? undefined,
+    nextTierName: TIER_ORDER.find((tier) => tier === apiProfile.next_tier_name),
   };
 }
 

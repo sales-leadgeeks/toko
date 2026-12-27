@@ -36,6 +36,11 @@ jobs:
         # spec without running `pnpm api:generate`.
         run: pnpm api:check
 
+      - name: Check client requests against the spec
+        # Fails when the client calls a path or method that openapi.yaml does not list.
+        # Endpoints built ahead of the API go in scripts/contract/planned-endpoints.json.
+        run: pnpm api:paths
+
       - name: Type check
         # src/lib/api/generated/conformance.ts asserts the hand-written client
         # types still match the generated ones, so contract drift fails here.

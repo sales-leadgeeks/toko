@@ -278,6 +278,11 @@
       "minutesAgo": "{count, plural, =1 {# menit yang lalu} other {# menit yang lalu}}",
       "hoursAgo": "{count, plural, =1 {# jam yang lalu} other {# jam yang lalu}}",
       "daysAgo": "{count, plural, =1 {# hari yang lalu} other {# hari yang lalu}}"
+    },
+    "loginPrompt": {
+      "description": "Setelah masuk, Anda akan kembali ke halaman ini.",
+      "signIn": "Masuk",
+      "cancel": "Nanti saja"
     }
   },
   "nav": {
@@ -453,15 +458,7 @@
     "savedSearch": {
       "saved": "Pencarian disimpan",
       "savedDescription": "\"{name}\" telah disimpan untuk akses cepat",
-      "saveError": "Gagal menyimpan pencarian",
-      "deleted": "Pencarian dihapus",
-      "deletedDescription": "Pencarian tersimpan telah dihapus",
-      "deleteError": "Gagal menghapus pencarian",
-      "alertOn": "Notifikasi diaktifkan",
-      "alertOff": "Notifikasi dinonaktifkan",
-      "alertOnDescription": "Anda akan menerima notifikasi untuk pencarian ini",
-      "alertOffDescription": "Anda akan tidak menerima notifikasi untuk pencarian ini",
-      "alertError": "Gagal mengubah notifikasi"
+      "saveError": "Gagal menyimpan pencarian"
     },
     "card": {
       "quickView": "Lihat Cepat",
@@ -771,11 +768,11 @@
         "body": "Cerita Anda",
         "placeholder": "Bagikan detail mengenai kualitas produk, pengiriman, atau pengalaman lainnya.",
         "remaining": "{count} karakter tersisa",
-        "photos": "Foto (opsional)",
-        "photosHint": "Tambahkan hingga 5 foto untuk menunjukkan produk secara nyata. Format: JPEG, PNG, WebP, GIF (max 5MB per file).",
         "submitting": "Mengirim ulasan…",
         "submit": "Kirim ulasan",
-        "moderationNote": "Ulasan Anda akan melalui proses moderasi sebelum ditayangkan."
+        "publicNote": "Ulasan Anda langsung tampil untuk semua pembeli.",
+        "signInPrompt": "<login>Masuk</login> atau <register>daftar</register> untuk menulis ulasan.",
+        "alreadyReviewed": "Anda sudah mengulas produk ini. Hapus ulasan Anda jika ingin menulis yang baru."
       },
       "validation": {
         "ratingRequired": "Pilih rating",
@@ -784,35 +781,28 @@
         "ratingMax": "Rating maksimal 5 bintang",
         "bodyRequired": "Tulis ulasan Anda",
         "bodyMin": "Minimal 10 karakter",
-        "bodyMax": "Maksimum 1000 karakter",
-        "photosMax": "Maksimal 5 foto"
+        "bodyMax": "Maksimum 1000 karakter"
       },
       "stars": {
         "label": "{count} bintang"
       },
       "item": {
-        "anonymous": "Anonim",
         "label": "Ulasan oleh {author}",
-        "status": {
-          "pending": "Menunggu moderasi",
-          "rejected": "Ditolak"
-        },
         "deleteConfirm": "Hapus ulasan ini? Tindakan ini tidak dapat dibatalkan.",
         "deleteLabel": "Hapus ulasan ini",
         "delete": "Hapus",
         "ratingOutOf": "{rating}/5",
         "markHelpful": "Tandai ulasan ini bermanfaat",
-        "helpful": "Bermanfaat"
+        "helpful": "Bermanfaat",
+        "customer": "Pelanggan",
+        "you": "Anda",
+        "voteLogin": "Masuk untuk memberi tanda bermanfaat",
+        "imageAlt": "Gambar ulasan"
       },
       "list": {
         "label": "Daftar ulasan produk",
         "title": "Ulasan pelanggan",
         "subtitle": "Baca pengalaman pembeli lainnya.",
-        "sortLabel": "Urutkan",
-        "sort": {
-          "recent": "Terbaru",
-          "ratingHigh": "Rating tertinggi"
-        },
         "pageStatus": "Menampilkan halaman {page} dari {total}",
         "loadError": "Gagal memuat ulasan: {message}",
         "emptyTitle": "Belum ada ulasan",
@@ -836,7 +826,7 @@
         "you": "Anda",
         "created": {
           "title": "Ulasan dikirim",
-          "description": "Menunggu moderasi sebelum ditampilkan."
+          "description": "Ulasan Anda sudah tampil di halaman ini."
         },
         "createFailed": "Gagal mengirim ulasan",
         "voteFailed": "Gagal memperbarui vote",
@@ -845,22 +835,6 @@
           "title": "Ulasan dihapus",
           "description": "Ulasan Anda telah dihapus."
         }
-      },
-      "upload": {
-        "unsupported": "Format file tidak didukung. Gunakan JPEG, PNG, WebP, atau GIF.",
-        "tooLarge": "Ukuran file melebihi {max}MB.",
-        "readFailed": "Gagal membaca file",
-        "maxReached": "Maksimal file tercapai",
-        "maxReachedDescription": "Anda hanya bisa mengunggah maksimal {max} gambar.",
-        "invalid": "File tidak valid",
-        "disabled": "Upload dinonaktifkan",
-        "dropzoneLabel": "Klik atau tarik gambar ke sini untuk mengunggah",
-        "inputLabel": "Pilih gambar untuk diunggah",
-        "dropzone": "Klik atau tarik gambar ke sini",
-        "limits": "Maksimal {maxFiles} file, {maxSize}MB per file (JPEG, PNG, WebP, GIF)",
-        "previewAlt": "Pratinjau gambar {index}",
-        "removeLabel": "Hapus gambar {index}",
-        "reviewImageAlt": "Gambar ulasan"
       }
     },
     "qa": {
@@ -871,7 +845,7 @@
       },
       "form": {
         "title": "Tanyakan tentang produk ini",
-        "subtitle": "Pertanyaan Anda akan dijawab oleh tim kami atau pembeli lain.",
+        "subtitle": "Pertanyaan Anda akan dijawab oleh tim toko.",
         "label": "Pertanyaan Anda",
         "placeholder": "Contoh: Apakah produk ini cocok untuk kulit sensitif?",
         "submitting": "Mengirim...",
@@ -886,7 +860,6 @@
         "answerMax": "Maksimum 1000 karakter"
       },
       "item": {
-        "anonymous": "Anonim",
         "status": {
           "answered": "Terjawab",
           "pending": "Menunggu jawaban",
@@ -900,30 +873,28 @@
         "submitAnswer": "Kirim Jawaban",
         "cancel": "Batal",
         "helpful": "Bermanfaat",
-        "answer": "Jawab"
+        "customer": "Pelanggan",
+        "you": "Anda",
+        "voteLogin": "Masuk untuk memberi tanda bermanfaat"
       },
       "list": {
         "loadError": "Gagal memuat pertanyaan.",
         "retry": "Coba lagi",
         "title": "Pertanyaan & Jawaban",
-        "sortLabel": "Urutkan pertanyaan",
-        "sortPlaceholder": "Urutkan",
-        "sort": {
-          "recent": "Terbaru",
-          "popular": "Populer",
-          "unanswered": "Belum Terjawab"
-        },
         "emptyTitle": "Belum ada pertanyaan untuk produk ini.",
         "emptyDescription": "Jadilah yang pertama bertanya!",
         "listLabel": "Daftar pertanyaan",
         "paginationLabel": "Navigasi halaman",
-        "page": "Halaman {page} dari {total}"
+        "page": "Halaman {page} dari {total}",
+        "pageOnly": "Halaman {page}",
+        "previousPage": "Halaman sebelumnya",
+        "nextPage": "Halaman berikutnya",
+        "noMore": "Tidak ada pertanyaan lagi."
       },
       "toast": {
-        "you": "Anda",
         "questionSent": {
           "title": "Pertanyaan dikirim",
-          "description": "Pertanyaan Anda akan ditinjau dan dijawab segera."
+          "description": "Tim toko akan menjawabnya di halaman ini."
         },
         "questionFailed": "Gagal mengirim pertanyaan",
         "answerSent": {
@@ -959,10 +930,7 @@
         "failed": "Gagal menyimpan pengingat. Silakan coba lagi."
       },
       "login": {
-        "title": "Masuk untuk mengaktifkan pengingat",
-        "description": "Setelah masuk, Anda akan kembali ke halaman ini.",
-        "signIn": "Masuk",
-        "cancel": "Nanti saja"
+        "title": "Masuk untuk mengaktifkan pengingat"
       }
     }
   },

@@ -3,7 +3,7 @@ import { MOCK_ADMIN_TOKEN, MOCK_STAFF_TOKEN_PREFIX } from '../fixtures';
 
 import { sessionValue } from './session';
 import { effectiveTenantRole, isStaffRoleSlug, permissionsFor, type MockTenantRole } from './staff';
-import type { MockResolver } from './types';
+import type { MockRequest, MockResolver, MockResult } from './types';
 
 const ACCESS_TOKEN = 'mock-access-token-12345';
 
@@ -12,6 +12,14 @@ export const TAKEN_EMAIL = 'taken@example.com';
 
 export function isAdminRequest(headers: Headers): boolean {
   return headers.get('authorization') === `Bearer ${MOCK_ADMIN_TOKEN}`;
+}
+
+/** The signed-in mock user, or the 401 the API answers without a bearer token. */
+export function requireMockUser({
+  headers,
+}: Pick<MockRequest, 'headers'>): { id: string } | (MockResult & { error: unknown }) {
+  if (headers.get('authorization')) return { id: MOCK_USER.id };
+  return { status: 401, error: { code: 'UNAUTHORIZED', message: 'login required' } };
 }
 
 /** Legacy global `roles` of the caller, as every user payload carries them. */

@@ -1,14 +1,14 @@
 # Real-API order-flow E2E: runs tests/e2e/order-flow-real-api.spec.ts against a
 # toko-api built from source, plus the openapi drift check.
 #
+# Runs on pull requests and on pushes to main.
+#
 # Cross-repo change order: push and merge the `toko-api` change first. This job
 # checks out `toko-api` at `api_ref`; when empty it uses a `toko-api` branch
 # with the same name as this PR's head branch if one exists remotely, else
-# `main`. `toko-api`'s remote currently has only `main`, `codex/*` and
-# `feat/contract-sync-2026-07-25`, so a `toko` PR that depends on a `toko-api`
-# branch that is not pushed (or on `main` lacking the change) stays red until
-# that backend change lands; the frontend PR must also contain the
-# `pnpm api:sync` commit or `api:drift` fails.
+# `main`. A `toko` PR that depends on an unmerged `toko-api` change stays red
+# until that lands, and it must contain the `pnpm api:sync` commit or
+# `api:drift` fails.
 #
 # All job logic lives in scripts/ci/real-api-e2e.sh, which is also the local
 # reproduction (see tests/e2e/README-visual-real-api.md). GitHub expressions
@@ -17,6 +17,8 @@ name: Real-API E2E
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       api_ref:
@@ -66,6 +68,8 @@ jobs:
 
     env:
       CI: 'true'
+      # The toko-api next to this repository, so a fork tests against its own API.
+      API_REPOSITORY: ${{ github.repository_owner }}/toko-api
 
     steps:
       - name: Checkout toko
@@ -79,9 +83,10 @@ jobs:
         env:
           INPUT_API_REF: ${{ inputs.api_ref }}
           HEAD_BRANCH: ${{ github.head_ref || github.ref_name }}
+          API_REPOSITORY: ${{ env.API_REPOSITORY }}
         run: |
           ref="$INPUT_API_REF"
-          if [ -z "$ref" ] && git ls-remote --exit-code --heads https://github.com/noah-isme/toko-api.git "$HEAD_BRANCH" >/dev/null 2>&1; then
+          if [ -z "$ref" ] && git ls-remote --exit-code --heads "https://github.com/$API_REPOSITORY.git" "$HEAD_BRANCH" >/dev/null 2>&1; then
             ref="$HEAD_BRANCH"
           fi
           echo "toko-api ref: ${ref:-main}"
@@ -90,7 +95,7 @@ jobs:
       - name: Checkout toko-api
         uses: actions/checkout@v4
         with:
-          repository: noah-isme/toko-api
+          repository: ${{ env.API_REPOSITORY }}
           ref: ${{ steps.resolve-api-ref.outputs.ref }}
           path: toko-api
 
@@ -135,7 +140,16 @@ jobs:
       - name: OpenAPI drift check
         env:
           TOKO_API_DIR: ../toko-api
-        run: pnpm api:drift
+          EVENT_NAME: ${{ github.event_name }}
+        # toko-api is released on its own schedule, so on a push to main drift is
+        # expected for a while: warn there, and fail on pull requests.
+        run: |
+          if pnpm api:drift; then exit 0; fi
+          if [ "$EVENT_NAME" = "push" ]; then
+            echo "::warning title=OpenAPI drift::openapi.yaml differs from toko-api; run pnpm api:sync and pnpm api:generate"
+            exit 0
+          fi
+          exit 1
 
       - name: Verify generated API types are current
         run: pnpm api:check

@@ -7,7 +7,9 @@ import { QuestionForm } from './QuestionForm';
 import { QuestionList } from './QuestionList';
 
 import { useAuth } from '@/components/providers/AuthProvider';
+import { useAdminAccess } from '@/entities/admin/use-admin-access';
 import { cn } from '@/lib/utils';
+import { hasApiCapability } from '@/shared/config/api-capabilities';
 
 interface ProductQASectionProps {
   productId: string;
@@ -17,6 +19,8 @@ interface ProductQASectionProps {
 export function ProductQASection({ productId, className }: ProductQASectionProps) {
   const t = useTranslations('product.qa');
   const { isAuthenticated } = useAuth();
+  const access = useAdminAccess();
+  const canAnswer = hasApiCapability('questionAnswers') && access.can('support:write');
   const [showForm, setShowForm] = useState(false);
 
   return (
@@ -98,7 +102,7 @@ export function ProductQASection({ productId, className }: ProductQASectionProps
         </div>
       </div>
       <div className="border-t border-border/60 pt-8">
-        <QuestionList productId={productId} canAnswer={isAuthenticated} />
+        <QuestionList productId={productId} canAnswer={canAnswer} />
       </div>
     </div>
   );

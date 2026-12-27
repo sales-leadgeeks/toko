@@ -116,14 +116,14 @@ The repository enforces quality through multiple layers:
 - **Vitest + Testing Library** — component and integration tests in `tests/` and `src/**/__tests__/`
 - **Playwright** — end-to-end tests for critical user flows in `tests/e2e/`
 - **TypeScript** — strict mode with `noEmit` type checking
-- **API contract conformance** — `pnpm api:check` verifies generated types match the OpenAPI spec
+- **API contract conformance** — `pnpm api:check` verifies generated types match the OpenAPI spec, and `pnpm api:paths` fails when the client calls a path or method that the spec does not list
 - **Coverage thresholds** — `pnpm test:ci --coverage` (the CI test step) fails when coverage drops below `coverage.thresholds` in `vitest.config.ts`
 - **Docs links** — `pnpm lint:docs` fails on relative Markdown links that do not resolve (`docs/archive/` is excluded)
 
 Run the full quality gate locally before opening a PR:
 
 ```bash
-pnpm lint && pnpm lint:docs && pnpm typecheck && pnpm test:ci --coverage && pnpm build
+pnpm lint && pnpm lint:docs && pnpm api:check && pnpm api:paths && pnpm typecheck && pnpm test:ci --coverage && pnpm build
 ```
 
 ### Coverage ratchet
@@ -150,7 +150,7 @@ Rules:
 
 GitHub Actions workflows run on every push and pull request to `main`:
 
-- [**CI**](.github/workflows/ci.yml) — install → lint (ESLint, i18n parity, docs links) → api:check → typecheck → test with coverage thresholds (lcov uploaded) → build → e2e, plus a **lighthouse** job (after `build`)
+- [**CI**](.github/workflows/ci.yml) — install → lint (ESLint, i18n parity, docs links) → api:check → api:paths → typecheck → test with coverage thresholds (lcov uploaded) → build → e2e, plus a **lighthouse** job (after `build`)
 - [**Production Validation**](.github/workflows/production-validation.yml) — builds with production-shaped variables (no real API credentials required)
 
 ### Lighthouse CI

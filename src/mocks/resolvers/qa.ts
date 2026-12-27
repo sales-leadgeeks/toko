@@ -1,87 +1,117 @@
-import type { MockResolver } from './types';
+import { stableUuid } from '../factories/product';
 
-const QUESTION_COUNT = 5;
+import { requireMockUser } from './auth';
+import { sessionValue } from './session';
+import type { MockRequest, MockResult } from './types';
 
-function question(id: string, productId: string, extra: Record<string, unknown>) {
-  return { id, product_id: productId, user_id: 'user-1', ...extra, tenant_id: 'tenant-mock' };
+import type { ApiQuestion } from '@/entities/qa/types';
+
+const SEED: { question: string; answer?: string }[] = [
+  {
+    question: 'Apakah produk ini bergaransi resmi?',
+    answer: 'Ya, garansi resmi berlaku satu tahun sejak tanggal pembelian.',
+  },
+  {
+    question: 'Berapa lama pengiriman ke Surabaya?',
+    answer: 'Biasanya dua sampai tiga hari kerja dengan layanan reguler.',
+  },
+  {
+    question: 'Apakah bisa ditukar kalau ukurannya tidak pas?',
+    answer: 'Bisa, selama barang belum dipakai dan labelnya masih lengkap.',
+  },
+  { question: 'Apakah tersedia warna lain selain yang di foto?' },
+  { question: 'Apakah kemasannya cocok untuk dijadikan hadiah?' },
+];
+
+const DAY_MS = 86_400_000;
+
+type MockQuestion = ApiQuestion & {
+  answered_by: string | null;
+  updated_at: string;
+  tenant_id: string;
+};
+
+function seedQuestions(productId: string): MockQuestion[] {
+  return SEED.map(({ question, answer }, index) => {
+    const at = new Date(Date.now() - (index + 1) * DAY_MS).toISOString();
+    return {
+      id: stableUuid(`question-${productId}-${index}`),
+      product_id: productId,
+      user_id: stableUuid(`asker-${index}`),
+      question,
+      answer: answer ?? null,
+      answered_by: answer ? stableUuid('store-staff') : null,
+      answered_at: answer ? at : null,
+      helpful_count: answer ? 3 - index : 0,
+      created_at: at,
+      updated_at: at,
+      tenant_id: 'tenant-mock',
+    };
+  });
 }
 
-/** Product Q&A: `products/:id/questions`, `questions/:id[/answer|/vote]`. */
-export const resolveQa: MockResolver = ({ path, method, body, searchParams }) => {
-  if (/^products\/[^/]+\/questions$/.test(path) && method === 'GET') {
-    const productId = path.split('/')[1];
-    const page = parseInt(searchParams.get('page') || '1', 10);
-    const limit = parseInt(searchParams.get('limit') || '10', 10);
-    const questions = Array.from({ length: QUESTION_COUNT }).map((_, i) => {
-      const at = new Date(Date.now() - i * 86400000).toISOString();
-      return {
-        id: `question-${productId}-${i}`,
-        product_id: productId,
-        user_id: `user-${i}`,
-        question: `Pertanyaan ${i + 1} untuk produk ${productId}`,
-        answer: i < 3 ? `Jawaban untuk pertanyaan ${i + 1}` : null,
-        answered_by: i < 3 ? 'Admin' : null,
-        answered_at: i < 3 ? at : null,
-        created_at: at,
-        updated_at: at,
-        tenant_id: 'tenant-mock',
-      };
-    });
-    const start = (page - 1) * limit;
-    return {
-      data: questions.slice(start, start + limit),
-      meta: {
-        page,
-        limit,
-        total: questions.length,
-        total_pages: Math.ceil(questions.length / limit),
-      },
-    };
-  }
+/**
+ * `products/:id/questions[/:questionId/(answer|vote)]`, mirroring toko-api
+ * internal/qa: rows are raw columns in a bare array and the vote endpoint reads
+ * `dir`, both unlike openapi.yaml (REQ-001).
+ */
+export function resolveQa(req: MockRequest): MockResult | undefined {
+  const match = /^products\/([^/]+)\/questions(?:\/([^/]+)\/(answer|vote))?$/.exec(req.path);
+  if (!match) return undefined;
+  const [, productId, questionId, action] = match;
+  const byProduct = sessionValue('qa', req.sessionId, () => new Map<string, MockQuestion[]>());
+  const questions = byProduct.get(productId) ?? seedQuestions(productId);
+  byProduct.set(productId, questions);
 
-  if (/^questions\/[^/]+$/.test(path) && method === 'GET') {
-    const now = new Date().toISOString();
-    return question(path.split('/')[1], 'mock-product', {
-      question: 'Pertanyaan contoh',
-      answer: 'Jawaban contoh',
-      answered_by: 'Admin',
-      answered_at: now,
+  if (!action && req.method === 'GET') {
+    const page = Math.max(1, Number(req.searchParams.get('page')) || 1);
+    const limit = Math.max(1, Number(req.searchParams.get('limit')) || 10);
+    return questions.slice((page - 1) * limit, page * limit);
+  }
+  if (req.method !== 'POST') return undefined;
+
+  const user = requireMockUser(req);
+  if ('error' in user) return user;
+  const now = new Date().toISOString();
+
+  if (!action) {
+    const created: MockQuestion = {
+      id: stableUuid(`question-${productId}-new-${questions.length}`),
+      product_id: productId,
+      user_id: user.id,
+      question: String(req.body?.question ?? ''),
+      answer: null,
+      answered_by: null,
+      answered_at: null,
+      helpful_count: 0,
       created_at: now,
       updated_at: now,
-    });
-  }
-
-  if (/^products\/[^/]+\/questions$/.test(path) && method === 'POST') {
-    const now = new Date().toISOString();
-    return {
-      ...question(`question-new-${Date.now()}`, path.split('/')[1], {
-        question: body?.question || '',
-        answer: null,
-        answered_by: null,
-        answered_at: null,
-        created_at: now,
-        updated_at: now,
-      }),
-      user_id: 'current-user',
+      tenant_id: 'tenant-mock',
     };
+    questions.unshift(created);
+    return { status: 201, ...created };
   }
 
-  if (/^questions\/[^/]+\/answer$/.test(path) && method === 'POST') {
-    const now = new Date().toISOString();
-    return question(path.split('/')[1], 'mock-product', {
-      question: 'Pertanyaan contoh',
-      answer: body?.answer || '',
-      answered_by: 'Admin',
+  const question = questions.find(({ id }) => id === questionId);
+  if (!question) {
+    return { status: 404, error: { code: 'NOT_FOUND', message: 'question not found' } };
+  }
+
+  if (action === 'answer') {
+    Object.assign(question, {
+      answer: String(req.body?.answer ?? ''),
+      answered_by: user.id,
       answered_at: now,
-      created_at: now,
       updated_at: now,
     });
+    return { ...question };
   }
 
-  if (/^questions\/[^/]+\/vote$/.test(path) && method === 'POST') {
-    const up = body?.dir === 'up';
-    return { helpfulCount: up ? 1 : 0, myVote: up ? 'up' : null };
-  }
-
-  return undefined;
-};
+  const votes = sessionValue('question-votes', req.sessionId, () => new Set<string>());
+  const had = votes.has(question.id);
+  if (req.body?.dir === 'clear') votes.delete(question.id);
+  else votes.add(question.id);
+  const hasVoted = votes.has(question.id);
+  question.helpful_count += Number(hasVoted) - Number(had);
+  return { helpfulCount: question.helpful_count, myVote: { hasVoted } };
+}
