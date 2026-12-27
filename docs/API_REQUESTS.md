@@ -294,3 +294,21 @@ variant } } }`, evaluated per tenant and per visitor (`X-Visitor-ID`), cacheable
 - **Need:** `GET /payments/{orderId}/instructions` keeps `channel`, `bank` and `qrUrl`; `steps` can go,
   because they are fixed texts in one language.
 - **Until then:** the client shows its own translated steps, chosen by `channel`.
+
+### REQ-033 Carts that follow the customer and end with the order
+
+- **State:** open
+- **Need:**
+  - `POST /carts` with a signed-in customer creates that customer's cart (`user_id` set), and `/checkout`
+    and `/checkout/draft` work for the signed-in customer whatever way the cart was created.
+  - creating an order ends its cart, so its lines and voucher do not return at the next sign-in.
+- **Until then:** the client merges a new cart into the account right away and empties the ordered cart
+  itself.
+
+### REQ-034 The total the customer agreed to
+
+- **State:** open
+- **Need:** `POST /checkout` accepts `expectedTotal` and answers `409 TOTAL_CHANGED` with the new totals,
+  as it does for `shippingCost`, instead of creating the order without a voucher that lapsed meanwhile.
+- **Until then:** the client compares the total of the order with the one it showed and asks before
+  going on to the payment.

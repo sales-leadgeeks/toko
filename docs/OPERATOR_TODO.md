@@ -63,3 +63,10 @@ code around each step is finished and has a safe default.
   cart entries in `navbar.tsx` and `mobile-bottom-nav.tsx`. The API already supports guest carts.
 - **Verify:** add a product without signing in and open `/cart`.
 - **Roll back:** revert the commit.
+
+## OP-08 Review of accounts and access rights
+
+- **What:** a short list of settings and accounts to review on the API. The details were given to the
+  repository's owner in the delivery report, not here, because this repository is public.
+- **Why:** routine hygiene before opening the shop to more customers.
+- **Setting, verify, roll back:** see the delivery report.
