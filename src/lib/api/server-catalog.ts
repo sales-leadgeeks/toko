@@ -2,6 +2,7 @@ import 'server-only';
 
 import { serverApiGet } from './server';
 import { createCatalogApi } from './services/catalog';
+import type { FlashSaleCampaign } from './services/promotions';
 
 const TAXONOMY_SECONDS = 5 * 60;
 const PRODUCTS_SECONDS = 30;
@@ -27,3 +28,11 @@ export function catalogRevalidate(path: string): number | false {
 export const serverCatalogApi = createCatalogApi((path) =>
   serverApiGet(path, { revalidate: catalogRevalidate(path) }),
 );
+
+/** `promotionsApi.listFlashSales` over the server transport. */
+export async function serverFlashSales(): Promise<FlashSaleCampaign[]> {
+  const { data } = await serverApiGet<{ data: FlashSaleCampaign[] | null }>('/flash-sales', {
+    revalidate: PRODUCTS_SECONDS,
+  });
+  return data ?? [];
+}

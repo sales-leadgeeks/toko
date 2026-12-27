@@ -1,41 +1,22 @@
-'use client';
+import { BrandsSection } from '@/components/brands-section';
+import { CategoriesSection } from '@/components/categories-section';
+import { FlashSaleSection } from '@/components/landing/flash-sale-section';
+import { LandingCTA } from '@/components/landing/landing-cta';
+import { LandingFeatures } from '@/components/landing/landing-features';
+import { LandingHero } from '@/components/landing/landing-hero';
+import { LatestProducts } from '@/components/landing/latest-products';
 
-import {
-  LazyBrandsSection,
-  LazyCategoriesSection,
-  LazyFlashSaleSection,
-  LazyLandingCTA,
-  LazyLandingFeatures,
-  LazyLandingHero,
-  LazyLatestProducts,
-  LazyWrapper,
-} from '@/components/lazy-components';
-
-/** Home page for visitors who are not signed in. */
+/** Home page for visitors who are not signed in. Rendered on the server with its data. */
 export function LandingPage() {
   return (
     <div className="space-y-12 sm:space-y-16">
-      <LazyWrapper fallbackVariant="hero">
-        <LazyLandingHero />
-      </LazyWrapper>
-      <LazyWrapper>
-        <LazyFlashSaleSection />
-      </LazyWrapper>
-      <LazyWrapper>
-        <LazyCategoriesSection />
-      </LazyWrapper>
-      <LazyWrapper fallbackVariant="grid">
-        <LazyLatestProducts />
-      </LazyWrapper>
-      <LazyWrapper>
-        <LazyBrandsSection />
-      </LazyWrapper>
-      <LazyWrapper>
-        <LazyLandingFeatures />
-      </LazyWrapper>
-      <LazyWrapper>
-        <LazyLandingCTA />
-      </LazyWrapper>
+      <LandingHero />
+      <FlashSaleSection />
+      <CategoriesSection />
+      <LatestProducts />
+      <BrandsSection />
+      <LandingFeatures />
+      <LandingCTA />
     </div>
   );
 }

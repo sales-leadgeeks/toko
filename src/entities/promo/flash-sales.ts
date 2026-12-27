@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
+import { promoKeys } from './keys';
+
 import { promotionsApi, type FlashSaleCampaign } from '@/lib/api/services/promotions';
 
 export function useFlashSalesQuery() {
   return useQuery({
-    queryKey: ['promo', 'flash-sales'],
+    queryKey: promoKeys.flashSales,
     queryFn: () => promotionsApi.listFlashSales(),
     staleTime: 60 * 1000,
   });

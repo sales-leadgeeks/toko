@@ -1,4 +1,5 @@
 import { CSRF_HEADER_NAME, getCsrfTokenFromCookie } from './csrf';
+import { writeSignedInCookie } from './session-cookie';
 import {
   createResponseError,
   executeFetch,
@@ -41,6 +42,7 @@ function readStorage(): string | null | undefined {
 export function setAccessToken(token: string | null) {
   memoryToken = token;
   if (typeof window === 'undefined') return;
+  writeSignedInCookie(token !== null);
   try {
     if (token) window.localStorage.setItem(TOKEN_KEY, token);
     else window.localStorage.removeItem(TOKEN_KEY);

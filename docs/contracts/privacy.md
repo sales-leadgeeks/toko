@@ -41,6 +41,8 @@ an unknown answer counts as "no".
 | yes          | not loaded yet, or failed to load | off until it is known |
 
 - The rule lives in `src/shared/consent/store.ts`. A change applies at once, in every open tab.
+- `toko-signed-in` (necessary) only says that this browser signed in before, so the home page renders
+  the right version at once. It holds no identity and grants nothing.
 - The choice belongs to the browser, not to the user: it stays after a sign-out.
 - **SDKs are downloaded only after consent**, and only in builds with a key
   (`src/shared/telemetry/lazy-sdk.ts`). Up to 30 calls wait in memory while the SDK or the account's

@@ -13,7 +13,7 @@ export function BrandsSection() {
   const t = useTranslations('common.landing.brands');
   const { data: brands, isLoading, error } = useBrands();
 
-  if (error) return null;
+  if (error || (!isLoading && !brands?.length)) return null;
 
   return (
     <section className="py-12">
@@ -29,9 +29,9 @@ export function BrandsSection() {
               <Skeleton key={i} className="h-24 w-full" />
             ))}
           </div>
-        ) : brands && brands.length > 0 ? (
+        ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-            {brands.map((brand) => (
+            {brands?.map((brand) => (
               <Link
                 key={brand.id}
                 href={`/products?brand=${brand.slug}`}
@@ -56,7 +56,7 @@ export function BrandsSection() {
               </Link>
             ))}
           </div>
-        ) : null}
+        )}
       </Container>
     </section>
   );

@@ -120,8 +120,8 @@ function AppliedPromo({
       className={cn(
         'space-y-2 rounded-md border p-3 text-sm',
         discount > 0
-          ? 'border-emerald-200/70 bg-emerald-50 text-emerald-900'
-          : 'border-amber-200/70 bg-amber-50 text-amber-900',
+          ? 'border-success-line bg-success-soft text-success'
+          : 'border-warning-line bg-warning-soft text-warning',
       )}
     >
       {discount > 0 ? (

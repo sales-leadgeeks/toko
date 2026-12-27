@@ -1,5 +1,3 @@
-'use client';
-
 import { ArrowRight, Flame, ShoppingBag, Star, Tag, TicketPercent } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Route } from 'next';
@@ -29,7 +27,7 @@ export function LandingHero() {
           aria-hidden="true"
           className="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-[radial-gradient(circle,hsl(41_55%_75%_/_0.38),transparent_66%)]"
         />
-        <div className="reveal-up relative max-w-xl space-y-6">
+        <div className="relative max-w-xl space-y-6">
           <p className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-accent/60 px-3 py-1 text-xs font-bold text-primary">
             <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
             {t('badge')}

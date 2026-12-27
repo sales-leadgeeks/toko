@@ -30,7 +30,11 @@ export function FlashSaleCountdown({ target, now }: { target: string; now: numbe
             </span>
           ) : null}
           <span className="flex flex-col items-center">
-            <span className="flex h-8 min-w-10 items-center justify-center rounded-md border border-border bg-background px-1 font-mono text-sm font-extrabold tabular-nums text-foreground">
+            {/* The server renders its own second; the next tick corrects it. */}
+            <span
+              suppressHydrationWarning
+              className="flex h-8 min-w-10 items-center justify-center rounded-md border border-border bg-background px-1 font-mono text-sm font-extrabold tabular-nums text-foreground"
+            >
               {String(left[unit]).padStart(2, '0')}
             </span>
             <span className="text-[11px]">{t(unit)}</span>

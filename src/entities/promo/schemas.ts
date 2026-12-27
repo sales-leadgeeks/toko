@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 /**
  * Keys under `cart.promo.validation` in the message catalogs. The schema carries these keys
