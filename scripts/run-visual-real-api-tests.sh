@@ -131,8 +131,8 @@ FRONTEND_PID=$!
 echo "Frontend started with PID $FRONTEND_PID"
 
 for attempt in $(seq 1 60); do
-    health_page="$(curl --fail --silent http://localhost:3000/health 2>/dev/null || true)"
-    if [[ "$health_page" == *"Health check"* && "$health_page" == *"toko"* ]]; then
+    health_page="$(curl --fail --silent http://localhost:3000/en/health 2>/dev/null || true)"
+    if [[ "$health_page" == *"Backend connectivity is healthy"* && "$health_page" == *"toko"* ]]; then
         echo "✓ toko frontend is ready at http://localhost:3000"
         break
     fi

@@ -381,3 +381,29 @@ describe('admin products: CSV export', () => {
     expect(text.startsWith('\uFEFForder_number,order_id,status')).toBe(true);
   });
 });
+
+describe('admin products: quick stock', () => {
+  it('counts from the stock of now, not from the list', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await rows();
+    const [button] = screen.getAllByRole('button', { name: /^Update stock for/ });
+    const title = button.getAttribute('aria-label')!.replace('Update stock for ', '');
+    // Sold since the list was loaded.
+    const product = adminProducts.find((candidate) => candidate.title === title)!;
+    server.use(
+      http.get(`*/admin/products/${product.id}`, () =>
+        HttpResponse.json({
+          data: {
+            ...product,
+            variants: [{ id: 'v1', sku: 'A', price: 1, stock: 3, attributes: {} }],
+          },
+        }),
+      ),
+    );
+
+    await user.click(button);
+
+    expect(await screen.findByLabelText('Stock quantity')).toHaveValue(3);
+  });
+});

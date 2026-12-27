@@ -82,10 +82,18 @@ export default function VouchersPage() {
   const [deleteTarget, setDeleteTarget] = useState<AdminVoucher | null>(null);
   const [endTarget, setEndTarget] = useState<AdminVoucher | null>(null);
 
+  const updateVoucher = useUpdateAdminVoucher();
   const fresh = useFreshRow<AdminVoucher>(async ({ code }) => {
     const { data } = await adminApi.getVouchers({ page: 1, limit: 100, search: code });
     return data.find((voucher) => voucher.code === code);
   });
+
+  const openEdit = async (voucher: AdminVoucher) => {
+    const current = await fresh.read(voucher);
+    // Another dialog can have been opened meanwhile; it stays.
+    if (current) setDialog((open) => open ?? current);
+  };
+  const isEnding = updateVoucher.isPending || fresh.readingId !== null;
 
   const query = useAdminVouchers({
     page,
@@ -93,7 +101,6 @@ export default function VouchersPage() {
     search: debouncedSearch || undefined,
   });
   const stats = useAdminVoucherStats();
-  const updateVoucher = useUpdateAdminVoucher();
   const deleteVoucher = useDeleteAdminVoucher();
 
   const vouchers = query.data?.data ?? [];
@@ -311,7 +318,7 @@ export default function VouchersPage() {
                                   size="icon"
                                   aria-label={t('editCode', { code: voucher.code })}
                                   aria-busy={fresh.readingId === voucher.id}
-                                  onClick={async () => setDialog(await fresh.read(voucher))}
+                                  onClick={() => void openEdit(voucher)}
                                 >
                                   <Edit className="h-4 w-4" aria-hidden="true" />
                                 </Button>
@@ -360,7 +367,7 @@ export default function VouchersPage() {
 
       <Dialog
         open={endTarget !== null}
-        onOpenChange={(open) => !open && !updateVoucher.isPending && setEndTarget(null)}
+        onOpenChange={(open) => !open && !isEnding && setEndTarget(null)}
       >
         <DialogContent>
           <DialogHeader>
@@ -373,15 +380,11 @@ export default function VouchersPage() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              onClick={() => setEndTarget(null)}
-              disabled={updateVoucher.isPending}
-            >
+            <Button variant="outline" onClick={() => setEndTarget(null)} disabled={isEnding}>
               {tCommon('cancel')}
             </Button>
-            <Button onClick={() => void handleEnd()} disabled={updateVoucher.isPending}>
-              {updateVoucher.isPending ? tCommon('saving') : t('end')}
+            <Button onClick={() => void handleEnd()} disabled={isEnding}>
+              {isEnding ? tCommon('saving') : t('end')}
             </Button>
           </DialogFooter>
         </DialogContent>

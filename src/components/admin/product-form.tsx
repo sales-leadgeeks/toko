@@ -227,7 +227,7 @@ export function formValuesToInput(
   if (variants.length > 0) changes.variants = variants;
   // The stored flag can disagree with the variants, so state it whenever their stock is touched.
   const stockChanged = variants.some(({ stock }) => stock !== undefined);
-  if (next.variants.length > 0 ? stockChanged : next.inStock !== initial.inStock) {
+  if (stockChanged || next.inStock !== initial.inStock) {
     changes.inStock = next.inStock;
   }
   return changes;

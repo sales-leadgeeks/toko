@@ -53,6 +53,11 @@ export default function WebhooksPage() {
     if (error) throw error;
     return data?.find((endpoint) => endpoint.id === id);
   });
+  const openEdit = async (endpoint: AdminWebhookEndpoint) => {
+    const current = await fresh.read(endpoint);
+    // Another dialog can have been opened meanwhile; it stays.
+    if (current) setDialog((open) => open ?? current);
+  };
   const deleteWebhook = useDeleteAdminWebhook();
   const endpoints = query.data ?? [];
 
@@ -135,7 +140,7 @@ export default function WebhooksPage() {
                           size="icon"
                           aria-label={t('editName', { name: endpoint.name })}
                           aria-busy={fresh.readingId === endpoint.id}
-                          onClick={async () => setDialog(await fresh.read(endpoint))}
+                          onClick={() => void openEdit(endpoint)}
                         >
                           <Edit className="h-4 w-4" aria-hidden="true" />
                         </Button>

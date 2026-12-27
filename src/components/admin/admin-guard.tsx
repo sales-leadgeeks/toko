@@ -29,6 +29,7 @@ import { SessionUnknown } from '@/components/session-unknown';
 import { Button } from '@/components/ui/button';
 import { requirementForPath } from '@/entities/admin/access';
 import { useAdminAccess } from '@/entities/admin/use-admin-access';
+import { useAppPathname } from '@/i18n/use-app-pathname';
 
 function CheckingAccess({ fullScreen = false }: { fullScreen?: boolean }) {
   const t = useTranslations('admin.guard');
@@ -128,7 +129,7 @@ function isDashboard(pathname: string): boolean {
 }
 
 export function AdminRouteGate({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const router = useRouter();
   const access = useAdminAccess();
   const requirement = requirementForPath(pathname);

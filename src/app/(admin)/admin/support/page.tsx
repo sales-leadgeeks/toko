@@ -94,7 +94,7 @@ export default function AdminSupportPage() {
                   draft={drafts[ticket.id] ?? ''}
                   onDraftChange={(text) => {
                     // Stay with this ticket when another one moves to the top.
-                    setOpenTicket(ticket.id);
+                    if (text) setOpenTicket(ticket.id);
                     setDrafts((current) => ({ ...current, [ticket.id]: text }));
                   }}
                 />

@@ -197,6 +197,12 @@ describe('AdminRouteGate', () => {
     );
   });
 
+  it('knows the page on an address with a language', () => {
+    nav.pathname = '/en/admin/orders';
+    renderWithIntl(<AdminRouteGate>page</AdminRouteGate>, { locale: 'en' });
+    expect(screen.queryByText('page')).not.toBeInTheDocument();
+  });
+
   it('sends a role without dashboard access to its first section', () => {
     renderWithIntl(<AdminRouteGate>dashboard</AdminRouteGate>, { locale: 'en' });
     expect(screen.queryByText('dashboard')).not.toBeInTheDocument();

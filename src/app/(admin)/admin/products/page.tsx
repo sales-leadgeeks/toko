@@ -48,6 +48,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { adminApi } from '@/entities/admin/api';
 import { BULK_MAX_ITEMS } from '@/entities/admin/api/catalog-ops';
 import { catalogSaveError } from '@/entities/admin/catalog-errors';
 import {
@@ -73,6 +74,7 @@ import type {
 } from '@/entities/admin/types';
 import { useAdminAccess } from '@/entities/admin/use-admin-access';
 import { useAdminFormat } from '@/entities/admin/use-admin-format';
+import { useFreshRow } from '@/entities/admin/use-fresh-row';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 import { cn } from '@/lib/utils';
@@ -137,6 +139,17 @@ function ProductsPageContent() {
   const [quickStock, setQuickStock] = useState(0);
   const guard = useUnsavedChangesGuard(stockTarget !== null && quickStock !== stockTarget.stock);
   const closeStock = () => setStockTarget(null);
+  // The dialog saves a number, so it must start from the stock of now, not of the list.
+  const fresh = useFreshRow<AdminProduct>(async (product) => {
+    const { variants, inStock } = await adminApi.getProduct(product.id);
+    return { ...product, inStock, stock: variants[0]?.stock ?? 0 };
+  });
+  const openStock = async (product: AdminProduct) => {
+    const current = await fresh.read(product);
+    if (!current) return;
+    setStockTarget(current);
+    setQuickStock(current.stock);
+  };
   const [deleteTarget, setDeleteTarget] = useState<AdminProduct | null>(null);
   /** Selected products by id; kept across pages so a bulk action can span them. */
   const [selected, setSelected] = useState<Map<string, AdminProduct>>(new Map());
@@ -638,10 +651,8 @@ function ProductsPageContent() {
                                     variant="ghost"
                                     size="icon"
                                     aria-label={t('updateStockFor', { title: product.title })}
-                                    onClick={() => {
-                                      setStockTarget(product);
-                                      setQuickStock(product.stock);
-                                    }}
+                                    aria-busy={fresh.readingId === product.id}
+                                    onClick={() => void openStock(product)}
                                   >
                                     <Boxes className="h-4 w-4" aria-hidden="true" />
                                   </Button>

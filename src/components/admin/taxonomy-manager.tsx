@@ -129,7 +129,14 @@ export function TaxonomyManager({
 
     try {
       if (editing) {
-        await updateMutation.mutateAsync({ id: editing.id, data: payload });
+        // Only what changed: the list can be older than a colleague's edit of the other field.
+        await updateMutation.mutateAsync({
+          id: editing.id,
+          data: {
+            ...(payload.name !== baselineForm.name && { name: payload.name }),
+            ...(payload.slug !== baselineForm.slug && { slug: payload.slug }),
+          },
+        });
         toast({ title: tKind('updated'), description: name, variant: 'success' });
       } else {
         await createMutation.mutateAsync(payload);
