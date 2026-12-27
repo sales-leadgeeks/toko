@@ -9,9 +9,11 @@ on:
 permissions:
   contents: read
 
+# The runner is pinned: Playwright supports a new Ubuntu only from the release after it, so
+# `ubuntu-latest` breaks every browser job on the day it moves. Raise it together with Playwright.
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
@@ -67,7 +69,7 @@ jobs:
 
   e2e:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       CI: 'true'
       NEXT_PUBLIC_API_URL: 'mock'
@@ -134,7 +136,7 @@ jobs:
 
   lighthouse:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       CI: 'true'
       # build:mock / start:mock set these too; kept here so every step agrees.

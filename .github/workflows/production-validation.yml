@@ -13,7 +13,7 @@ permissions:
 jobs:
   production-config:
     name: Validate production-shaped build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       # These non-routable domains exercise the production contract without
       # exposing or requiring real tenant, API, payment, or telemetry secrets.
