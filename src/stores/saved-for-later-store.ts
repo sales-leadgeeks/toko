@@ -38,9 +38,16 @@ export const useSavedForLaterStore = create<SavedForLaterState>()(
       items: [],
 
       save: (item) =>
-        set((state) => ({
-          items: [item, ...state.items.filter((entry) => !isSameLine(entry, item))],
-        })),
+        set((state) => {
+          // The same product can be parked twice: again later, or from a sale and a regular line.
+          const parked = state.items.find((entry) => isSameLine(entry, item))?.quantity ?? 0;
+          return {
+            items: [
+              { ...item, quantity: item.quantity + parked },
+              ...state.items.filter((entry) => !isSameLine(entry, item)),
+            ],
+          };
+        }),
 
       remove: (item) =>
         set((state) => ({

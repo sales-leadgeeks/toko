@@ -35,14 +35,14 @@ Every call needs a signed-in customer and one of their own orders.
 The status is the one of the newest payment, in uppercase. It does not follow the order: after a cancellation
 it can stay `PENDING` until the time to pay is over, so read the order for its own status.
 
-| Status                           | Meaning                                                               |
-| -------------------------------- | --------------------------------------------------------------------- |
-| `PENDING`                        | Not paid yet                                                          |
-| `PAID`                           | Paid                                                                  |
-| `FAILED`                         | Refused, or a cancelled order that never had a payment                |
-| `EXPIRED`                        | The time to pay is over                                               |
-| `REFUND_PENDING`                 | Paid too late: the order is closed and the store sends the money back |
-| `PARTIALLY_REFUNDED`, `REFUNDED` | Sent back by staff                                                    |
+| Status                           | Meaning                                                                     |
+| -------------------------------- | --------------------------------------------------------------------------- |
+| `PENDING`                        | Not paid yet                                                                |
+| `PAID`                           | Paid                                                                        |
+| `FAILED`                         | Refused, or a cancelled order that never had a payment                      |
+| `EXPIRED`                        | The time to pay is over                                                     |
+| `REFUND_PENDING`                 | Paid, but the order was closed or cancelled: the store sends the money back |
+| `PARTIALLY_REFUNDED`, `REFUNDED` | Sent back by staff                                                          |
 
 The page asks again on the schedule in `src/entities/payment/polling.ts` until the status is final.
 

@@ -608,7 +608,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.review.instructions.steps.manual.second':
       'Simpan bukti pembayaran setelah transaksi berhasil.',
     'checkout.review.instructions.steps.manual.third':
-      'Unggah bukti pembayaran di halaman ini agar tim kami dapat memeriksanya.',
+      'Unggah bukti pembayaran di halaman ini, supaya pesanan tetap ditahan selama kami mencocokkan transfer Anda.',
     'checkout.review.instructions.copied': 'Nomor rekening disalin.',
     'checkout.review.instructions.copyFailed':
       'Nomor rekening tidak bisa disalin. Salin secara manual.',
@@ -1406,6 +1406,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'catalog.vouchers.noExpiry': 'Tanpa batas waktu',
     'catalog.vouchers.emptyDescription':
       'Cek lagi nanti, atau lihat produk yang sedang didiskon di flash sale.',
+    'catalog.vouchers.onlySome': 'Hanya untuk produk tertentu',
     'catalog.comparePage.rows.price': 'Harga',
     'catalog.comparePage.rows.rating': 'Rating',
     'catalog.comparePage.rows.brand': 'Merek',
@@ -2061,9 +2062,9 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
       { order: 'ORD-1001', amount: 'Rp 150.000' },
     ],
     'admin.orders.confirmPayment.note': 'Catatan (opsional)',
-    'admin.orders.confirmPayment.noteHint':
-      'Tersimpan di riwayat pembayaran, misalnya bank dan jam transfer.',
     'admin.orders.confirmPayment.submit': 'Ya, sudah dibayar',
+    'admin.orders.confirmPayment.noteHint':
+      'Tersimpan di riwayat pembayaran, misalnya bank dan jam transfer. Bukti yang diunggah pelanggan belum bisa dilihat di sini; cocokkan dengan mutasi rekening.',
     'admin.orders.confirm.back': 'Kembali',
     'admin.orders.confirm.cancelUnpaid.title': [
       'Batalkan pesanan ORD-1001?',
@@ -2376,6 +2377,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.returns.apiErrors.recordFailed':
       'Dana sudah diterima penyedia pembayaran, tetapi belum tercatat. Pilih Lanjutkan pengembalian dana untuk menyelesaikannya.',
     'admin.returns.apiErrors.notFound': 'Retur ini tidak ditemukan.',
+    'admin.returns.apiErrors.statusChanged':
+      'Status retur ini sudah diubah orang lain. Daftar sudah dimuat ulang; periksa lagi.',
     'admin.returns.status.REQUESTED': 'Diajukan',
     'admin.returns.status.APPROVED': 'Disetujui',
     'admin.returns.status.REJECTED': 'Ditolak',
@@ -4115,7 +4118,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.review.instructions.steps.manual.second':
       'Keep the proof of payment once the transaction succeeds.',
     'checkout.review.instructions.steps.manual.third':
-      'Upload the proof on this page so our team can check it.',
+      'Upload the proof on this page, so your order stays reserved while we match your transfer.',
     'checkout.review.instructions.copied': 'Account number copied.',
     'checkout.review.instructions.copyFailed':
       'The account number could not be copied. Copy it by hand.',
@@ -4901,6 +4904,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'catalog.vouchers.noExpiry': 'No end date',
     'catalog.vouchers.emptyDescription':
       'Check back later, or see what is discounted in the flash sale.',
+    'catalog.vouchers.onlySome': 'Only for certain products',
     'catalog.comparePage.rows.price': 'Price',
     'catalog.comparePage.rows.rating': 'Rating',
     'catalog.comparePage.rows.brand': 'Brand',
@@ -5543,9 +5547,9 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
       { order: 'ORD-1001', amount: 'Rp 150.000' },
     ],
     'admin.orders.confirmPayment.note': 'Note (optional)',
-    'admin.orders.confirmPayment.noteHint':
-      'Kept in the payment history, for example the bank and time of the transfer.',
     'admin.orders.confirmPayment.submit': 'Yes, it is paid',
+    'admin.orders.confirmPayment.noteHint':
+      'Kept in the payment history, for example the bank and time of the transfer. Proofs uploaded by customers cannot be viewed here yet; compare the bank statement.',
     'admin.orders.confirm.back': 'Go back',
     'admin.orders.confirm.cancelUnpaid.title': ['Cancel order ORD-1001?', { order: 'ORD-1001' }],
     'admin.orders.confirm.cancelUnpaid.description':
@@ -5853,6 +5857,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.returns.apiErrors.recordFailed':
       'The provider accepted the refund but it was not recorded. Choose Resume refund to finish it.',
     'admin.returns.apiErrors.notFound': 'This return was not found.',
+    'admin.returns.apiErrors.statusChanged':
+      'Somebody else changed this return. The list was reloaded; check it again.',
     'admin.returns.status.REQUESTED': 'Requested',
     'admin.returns.status.APPROVED': 'Approved',
     'admin.returns.status.REJECTED': 'Rejected',

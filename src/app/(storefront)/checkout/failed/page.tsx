@@ -7,13 +7,14 @@ import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
 
 import { OrderSummary } from '../_components/OrderSummary';
-import { paymentOutcomeLabel } from '../_lib/payment-status';
+import { getOrderIdParam, paymentOutcomeLabel } from '../_lib/payment-status';
 
 import { CustomerGuard } from '@/components/customer-guard';
 import { Button } from '@/components/ui/button';
 import { useOrderQuery } from '@/entities/orders/api/hooks';
 import { orderReference } from '@/entities/orders/reference';
 import { orderSupportHref } from '@/entities/orders/support-link';
+import { useIsRefundDue } from '@/entities/payment/ui/RefundDueNotice';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { OrderTrackingSkeleton } from '@/shared/ui/skeletons/OrderTrackingSkeleton';
 
@@ -30,9 +31,10 @@ export default function CheckoutFailedPage() {
 function CheckoutFailedContent() {
   const t = useTranslations('checkout');
   const searchParams = useSearchParams();
-  const orderId = searchParams.get('orderId') ?? '';
+  const orderId = getOrderIdParam(searchParams);
   const status = searchParams.get('status');
   const { data: order, isLoading } = useOrderQuery(orderId);
+  const isRefundDue = useIsRefundDue(order);
 
   if (!orderId) {
     return (
@@ -78,7 +80,7 @@ function CheckoutFailedContent() {
                 <li>{t('failed.tips.balance')}</li>
               </>
             ) : (
-              <li>{t('failed.tips.reorder')}</li>
+              <li>{t(isRefundDue ? 'review.payment.refundPending' : 'failed.tips.reorder')}</li>
             )}
             <li>{t('failed.tips.support')}</li>
           </ul>

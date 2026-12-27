@@ -68,7 +68,7 @@ const soldOutProduct = {
   ...withVariants,
   stock: 0,
   inStock: false,
-  variants: [],
+  variants: [{ id: SOLD_OUT_VARIANT, sku: 'OAK', price: 250000, stock: 0, attributes: {} }],
 } as unknown as ProductDetailData;
 
 function renderDetail() {

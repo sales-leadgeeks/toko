@@ -25,7 +25,8 @@ own message.
 `inStock` is true. `BACK_IN_STOCK` for a sellable target answers 409, so the
 storefront only offers "Notify me" when the target is not sellable
 (`isTargetSellable` in `src/entities/alerts/sellable.ts`). The add-to-cart
-button follows the same rule.
+button follows the same rule. A product without variants is the exception: checkout refuses it, so it is
+shown as sold out and offers no alert.
 
 ## Delivery
 

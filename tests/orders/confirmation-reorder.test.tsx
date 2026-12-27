@@ -20,6 +20,7 @@ vi.mock('@/components/lazy-components', () => ({
   LazyPushNotificationBanner: () => null,
   LazyWrapper: ({ children }: { children: ReactNode }) => children,
 }));
+vi.mock('@/entities/payment/ui/RefundDueNotice', () => ({ RefundDueNotice: () => null }));
 vi.mock('@/entities/cart/hooks', () => ({
   useAddToCartMutation: () => ({ mutateAsync: addMock }),
 }));

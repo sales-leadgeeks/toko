@@ -84,3 +84,15 @@ code around each step is finished and has a safe default.
   `NEXT_PUBLIC_ORDER_IDEMPOTENCY=true` in Vercel and redeploy.
 - **Verify:** place a test order; its `POST /checkout` request carries `Idempotency-Key`.
 - **Roll back:** set it to `false` and redeploy.
+
+## OP-10 Bring customers back from the payment provider
+
+- **What:** customers pay on the provider's page in the same tab. The API gives Midtrans no address to
+  return to, so the one in the Midtrans dashboard counts.
+- **Why:** without it, a customer who just paid does not come back to the shop or sees an error page.
+- **Setting:** Midtrans dashboard, Settings, Snap preferences: finish URL `https://<shop>/checkout/success`,
+  unfinish and error URL `https://<shop>/checkout/failed`. Midtrans adds `order_id`, which both pages
+  understand. With Xendit, set `PAYMENT_CALLBACK_BASE_URL=https://<shop>` on the API; the shop leads
+  `/payment/success` and `/payment/failed` to the customer's orders.
+- **Verify:** pay a sandbox order; the shop shows that order.
+- **Roll back:** restore the previous addresses.

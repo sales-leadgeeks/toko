@@ -19,6 +19,7 @@ import { isInvoiceIssuable } from '@/entities/orders/api/invoice';
 import { orderReference } from '@/entities/orders/reference';
 import { orderSupportHref } from '@/entities/orders/support-link';
 import { InvoiceDownloadButton } from '@/entities/orders/ui/InvoiceDownloadButton';
+import { RefundDueNotice } from '@/entities/payment/ui/RefundDueNotice';
 import { ApiClientError } from '@/lib/api/apiClient';
 import { humanizeStatus, orderStatusLabel } from '@/shared/i18n/status';
 import { useFormat } from '@/shared/i18n/use-format';
@@ -108,7 +109,6 @@ export default function OrderConfirmationPage() {
 function OrderConfirmation() {
   const t = useTranslations('account.confirmation');
   const tAccount = useTranslations('account');
-  const tReview = useTranslations('checkout.review.payment');
   const fmt = useFormat();
   const params = useParams();
   const orderId = typeof params?.orderId === 'string' ? params.orderId : null;
@@ -279,11 +279,7 @@ function OrderConfirmation() {
 
       <h1 className="mb-2 text-3xl font-bold">{config.label}</h1>
       <p className="mb-6 text-xl text-muted-foreground">{config.message}</p>
-      {isStopped && order.payment?.status?.toLowerCase() === 'paid' ? (
-        <p className="mb-6 max-w-xl rounded-lg border border-warning-line bg-warning-soft p-4 text-warning">
-          {tReview('refundPending')}
-        </p>
-      ) : null}
+      <RefundDueNotice order={order} className="mb-6 max-w-xl" />
 
       <div className="mb-8 w-full max-w-2xl space-y-4 rounded-lg border bg-card p-6 shadow-sm">
         <div>

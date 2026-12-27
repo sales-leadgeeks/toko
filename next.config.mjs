@@ -19,6 +19,14 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: imageHosts(),
   },
+  async redirects() {
+    // Where the API lets Xendit send customers back to. The address does not name the order.
+    return ['success', 'failed'].map((outcome) => ({
+      source: `/payment/${outcome}`,
+      destination: '/account/orders',
+      permanent: false,
+    }));
+  },
   async headers() {
     return [
       {

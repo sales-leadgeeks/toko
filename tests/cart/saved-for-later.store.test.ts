@@ -39,13 +39,13 @@ describe('saved for later store', () => {
     expect(useSavedForLaterStore.getState().items.map((i) => i.productId)).toEqual(['p2', 'p1']);
   });
 
-  it('replaces rather than duplicates an already-saved product', () => {
+  it('adds the quantities of a product that is saved twice', () => {
     useSavedForLaterStore.getState().save(item({ productId: 'p1', quantity: 1 }));
     useSavedForLaterStore.getState().save(item({ productId: 'p1', quantity: 5 }));
 
     const { items } = useSavedForLaterStore.getState();
     expect(items).toHaveLength(1);
-    expect(items[0]!.quantity).toBe(5);
+    expect(items[0]!.quantity).toBe(6);
   });
 
   it('keeps variants of one product apart', () => {

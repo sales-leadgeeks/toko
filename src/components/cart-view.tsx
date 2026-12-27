@@ -191,8 +191,15 @@ export function CartView() {
                       variant="ghost"
                       size="sm"
                       onClick={async () => {
-                        // Park a snapshot first: once the line leaves the cart the
-                        // server no longer knows about it.
+                        try {
+                          await removeItemMutation.mutateAsync({
+                            itemId: item.id,
+                            cartId: data.id,
+                          });
+                        } catch {
+                          // Still in the cart; the mutation says what went wrong.
+                          return;
+                        }
                         saveForLater({
                           productId: item.productId,
                           variantId: item.variantId,
@@ -202,10 +209,6 @@ export function CartView() {
                           price: item.price,
                           image: item.image,
                           maxQuantity: item.maxQuantity,
-                        });
-                        await removeItemMutation.mutateAsync({
-                          itemId: item.id,
-                          cartId: data.id,
                         });
                       }}
                       disabled={isUpdating}

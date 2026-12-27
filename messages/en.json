@@ -585,7 +585,8 @@
       "helpTitle": "Need help?",
       "helpDescription": "A code does not work? Ask the Help Center.",
       "contactSupport": "Open the Help Center",
-      "copyFailed": "The code could not be copied. Copy it by hand: {code}"
+      "copyFailed": "The code could not be copied. Copy it by hand: {code}",
+      "onlySome": "Only for certain products"
     },
     "comparePage": {
       "rows": {
@@ -1237,7 +1238,7 @@
           "manual": {
             "first": "Use the details below and pay exactly the order total.",
             "second": "Keep the proof of payment once the transaction succeeds.",
-            "third": "Upload the proof on this page so our team can check it."
+            "third": "Upload the proof on this page, so your order stays reserved while we match your transfer."
           }
         },
         "copied": "Account number copied.",
@@ -2799,7 +2800,7 @@
         "title": "Confirm a manual payment?",
         "description": "Make sure the transfer of <strong>{amount}</strong> for order <strong>{order}</strong> has reached the store account. The order becomes Paid.",
         "note": "Note (optional)",
-        "noteHint": "Kept in the payment history, for example the bank and time of the transfer.",
+        "noteHint": "Kept in the payment history, for example the bank and time of the transfer. Proofs uploaded by customers cannot be viewed here yet; compare the bank statement.",
         "submit": "Yes, it is paid"
       },
       "confirm": {
@@ -3256,7 +3257,8 @@
         "gatewayRejected": "The payment provider refused this refund. No money was sent; check your account at the provider.",
         "gatewayUnknown": "The payment provider gave no clear answer. Try again; the money is not sent twice.",
         "recordFailed": "The provider accepted the refund but it was not recorded. Choose Resume refund to finish it.",
-        "notFound": "This return was not found."
+        "notFound": "This return was not found.",
+        "statusChanged": "Somebody else changed this return. The list was reloaded; check it again."
       }
     },
     "refunds": {

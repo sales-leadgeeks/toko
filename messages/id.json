@@ -585,7 +585,8 @@
       "helpTitle": "Butuh bantuan?",
       "helpDescription": "Kode tidak bisa dipakai? Tanyakan ke Pusat Bantuan.",
       "contactSupport": "Buka Pusat Bantuan",
-      "copyFailed": "Kode tidak bisa disalin. Salin manual: {code}"
+      "copyFailed": "Kode tidak bisa disalin. Salin manual: {code}",
+      "onlySome": "Hanya untuk produk tertentu"
     },
     "comparePage": {
       "rows": {
@@ -1237,7 +1238,7 @@
           "manual": {
             "first": "Gunakan detail di bawah dan bayar tepat sesuai total pesanan.",
             "second": "Simpan bukti pembayaran setelah transaksi berhasil.",
-            "third": "Unggah bukti pembayaran di halaman ini agar tim kami dapat memeriksanya."
+            "third": "Unggah bukti pembayaran di halaman ini, supaya pesanan tetap ditahan selama kami mencocokkan transfer Anda."
           }
         },
         "copied": "Nomor rekening disalin.",
@@ -2799,7 +2800,7 @@
         "title": "Konfirmasi pembayaran manual?",
         "description": "Pastikan transfer <strong>{amount}</strong> untuk pesanan <strong>{order}</strong> sudah masuk ke rekening toko. Pesanan akan menjadi Dibayar.",
         "note": "Catatan (opsional)",
-        "noteHint": "Tersimpan di riwayat pembayaran, misalnya bank dan jam transfer.",
+        "noteHint": "Tersimpan di riwayat pembayaran, misalnya bank dan jam transfer. Bukti yang diunggah pelanggan belum bisa dilihat di sini; cocokkan dengan mutasi rekening.",
         "submit": "Ya, sudah dibayar"
       },
       "confirm": {
@@ -3256,7 +3257,8 @@
         "gatewayRejected": "Penyedia pembayaran menolak pengembalian ini. Dana belum dikirim; periksa akun penyedia pembayaran Anda.",
         "gatewayUnknown": "Penyedia pembayaran tidak memberi jawaban pasti. Coba lagi; dana tidak dikirim dua kali.",
         "recordFailed": "Dana sudah diterima penyedia pembayaran, tetapi belum tercatat. Pilih Lanjutkan pengembalian dana untuk menyelesaikannya.",
-        "notFound": "Retur ini tidak ditemukan."
+        "notFound": "Retur ini tidak ditemukan.",
+        "statusChanged": "Status retur ini sudah diubah orang lain. Daftar sudah dimuat ulang; periksa lagi."
       }
     },
     "refunds": {

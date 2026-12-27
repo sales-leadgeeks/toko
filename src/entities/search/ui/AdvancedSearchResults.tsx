@@ -73,6 +73,7 @@ export function AdvancedSearchResults() {
     (newFilters: Partial<SearchFilters>) => {
       const updated = { ...filters, ...newFilters, page: 1 };
       setFilters(updated);
+      setCurrentPage(1);
       router.push(buildSearchUrl({ ...updated, page: 1, sortBy }) as Route, { scroll: false });
     },
     [filters, sortBy, router],
@@ -97,6 +98,7 @@ export function AdvancedSearchResults() {
     (newSortBy: string) => {
       const validSortBy = newSortBy as SortOption;
       setSortBy(validSortBy);
+      setCurrentPage(1);
       router.push(buildSearchUrl({ ...filters, page: 1, sortBy: validSortBy }) as Route, {
         scroll: false,
       });
@@ -114,6 +116,8 @@ export function AdvancedSearchResults() {
       page: 1,
     };
     setFilters(cleared);
+    setSortBy('relevance');
+    setCurrentPage(1);
     router.push('/products' as Route, { scroll: false });
   }, [router]);
 

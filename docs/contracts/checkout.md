@@ -36,7 +36,7 @@ in `src/entities/checkout/api/hooks.ts`; the schemas are in `src/entities/checko
 
 | Answer                         | When                                                         | Client                                   |
 | ------------------------------ | ------------------------------------------------------------ | ---------------------------------------- |
-| `400 BAD_REQUEST`              | Missing field, unknown address, empty cart, too little stock | General message                          |
+| `400 BAD_REQUEST`              | Missing field, unknown address, empty cart, too little stock | Stock: names the product; else general   |
 | `400 SHIPPING_SERVICE_INVALID` | Unknown courier or service                                   | Own message                              |
 | `409 SHIPPING_COST_CHANGED`    | `shippingCost` is out of date (`details.expected`, `actual`) | Own message, and the draft is read again |
 | `409 ORDER_TOTAL_NOT_PAYABLE`  | The total is zero                                            | Own message                              |

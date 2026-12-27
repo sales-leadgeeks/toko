@@ -226,7 +226,8 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
             >
               {isOutOfStock ? t('outOfStock') : t('addToCart')}
             </GuardedButton>
-            {!isSellable ? (
+            {/* The API refuses an alert for a product without variants, which it counts as available. */}
+            {!isSellable && data.variants?.length !== 0 ? (
               <BackInStockAlert
                 productId={data.id}
                 productSlug={slug}

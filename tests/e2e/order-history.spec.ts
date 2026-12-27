@@ -162,29 +162,23 @@ test.describe('Order history page', () => {
 
   test.describe('Loading state', () => {
     test('shows skeleton while loading', async ({ page }) => {
-      // Add delay to API response to see loading state
+      let answer = () => {};
+      const isAnswered = new Promise<void>((resolve) => (answer = resolve));
       await page.route('**/api/v1/orders**', async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+        await isAnswered;
         await route.fulfill({
-          status: 200,
-          body: JSON.stringify({ data: [], pagination: { page: 1, perPage: 20, totalItems: 0 } }),
-          headers: { 'content-type': 'application/json' },
+          json: { data: [], pagination: { page: 1, perPage: 20, totalItems: 0 } },
         });
       });
 
       await page.goto('/account/orders');
+      const main = page.locator('#main-content');
+      await expect(main.locator('.animate-pulse').first()).toBeVisible();
+      await expect(page.getByText('Belum ada pesanan')).toBeHidden();
 
-      // Dismiss cookie dialog if present
-      try {
-        await page.getByRole('button', { name: 'Terima Semua' }).click({ timeout: 5000 });
-      } catch {
-        // Cookie dialog not present
-      }
-
-      // Verify the page loads without crashing - should show either skeleton or final state
-      await expect(
-        page.getByRole('heading', { name: /Pesanan Saya|Belum ada pesanan/ }),
-      ).toBeVisible();
+      answer();
+      await expect(page.getByText('Belum ada pesanan').first()).toBeVisible();
+      await expect(main.locator('.animate-pulse')).toHaveCount(0);
     });
   });
 });

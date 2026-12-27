@@ -66,6 +66,15 @@ test.describe('Authentication', () => {
     await page.getByRole('button', { name: 'Daftar', exact: true }).click();
     await expect(page).toHaveURL('/');
 
+    // A new visit without the session, so that signing in is what brings it back.
+    await page.evaluate(() => localStorage.removeItem('accessToken'));
+    await page.context().clearCookies();
+    await page.goto('/login');
+    await page.fill('input[name="email"]', user.email);
+    await page.fill('input[name="password"]', user.password);
+    await page.locator('#main-content').getByRole('button', { name: 'Masuk', exact: true }).click();
+    await expect(page).toHaveURL('/');
+
     await page.reload();
     const token = await page.evaluate(() => localStorage.getItem('accessToken'));
     expect(token).toBeTruthy();

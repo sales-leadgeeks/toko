@@ -40,6 +40,7 @@ import {
   useCreatePaymentIntentMutation,
 } from '@/entities/payment/api/hooks';
 import type { PaymentCreateBody, PaymentIntent, PaymentStatus } from '@/entities/payment/schemas';
+import { useIsRefundDue } from '@/entities/payment/ui/RefundDueNotice';
 import { queryKeys } from '@/lib/api/queryKeys';
 import { paymentApi } from '@/lib/api/services/payment';
 import type { PaymentInstructions } from '@/lib/api/services/payment';
@@ -117,6 +118,7 @@ function CheckoutReviewContent() {
   const orderQuery = useOrderQuery(orderId);
   const order = orderQuery.data;
   const orderStatus = order?.status.toLowerCase();
+  const isRefundDue = useIsRefundDue(order);
   const reference = order ? orderReference(order) : null;
   // The draft fills the page until the order is here; what will be paid is the order's own total.
   const totals = order?.pricing ?? orderDraft?.totals ?? null;
@@ -322,7 +324,6 @@ function CheckoutReviewContent() {
   // Nothing to pay for an order that is known to be past "waiting for payment".
   const isClosed = !canPay && orderStatus !== undefined;
   const isStopped = orderStatus === 'cancelled' || orderStatus === 'expired';
-  const isRefundDue = isStopped && order?.payment?.status?.toLowerCase() === 'paid';
 
   const prefetchSuccess = () => {
     if (typeof router.prefetch === 'function') {

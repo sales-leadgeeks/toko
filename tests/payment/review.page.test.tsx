@@ -200,8 +200,17 @@ describe('CheckoutReviewPage', () => {
       { timeout: 10000 },
     );
   }, 15000);
-  it('says that the money comes back when it arrived after the order was closed', async () => {
+  // The order says "paid" in all these cases; only the payment knows whether money is still owed.
+  it.each([
+    ['REFUND_PENDING', /Dana akan dikembalikan/],
+    ['PARTIALLY_REFUNDED', /sudah ditutup/],
+  ])('tells the customer of a closed, paid order about %s', async (paymentStatus, text) => {
     serveOrder('cancelled', { payment: { status: 'paid', method: 'bank_transfer' } });
+    server.use(
+      http.get(apiPath('/payments/:orderId/status'), () =>
+        HttpResponse.json({ data: { status: paymentStatus } }),
+      ),
+    );
     const queryClient = createQueryClient();
     render(
       <QueryClientProvider client={queryClient}>
@@ -209,8 +218,7 @@ describe('CheckoutReviewPage', () => {
       </QueryClientProvider>,
     );
 
-    expect(await screen.findByText(/Dana akan dikembalikan/)).toBeInTheDocument();
-    expect(screen.queryByText(/sudah ditutup/)).not.toBeInTheDocument();
+    expect(await screen.findByText(text)).toBeInTheDocument();
   });
 
   it('shows the refund notice and stops polling when the status is REFUND_PENDING', async () => {

@@ -23,6 +23,7 @@ vi.mock('@/components/lazy-components', () => ({
   LazyWrapper: ({ children }: { children: ReactNode }) => children,
 }));
 
+vi.mock('@/entities/payment/ui/RefundDueNotice', () => ({ RefundDueNotice: () => null }));
 vi.mock('@/entities/cart/hooks', () => ({
   useAddToCartMutation: () => ({ mutateAsync: vi.fn() }),
 }));

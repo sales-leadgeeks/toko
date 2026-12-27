@@ -40,12 +40,12 @@ client explains, and what a caller must know. They do not repeat payloads. The b
 
 `apiClient` ([its guide](../../src/lib/api/README.md)) adds these headers:
 
-| Header                    | When                                                                                          |
-| ------------------------- | --------------------------------------------------------------------------------------------- |
-| `X-Tenant-ID`             | `NEXT_PUBLIC_TENANT_ID` is set                                                                |
-| `Authorization: Bearer …` | The call has `requiresAuth: true` and somebody is signed in                                   |
-| `X-CSRF-Token`            | Every write; required without a bearer token                                                  |
-| `Idempotency-Key`         | Only where the caller sends one: payments, loyalty and, by setting, cancellations and returns |
+| Header                    | When                                                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `X-Tenant-ID`             | `NEXT_PUBLIC_TENANT_ID` is set                                                                          |
+| `Authorization: Bearer …` | The call has `requiresAuth: true` and somebody is signed in                                             |
+| `X-CSRF-Token`            | Every write; required without a bearer token                                                            |
+| `Idempotency-Key`         | Only where the caller sends one: payments, loyalty and, by setting, checkout, cancellations and returns |
 
 A repeated `Idempotency-Key` answers `409 IDEMPOTENT_REPLAY` without the first answer, unless the first request
 failed; then the key can be used again.

@@ -29,6 +29,10 @@ function voucherDescription(t: VouchersTranslator, fmt: StorefrontFormat, vouche
     details.push(t('remaining', { count: Math.max(0, voucher.usageLimit - voucher.usedCount) }));
   if (voucher.perUserLimit != null && voucher.perUserLimit > 0)
     details.push(t('perUser', { limit: voucher.perUserLimit }));
+  // The cart refuses it for anything else.
+  if ([voucher.productIds, voucher.categoryIds, voucher.brandIds].some((ids) => ids?.length)) {
+    details.push(t('onlySome'));
+  }
   return details.join(' • ');
 }
 

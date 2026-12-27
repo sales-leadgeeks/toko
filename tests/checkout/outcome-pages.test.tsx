@@ -67,6 +67,13 @@ describe('checkout success page', () => {
     expect(screen.getByRole('link', { name: 'Lanjutkan pembayaran' })).toBeInTheDocument();
   });
 
+  it('finds the order on the address the payment provider sends the customer to', async () => {
+    nav.query = `order_id=${ORDER_ID}&status_code=200&transaction_status=settlement`;
+    serveOrder('paid');
+    renderWithIntl(<CheckoutSuccessPage />, { locale: 'en' });
+    expect(await screen.findByText('ORD-20261227-006')).toBeInTheDocument();
+  });
+
   it('does not claim success without an order', () => {
     nav.query = '';
     renderWithIntl(<CheckoutSuccessPage />);

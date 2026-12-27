@@ -19,6 +19,7 @@ import { orderReference } from '@/entities/orders/reference';
 import { RETURNABLE_ORDER_STATUSES } from '@/entities/orders/returns';
 import { InvoiceDownloadButton } from '@/entities/orders/ui/InvoiceDownloadButton';
 import { OrderStatusBadge } from '@/entities/orders/ui/OrderStatusBadge';
+import { RefundDueNotice } from '@/entities/payment/ui/RefundDueNotice';
 import { ApiClientError } from '@/lib/api/apiClient';
 import {
   humanizeStatus,
@@ -100,6 +101,8 @@ export default function OrderDetailPage() {
         </div>
         <OrderStatusBadge status={order.status} className="px-3 py-1" />
       </div>
+
+      <RefundDueNotice order={order} />
 
       <div className="flex flex-wrap gap-2">
         {isPendingPayment ? (

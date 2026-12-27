@@ -332,3 +332,26 @@ variant } } }`, evaluated per tenant and per visitor (`X-Visitor-ID`), cacheable
   the others are `400 BAD_REQUEST` with an English sentence.
 - **Until then:** `src/entities/cart/refusal.ts` recognises the sentences and falls back to a general
   message when they change.
+
+### REQ-037 Payment proofs that staff can see
+
+- **State:** open
+- **Need:** `proofCount` and `latestProofAt` on `GET /admin/orders` (list and detail), a filter for unpaid
+  orders with a proof, and an authorised `GET /admin/orders/{id}/proofs/{proofId}` for the file. Customers can
+  upload a proof, but no route returns it, so staff do not know that it exists.
+- **Until then:** the shop only says that the upload keeps the order reserved, and the dialog that confirms
+  a payment tells staff to compare the bank statement.
+
+### REQ-038 Changes of a status that somebody else changed
+
+- **State:** open
+- **Need:** `PATCH /admin/orders/{id}/status` and `PATCH /admin/returns/{id}` accept `expectedStatus` and
+  answer `409` when the record has another status by then.
+- **Until then:** the client reads the order or return again just before it cancels or changes it.
+
+### REQ-039 A way back from the payment page
+
+- **State:** open
+- **Need:** the API passes the shop's return address with the order's id to Midtrans (`callbacks.finish`) and
+  Xendit (`success_redirect_url`, `failure_redirect_url`), so no provider setting is needed.
+- **Until then:** OP-10 describes the provider settings.

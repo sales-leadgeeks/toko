@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { Suspense, useEffect } from 'react';
 
 import { OrderSummary } from '../_components/OrderSummary';
+import { getOrderIdParam } from '../_lib/payment-status';
 
 import { CheckoutStepper } from '@/components/checkout-stepper';
 import { CustomerGuard } from '@/components/customer-guard';
@@ -15,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { clearOrderDraft } from '@/entities/checkout/utils/draftStorage';
 import { useOrderQuery } from '@/entities/orders/api/hooks';
 import { orderReference } from '@/entities/orders/reference';
+import { RefundDueNotice } from '@/entities/payment/ui/RefundDueNotice';
 import { paymentMethodLabel } from '@/shared/i18n/status';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { OrderTrackingSkeleton } from '@/shared/ui/skeletons/OrderTrackingSkeleton';
@@ -32,7 +34,7 @@ export default function CheckoutSuccessPage() {
 function CheckoutSuccessContent() {
   const t = useTranslations('checkout');
   const tAccount = useTranslations('account');
-  const orderId = useSearchParams().get('orderId') ?? '';
+  const orderId = getOrderIdParam(useSearchParams());
   // The address bar proves nothing: what this page says comes from the order itself.
   const { data: order, isLoading, isError, refetch } = useOrderQuery(orderId);
 
@@ -92,9 +94,7 @@ function CheckoutSuccessContent() {
           }
         />
         <h1 className="text-3xl font-bold">{t(`success.${outcome}.title`)}</h1>
-        {isStopped && order.payment?.status?.toLowerCase() === 'paid' ? (
-          <p className="mx-auto max-w-xl font-medium">{t('review.payment.refundPending')}</p>
-        ) : null}
+        <RefundDueNotice order={order} className="mx-auto max-w-xl" />
         <p className="text-muted-foreground">
           {t.rich(`success.${outcome}.description`, {
             number: orderReference(order),
