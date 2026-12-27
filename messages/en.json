@@ -3034,7 +3034,8 @@
         "product": "Product",
         "unitsSold": "Units Sold",
         "revenue": "Revenue"
-      }
+      },
+      "ordersByStatusNote": "Packed orders are not counted here, so the numbers can add up to less than all orders. Shipped includes orders out for delivery."
     },
     "reports": {
       "title": "Reports",

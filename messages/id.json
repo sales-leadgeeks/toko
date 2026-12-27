@@ -3034,7 +3034,8 @@
         "product": "Produk",
         "unitsSold": "Unit Terjual",
         "revenue": "Pendapatan"
-      }
+      },
+      "ordersByStatusNote": "Pesanan yang sedang dikemas tidak dihitung di sini, jadi jumlahnya bisa lebih kecil dari total pesanan. Dikirim mencakup yang sedang diantar."
     },
     "reports": {
       "title": "Laporan",

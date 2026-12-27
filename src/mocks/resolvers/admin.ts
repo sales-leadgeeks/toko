@@ -253,9 +253,10 @@ function orderStats(admin: AdminStore) {
     revenueOrders: billable.length,
     pendingOrders: count('PENDING_PAYMENT'),
     paidOrders: count('PAID'),
-    shippedOrders: count('SHIPPED'),
+    shippedOrders: count('SHIPPED') + count('OUT_FOR_DELIVERY'),
     deliveredOrders: count('DELIVERED'),
     cancelledOrders: count('CANCELLED'),
+    expiredOrders: count('EXPIRED'),
     averageOrderValue: billable.length ? Math.round(totalRevenue / billable.length) : 0,
   };
 }
@@ -449,6 +450,7 @@ function analyticsOverview(admin: AdminStore, range: string, settings: Record<st
     shippedOrders: stats.shippedOrders,
     deliveredOrders: stats.deliveredOrders,
     cancelledOrders: stats.cancelledOrders,
+    expiredOrders: stats.expiredOrders,
     ...stockCounts(admin, settings),
     topProducts: [...sold.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 5),
   };

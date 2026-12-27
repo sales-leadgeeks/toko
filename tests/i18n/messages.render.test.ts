@@ -2721,6 +2721,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.analytics.summary.revenueBasis':
       'Setelah pengembalian dana, dari pesanan dibayar hingga diterima',
     'admin.analytics.summary.averageOrderValueBasis': ['Dari 4 pesanan dibayar', { count: 4 }],
+    'admin.analytics.ordersByStatusNote':
+      'Pesanan yang sedang dikemas tidak dihitung di sini, jadi jumlahnya bisa lebih kecil dari total pesanan. Dikirim mencakup yang sedang diantar.',
     'admin.reports.title': 'Laporan',
     'admin.reports.description':
       'Laporan penjualan, konversi, dan pelanggan untuk rentang tanggal apa pun',
@@ -6200,6 +6202,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.orders.stats.averageOrderValueBasis': ['Across 4 paid orders', { count: 4 }],
     'admin.analytics.summary.revenueBasis': 'Net of refunds, paid to delivered orders',
     'admin.analytics.summary.averageOrderValueBasis': ['Across 4 paid orders', { count: 4 }],
+    'admin.analytics.ordersByStatusNote':
+      'Packed orders are not counted here, so the numbers can add up to less than all orders. Shipped includes orders out for delivery.',
     'admin.reports.title': 'Reports',
     'admin.reports.description': 'Sales, conversion and customer reports for any date range',
     'admin.reports.revenueNote':
