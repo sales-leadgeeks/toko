@@ -96,7 +96,7 @@ test.describe('Customer account (real API)', () => {
     const create = page.getByRole('dialog', { name: 'Tambah alamat' });
     await create.getByLabel('Nama penerima').fill('Penerima Satu');
     await create.getByLabel('Nomor telepon').fill('081234567890');
-    await create.getByLabel('Alamat utama').fill('Jl. Jenderal Sudirman No. 1');
+    await create.getByLabel('Alamat lengkap').fill('Jl. Jenderal Sudirman No. 1');
     await create.getByLabel('Provinsi').fill('DKI Jakarta');
     await create.getByLabel('Kota / Kabupaten').fill('Jakarta Selatan');
     await create.getByLabel('Kecamatan').selectOption('Setiabudi');

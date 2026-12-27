@@ -142,7 +142,7 @@ export default function ComparePage() {
                 return (
                   <th key={product.id} scope="col" className="min-w-36 p-3 align-top">
                     <div className="space-y-3">
-                      <div className="relative mx-auto aspect-square w-full max-w-[160px] overflow-hidden rounded-lg border bg-muted">
+                      <div className="relative aspect-square w-full max-w-[160px] overflow-hidden rounded-lg border bg-muted">
                         {image ? (
                           <Image
                             src={image}
@@ -163,7 +163,7 @@ export default function ComparePage() {
                       </div>
                       <Link
                         href={`/products/${product.slug}`}
-                        className="line-clamp-2 block text-center font-medium text-foreground hover:underline"
+                        className="line-clamp-2 block text-left font-medium text-foreground hover:underline"
                       >
                         {product.title}
                       </Link>
