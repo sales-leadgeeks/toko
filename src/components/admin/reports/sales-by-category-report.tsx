@@ -50,7 +50,7 @@ export function SalesByCategoryReport({
 
   if (!enabled) return null;
   if (report.isLoading) return <AdminLoading label={t('loading')} />;
-  if (report.isError) {
+  if (report.isError && !report.data) {
     return <AdminError error={report.error} onRetry={() => void report.refetch()} />;
   }
   if (!data) return null;

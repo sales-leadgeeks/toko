@@ -35,7 +35,8 @@ function CustomerList() {
   const { page, setPage, totalPages, pageItems } = usePagedList(customers, PAGE_SIZE);
 
   if (query.isLoading) return <AdminLoading label={t('loading')} />;
-  if (query.isError) return <AdminError error={query.error} onRetry={() => void query.refetch()} />;
+  if (query.isError && !query.data)
+    return <AdminError error={query.error} onRetry={() => void query.refetch()} />;
 
   return (
     <div className="space-y-4">
@@ -116,7 +117,8 @@ function SubscriberList() {
   const totalPages = Math.max(1, Math.ceil((query.data?.total ?? 0) / PAGE_SIZE));
 
   if (query.isLoading) return <AdminLoading />;
-  if (query.isError) return <AdminError error={query.error} onRetry={() => void query.refetch()} />;
+  if (query.isError && !query.data)
+    return <AdminError error={query.error} onRetry={() => void query.refetch()} />;
   if (subscribers.length === 0 && page === 1) return <AdminEmpty message={t('empty')} />;
 
   return (

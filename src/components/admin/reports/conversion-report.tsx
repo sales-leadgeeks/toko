@@ -32,7 +32,7 @@ export function ConversionReport({
 
   if (!enabled) return null;
   if (report.isLoading) return <AdminLoading label={tReports('loading')} />;
-  if (report.isError) {
+  if (report.isError && !report.data) {
     return <AdminError error={report.error} onRetry={() => void report.refetch()} />;
   }
   if (!data) return null;

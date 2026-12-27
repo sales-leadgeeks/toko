@@ -5,6 +5,7 @@ import { slugify } from './slug';
 import type {
   AdminFlashSale,
   AdminFlashSaleInput,
+  AdminFlashSaleUpdateInput,
   AdminFlashSaleStatus,
   AdminProduct,
 } from './types';
@@ -157,6 +158,24 @@ export function flashSaleFormToInput(
       stockLimit: item.stockLimit.trim() === '' ? null : Number(item.stockLimit),
     })),
   };
+}
+
+/**
+ * Only what was changed in the form, so a save does not undo what a colleague changed since. The
+ * status is never part of it: it has its own control, and an old one would revive an ended sale.
+ */
+export function flashSaleChanges(
+  form: FlashSaleForm,
+  loaded: FlashSaleForm,
+): AdminFlashSaleUpdateInput {
+  const { status: _status, ...next } = flashSaleFormToInput(form);
+  const previous = flashSaleFormToInput(loaded);
+  return Object.fromEntries(
+    Object.entries(next).filter(
+      ([key, value]) =>
+        JSON.stringify(value) !== JSON.stringify(previous[key as keyof typeof previous]),
+    ),
+  );
 }
 
 export type FlashSaleState = 'draft' | 'upcoming' | 'live' | 'ended';

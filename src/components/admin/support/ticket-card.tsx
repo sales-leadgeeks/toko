@@ -50,7 +50,8 @@ function Conversation({ ticketId }: { ticketId: string }) {
   const { date } = useAdminFormat();
   const query = useAdminTicketMessages(ticketId);
   if (query.isLoading) return <AdminLoading label={t('loadingMessages')} />;
-  if (query.isError) return <AdminError error={query.error} onRetry={() => void query.refetch()} />;
+  if (query.isError && !query.data)
+    return <AdminError error={query.error} onRetry={() => void query.refetch()} />;
   return (
     <ol className="space-y-2 rounded-md bg-muted/40 p-3" aria-label={t('conversation')}>
       {(query.data ?? []).map((entry) => (

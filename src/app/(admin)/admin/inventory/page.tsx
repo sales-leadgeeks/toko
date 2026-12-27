@@ -108,7 +108,7 @@ function ThresholdCard({ canEdit }: { canEdit: boolean }) {
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent>
-        {settings.isError ? (
+        {settings.isError && !settings.data ? (
           <AdminError error={settings.error} onRetry={() => void settings.refetch()} />
         ) : (
           <form onSubmit={save} className="flex flex-wrap items-end gap-2" noValidate>

@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/select';
 import {
   flashSaleApiError,
+  flashSaleChanges,
   flashSaleFormToInput,
   productToFlashSaleItem,
   validateFlashSaleForm,
@@ -29,7 +30,7 @@ import {
 } from '@/entities/admin/flash-sale-form';
 import { checkSchedule } from '@/entities/admin/schedule';
 import { slugify } from '@/entities/admin/slug';
-import type { AdminFlashSaleStatus } from '@/entities/admin/types';
+import type { AdminFlashSaleStatus, AdminFlashSaleUpdateInput } from '@/entities/admin/types';
 import { useAdminFormat } from '@/entities/admin/use-admin-format';
 import { isFormDirty, useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 
@@ -63,7 +64,10 @@ export function FlashSaleForm({
   submittingLabel: string;
   failedMessage: string;
   /** Rejects with the API error, which is then shown in the form. */
-  onSubmit: (input: ReturnType<typeof flashSaleFormToInput>) => Promise<void>;
+  onSubmit: (
+    input: ReturnType<typeof flashSaleFormToInput>,
+    changes: AdminFlashSaleUpdateInput,
+  ) => Promise<void>;
   onCancel: () => void;
 }) {
   const t = useTranslations('admin.flashSales');
@@ -119,7 +123,7 @@ export function FlashSaleForm({
     }
     const submitted = form;
     try {
-      await onSubmit(flashSaleFormToInput(values));
+      await onSubmit(flashSaleFormToInput(values), flashSaleChanges(values, baseline));
       setBaseline(submitted);
     } catch (error) {
       const refused = flashSaleApiError(error);

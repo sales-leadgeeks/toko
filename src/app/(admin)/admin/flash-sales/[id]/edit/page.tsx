@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
 import { AdminError, AdminLoading, AdminPageHeader } from '@/components/admin/admin-ui';
@@ -81,6 +82,8 @@ export default function FlashSaleEditPage() {
   const query = useAdminFlashSale(id);
   const updateFlashSale = useUpdateAdminFlashSale();
   const sale = query.data;
+  /** Counts this page's own saves: only then the form starts again from the stored sale. */
+  const [saves, setSaves] = useState(0);
 
   if (query.error instanceof ApiClientError && query.error.status === 404) notFound();
 
@@ -101,8 +104,8 @@ export default function FlashSaleEditPage() {
         <AdminError error={query.error} onRetry={() => void query.refetch()} />
       ) : sale ? (
         <FlashSaleForm
-          // A saved item set comes back with ids for new items; start again from it.
-          key={sale.items.map((item) => item.id).join()}
+          // After a save the new items have ids; start again from them.
+          key={`${sale.id}:${saves}`}
           initial={flashSaleToForm(sale)}
           status={sale.status}
           statusControl={<StatusControl sale={sale} />}
@@ -110,8 +113,12 @@ export default function FlashSaleEditPage() {
           submitLabel={t('edit.submit')}
           submittingLabel={tCommon('saving')}
           failedMessage={t('toast.updateFailed')}
-          onSubmit={async (input) => {
-            await updateFlashSale.mutateAsync({ id: sale.id, data: input });
+          onSubmit={async (input, changes) => {
+            if (Object.keys(changes).length > 0) {
+              await updateFlashSale.mutateAsync({ id: sale.id, data: changes });
+              const { isSuccess } = await query.refetch();
+              if (isSuccess) setSaves((count) => count + 1);
+            }
             toast({ title: t('toast.updated'), description: input.name, variant: 'success' });
           }}
           onCancel={() => router.push('/admin/flash-sales')}

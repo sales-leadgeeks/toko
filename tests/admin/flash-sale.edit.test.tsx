@@ -104,12 +104,15 @@ describe('admin flash-sale edit page', () => {
     });
   });
 
-  it('pre-fills the date inputs in WIB and sends the original instants back as ISO', async () => {
+  it('pre-fills the date inputs in WIB and sends only a changed date, as ISO', async () => {
     const user = userEvent.setup();
     renderPage();
 
     // 2030-10-25T00:00Z is 07:00 in Asia/Jakarta (UTC+7).
     expect(await screen.findByLabelText('Mulai (WIB)')).toHaveValue('2030-10-25T07:00');
+    fireEvent.change(screen.getByLabelText('Mulai (WIB)'), {
+      target: { value: '2030-10-25T08:00' },
+    });
     await user.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
 
     await waitFor(() =>
@@ -120,8 +123,8 @@ describe('admin flash-sale edit page', () => {
     );
     const patchCall = apiClient.mock.calls.find(([, init]) => init?.method === 'PATCH');
     const body = JSON.parse(patchCall?.[1].body as string);
-    expect(body.startsAt).toBe('2030-10-25T00:00:00.000Z');
-    expect(body.endsAt).toBe('2030-10-27T00:00:00.000Z');
+    // Nothing else: a colleague may have changed the rest, or ended the sale, since it was loaded.
+    expect(body).toEqual({ startsAt: '2030-10-25T01:00:00.000Z' });
   });
 
   it('saves changes with PATCH /admin/flash-sales/{id} instead of creating a new sale', async () => {
@@ -143,10 +146,6 @@ describe('admin flash-sale edit page', () => {
     expect(JSON.parse(patchCall?.[1].body as string)).toEqual({
       name: 'Payday Sale Extended',
       slug: 'payday-sale-extended',
-      status: 'SCHEDULED',
-      startsAt: '2030-10-25T00:00:00.000Z',
-      endsAt: '2030-10-27T00:00:00.000Z',
-      items: [{ id: 'fs-item-1', productId: 'product-1', salePrice: 199000, stockLimit: 3 }],
     });
 
     expect(apiClient).not.toHaveBeenCalledWith('/admin/flash-sales', expect.anything());
@@ -183,8 +182,7 @@ describe('admin flash-sale edit page', () => {
     renderPage();
 
     const stockLimit = await screen.findByLabelText('Batas Stok (opsional)');
-    fireEvent.change(stockLimit, { target: { value: '' } });
-    fireEvent.change(stockLimit, { target: { value: '3' } });
+    fireEvent.change(stockLimit, { target: { value: '5' } });
     await user.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
 
     await waitFor(() =>
@@ -194,7 +192,7 @@ describe('admin flash-sale edit page', () => {
       ),
     );
     expect(patchedItems()).toEqual([
-      { id: 'fs-item-1', productId: 'product-1', salePrice: 199000, stockLimit: 3 },
+      { id: 'fs-item-1', productId: 'product-1', salePrice: 199000, stockLimit: 5 },
     ]);
   });
 

@@ -102,7 +102,11 @@ function SettingsForm({ initialForm, canWrite }: { initialForm: FormState; canWr
       description: form.description.trim(),
     };
     try {
-      await update.mutateAsync(next);
+      // Only what changed, so a colleague's change of another field stays.
+      const changes = Object.fromEntries(
+        Object.entries(next).filter(([key, value]) => value !== baseline[key as keyof FormState]),
+      );
+      if (Object.keys(changes).length > 0) await update.mutateAsync(changes);
       setForm(next);
       setBaseline(next);
       toast({ title: t('toast.saved'), variant: 'success' });
