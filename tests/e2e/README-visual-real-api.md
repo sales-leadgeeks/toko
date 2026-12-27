@@ -85,7 +85,7 @@ serial `test.describe` that shares one browser session, and it creates a fresh c
 7. Advance the payment with a signed payment webhook and check the transition in the order
    detail, order history and confirmation page. A forged webhook is rejected first. This step is
    skipped (with the reason in the report) unless the spec has the API's `MIDTRANS_SERVER_KEY`
-   (see below).
+   (see below), or when checkout created no payment intent. In CI (`CI` is set) both fail instead.
 8. Negative checks, each with its own throwaway customer: checkout with an empty cart is rejected
    and creates no order, `/checkout` sends an empty cart back to `/cart`, and quantities of 0, -1
    and `stock + 1` are rejected.
@@ -150,8 +150,7 @@ forwarded as `X-Tenant-ID` when set.
 
 Notes:
 
-- The spec runs with service workers blocked. `public/sw.js` answers page loads cache-first, so a
-  reload of `/checkout/review` can return a stale, never-hydrated snapshot.
+- The spec runs with service workers blocked, so nothing stands between it and the API.
 - With `PAYMENT_PROVIDER=stub` the checkout response carries a gateway URL
   (`app.sandbox.midtrans.com`), and the app navigates there. The spec replaces only that third-party
   host with a placeholder page and then opens the review page itself.
@@ -173,7 +172,8 @@ It migrates the database (`go run ./cmd/migrate up` in `../toko-api`), builds `t
 source, starts it with the env the spec needs (CSRF on, `PAYMENT_PROVIDER=stub`,
 `rajaongkir-mock` shipping, raised rate limits, sweeper off, a test `MIDTRANS_SERVER_KEY` that the
 spec also gets as `PLAYWRIGHT_MIDTRANS_SERVER_KEY`), waits for `/health/live`, then runs
-`pnpm e2e:real-api tests/e2e/order-flow-real-api.spec.ts`. The Playwright `webServer` starts
+`pnpm e2e:real-api` with the journey specs (order flow, product engagement, vouchers, session and
+privacy, admin, account). The Playwright `webServer` starts
 `pnpm dev` on `WEB_PORT` with its own Next `distDir`, so it does not fight a running `next dev`.
 
 - **It modifies the target database**: `DATABASE_URL` is migrated and receives test users and
@@ -199,12 +199,11 @@ spec also gets as `PLAYWRIGHT_MIDTRANS_SERVER_KEY`), waits for `/health/live`, t
 
 Cross-repo change order: push and merge the `toko-api` change first. This job checks out
 `toko-api` at `api_ref`; when empty it uses a `toko-api` branch with the same name as this PR's
-head branch if one exists remotely, else `main`. `toko-api`'s remote currently has only `main`,
-`codex/*` and `feat/contract-sync-2026-07-25`, so a `toko` PR that depends on a `toko-api` branch
+head branch if one exists remotely, else `main`. A `toko` PR that depends on a `toko-api` branch
 that is not pushed (or on `main` lacking the change) stays red until that backend change lands;
 the frontend PR must also contain the `pnpm api:sync` commit or `api:drift` fails.
 
-The job runs on `pull_request` and on `workflow_dispatch` (input `api_ref`, empty = the automatic
+The job runs on `pull_request`, on pushes to `main` and on `workflow_dispatch` (input `api_ref`, empty = the automatic
 choice above), with Postgres 16 and Redis 7 services. It runs `pnpm api:drift`, `pnpm api:check`
 and `scripts/ci/real-api-e2e.sh`, and uploads `playwright-report`, `test-results` and the API log.
 

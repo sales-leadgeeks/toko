@@ -81,7 +81,7 @@ toko/
 │   ├── app/                # Next.js App Router
 │   │   ├── (storefront)/   #   Customer-facing pages
 │   │   ├── (admin)/        #   Admin dashboard pages
-│   │   └── api/            #   API routes (health, geocode, proxy)
+│   │   └── api/            #   API routes (health, geocode, share image, mock API)
 │   ├── components/         # UI primitives (shadcn/ui) and feature components
 │   ├── entities/           # Domain modules (cart, orders, reviews, auth, ...)
 │   ├── hooks/              # Shared React hooks
@@ -185,7 +185,7 @@ pnpm build:mock && pnpm dlx @lhci/cli@0.15.1 autorun
 The storefront is a Progressive Web App ([ADR-009](docs/adr/009-serwist-turbopack-service-worker.md)):
 
 - **Service worker** (Serwist via `@serwist/turbopack`): one worker, `src/app/sw.ts`, built by the route handler `src/app/serwist/[path]/route.ts` and served at `/serwist/sw.js`. It registers in production with `skipWaiting` and `clientsClaim`.
-- **Runtime caching**: Google Fonts (1 year) and images (30 days). API responses and pages are never cached.
+- **Runtime caching**: product photos (30 days, renewed in the background). API responses and pages are never cached.
 - **Offline fallback**: navigations that fail fall back to the precached `/offline` page, which reloads when the connection returns.
 - **Push notifications**: handled by the same worker (`src/app/sw-push.ts`); see [docs/contracts/push.md](docs/contracts/push.md).
 - **Web App Manifest**: installable with `display: standalone`, PNG, SVG and maskable icons.
@@ -194,8 +194,9 @@ The worker is not registered under `pnpm dev`, so it never competes with MSW. Se
 
 1. `/serwist/sw.js` is served with the expected headers and `/offline` renders.
 2. There is exactly one registration, scope `/`, script `/serwist/sw.js`.
-3. When the network goes away, navigating to an unvisited page shows the offline fallback.
-4. A push message delivered over CDP shows a notification (runs on full Chromium, since the headless shell has no notification backend).
+3. Product photos are cached, API answers are not.
+4. When the network goes away, navigating to an unvisited page shows the offline fallback.
+5. A push message delivered over CDP shows a notification (runs on full Chromium, since the headless shell has no notification backend).
 
 ## Documentation
 

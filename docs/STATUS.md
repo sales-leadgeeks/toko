@@ -130,7 +130,7 @@
   `@serwist/turbopack` through `src/app/serwist/[path]/route.ts` and served at `/serwist/sw.js`.
 - Registered only in production (or with `NEXT_PUBLIC_SW_DEV=true`), so it never competes with MSW
   in development. `skipWaiting`, `clientsClaim`, navigation preload; `reloadOnOnline` is off.
-- Runtime caching: Google Fonts and images only. API responses and pages are never cached.
+- Runtime caching: product photos only. API responses and pages are never cached.
   Offline navigations fall back to the precached `/offline` page. The `activate` handler removes
   caches left by the old next-pwa worker.
 - Web App Manifest (`public/manifest.json`, SVG, PNG and maskable icons) and long-lived `Cache-Control`
@@ -158,7 +158,8 @@
 
 - **Session (ADR-011):** one shared token refresh for all requests and tabs; an expired session asks
   for the password on the same page; signing out clears every cache, store and the push subscription.
-  After 30 idle minutes the user is warned and then signed out.
+  After 28 idle minutes the user is warned, after 30 signed out. While a stored
+  session cannot be checked (offline, 5xx), guarded pages offer a retry.
 - **Content Security Policy (ADR-012)** with a nonce per request, checked on a production build by
   `pnpm e2e:prod` in CI. Further headers are in `next.config.mjs`.
 - **Consent ([privacy.md](contracts/privacy.md)):** analytics, monitoring and personalised

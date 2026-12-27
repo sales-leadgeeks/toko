@@ -44,8 +44,8 @@ Small-to-medium merchants need a performant, mobile-first storefront that works 
 
 ### 4.3 Platform Capabilities
 
-- **PWA / Offline** — installable as a Progressive Web App with offline fallback page, service worker caching (fonts, images), push notifications
-- **Internationalization** — locale routing for `id` (default, unprefixed) and `en` (`/en/...`) via the Next.js proxy (`src/proxy.ts`)
+- **PWA / Offline** — installable as a Progressive Web App with offline fallback page, service worker caching (product photos), push notifications
+- **Internationalization** — the whole storefront and admin area in `id` (default, unprefixed) and `en` (`/en/...`), routed by the Next.js proxy (`src/proxy.ts`)
 - **SEO** — JSON-LD structured data, per-page metadata, robots/sitemap support
 - **Observability** — PostHog analytics, Sentry error tracking, custom RUM (Real User Monitoring) transport
 - **Performance** — granular code splitting via React.lazy, image optimization, stale-while-revalidate caching
@@ -54,7 +54,7 @@ Small-to-medium merchants need a performant, mobile-first storefront that works 
 
 - Backend API development (handled by `toko-api`)
 - Payment gateway integration (the storefront handles payment instructions and proof upload; actual processing is backend-side)
-- Full i18n translation content (routing infrastructure is in place; translation files are a separate workstream)
+- Further languages (every text has an Indonesian and an English version)
 - Native mobile apps
 
 ## 6. Success Metrics
@@ -74,5 +74,5 @@ See [ADRs](docs/adr/) for recorded architectural decisions. Key constraints:
 
 - Must consume the `toko-api` REST API contract — no direct database access
 - TypeScript-only codebase
-- Deployable on Vercel (SSR + edge middleware)
+- Deployable on Vercel (SSR and the Next.js proxy)
 - MSW-based mocking must allow full frontend development without a running backend

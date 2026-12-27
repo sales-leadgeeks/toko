@@ -24,7 +24,7 @@ Toko is a Next.js 16 App Router application written in TypeScript. It acts as a 
 │  └────────────────┘  └────────────────────────┘ │
 │  ┌──────────────────────────────────────────────┤
 │  │ API Routes: /api/health, /api/geocode/*,     │
-│  │             /api/v1/[[...path]] (proxy)       │
+│  │             /api/og, /api/v1/* (mock only)   │
 │  └──────────────────────────────────────────────┤
 └──────────────────────┬──────────────────────────┘
                        │ fetch (apiClient)
@@ -42,7 +42,7 @@ Next.js App Router with two route groups:
 
 - **`(storefront)`** — Customer-facing pages (products, cart, checkout, account, etc.)
 - **`(admin)`** — Admin dashboard behind `/admin/*`
-- **`api/`** — Server-side API routes (health check, geocoding proxy, API passthrough)
+- **`api/`** — Server-side API routes: health check, geocoding proxy, share images, and the mock API under `/api/v1`, which answers 404 in builds for a real API
 
 Each route group has its own `layout.tsx` controlling shared navigation, providers, and styling.
 
@@ -92,7 +92,7 @@ Organized by business domain, each entity folder contains:
 ### `src/shared/` — Cross-Cutting Concerns
 
 - **`config/env.ts`** — Environment variable parsing, deployment detection, production validation
-- **`rum/`** — Real User Monitoring transport (custom beacon-based telemetry)
+- **`rum/`** — Web vitals, sent through PostHog and Sentry when they are configured and allowed
 - **`seo/`** — JSON-LD generators for structured data
 - **`telemetry/`** — PostHog and Sentry wrappers; the SDKs load only after consent (`consent/`) and get scrubbed data
 - **`security/`** — Content Security Policy sent by `src/proxy.ts` (ADR-012)
@@ -167,11 +167,11 @@ off in production, on with mocks. The matching requests are in `docs/API_REQUEST
 
 ### Proxy
 
-A single proxy (`src/proxy.ts`) handles locale routing for the supported locales `id` (default, unprefixed) and `en` (`/en/...`), configured in `src/i18n/config.ts`. URL paths like `/en/products` are rewritten to `/products` while setting a `toko-locale` cookie and forwarding the resolved locale to server code as the `x-toko-locale` request header. Unprefixed paths keep a valid cookie locale (an unsupported one is reset to `id`), and legacy `/zh`, `/ja` and `/ko` prefixes are permanently redirected (308) to the unprefixed page. No auth middleware exists at the edge — authentication is handled client-side via token management.
+A single proxy (`src/proxy.ts`) handles locale routing for the supported locales `id` (default, unprefixed) and `en` (`/en/...`), configured in `src/i18n/config.ts`. URL paths like `/en/products` are rewritten to `/products` while setting a `toko-locale` cookie and forwarding the resolved locale to server code as the `x-toko-locale` request header. Unprefixed paths keep a valid cookie locale (an unsupported one is reset to `id`), and legacy `/zh`, `/ja` and `/ko` prefixes are permanently redirected (308) to the unprefixed page. No auth middleware exists at the edge — authentication is handled client-side: `useAuth()` tells apart signed in, guest, loading, and a stored session that could not be checked (ADR-011).
 
 ### PWA and Service Workers
 
-One worker, `src/app/sw.ts` with the push handlers of `src/app/sw-push.ts`, compiled by Serwist for Turbopack and served at `/serwist/sw.js` (ADR-009). It is registered in production only. It caches fonts and images; pages and API answers are never cached, and an offline navigation shows the precached `/offline` page. `pnpm e2e:prod` checks registration, the offline fallback and push on a production build.
+One worker, `src/app/sw.ts` with the push handlers of `src/app/sw-push.ts`, compiled by Serwist for Turbopack and served at `/serwist/sw.js` (ADR-009). It is registered in production only. It caches product photos; pages and API answers are never cached, and an offline navigation shows the precached `/offline` page. `pnpm e2e:prod` checks registration, the offline fallback and push on a production build.
 
 ## Technology Stack
 

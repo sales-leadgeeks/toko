@@ -9,14 +9,14 @@ Toko uses a shadcn/ui-inspired component architecture: unstyled Radix UI primiti
 ### Color & Theming
 
 - **CSS custom properties** define the color palette (background, foreground, primary, secondary, muted, accent, destructive, etc.)
-- **Dark mode**: supported via `ThemeProvider` using `next-themes` with `class` strategy
+- **Dark mode**: supported by our own `ThemeProvider` (`src/components/ThemeProvider.tsx`), which puts the class `light` or `dark` on `<html>`; `ThemeScript` sets it before the first paint. There is a high-contrast mode as well
 - Colors are referenced as Tailwind utilities mapped to CSS variables (e.g., `bg-primary`, `text-muted-foreground`)
 - **Status tones**: `success`, `warning`, `info` and `danger`, each with `text-<tone>`, `bg-<tone>-soft` and `border-<tone>-line`. They work in both themes and meet 4.5:1 (`tests/ui/theme-contrast.test.ts`). Do not use raw Tailwind colors such as `green-600` for a status
 - **Chart colors**: `--chart-1..3` (`bg-chart-1` …) are categorical data-viz slots (blue, orange, aqua), assigned in fixed order and never cycled; a single-series chart uses `bg-primary`. Charts are plain Tailwind/HTML (no chart library): every multi-series chart has a legend and a table view, and values stay in text tokens, never the series color.
 
 ### Typography
 
-- System font stack with Google Fonts loaded via `<link>` (CacheFirst via service worker, 1-year TTL)
+- System font stack; headings with `font-display` use Georgia. No web fonts are loaded, and the Content Security Policy allows only our own
 - Tailwind's default type scale is used throughout
 - 100-character line width enforced by Prettier
 

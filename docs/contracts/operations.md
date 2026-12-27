@@ -1,12 +1,14 @@
 # Tenant Operations
 
-> **Last Updated:** 2026-08-07
+> **Canonical contract:** the [backend operations documentation](../../../toko-api/docs/contracts/operations.md).
 
-Admin storefront pages consume the tenant-scoped operational endpoints documented by the backend:
+> **Last Updated:** 2026-12-27
 
-- `/admin/customers` — customer directory.
-- `/admin/inventory` — inventory view and stock updates.
-- `/admin/settings` — tenant settings read and update.
-- Tenant onboarding remains a backend workflow documented in `toko-api/docs/contracts/operations.md`; no dedicated storefront onboarding page is currently exposed.
+| Page               | Requests                                                     | Adapter (`src/entities/admin/api/`) |
+| ------------------ | ------------------------------------------------------------ | ----------------------------------- |
+| `/admin/customers` | `GET /admin/customers`, `GET /admin/newsletter/subscribers`  | `customers.ts`                      |
+| `/admin/inventory` | `GET /admin/inventory`, `PATCH /admin/inventory/{variantId}` | `inventory.ts`                      |
+| `/admin/settings`  | `GET /admin/settings`, `PATCH /admin/settings`               | `settings.ts`                       |
 
-The frontend uses `src/lib/api/services/admin.ts`; the backend contract at `toko-api/docs/contracts/operations.md` is the source for payload details and authorization rules.
+`PATCH /admin/settings` replaces each document it is given and keeps the others. The settings page marks
+the setup as complete with the key `onboarding`. Creating a store (`POST /onboarding`) has no page here.

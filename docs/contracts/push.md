@@ -34,7 +34,8 @@ GET /push/vapid-key
 
 ```ts
 {
-  public_key: string;
+  publicKey: string; // read by the client
+  public_key: string; // the same value
 }
 ```
 
@@ -65,7 +66,7 @@ Body: {
 DELETE /push/subscription?endpoint=<browser-endpoint-url>
 ```
 
-Omit `endpoint` query param to remove all subscriptions for the user.
+Without `endpoint` the subscriptions of all the user's devices are removed.
 
 **Response:**
 
@@ -87,8 +88,7 @@ GET /push/preferences
 ```ts
 {
   enabled: boolean;
-  types: Record<string, boolean>;  // keys: order_update, promo_updates, stock_updates
-  endpoint?: string;
+  types: Record<string, boolean>; // keys: order_update, promo_updates, stock_updates
 }
 ```
 
@@ -106,7 +106,8 @@ Body: {
 }
 ```
 
-All fields optional; omitted fields retain their current value.
+An omitted field is set to `true`, not kept, so the client always sends all of them. Answers the saved
+preferences.
 
 ### Send Test Notification
 
@@ -114,20 +115,26 @@ All fields optional; omitted fields retain their current value.
 POST /push/send-test
 ```
 
-Debug-only endpoint. Returns `{ success: true, message: string }`.
+Returns `{ success, message, sent, failed, pruned }`, counted per subscription.
 
 ## Frontend Hooks
 
-- `useVapidPublicKey()` — fetches once, caches in memory
-- `usePushSubscription()` — subscribe/unsubscribe mutations
-- `usePushPreferences()` — get/update preferences
+- `usePushSubscription()`: the subscription of this browser, with subscribe and unsubscribe
+- `usePushPreferencesQuery()`, `useUpdatePushPreferencesMutation()`: the preferences
+- `useSendTestPushMutation()`: a test notification
+
+## Signing out
+
+`releasePushSubscription()` (`src/entities/web-push/release.ts`) ends the subscription of this browser on
+every sign-out, so the next person using it gets no notifications of the previous one. Signing out of all
+devices removes the subscriptions of all of them.
 
 ## Service Worker
 
 Push is handled by the single Serwist worker served at `/serwist/sw.js`
 (ADR-009). `src/app/sw-push.ts` listens for `push` events and shows
 notifications via `self.registration.showNotification()`, and handles
-`notificationclick` (focus or open `data.url`) and `notificationclose`.
+`notificationclick` (focus or open `data.url`, on this site only).
 `SerwistProvider` registers the worker in production, or in development when
 `NEXT_PUBLIC_SW_DEV=true`. Subscribing resolves the active registration via
 `getServiceWorkerRegistration()` (`src/entities/web-push/registration.ts`),
@@ -135,6 +142,6 @@ which rejects with a clear error after a timeout when no worker is active.
 
 ## Error Handling
 
-- `UNAUTHORIZED` → redirect to login
-- `MISSING_FIELDS` → show form validation error
+- `PUSH_DISABLED` (503): push is not offered
+- `INVALID_ENDPOINT` (400): the browser uses a push service the API does not know
 - Browser `Notification.permission === 'denied'` → show settings prompt (cannot subscribe)

@@ -24,10 +24,10 @@ Option 3, in `src/lib/api/session.ts`:
 - **Theft is prevented at the script level.** The Content Security Policy (ADR-012) runs only our own scripts, blocks inline handlers, and limits where data can be sent (`connect-src`). No third-party script is loaded. The token lives 15 minutes; the refresh token stays out of reach of scripts.
 - **One refresh at a time.** Concurrent 401s share one request. Tabs take turns through the Web Locks API, and a tab that waited uses the token the other one stored. A refused request is repeated once, never in a loop.
 - **The refresh request carries the refused token** as its bearer. The API does not ask bearer requests for the CSRF cookie, so an expired or unreadable CSRF cookie cannot end a session.
-- **Only a definite refusal (401) ends a session.** Offline, timeouts and 5xx keep it.
+- **Only a definite refusal (401) ends a session.** Offline, timeouts and 5xx keep it. When the user cannot be loaded for such a reason, the session is _unknown_: it is loaded again with a backoff and once the connection returns, guarded pages offer a retry, and nobody is treated as a guest or sent to the login page.
 - **An expired session keeps the page.** A dialog asks for the password on top of it, so typed input survives.
-- **Signing out clears everything**: the query cache, the cart and personal stores, web storage except device choices (theme, cookie choice), and the push subscription. It works offline; the API is told once the connection is back. Other tabs follow. Without a stored token the refresh cookie is never used, so it cannot revive a session.
-- **Somebody else signing in** after an expired session gets a clean browser too.
+- **Signing out clears everything**: the query cache, the cart and personal stores, web storage except device choices (theme, cookie choice), and the push subscription (of every device, when signing out everywhere). It works offline; the API is told once the connection is back. Other tabs follow. Without a stored token the refresh cookie is never used, so it cannot revive a session.
+- **Somebody else signing in** after an expired session gets a clean browser too, also in the tabs that were left open.
 
 ## Consequences
 
