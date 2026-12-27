@@ -43,7 +43,7 @@ test('a customer reviews, asks and votes on a product nobody has discussed yet',
   await page.goto(productPath);
   const accept = page.getByRole('button', { name: 'Terima Semua' });
   if (await accept.isVisible().catch(() => false)) await accept.click();
-  await expect(page.getByText('Belum ada ulasan', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Belum ada ulasan' })).toBeVisible();
   await expect(page.getByTestId('qa-section')).toBeVisible();
   await expect(page.locator('#reviews').getByRole('link', { name: 'Masuk' })).toBeVisible();
 
@@ -85,7 +85,7 @@ test('a customer reviews, asks and votes on a product nobody has discussed yet',
 
   page.once('dialog', (dialog) => void dialog.accept());
   await page.getByRole('button', { name: 'Hapus ulasan ini' }).click();
-  await expect(page.getByText('Belum ada ulasan', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Belum ada ulasan' })).toBeVisible();
 
   expect(parseErrors).toEqual([]);
 });
