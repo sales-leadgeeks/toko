@@ -132,6 +132,25 @@ describe('session refresh', () => {
     expect(api.count('/auth/refresh')).toBe(0);
   });
 
+  it('waits for the cookie of a renewal that the page before was left in', async () => {
+    const fresh = jwt('u1', 2);
+    setAccessToken(jwt('u1'));
+    localStorage.setItem('toko:refresh-started', String(Date.now() - 100));
+    let refreshes = 0;
+    stubApi(({ path, headers }) => {
+      if (path.endsWith('/auth/refresh')) {
+        refreshes += 1;
+        return refreshes === 1 ? json({}, 401) : json({ accessToken: fresh });
+      }
+      return headers.get('Authorization') === `Bearer ${fresh}` ? json({ data: 1 }) : json({}, 401);
+    });
+
+    await expect(apiClient('/orders', { requiresAuth: true })).resolves.toEqual({ data: 1 });
+    expect(refreshes).toBe(2);
+    expect(events).toEqual([]);
+    expect(localStorage.getItem('toko:refresh-started')).toBeNull();
+  });
+
   it('never repeats a request as another user', async () => {
     setAccessToken(jwt('u1'));
     const api = stubApi(() => {

@@ -9,6 +9,7 @@ import {
 } from './transport';
 
 import { withBrowserLock } from '@/shared/lib/browser-lock';
+import { localStore } from '@/shared/lib/browser-storage';
 
 /**
  * The browser session: the access token (localStorage, ADR-011), its refresh, and the events other
@@ -18,6 +19,10 @@ const TOKEN_KEY = 'accessToken';
 /** Written with the reason when a session ends, so other tabs know why the token went away. */
 const SESSION_END_KEY = 'toko:session-ended';
 const REFRESH_LOCK = 'toko-token-refresh';
+/** Holds the start of a refresh until its answer was read. Left behind when the page was closed. */
+const REFRESH_STARTED_KEY = 'toko:refresh-started';
+const REFRESH_ANSWER_MS = 10_000;
+const LATE_COOKIE_MS = 500;
 
 export type SessionEvent =
   /** The refresh token is no longer valid; the user has to sign in again. */
@@ -170,6 +175,9 @@ async function performRefresh(staleToken: string | null): Promise<string | null>
   if (staleToken && !getAccessToken()) return null;
 
   const deadline = startDeadline(REQUEST_TIMEOUT_MS.read);
+  const wasInterrupted =
+    Date.now() - Number(localStore.get(REFRESH_STARTED_KEY) ?? 0) < REFRESH_ANSWER_MS;
+  localStore.set(REFRESH_STARTED_KEY, String(Date.now()));
   try {
     const headers = new Headers();
     setTenantHeader(headers);
@@ -179,7 +187,15 @@ async function performRefresh(staleToken: string | null): Promise<string | null>
     // the API's own domain, unreadable here) cannot end the session.
     if (staleToken) headers.set('Authorization', `Bearer ${staleToken}`);
 
-    const response = await executeFetch('/auth/refresh', { method: 'POST', headers }, deadline);
+    // `keepalive`: when the page is left meanwhile, the browser still stores the new refresh cookie.
+    const request = () =>
+      executeFetch('/auth/refresh', { method: 'POST', headers, keepalive: true }, deadline);
+    let response = await request();
+    if (response.status === 401 && wasInterrupted) {
+      // The page before this one was left during a refresh, whose cookie can be about to arrive.
+      await new Promise((resolve) => setTimeout(resolve, LATE_COOKIE_MS));
+      response = await request();
+    }
     if (response.status === 401) {
       // Without Web Locks another tab may have rotated the token in the meantime.
       const late = adoptStoredToken(staleToken);
@@ -203,6 +219,7 @@ async function performRefresh(staleToken: string | null): Promise<string | null>
   } catch (error) {
     throw deadline.toError(error);
   } finally {
+    localStore.remove(REFRESH_STARTED_KEY);
     deadline.clear();
   }
 }
