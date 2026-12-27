@@ -11,6 +11,7 @@ const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  forbidOnly: !!process.env.CI,
   testMatch: ['**/pwa.spec.ts', '**/csp.spec.ts'],
   timeout: 120_000,
   expect: {

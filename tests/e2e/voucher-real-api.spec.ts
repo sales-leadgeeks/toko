@@ -5,7 +5,7 @@ import {
   expect,
   registerWithRealApi,
   test,
-  isSeededAndInStock,
+  listSeededProducts,
 } from './fixtures/real-api-auth.fixture';
 
 /**
@@ -49,11 +49,7 @@ async function amountOf(page: Page, label: string): Promise<number> {
 }
 
 test('a customer applies, is refused and removes a voucher', async ({ page, request }) => {
-  const response = await request.get(`${API_URL}/products?limit=50&inStock=true`, {
-    headers: TENANT_ID ? { 'X-Tenant-ID': TENANT_ID } : undefined,
-  });
-  const { data } = (await response.json()) as { data: { slug: string; stock: number }[] };
-  const product = data.find(isSeededAndInStock)!;
+  const [product] = await listSeededProducts(request);
 
   await registerWithRealApi(page, {
     name: 'E2E Voucher',
@@ -127,8 +123,8 @@ test('an order that became dearer waits for the customer', async ({ page, reques
       isDefault: true,
     },
   });
-  const products = await api<{ slug: string; stock: number }[]>('GET', '/products?inStock=true');
-  await page.goto(`/products/${products.find(isSeededAndInStock)!.slug}`);
+  const [product] = await listSeededProducts(request);
+  await page.goto(`/products/${product.slug}`);
   const accept = page.getByRole('button', { name: 'Terima Semua' });
   if (await accept.isVisible().catch(() => false)) await accept.click();
   await page.locator('#main-content').getByTestId('add-to-cart').click();

@@ -5,7 +5,7 @@ import {
   expect,
   registerWithRealApi,
   test,
-  isSeededAndInStock,
+  listSeededProducts,
 } from './fixtures/real-api-auth.fixture';
 
 /**
@@ -142,8 +142,7 @@ test.describe('Customer account (real API)', () => {
   });
 
   test('keeps favorites in the account', async ({ request }) => {
-    const products = await call<Product[]>(request, 'GET', '/products?limit=20&inStock=true');
-    product = products.find(isSeededAndInStock)!;
+    [product] = await listSeededProducts<Product>(request);
 
     await open(page, `/products/${product.slug}`);
     await page.getByRole('button', { name: 'Tambahkan ke favorit' }).first().click();

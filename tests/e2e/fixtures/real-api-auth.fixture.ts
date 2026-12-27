@@ -1,4 +1,4 @@
-import { test as base, type Page } from '@playwright/test';
+import { expect, test as base, type APIRequestContext, type Page } from '@playwright/test';
 
 export interface RealApiFixtures {
   authenticatedUser: void;
@@ -10,12 +10,25 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080/api/v1
 export const CSRF_PAIR = { 'X-CSRF-Token': 'e2e-csrf', Cookie: 'X-CSRF-Token=e2e-csrf' };
 
 /**
- * Whether a listed product can be bought by any spec. `inStock` alone is not enough: it is also set
- * for products whose variants are sold out. Products made by a spec belong to that spec, which may
- * sell them out while the API still lists them from its cache.
+ * Products that any spec can buy. `inStock` alone is not enough: it is also set for products whose
+ * variants are sold out. Products made by a spec belong to that spec, which may sell them out while
+ * the API still lists them from its cache; a database that saw many runs lists them first.
  */
-export function isSeededAndInStock({ slug, stock }: { slug: string; stock: number }): boolean {
-  return stock > 0 && !slug.startsWith('e2e-');
+export async function listSeededProducts<T extends { slug: string; stock: number }>(
+  request: APIRequestContext,
+): Promise<T[]> {
+  const tenant = process.env.NEXT_PUBLIC_TENANT_ID;
+  const found: T[] = [];
+  for (let page = 1; page <= 20 && found.length < 3; page += 1) {
+    const response = await request.get(`${API_URL}/products?limit=50&inStock=true&page=${page}`, {
+      headers: tenant ? { 'X-Tenant-ID': tenant } : undefined,
+    });
+    const { data } = (await response.json()) as { data: T[] | null };
+    if (!data?.length) break;
+    found.push(...data.filter(({ slug, stock }) => stock > 0 && !slug.startsWith('e2e-')));
+  }
+  expect(found.length, 'the catalog needs seeded products in stock').toBeGreaterThan(0);
+  return found;
 }
 
 export async function loginWithRealApi(page: Page, email: string, password: string) {

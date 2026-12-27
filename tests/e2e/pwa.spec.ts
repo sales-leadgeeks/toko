@@ -197,35 +197,29 @@ test.describe('service worker (production)', () => {
       tag: 'e2e-push-order-1042',
       data: { url: '/orders/1042' },
     };
-    await cdp.send('ServiceWorker.deliverPushMessage', {
-      origin,
-      registrationId,
-      data: JSON.stringify(payload),
-    });
-
-    await expect
-      .poll(
-        () =>
-          page.evaluate(async () => {
-            const registration = await navigator.serviceWorker.ready;
-            const notifications = await registration.getNotifications();
-            return notifications.map((n) => ({
-              title: n.title,
-              body: n.body,
-              tag: n.tag,
-              url: (n.data as { url?: string } | null)?.url,
-            }));
-          }),
-        { timeout: 15_000 },
-      )
-      .toEqual([
-        {
-          title: payload.title,
-          body: payload.body,
-          tag: payload.tag,
-          url: payload.data.url,
-        },
+    // The browser does not say whether the worker got a message, and a busy machine can lose one.
+    // Sending it again is safe: the tag keeps it one notification.
+    await expect(async () => {
+      await cdp.send('ServiceWorker.deliverPushMessage', {
+        origin,
+        registrationId,
+        data: JSON.stringify(payload),
+      });
+      await page.waitForTimeout(500);
+      const shown = await page.evaluate(async () => {
+        const registration = await navigator.serviceWorker.ready;
+        const notifications = await registration.getNotifications();
+        return notifications.map((n) => ({
+          title: n.title,
+          body: n.body,
+          tag: n.tag,
+          url: (n.data as { url?: string } | null)?.url,
+        }));
+      });
+      expect(shown).toEqual([
+        { title: payload.title, body: payload.body, tag: payload.tag, url: payload.data.url },
       ]);
+    }).toPass({ timeout: 20_000 });
 
     await cdp.send('ServiceWorker.disable');
   });

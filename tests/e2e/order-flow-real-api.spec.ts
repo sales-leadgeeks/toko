@@ -5,7 +5,7 @@ import { expect, test, type APIResponse, type Page } from '@playwright/test';
 import {
   CSRF_PAIR,
   registerWithRealApi,
-  isSeededAndInStock,
+  listSeededProducts,
 } from './fixtures/real-api-auth.fixture';
 
 /**
@@ -241,11 +241,9 @@ test.describe('Order flow (real API)', () => {
 
   test('2. browses the catalog, opens a product and adds it to the cart', async ({ request }) => {
     // First in-stock product that can take two units (quantity is bumped in the cart later).
-    const list = await readData<ApiProduct[]>(
-      await request.get(`${API_URL}/products?limit=50`, { headers: apiHeaders() }),
-    );
+    const list = await listSeededProducts<ApiProduct>(request);
     let chosen: { product: ApiProduct; variant: ApiVariant } | undefined;
-    for (const candidate of list.filter((item) => isSeededAndInStock(item) && item.stock >= 2)) {
+    for (const candidate of list.filter((item) => item.stock >= 2)) {
       const detail = await readData<{ variants: ApiVariant[] }>(
         await request.get(`${API_URL}/products/${candidate.slug}`, { headers: apiHeaders() }),
       );
@@ -803,11 +801,7 @@ test.describe('Order flow negative checks (real API)', () => {
       )
     ).id;
 
-    const products = await readData<ApiProduct[]>(
-      await request.get(`${API_URL}/products?limit=50`, { headers: apiHeaders() }),
-    );
-    product = products.find(isSeededAndInStock)!;
-    expect(product, 'the seeded catalog needs an in-stock product').toBeDefined();
+    [product] = await listSeededProducts<ApiProduct>(request);
     const detail = await readData<{ variants: ApiVariant[] }>(
       await request.get(`${API_URL}/products/${product.slug}`, { headers: apiHeaders() }),
     );
@@ -998,10 +992,7 @@ test.describe('Cart of a signed-in customer (real API)', () => {
       });
       expect(response.ok(), await response.text()).toBeTruthy();
     }
-    const listed = await readData<ApiProduct[]>(
-      await request.get(`${API_URL}/products?limit=50&inStock=true`, { headers: apiHeaders() }),
-    );
-    products = listed.filter(isSeededAndInStock).slice(0, 2);
+    products = (await listSeededProducts<ApiProduct>(request)).slice(0, 2);
     expect(products).toHaveLength(2);
   });
 
@@ -1068,6 +1059,11 @@ test.describe('Cart of a signed-in customer (real API)', () => {
     expect(response.status()).toBe(201);
     await expect(page).not.toHaveURL(/\/(checkout|cart)$/);
 
+    // Back from the payment page leads to the order that waits for it, not to an empty cart.
+    if (new URL(page.url()).hostname.endsWith('midtrans.com')) await page.goBack();
+    await expect(page).toHaveURL(/\/checkout\/review\?orderId=/);
+    await expect(page.getByRole('button', { name: 'Bayar Sekarang' }).first()).toBeVisible();
+
     // The next page of the shop finishes what leaving for the gateway may have interrupted.
     await page.goto('/cart');
     await expect(page.getByRole('heading', { name: 'Keranjang belanja kosong' })).toBeVisible();
@@ -1122,10 +1118,7 @@ test('two tabs share one cart, and nothing ordered or removed in one comes back 
       data: { ...ADDRESS, country: 'ID', isDefault: true },
     }),
   );
-  const listed = await readData<ApiProduct[]>(
-    await request.get(`${API_URL}/products?limit=50&inStock=true`, { headers: apiHeaders() }),
-  );
-  const [ordered, removed, later] = listed.filter(isSeededAndInStock);
+  const [ordered, removed, later] = await listSeededProducts<ApiProduct>(request);
 
   const context = await browser.newContext({ serviceWorkers: 'block' });
   await context.route(/^https:\/\/app\.(sandbox\.)?midtrans\.com\//, (route) =>

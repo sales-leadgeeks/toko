@@ -12,6 +12,7 @@ const API_MOCKING = 'false';
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  forbidOnly: !!process.env.CI,
   // Real API specs require a live toko-api on :8080 and have their own
   // config (playwright.real-api.config.ts). Running them here — against mocks,
   // once per project — would fail by construction.

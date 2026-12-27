@@ -9,6 +9,7 @@ const BASE_URL = `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  forbidOnly: !!process.env.CI,
   testMatch: '**/visual.spec.ts',
   snapshotPathTemplate: '.visual-baseline/{projectName}/{arg}{ext}',
   timeout: 60_000,
