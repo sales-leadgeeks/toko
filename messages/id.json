@@ -1561,7 +1561,8 @@
       "title": "Menyiapkan akun Anda",
       "description": "Mohon tunggu sebentar.",
       "signIn": "Masuk",
-      "createAccount": "Daftar"
+      "createAccount": "Daftar",
+      "unknownTitle": "Akun Anda belum bisa dimuat"
     },
     "sessionExpired": {
       "title": "Sesi Anda telah berakhir",
@@ -1582,7 +1583,6 @@
       "alerts": "Pengingat Produk"
     },
     "backToAccount": "Kembali ke akun",
-    "login": "Login",
     "dashboard": {
       "logoutFailed": "Anda belum keluar. Silakan coba lagi.",
       "guestTitle": "Akun",

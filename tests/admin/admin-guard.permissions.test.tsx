@@ -162,7 +162,7 @@ describe('AdminGuard', () => {
 
     signIn(null);
     renderWithIntl(<AdminGuard>other</AdminGuard>, { locale: 'en' });
-    expect(nav.replace).toHaveBeenCalledWith('/login?redirect=/admin');
+    expect(nav.replace).toHaveBeenCalledWith('/login?redirect=%2Fadmin');
   });
 });
 

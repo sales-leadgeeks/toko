@@ -1561,7 +1561,8 @@
       "title": "Preparing your account",
       "description": "Please wait a moment.",
       "signIn": "Sign in",
-      "createAccount": "Create an account"
+      "createAccount": "Create an account",
+      "unknownTitle": "Your account could not be loaded yet"
     },
     "sessionExpired": {
       "title": "Your session has expired",
@@ -1582,7 +1583,6 @@
       "alerts": "Product Alerts"
     },
     "backToAccount": "Back to account",
-    "login": "Log in",
     "dashboard": {
       "logoutFailed": "You are still signed in. Please try again.",
       "guestTitle": "Account",

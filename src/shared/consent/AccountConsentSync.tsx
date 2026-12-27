@@ -8,16 +8,16 @@ import { useAuth } from '@/components/providers/AuthProvider';
 import { privacyApi } from '@/lib/api/services/privacy';
 
 /**
- * Reads the signed-in user's privacy preferences into the consent store. If they cannot be read,
- * the answer stays unknown and nothing optional runs.
+ * Reads the signed-in user's privacy preferences into the consent store. If they, or the user, cannot
+ * be read, the answer stays unknown and nothing optional runs.
  */
 export function AccountConsentSync() {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, isSessionUnknown } = useAuth();
   const userId = user?.id;
 
   useEffect(() => {
     if (!userId) {
-      setAccountConsent(isLoading ? undefined : null);
+      setAccountConsent(isLoading || isSessionUnknown ? undefined : null);
       return;
     }
     let current = true;
@@ -35,7 +35,7 @@ export function AccountConsentSync() {
     return () => {
       current = false;
     };
-  }, [userId, isLoading]);
+  }, [userId, isLoading, isSessionUnknown]);
 
   return null;
 }

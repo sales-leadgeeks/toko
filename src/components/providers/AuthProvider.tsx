@@ -5,14 +5,30 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { getAdminAccess } from '../../entities/admin/access';
-import { AuthError, getAccessToken, setAccessToken } from '../../lib/api/apiClient';
+import {
+  AbortError,
+  ApiClientError,
+  AuthError,
+  getAccessToken,
+  NetworkError,
+  setAccessToken,
+} from '../../lib/api/apiClient';
 import { queryKeys } from '../../lib/api/queryKeys';
 import { authApi, cartApi } from '../../lib/api/services';
 import { endSession, onSessionEvent } from '../../lib/api/session';
 import type { User, LoginRequest, RegisterRequest } from '../../lib/api/types';
+import { queryRetryDelay } from '../../lib/query/default-options';
 import { clearPersonalStorage, pendingLogout, rememberUser } from '../../shared/lib/personal-data';
 import { useCartStore } from '../../stores/cart-store';
 import { useCompareStore } from '../../stores/compare-store';
@@ -24,6 +40,15 @@ interface AuthContextValue {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  /**
+   * This browser holds a session, but its user could not be loaded (offline, a failing API). The
+   * visitor is neither signed in nor a guest: ask to retry instead of sending them to the login page.
+   */
+  isSessionUnknown: boolean;
+  /** Why the user could not be loaded, while `isSessionUnknown`. */
+  sessionError: unknown;
+  /** Loads the user again; it is also tried automatically. */
+  retrySession: () => void;
   /**
    * True when the signed-in user may enter the admin area: any staff role in the
    * current tenant (`permissions` from `/auth/me`) or the global `admin` role.
@@ -61,7 +86,18 @@ function claimBrowserFor(userId: string): boolean {
   if (!rememberUser(userId)) return false;
   clearLocalPersonalData();
   rememberUser(userId);
+  // The token belongs to the new user by now, so only the browser can end the old subscription.
+  void releasePush({ localOnly: true });
   return true;
+}
+
+async function releasePush(options?: { localOnly?: boolean; everyDevice?: boolean }) {
+  try {
+    const { releasePushSubscription } = await import('../../entities/web-push/release');
+    await releasePushSubscription(options);
+  } catch {
+    // The module could not be downloaded; a sign-out must not depend on it.
+  }
 }
 
 /** Revokes a session whose sign-out the API never confirmed (the browser was offline). */
@@ -75,10 +111,21 @@ async function flushPendingLogout() {
   }
 }
 
+/** Automatic attempts after the first one failed; later ones follow `online` or the user. */
+const MAX_SESSION_RETRIES = 5;
+
+/** Whether loading the user may succeed unchanged a moment later. */
+function isTransient(error: unknown): boolean {
+  if (error instanceof ApiClientError) return error.status >= 500 || error.status === 429;
+  return error instanceof NetworkError || error instanceof AbortError;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSessionExpired, setIsSessionExpired] = useState(false);
+  /** Set while a stored session has no loaded user because loading it failed. */
+  const [sessionFailure, setSessionFailure] = useState<{ error: unknown } | null>(null);
   const mergeGuestCart = useCartStore((state) => state.mergeGuestCart);
   const queryClient = useQueryClient();
   const userRef = useRef(user);
@@ -86,42 +133,96 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     userRef.current = user;
   }, [user]);
 
+  /**
+   * Numbers the loads of the user. Only the latest may change anything, and not once the session was
+   * settled another way.
+   */
+  const loadsRef = useRef({ latest: 0, settled: 0 });
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  /** Drops running and scheduled attempts, because the session was settled another way. */
+  const settleSession = useCallback(() => {
+    loadsRef.current.settled = loadsRef.current.latest;
+    clearTimeout(retryTimerRef.current);
+    setSessionFailure(null);
+  }, []);
+
   const loadSession = useCallback(async () => {
-    if (!getAccessToken()) return;
-    try {
-      // Parallel fetch: Get User & Get Active Cart
-      const [currentUser, activeCart] = await Promise.all([
-        authApi.getCurrentUser(),
-        cartApi.getActiveCart().catch(() => null), // Gracefully handle if no active cart
-      ]);
+    clearTimeout(retryTimerRef.current);
+    const loads = loadsRef.current;
+    const load = ++loads.latest;
+    const isCurrent = () => load === loads.latest && load > loads.settled;
 
-      if (claimBrowserFor(currentUser.id)) queryClient.clear();
-      setUser(currentUser);
-
-      // If server returns an active cart, force-update our store
-      if (activeCart?.id) {
-        useCartStore.getState().setCartId(activeCart.id);
+    const attempt = async (failures: number): Promise<void> => {
+      if (!getAccessToken()) {
+        setSessionFailure(null);
+        return;
       }
+      try {
+        // Parallel fetch: Get User & Get Active Cart
+        const [currentUser, activeCart] = await Promise.all([
+          authApi.getCurrentUser(),
+          cartApi.getActiveCart().catch(() => null), // Gracefully handle if no active cart
+        ]);
+        if (!isCurrent()) return;
 
-      // Ensure cart is synced after initialization
-      await queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
-    } catch (error) {
-      // Only clear token if it is explicitly an unauthorized API error (401 or 403)
-      if (shouldEvictAccessToken(error)) {
-        setAccessToken(null);
-      } else {
+        if (claimBrowserFor(currentUser.id)) queryClient.clear();
+        setSessionFailure(null);
+        setUser(currentUser);
+
+        // If server returns an active cart, force-update our store
+        if (activeCart?.id) {
+          useCartStore.getState().setCartId(activeCart.id);
+        }
+
+        // Ensure cart is synced after initialization
+        await queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
+      } catch (error) {
+        if (!isCurrent()) return;
+        // Only clear token if it is explicitly an unauthorized API error (401 or 403)
+        if (shouldEvictAccessToken(error)) {
+          setAccessToken(null);
+          setSessionFailure(null);
+          return;
+        }
         console.error('[AuthProvider] Auth initialization error (non-auth related):', error);
+        setSessionFailure({ error });
+        if (failures < MAX_SESSION_RETRIES && isTransient(error)) {
+          retryTimerRef.current = setTimeout(
+            () => void attempt(failures + 1),
+            queryRetryDelay(failures, error),
+          );
+        }
       }
-    }
+    };
+    await attempt(0);
+    if (load === loads.latest) setIsLoading(false);
   }, [queryClient]);
+
+  /** `loadSession` with the loading state, for a moment in which nothing else is shown. */
+  const loadSessionVisibly = useCallback(() => {
+    setIsLoading(true);
+    void loadSession();
+  }, [loadSession]);
 
   // Check for existing session on mount
   useEffect(() => {
-    void loadSession().finally(() => setIsLoading(false));
+    void loadSession();
     void flushPendingLogout();
     window.addEventListener('online', flushPendingLogout);
-    return () => window.removeEventListener('online', flushPendingLogout);
+    return () => {
+      window.removeEventListener('online', flushPendingLogout);
+      clearTimeout(retryTimerRef.current);
+    };
   }, [loadSession]);
+
+  const isSessionUnknown = user === null && sessionFailure !== null;
+  useEffect(() => {
+    if (!isSessionUnknown) return;
+    const onOnline = () => void loadSession();
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [isSessionUnknown, loadSession]);
 
   // The session can also end or change outside this component: a refused refresh, or another tab.
   useEffect(
@@ -131,8 +232,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           case 'expired':
             // Keep the page (and what was typed) and ask for the password on top of it.
             if (userRef.current) setIsSessionExpired(true);
+            else settleSession();
             break;
           case 'signed-out':
+            settleSession();
             setUser(null);
             setIsSessionExpired(false);
             // Everything goes, not only the known personal keys: a query added later must not
@@ -147,11 +250,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           case 'renewed':
             setIsSessionExpired(false);
             if (userRef.current) void queryClient.invalidateQueries();
-            else void loadSession();
+            else loadSessionVisibly();
             break;
         }
       }),
-    [loadSession, queryClient],
+    [loadSessionVisibly, queryClient, settleSession],
   );
 
   // Renew the token shortly before its 15 minutes are over. Hidden tabs renew on their next request.
@@ -174,44 +277,54 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [user]);
 
   /** Runs right after a successful sign-in, before anything of this user is stored. */
-  const beginSession = (signedIn: User) => {
-    pendingLogout.clear();
-    if (claimBrowserFor(signedIn.id)) queryClient.clear();
-  };
+  const beginSession = useCallback(
+    (signedIn: User) => {
+      settleSession();
+      pendingLogout.clear();
+      if (claimBrowserFor(signedIn.id)) queryClient.clear();
+    },
+    [queryClient, settleSession],
+  );
 
-  const login = async (data: LoginRequest) => {
-    setIsLoading(true);
-    try {
-      const response = await authApi.login(data);
-      beginSession(response.user);
-      setUser(await withTenantRole(response.user));
+  const login = useCallback(
+    async (data: LoginRequest) => {
+      setIsLoading(true);
+      try {
+        const response = await authApi.login(data);
+        beginSession(response.user);
+        setUser(await withTenantRole(response.user));
 
-      // Merge guest cart after login
-      await mergeGuestCart();
+        // Merge guest cart after login
+        await mergeGuestCart();
 
-      // Invalidate cart queries to ensure UI syncs with new user's cart
-      await queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+        // Invalidate cart queries to ensure UI syncs with new user's cart
+        await queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [beginSession, mergeGuestCart, queryClient],
+  );
 
-  const register = async (data: RegisterRequest) => {
-    setIsLoading(true);
-    try {
-      const response = await authApi.register(data);
-      beginSession(response.user);
-      setUser(await withTenantRole(response.user));
+  const register = useCallback(
+    async (data: RegisterRequest) => {
+      setIsLoading(true);
+      try {
+        const response = await authApi.register(data);
+        beginSession(response.user);
+        setUser(await withTenantRole(response.user));
 
-      // Merge guest cart after registration
-      await mergeGuestCart();
+        // Merge guest cart after registration
+        await mergeGuestCart();
 
-      // Invalidate cart queries
-      await queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+        // Invalidate cart queries
+        await queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [beginSession, mergeGuestCart, queryClient],
+  );
 
   /** Signs in again after the session expired, without touching the page underneath. */
   const resumeSession = async (password: string) => {
@@ -222,11 +335,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   /** Always signs out locally; a sign-out the API did not confirm is repeated once online. */
-  const logout = async () => {
+  const logout = useCallback(async () => {
     setIsLoading(true);
     try {
-      const { releasePushSubscription } = await import('../../entities/web-push/release');
-      await releasePushSubscription();
+      await releasePush();
       await authApi.logout();
     } catch {
       pendingLogout.set();
@@ -234,17 +346,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       endSession('signed-out');
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  const logoutAll = async () => {
+  const logoutAll = useCallback(async () => {
     // The backend revokes this device's refresh session too and clears the
     // refresh cookie; the access token would otherwise stay usable until it
     // expires, so drop it and the local session right away.
     await authApi.logoutAllSessions();
+    await releasePush({ everyDevice: true });
     endSession('signed-out');
-  };
+  }, []);
 
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     try {
       const currentUser = await authApi.getCurrentUser();
       setUser(currentUser);
@@ -252,39 +365,63 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // A refused refresh has already ended the session; anything else 401/403 ends it here.
       if (shouldEvictAccessToken(error) && getAccessToken()) endSession('expired');
     }
-  };
+  }, []);
 
-  const updateProfile = async (data: { name: string; phone?: string }) => {
+  const updateProfile = useCallback(async (data: { name: string; phone?: string }) => {
     const updatedUser = await authApi.updateProfile(data);
     // PATCH /users/me returns the user without the tenant `role`/`permissions`
     // (only GET /auth/me sets them); keep the ones already known so admin
     // access does not fall back to the legacy global-role rule.
-    const merged = withKnownTenantRole(updatedUser, user);
+    const merged = withKnownTenantRole(updatedUser, userRef.current);
     setUser((prev) => withKnownTenantRole(updatedUser, prev));
     return merged;
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      user,
+      isLoading,
+      isAuthenticated: !!user,
+      isSessionUnknown,
+      sessionError: isSessionUnknown ? sessionFailure?.error : null,
+      retrySession: loadSessionVisibly,
+      isAdmin: getAdminAccess(user).canEnter,
+      login,
+      register,
+      logout,
+      logoutAll,
+      refreshUser,
+      updateProfile,
+    }),
+    [
+      user,
+      isLoading,
+      isSessionUnknown,
+      sessionFailure,
+      loadSessionVisibly,
+      login,
+      register,
+      logout,
+      logoutAll,
+      refreshUser,
+      updateProfile,
+    ],
+  );
+
+  /** The session of the subscribed user is gone, so only the browser can stop its notifications. */
+  const leaveExpiredSession = () => {
+    void releasePush({ localOnly: true });
+    endSession('signed-out');
   };
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isLoading,
-        isAuthenticated: !!user,
-        isAdmin: getAdminAccess(user).canEnter,
-        login,
-        register,
-        logout,
-        logoutAll,
-        refreshUser,
-        updateProfile,
-      }}
-    >
+    <AuthContext.Provider value={value}>
       {children}
       {isSessionExpired && user ? (
         <SessionExpiredDialog
           email={user.email}
           onSignIn={resumeSession}
-          onSignOut={() => endSession('signed-out')}
+          onSignOut={leaveExpiredSession}
         />
       ) : null}
     </AuthContext.Provider>

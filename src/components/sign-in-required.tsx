@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
+import { useAuth } from '@/components/providers/AuthProvider';
+import { SessionUnknown } from '@/components/session-unknown';
 import { Button } from '@/components/ui/button';
 
 interface SignInRequiredProps {
@@ -13,11 +15,17 @@ interface SignInRequiredProps {
   description: string;
 }
 
-/** The whole page for a signed-out visitor; signing in leads back to this page. */
+/**
+ * The whole page for a signed-out visitor; signing in leads back to this page. Somebody whose stored
+ * session could not be checked is asked to retry instead.
+ */
 export function SignInRequired({ title, description }: SignInRequiredProps) {
   const t = useTranslations('auth.guard');
   const pathname = usePathname();
+  const { isSessionUnknown } = useAuth();
   const redirect = pathname ? `?redirect=${encodeURIComponent(pathname)}` : '';
+
+  if (isSessionUnknown) return <SessionUnknown />;
 
   return (
     <div className="mx-auto max-w-xl py-16 text-center">

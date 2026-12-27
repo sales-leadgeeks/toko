@@ -29,8 +29,10 @@ export const webPushApi = {
     });
   },
 
-  async unsubscribe(endpoint: string): Promise<void> {
-    await apiClient(`/push/subscription?endpoint=${encodeURIComponent(endpoint)}`, {
+  /** Without an `endpoint` the API removes the subscriptions of all the user's devices. */
+  async unsubscribe(endpoint?: string): Promise<void> {
+    const query = endpoint ? `?endpoint=${encodeURIComponent(endpoint)}` : '';
+    await apiClient(`/push/subscription${query}`, {
       method: 'DELETE',
       requiresAuth: true,
       timeoutMs: 8_000,
