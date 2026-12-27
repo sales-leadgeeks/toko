@@ -67,8 +67,11 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       queryKey: catalogKeys.products(apiParams),
       queryFn: () => serverCatalogApi.getProducts(apiParams),
     }),
-    // The cards show the price of a running sale.
-    queryClient.prefetchQuery({ queryKey: promoKeys.flashSales, queryFn: serverFlashSales }),
+    // The cards show the price of a running sale. The server's answer may be from before the sale
+    // ended, so it counts as old: right for the first paint, and asked again by the browser.
+    serverFlashSales()
+      .then((sales) => queryClient.setQueryData(promoKeys.flashSales, sales, { updatedAt: 1 }))
+      .catch(() => undefined),
   ]);
   if (process.env.NODE_ENV !== 'production') {
     const error = queryClient.getQueryState(catalogKeys.products(apiParams))?.error;
