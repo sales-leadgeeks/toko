@@ -3,8 +3,9 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { adminApi } from '../api';
 import { adminKeys } from '../keys';
 
-export function useAdminCustomers() {
+export function useAdminCustomers(options: { enabled?: boolean } = {}) {
   return useQuery({
+    enabled: options.enabled ?? true,
     queryKey: adminKeys.customers(),
     queryFn: () => adminApi.getCustomers(),
     staleTime: 30_000,
@@ -25,6 +26,8 @@ export function useStoreSettings() {
     queryKey: adminKeys.settings(),
     queryFn: () => adminApi.getSettings(),
     staleTime: 30_000,
+    // Fills the settings form, which sends everything back: it must not start from an old answer.
+    refetchOnMount: 'always',
   });
 }
 

@@ -95,9 +95,9 @@ export default function FlashSaleEditPage() {
           </Button>
         }
       />
-      {query.isLoading ? (
+      {!query.isFetchedAfterMount ? (
         <AdminLoading label={t('loading')} />
-      ) : query.isError ? (
+      ) : query.isError && !sale ? (
         <AdminError error={query.error} onRetry={() => void query.refetch()} />
       ) : sale ? (
         <FlashSaleForm

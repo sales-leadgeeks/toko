@@ -44,8 +44,8 @@ export function useUpdateAdminProduct() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: AdminProductInput }) =>
       adminApi.updateProduct(id, data),
-    // Status and low-stock threshold edits change inventory rows and dashboard counts.
-    onSuccess: () => invalidateCatalog(queryClient),
+    // Also after a failure: the API saves step by step, so a refused request can be saved in part.
+    onSettled: () => invalidateCatalog(queryClient),
   });
 }
 

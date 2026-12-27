@@ -177,7 +177,7 @@ function completeInput(values: ProductFormValues): CompleteInput {
     images: values.images.map((url) => url.trim()).filter(Boolean),
     specs: values.specs
       .map((spec) => ({ key: spec.key.trim(), value: spec.value.trim() }))
-      .filter((spec) => spec.key !== ''),
+      .filter(({ key }) => key !== ''),
     variants,
   };
 }
@@ -233,12 +233,56 @@ export function formValuesToInput(
   return changes;
 }
 
+/**
+ * Continues an edit after a refused save. The API saves step by step, so parts of the request may be
+ * stored: what staff changed stays, everything else follows the product as it is now, and variants
+ * that were already added get their id, so the next save does not add them again.
+ */
+export function rebaseFormValues(
+  values: ProductFormValues,
+  baseline: ProductFormValues,
+  current: ProductFormValues,
+): ProductFormValues {
+  const merge = <T extends object>(mine: T, before: T, now: T): T =>
+    Object.fromEntries(
+      Object.entries(mine).map(([key, value]) => [
+        key,
+        isSame(value, before[key as keyof T]) ? now[key as keyof T] : value,
+      ]),
+    ) as T;
+
+  const known = new Set(baseline.variants.map(({ id }) => id));
+  const added = current.variants.filter(({ id }) => !known.has(id));
+  const identity = ({ sku, attributes, price }: VariantRow) =>
+    sku.trim() || `${attributes.trim()}|${price}`;
+
+  const variants = values.variants.map((variant) => {
+    if (!variant.id) {
+      const index = added.findIndex((candidate) => identity(candidate) === identity(variant));
+      return index < 0 ? variant : { ...variant, id: added.splice(index, 1)[0].id };
+    }
+    const before = baseline.variants.find(({ id }) => id === variant.id);
+    const now = current.variants.find(({ id }) => id === variant.id);
+    return before && now ? merge(variant, before, now) : variant;
+  });
+  return { ...merge(values, baseline, current), variants: [...variants, ...added] };
+}
+
+/** The 1-based row of a specification that has a name or a value but not both. */
+function incompleteSpec(specs: SpecRow[]): number | null {
+  const index = specs.findIndex(({ key, value }) => Boolean(key.trim()) !== Boolean(value.trim()));
+  return index < 0 ? null : index + 1;
+}
+
 export interface ProductFormProps {
   initialValues?: ProductFormValues;
   submitLabel: string;
   saving: boolean;
-  /** Resolve `true` once the product is saved, so the unsaved-changes guard stands down. */
-  onSubmit: (input: AdminProductInput) => boolean | void | Promise<boolean | void>;
+  /**
+   * Resolve `true` once the product is saved, so the unsaved-changes guard stands down. After a
+   * refused save resolve the product as it is stored now, and the form goes on from there.
+   */
+  onSubmit: (input: AdminProductInput) => Promise<boolean | ProductFormValues>;
   onError: (message: string) => void;
   onCancel: () => void;
 }
@@ -278,6 +322,11 @@ export function ProductForm({
       onError(t('errors.lowStockThreshold'));
       return;
     }
+    const specRow = incompleteSpec(values.specs);
+    if (specRow !== null) {
+      onError(t('errors.specIncomplete', { index: specRow }));
+      return;
+    }
     let input: AdminProductInput;
     try {
       input = formValuesToInput(values, initialValues && baseline);
@@ -290,7 +339,12 @@ export function ProductForm({
       return;
     }
     const saved = await onSubmit(input);
-    if (saved === true) setBaseline(values);
+    if (saved === true) {
+      setBaseline(values);
+    } else if (saved) {
+      setValues(rebaseFormValues(values, baseline, saved));
+      setBaseline(saved);
+    }
   };
 
   return (

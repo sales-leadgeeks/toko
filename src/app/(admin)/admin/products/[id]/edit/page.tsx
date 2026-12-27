@@ -28,7 +28,7 @@ export default function EditProductPage() {
   const query = useAdminProduct(productId);
   const updateProduct = useUpdateAdminProduct();
 
-  const handleSubmit = async (input: AdminProductInput): Promise<boolean> => {
+  const handleSubmit = async (input: AdminProductInput) => {
     if (!productId) return false;
     try {
       // Nothing changed: nothing to send.
@@ -49,7 +49,9 @@ export default function EditProductPage() {
         description: refused ? tErrors(refused) : adminErrorMessage(error, tCommon('unknownError')),
         variant: 'destructive',
       });
-      return false;
+      // Part of it may be saved; the form continues from what is stored.
+      const { data: current, isError } = await query.refetch();
+      return current && !isError ? productToFormValues(current) : false;
     }
   };
 

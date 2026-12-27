@@ -25,6 +25,8 @@ export function useAdminFlashSale(id: string | undefined) {
     queryFn: () => adminApi.getFlashSale(id as string),
     enabled: Boolean(id),
     staleTime: STALE_TIME,
+    // Fills the edit form, which sends everything back: it must not start from an old answer.
+    refetchOnMount: 'always',
   });
 }
 

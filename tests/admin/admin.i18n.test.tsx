@@ -91,6 +91,7 @@ vi.mock('@/entities/admin/hooks', () => ({
         { productId: 'p1', title: 'Kemeja Linen', slug: 'kemeja', unitsSold: 3, revenue: 750000 },
       ],
     }),
+  useAdminCustomers: () => loaded(undefined),
   useAdminOrders: () =>
     loaded({ data: [ORDER], pagination: { page: 1, limit: 20, totalItems: 1, totalPages: 1 } }),
   useAdminOrderStats: () => loaded(undefined),

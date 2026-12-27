@@ -83,7 +83,7 @@ function CustomerList() {
                     </span>
                     {canSeeOrders ? (
                       <Link
-                        href={`/admin/orders?q=${encodeURIComponent(customer.email)}` as never}
+                        href={`/admin/orders?customer=${encodeURIComponent(customer.id)}` as never}
                         className="font-medium underline-offset-4 hover:underline"
                         aria-label={t('ordersOf', { name: customer.name })}
                       >

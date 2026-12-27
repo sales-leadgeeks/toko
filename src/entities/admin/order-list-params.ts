@@ -16,6 +16,8 @@ export interface OrderListUrlState {
   to?: string;
   page: number;
   order?: string;
+  /** Shows the orders of this customer. */
+  customer?: string;
 }
 
 /** The id becomes a path segment of the detail request, so nothing else may get in. */
@@ -31,6 +33,7 @@ export function parseOrderListState(params: URLSearchParams): OrderListUrlState 
   const status = params.get('status') as AdminOrderStatus | null;
   const day = (key: string) => (startOfDay(params.get(key)) ? params.get(key)! : undefined);
   const order = params.get('order');
+  const customer = params.get('customer');
   return {
     q: params.get('q') ?? '',
     status: status && ADMIN_ORDER_STATUSES.includes(status) ? status : undefined,
@@ -38,6 +41,7 @@ export function parseOrderListState(params: URLSearchParams): OrderListUrlState 
     to: day('to'),
     page: Number.isInteger(page) && page > 0 ? page : 1,
     order: order && ORDER_ID.test(order) ? order : undefined,
+    customer: customer && ORDER_ID.test(customer) ? customer : undefined,
   };
 }
 
@@ -49,6 +53,7 @@ export function orderListSearch(state: OrderListUrlState): string {
   if (state.to) params.set('to', state.to);
   if (state.page > 1) params.set('page', String(state.page));
   if (state.order) params.set('order', state.order);
+  if (state.customer) params.set('customer', state.customer);
   return params.toString();
 }
 

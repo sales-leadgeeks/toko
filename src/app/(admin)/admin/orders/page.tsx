@@ -41,7 +41,12 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { ADMIN_ORDER_STATUSES, orderStatusLabel } from '@/entities/admin/format';
-import { useAdminOrders, useAdminOrderStats, useExportOrdersCsv } from '@/entities/admin/hooks';
+import {
+  useAdminCustomers,
+  useAdminOrders,
+  useAdminOrderStats,
+  useExportOrdersCsv,
+} from '@/entities/admin/hooks';
 import {
   orderListFilters,
   orderListSearch,
@@ -66,6 +71,9 @@ export default function OrdersPage() {
   );
 }
 
+/** URLs end up in access logs and browser histories, so an email address stays out of them. */
+const isPrivateSearch = (search: string) => search.includes('@');
+
 function OrdersPageContent() {
   const t = useTranslations('admin.orders');
   const tAdmin = useTranslations('admin');
@@ -85,7 +93,15 @@ function OrdersPageContent() {
   const [seenQ, setSeenQ] = useState(urlState.q);
   if (urlState.q !== seenQ) {
     setSeenQ(urlState.q);
-    if (urlState.q !== debouncedSearch) setSearch(urlState.q);
+    if (urlState.q !== debouncedSearch && !isPrivateSearch(debouncedSearch)) setSearch(urlState.q);
+  }
+  // `?customer=<id>` comes from the customer list; the orders are searched by that email address.
+  const customers = useAdminCustomers({ enabled: Boolean(urlState.customer) });
+  const customerEmail = customers.data?.find(({ id }) => id === urlState.customer)?.email;
+  const [seenCustomer, setSeenCustomer] = useState<string | undefined>(undefined);
+  if (customerEmail && customerEmail !== seenCustomer) {
+    setSeenCustomer(customerEmail);
+    setSearch(customerEmail);
   }
   /** Set after cancelling a paid order, until dismissed. */
   const [refundNotice, setRefundNotice] = useState<string | null>(null);
@@ -96,19 +112,29 @@ function OrdersPageContent() {
   };
 
   useEffect(() => {
-    if (debouncedSearch !== urlState.q) replaceUrl({ q: debouncedSearch, page: 1 });
+    const q = isPrivateSearch(debouncedSearch) ? '' : debouncedSearch;
+    const leavesCustomer = Boolean(seenCustomer) && debouncedSearch !== seenCustomer;
+    if (q !== urlState.q || (urlState.customer && leavesCustomer)) {
+      replaceUrl({ q, page: 1, customer: undefined });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to the debounced value
   }, [debouncedSearch]);
 
-  const filters = orderListFilters(urlState);
-  const query = useAdminOrders({ page, limit: PAGE_SIZE, ...filters });
+  const filters = orderListFilters({
+    ...urlState,
+    q: isPrivateSearch(debouncedSearch) ? debouncedSearch : urlState.q,
+  });
+  const query = useAdminOrders(
+    { page, limit: PAGE_SIZE, ...filters },
+    { enabled: !urlState.customer || !customers.isLoading },
+  );
   const stats = useAdminOrderStats();
   const exportOrders = useExportOrdersCsv();
 
   const orders = query.data?.data ?? [];
   const totalItems = query.data?.pagination.totalItems ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
-  const hasFilters = Boolean(urlState.q || status || from || to);
+  const hasFilters = Boolean(filters.search || status || from || to);
   const onRefundNeeded = (order: AdminOrder) => setRefundNotice(orderLabel(order));
 
   return (
@@ -232,7 +258,14 @@ function OrdersPageContent() {
                 className="col-span-2 justify-self-start"
                 onClick={() => {
                   setSearch('');
-                  replaceUrl({ q: '', status: undefined, from: undefined, to: undefined, page: 1 });
+                  replaceUrl({
+                    q: '',
+                    status: undefined,
+                    from: undefined,
+                    to: undefined,
+                    page: 1,
+                    customer: undefined,
+                  });
                 }}
               >
                 <X className="mr-1 h-4 w-4" aria-hidden="true" />
@@ -242,7 +275,7 @@ function OrdersPageContent() {
           </div>
         </CardHeader>
         <CardContent>
-          {query.isLoading ? (
+          {query.isPending ? (
             <AdminLoading label={t('loading')} />
           ) : query.isError ? (
             <AdminError error={query.error} onRetry={() => void query.refetch()} />

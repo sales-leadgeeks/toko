@@ -18,6 +18,7 @@ vi.mock('@/shared/ui/toast', () => ({ useToast: () => ({ toast }) }));
 vi.mock('@/entities/admin/hooks', () => ({
   useStoreSettings: () => ({
     isLoading: false,
+    isFetchedAfterMount: true,
     error: null,
     data: { storeName: 'Toko Kedua', currency: 'IDR' },
     refetch: vi.fn(),

@@ -215,4 +215,38 @@ describe('admin orders page', () => {
     expect(screen.queryByTestId('admin-order-create-shipment')).not.toBeInTheDocument();
     expect(screen.getByTestId('admin-orders-export')).toBeInTheDocument();
   });
+
+  const searchField = () => screen.getByRole('textbox', { name: /cari/i });
+  const listSearches = () =>
+    apiClient.mock.calls
+      .map(([path]) => String(path))
+      .filter((path) => path.startsWith('/admin/orders?'))
+      .map((path) => new URL(path, 'http://x').searchParams.get('search'));
+
+  it('keeps an email address that is searched for out of the URL', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByTestId('admin-order-row');
+    await user.type(searchField(), 'budi@example.com');
+
+    await waitFor(() => expect(listSearches().at(-1)).toBe('budi@example.com'));
+    expect(JSON.stringify(nav.replace.mock.calls)).not.toContain('@');
+    expect(searchField()).toHaveValue('budi@example.com');
+  });
+
+  it('shows the orders of a customer by id, without the address in the link', async () => {
+    const answer = apiClient.getMockImplementation()!;
+    apiClient.mockImplementation(async (path: string, init) =>
+      path.startsWith('/admin/customers')
+        ? { data: [{ id: 'c1', name: 'Budi', email: 'budi@example.com' }] }
+        : answer(path, init),
+    );
+    nav.search = 'customer=c1';
+    renderPage();
+
+    await screen.findByTestId('admin-order-row');
+    expect(searchField()).toHaveValue('budi@example.com');
+    await waitFor(() => expect(listSearches().at(-1)).toBe('budi@example.com'));
+    expect(JSON.stringify(nav.replace.mock.calls)).not.toContain('@');
+  });
 });

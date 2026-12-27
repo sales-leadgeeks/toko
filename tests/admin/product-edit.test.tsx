@@ -11,6 +11,7 @@ import type { AdminProductDetail } from '@/entities/admin/types';
 import { setAccessToken } from '@/lib/api/apiClient';
 import { server } from '@/mocks/server';
 import { apiPath } from '@/mocks/utils';
+import { Toaster } from '@/shared/ui/toast';
 
 const nav = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({
@@ -160,5 +161,76 @@ describe('editing a product', () => {
     expect(screen.queryByTestId('product-form')).not.toBeInTheDocument();
     await form();
     expect(screen.getByTestId('product-form-title')).toHaveValue('Kaos');
+  });
+
+  it('does not add a variant twice when a later one was refused', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.patch(apiPath('/admin/products/p1'), async ({ request }) => {
+        const body = (await request.json()) as { variants: { sku: string }[] };
+        saved.push(body);
+        if (saved.length > 1) return HttpResponse.json({ data: { id: 'p1' } });
+        // The API stores the first new variant and stops at the second. Meanwhile somebody else
+        // changed the description.
+        product = {
+          ...product,
+          description: 'Dari orang lain',
+          variants: [
+            ...product.variants,
+            { id: 'L', sku: 'NEW-L', price: 100_000, stock: 5, attributes: {} },
+          ],
+        } as AdminProductDetail;
+        return HttpResponse.json(
+          {
+            error: {
+              code: 'CONFLICT',
+              message: 'product updated but a variant sku already exists',
+            },
+          },
+          { status: 409 },
+        );
+      }),
+    );
+    renderWithIntl(<EditProductPage />);
+    await form();
+    for (const [index, sku] of [
+      [2, 'NEW-L'],
+      [3, 'TAKEN'],
+    ] as const) {
+      await user.click(screen.getByRole('button', { name: 'Tambah varian' }));
+      await user.type(document.getElementById(`variant-sku-${index}`)!, sku);
+    }
+    await setValue(user, document.getElementById('variant-stock-2')!, '5');
+    await save(user);
+    await waitFor(() =>
+      expect(screen.getByTestId('product-form-description')).toHaveValue('Dari orang lain'),
+    );
+
+    // The refused row is still there to be corrected.
+    await setValue(user, document.getElementById('variant-sku-3')!, 'NEW-XL');
+    await save(user);
+    await waitFor(() => expect(saved).toHaveLength(2));
+    expect(saved[1]).toEqual({
+      inStock: true,
+      variants: [{ sku: 'NEW-XL', price: 100_000, stock: 0, attributes: {} }],
+    });
+  });
+
+  it('asks to complete a specification instead of dropping it', async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<EditProductPage />, {
+      wrapper: ({ children }) => (
+        <>
+          {children}
+          <Toaster />
+        </>
+      ),
+    });
+    await form();
+    await user.click(screen.getByRole('button', { name: 'Tambah spesifikasi' }));
+    await user.type(screen.getByLabelText('Nama spesifikasi 1'), 'Bahan');
+    await save(user);
+    expect((await screen.findAllByText(/^Spesifikasi 1 belum lengkap/)).length).toBeGreaterThan(0);
+    expect(saved).toEqual([]);
   });
 });

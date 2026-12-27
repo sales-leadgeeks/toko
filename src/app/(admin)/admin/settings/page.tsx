@@ -47,9 +47,9 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader title={t('title')} description={t('description')} />
-      {query.isLoading ? (
+      {!query.isFetchedAfterMount ? (
         <AdminLoading label={t('loading')} />
-      ) : query.error ? (
+      ) : query.error && !query.data ? (
         <AdminError error={query.error} onRetry={() => void query.refetch()} />
       ) : (
         <>
