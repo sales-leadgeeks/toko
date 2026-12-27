@@ -1,11 +1,14 @@
 import { buildInvoicePdf } from '../factories/invoice';
-import { buildOrderDetail, buildOrderList } from '../factories/order';
+import { buildOrderDetail, buildOrderList, buildShipment } from '../factories/order';
 
 import { mockBinary } from './binary';
 import type { MockResolver, MockResult } from './types';
 
 /** Statuses that may be issued a new invoice (backend contract). */
 const INVOICEABLE = new Set(['paid', 'packed', 'shipped', 'out_for_delivery', 'delivered']);
+
+/** Orders with a parcel; the API answers 404 for the others. */
+const SHIPPED = new Set(['shipped', 'out_for_delivery', 'delivered']);
 
 function invoiceNumber(orderId: string) {
   let hash = 0;
@@ -85,6 +88,15 @@ export const resolveOrders: MockResolver = ({ path, method, searchParams }) => {
       return { status: 404, error: { code: 'NOT_FOUND', message: 'Order not found' } };
     }
     return { data: { status: 'cancelled' } };
+  }
+
+  const shipmentMatch = /^orders\/([^/]+)\/shipment$/.exec(path);
+  if (shipmentMatch && method === 'GET') {
+    const order = buildOrderDetail(shipmentMatch[1]);
+    if (!SHIPPED.has(order.status)) {
+      return { status: 404, error: { code: 'NOT_FOUND', message: 'shipment not found' } };
+    }
+    return { data: buildShipment(order.id) };
   }
 
   if (path.startsWith('orders/') && method === 'GET') {

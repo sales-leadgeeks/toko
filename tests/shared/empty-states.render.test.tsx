@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { emptyCart, emptyOrders, emptyProducts } from '@/shared/ui/empty-presets';
+import { emptyCart, emptyFavorites, emptyOrders } from '@/shared/ui/empty-presets';
 import { EmptyState } from '@/shared/ui/EmptyState';
 
 describe('EmptyState component', () => {
@@ -16,6 +16,11 @@ describe('EmptyState component', () => {
     expect(screen.getByText('Tidak ada data')).toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(container.firstChild).toMatchSnapshot();
+  });
+
+  it('can be the main heading of a page', () => {
+    render(<EmptyState title="Keranjang kosong" headingLevel={1} />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Keranjang kosong' })).toBeInTheDocument();
   });
 
   it('renders description and CTA when provided', () => {
@@ -36,7 +41,7 @@ describe('EmptyState component', () => {
 
 describe('Empty state presets', () => {
   const presets = [
-    ['emptyProducts', emptyProducts],
+    ['emptyFavorites', emptyFavorites],
     ['emptyCart', emptyCart],
     ['emptyOrders', emptyOrders],
   ] as const;

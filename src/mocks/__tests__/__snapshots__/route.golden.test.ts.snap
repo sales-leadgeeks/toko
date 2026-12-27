@@ -6608,8 +6608,8 @@ exports[`mock API route golden responses > orders > GET orders/order-expired-pay
       ],
       "orderNumber": "ORD-ORDER-EX",
       "payment": {
+        "expiryAt": "2026-03-15T08:30:00.000Z",
         "method": "bank_transfer",
-        "paymentExpiry": "2026-03-15T08:30:00.000Z",
         "paymentUrl": "https://payment.example.com/pay",
         "status": "pending",
       },
@@ -6665,8 +6665,8 @@ exports[`mock API route golden responses > orders > GET orders/order-pending-123
       ],
       "orderNumber": "ORD-ORDER-PE",
       "payment": {
+        "expiryAt": "2026-03-15T10:30:00.000Z",
         "method": "bank_transfer",
-        "paymentExpiry": "2026-03-15T10:30:00.000Z",
         "paymentUrl": "https://payment.example.com/pay",
         "status": "pending",
       },

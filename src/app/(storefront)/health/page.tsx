@@ -1,7 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
-import { apiClient } from '@/lib/api/apiClient';
-import { productListSchema } from '@/lib/api/schemas';
+import { serverCatalogApi } from '@/lib/api/server-catalog';
 import { isMock } from '@/shared/config/isMock';
 
 export const dynamic = 'force-dynamic';
@@ -22,22 +21,18 @@ export default async function HealthPage() {
     );
   }
 
-  let result: { products: unknown[] } | { error: Error };
+  const products = await serverCatalogApi
+    .getProducts({ limit: 1 })
+    .then((response) => response.pagination.totalItems)
+    .catch(() => null);
 
-  try {
-    const products = await apiClient('/products', { schema: productListSchema, cache: 'no-store' });
-    result = { products };
-  } catch (error) {
-    result = { error: error as Error };
-  }
-
-  if ('error' in result) {
+  if (products === null) {
     return (
       <div className="space-y-3">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
-        <p className="text-sm text-destructive-foreground">{t('failed')}</p>
-        <pre className="overflow-auto rounded-lg border bg-destructive/10 p-4 text-xs text-destructive">
-          {JSON.stringify({ status: 'error', message: result.error.message }, null, 2)}
+        <p className="text-sm text-destructive">{t('failed')}</p>
+        <pre className="overflow-auto rounded-lg border bg-muted/30 p-4 text-xs">
+          {JSON.stringify({ status: 'error' }, null, 2)}
         </pre>
       </div>
     );
@@ -48,7 +43,7 @@ export default async function HealthPage() {
       <h1 className="text-2xl font-bold">{t('title')}</h1>
       <p className="text-sm text-muted-foreground">{t('healthy')}</p>
       <pre className="overflow-auto rounded-lg border bg-muted/30 p-4 text-xs">
-        {JSON.stringify({ status: 'ok', products: result.products.length }, null, 2)}
+        {JSON.stringify({ status: 'ok', products }, null, 2)}
       </pre>
     </div>
   );

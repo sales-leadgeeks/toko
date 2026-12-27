@@ -2,11 +2,13 @@
 
 import { Bell, CheckCheck } from 'lucide-react';
 import type { Route } from 'next';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { LazyWrapper, LazyPushPreferencesCard } from '@/components/lazy-components';
+import { useAuth } from '@/components/providers/AuthProvider';
+import { SignInRequired } from '@/components/sign-in-required';
 import { Button } from '@/components/ui/button';
 import {
   useMarkAllNotificationsRead,
@@ -24,10 +26,21 @@ const PAGE_SIZE = 20;
 
 export default function NotificationsPage() {
   const t = useTranslations('account.notifications');
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) return <BaseSkeleton className="h-64 w-full" />;
+  if (!isAuthenticated) {
+    return <SignInRequired title={t('title')} description={t('guestDescription')} />;
+  }
+  return <NotificationList />;
+}
+
+function NotificationList() {
+  const t = useTranslations('account.notifications');
   const fmt = useFormat();
   const [page, setPage] = useState(1);
   const router = useRouter();
-  const { data, isLoading, error } = useNotifications(page, PAGE_SIZE);
+  const { data, isLoading, error, refetch } = useNotifications(page, PAGE_SIZE);
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
 
@@ -64,16 +77,22 @@ export default function NotificationsPage() {
 
   if (error) {
     return (
-      <div className="py-12 text-center text-destructive">
-        <p>{t('loadFailed')}</p>
-        <p className="text-sm">{error.message}</p>
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold">{t('title')}</h1>
+        <div role="alert" className="space-y-3 rounded-2xl border border-dashed p-8 text-center">
+          <p>{t('loadFailed')}</p>
+          <Button variant="outline" onClick={() => void refetch()}>
+            {t('retry')}
+          </Button>
+        </div>
       </div>
     );
   }
 
   if (notifications.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center">
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold">{t('title')}</h1>
         <EmptyState
           icon={<Bell aria-hidden="true" />}
           title={t('emptyTitle')}
@@ -85,11 +104,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <LazyWrapper>
-        <LazyPushPreferencesCard />
-      </LazyWrapper>
-
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">{t('title')}</h1>
           <p className="text-muted-foreground">{t('description')}</p>
@@ -140,6 +155,12 @@ export default function NotificationsPage() {
           </li>
         ))}
       </ul>
+
+      <p className="text-sm text-muted-foreground">
+        <Link href="/account/push-settings" className="font-medium text-primary underline">
+          {t('pushSettings')}
+        </Link>
+      </p>
 
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-4">

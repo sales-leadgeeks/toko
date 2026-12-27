@@ -14,9 +14,19 @@ export interface EmptyStateProps {
     href: ComponentProps<typeof Link>['href'];
   };
   className?: string;
+  /** 1 when this is the whole page, so the page still has a main heading. */
+  headingLevel?: 1 | 2;
 }
 
-export function EmptyState({ icon, title, description, cta, className }: EmptyStateProps) {
+export function EmptyState({
+  icon,
+  title,
+  description,
+  cta,
+  className,
+  headingLevel = 2,
+}: EmptyStateProps) {
+  const Heading = headingLevel === 1 ? 'h1' : 'h2';
   return (
     <React.Fragment>
       <div
@@ -29,7 +39,7 @@ export function EmptyState({ icon, title, description, cta, className }: EmptySt
           <div className="text-muted-foreground [&>svg]:h-12 [&>svg]:w-12">{icon}</div>
         ) : null}
         <div className="space-y-2">
-          <h2 className="text-xl font-semibold text-foreground">{title}</h2>
+          <Heading className="text-xl font-semibold text-foreground">{title}</Heading>
           {description ? (
             <p className="mx-auto max-w-md text-sm text-muted-foreground">{description}</p>
           ) : null}

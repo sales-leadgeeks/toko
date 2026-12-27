@@ -20,7 +20,6 @@ import {
   getProceedRule,
   getProceedRuleMessageKey,
 } from '@/app/(storefront)/checkout/_lib/checkout';
-import CheckoutFailedPage from '@/app/(storefront)/checkout/failed/page';
 import { PaymentInstructionsPanel } from '@/app/(storefront)/checkout/review/_components/PaymentInstructionsPanel';
 import {
   PaymentMethodPanel,
@@ -28,11 +27,8 @@ import {
   ReviewAddressSection,
   ReviewHeader,
 } from '@/app/(storefront)/checkout/review/_components/ReviewSections';
-import CheckoutSuccessPage from '@/app/(storefront)/checkout/success/page';
 import { CheckoutStepper } from '@/components/checkout-stepper';
 import type { Address } from '@/entities/address/types';
-import type { OrderDraft } from '@/entities/checkout/api/hooks';
-import { saveOrderDraft } from '@/entities/checkout/utils/draftStorage';
 import { getPayNowRule } from '@/shared/lib/disabledRules';
 
 const nav = vi.hoisted(() => ({ query: '' }));
@@ -59,22 +55,6 @@ const address: Address = {
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-01-01T00:00:00Z',
 };
-
-const draft: OrderDraft = {
-  cartId: 'cart-1',
-  address: {
-    receiverName: 'Jane Doe',
-    phone: '08123456789',
-    addressLine1: 'Jl. Senopati No. 12',
-    city: 'Jakarta Selatan',
-    province: 'DKI Jakarta',
-    postalCode: '12120',
-    country: 'Indonesia',
-  },
-  shippingOption: { id: 'jne-reg', courier: 'JNE', service: 'REG', cost: 15000 },
-  paymentMethod: 'credit_card',
-  totals: { subtotal: 200000, discount: 0, tax: 22000, shipping: 15000, total: 237000 },
-} as OrderDraft;
 
 beforeEach(() => {
   nav.query = '';
@@ -241,7 +221,7 @@ describe('review step in English', () => {
   it('renders the header, address and payment panel', () => {
     renderWithIntl(
       <>
-        <ReviewHeader orderId="order-9" />
+        <ReviewHeader orderNumber="ORD-9" />
         <ReviewAddressSection lines={['Jane Doe • 0812']} />
         <PaymentMethodPanel
           isPending={false}
@@ -261,7 +241,7 @@ describe('review step in English', () => {
           countdownLabel="00:10:00"
           paymentExpired={false}
           pendingTooLong
-          supportLink="mailto:support@toko.com"
+          supportLink="/account/support"
           paymentError={null}
         />
         <PaymentStatusErrorAlert
@@ -275,7 +255,7 @@ describe('review step in English', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Review Order' })).toBeInTheDocument();
-    expect(screen.getByText('Order ID: order-9')).toBeInTheDocument();
+    expect(screen.getByText('Order ORD-9')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Shipping Address' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Pay Now' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Continue to Payment' })).toBeInTheDocument();
@@ -283,8 +263,11 @@ describe('review step in English', () => {
     expect(screen.getByRole('button', { name: 'I Have Paid' })).toBeInTheDocument();
     expect(screen.getByText(/Time left to pay:/)).toHaveTextContent('Time left to pay: 00:10:00');
     expect(screen.getByText('00:10:00')).toHaveClass('font-semibold');
-    expect(screen.getByRole('link', { name: 'Contact support' })).toBeInTheDocument();
-    expect(screen.getByText(/Payment token:/)).toHaveTextContent('Payment token: tok-1');
+    expect(screen.getByRole('link', { name: 'Contact the Help Center' })).toHaveAttribute(
+      'href',
+      '/account/support',
+    );
+    expect(screen.queryByText(/tok-1/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try Again' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View Details' })).toBeInTheDocument();
   });
@@ -295,8 +278,8 @@ describe('review step in English', () => {
         orderId="order-9"
         instructions={
           {
-            provider: '',
-            channel: '',
+            provider: 'midtrans',
+            channel: 'bank_transfer',
             steps: ['Step one'],
             bank: { name: '', accountName: '', accountNumber: '123' },
           } as never
@@ -305,8 +288,9 @@ describe('review step in English', () => {
       { locale: 'en' },
     );
     expect(screen.getByRole('heading', { name: 'Payment instructions' })).toBeInTheDocument();
-    expect(screen.getByText('Payment provider')).toBeInTheDocument();
+    expect(screen.getByText('Bank Transfer')).toBeInTheDocument();
     expect(screen.getByText('Bank transfer')).toBeInTheDocument();
+    expect(screen.queryByText(/bank_transfer|midtrans/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
     expect(screen.getByLabelText('Proof of payment (optional)')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Upload proof' })).toBeInTheDocument();
@@ -316,59 +300,5 @@ describe('review step in English', () => {
     const rule = getPayNowRule({ hasOrderDraft: false, hasOrderId: true });
     expect(getPayNowRuleMessageKey(rule.reasonCode)).toBe('missingOrderDraft');
     expect(getPayNowRuleMessageKey('unknown')).toBe('fallback');
-  });
-});
-
-describe('success and failed pages in English', () => {
-  it('renders the success page with the order draft', async () => {
-    nav.query = 'orderId=order-9';
-    saveOrderDraft('order-9', draft);
-    renderWithIntl(<CheckoutSuccessPage />, { locale: 'en' });
-
-    expect(await screen.findByRole('heading', { name: 'Payment Successful!' })).toBeInTheDocument();
-    expect(screen.getByText(/Thank you!/)).toHaveTextContent(
-      'Thank you! Your order number order-9 has been created.',
-    );
-    expect(await screen.findByRole('heading', { name: 'Shipping Details' })).toBeInTheDocument();
-    expect(screen.getByText('Credit Card')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'View order details' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Shop Again' })).toBeInTheDocument();
-  });
-
-  it('renders the success empty state without an order id', () => {
-    renderWithIntl(<CheckoutSuccessPage />, { locale: 'en' });
-    expect(screen.getByText('Payment successful')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Continue shopping' })).toBeInTheDocument();
-  });
-
-  it('renders the failed page with a status and the support link', async () => {
-    nav.query = 'orderId=order-9&status=EXPIRED&reason=Timeout';
-    saveOrderDraft('order-9', draft);
-    renderWithIntl(<CheckoutFailedPage />, { locale: 'en' });
-
-    expect(
-      await screen.findByRole('heading', { name: 'Payment Not Successful' }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/The latest status/)).toHaveTextContent(
-      'The latest status for order order-9 is EXPIRED.',
-    );
-    expect(screen.getByText('Failure Reason:')).toBeInTheDocument();
-    expect(screen.getByText('• Try paying again using the button below')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Try Paying Again' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'support@toko.com' })).toHaveAttribute(
-      'href',
-      'mailto:support@toko.com',
-    );
-    expect(screen.getByText(/Need help\?/)).toHaveTextContent(
-      'Need help? Contact our customer service at support@toko.com',
-    );
-  });
-
-  it('keeps the Indonesian failed-page sentence without a status', () => {
-    nav.query = 'orderId=order-9';
-    render(<CheckoutFailedPage />);
-    expect(screen.getByText(/Status terbaru/)).toHaveTextContent(
-      'Status terbaru untuk pesanan order-9 belum kami terima.',
-    );
   });
 });

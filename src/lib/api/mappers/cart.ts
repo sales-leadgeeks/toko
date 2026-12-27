@@ -6,6 +6,7 @@ export function mapApiCartItemToCartItem(apiItem: ApiCartItem, currency: string)
     id: apiItem.id,
     productId: apiItem.productId,
     variantId: apiItem.variantId ?? null,
+    slug: apiItem.slug,
     name: apiItem.title,
     quantity: apiItem.qty,
     price: {

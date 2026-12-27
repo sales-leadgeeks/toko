@@ -15,6 +15,8 @@ const LIVE_API_CAPABILITIES = {
   savedSearches: false,
   /** REQ-016 */
   loyaltyRewards: false,
+  /** The API stores these preferences, but nothing it sends or records follows them yet. */
+  privacyPreferences: false,
 } as const satisfies Record<string, boolean>;
 
 export type ApiCapability = keyof typeof LIVE_API_CAPABILITIES;

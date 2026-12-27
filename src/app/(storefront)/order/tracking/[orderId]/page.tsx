@@ -1,23 +1,24 @@
 'use client';
 
-import { MapPin, Truck } from 'lucide-react';
-import type { Route } from 'next';
+import { Copy } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect } from 'react';
 
-import { TrackingActions } from '@/components/tracking-actions';
+import { CustomerGuard } from '@/components/customer-guard';
 import { Button } from '@/components/ui/button';
-import { useShipment } from '@/entities/orders/api/hooks';
-import { shipmentStatusLabel } from '@/shared/i18n/status';
+import { useOrderQuery, useShipment } from '@/entities/orders/api/hooks';
+import { orderReference } from '@/entities/orders/reference';
+import { orderSupportHref } from '@/entities/orders/support-link';
+import { OrderStatusBadge } from '@/entities/orders/ui/OrderStatusBadge';
+import { ApiClientError } from '@/lib/api/apiClient';
+import type { Shipment } from '@/lib/api/types';
+import { humanizeStatus, shipmentStatusLabel } from '@/shared/i18n/status';
 import { useFormat } from '@/shared/i18n/use-format';
-import { abs } from '@/shared/seo/seo';
-import { capturePosthogEvent } from '@/shared/telemetry/posthog';
-import { captureSentryException } from '@/shared/telemetry/sentry';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { OrderTrackingSkeleton } from '@/shared/ui/skeletons/OrderTrackingSkeleton';
+import { useToast } from '@/shared/ui/toast';
 
 function TrackingMapLoading() {
   const t = useTranslations('account.tracking');
@@ -34,140 +35,195 @@ const TrackingMap = dynamic(() => import('@/components/tracking-map'), {
 });
 
 export default function OrderTrackingPage() {
+  return (
+    <CustomerGuard>
+      <OrderTracking />
+    </CustomerGuard>
+  );
+}
+
+function OrderTracking() {
   const t = useTranslations('account.tracking');
-  const tAccount = useTranslations('account');
-  const fmt = useFormat();
   const params = useParams();
   const orderId = typeof params?.orderId === 'string' ? params.orderId : '';
+  const orderQuery = useOrderQuery(orderId);
+  const order = orderQuery.data;
+  // The order carries a `shipping` block once it has a parcel; without one the endpoint is a 404.
+  const shipmentQuery = useShipment(order?.shipping ? orderId : '');
 
-  const { data: shipment, isLoading, error } = useShipment(orderId);
+  if (orderQuery.isLoading || shipmentQuery.isLoading) {
+    return <OrderTrackingSkeleton />;
+  }
 
-  useEffect(() => {
-    if (error) {
-      capturePosthogEvent('shipment_tracking_load_failed', {
-        orderId,
-        error: error instanceof Error ? error.message : String(error),
-      });
-      captureSentryException(error);
-    }
-  }, [error, orderId]);
-
-  if (!orderId) {
+  const isMissing =
+    orderQuery.error instanceof ApiClientError &&
+    (orderQuery.error.status === 404 || orderQuery.error.status === 400);
+  if (!orderId || isMissing) {
     return (
       <EmptyState
         title={t('notFoundTitle')}
         description={t('notFoundDescription')}
-        cta={{ label: t('backToOrder'), href: '/account/orders' }}
+        cta={{ label: t('viewAllOrders'), href: '/account/orders' }}
+        headingLevel={1}
       />
     );
   }
 
-  if (isLoading) {
-    return <OrderTrackingSkeleton />;
-  }
-
-  if (error || !shipment) {
+  if (!order || shipmentQuery.isError) {
     return (
-      <EmptyState
-        title={t('loadFailedTitle')}
-        description={t('loadFailedDescription')}
-        cta={{ label: t('backToOrder'), href: `/account/orders/${orderId}` as Route }}
-      />
+      <div role="alert" className="space-y-4 py-16 text-center">
+        <h1 className="text-2xl font-bold">{t('loadFailedTitle')}</h1>
+        <p className="text-sm text-muted-foreground">{t('loadFailedDescription')}</p>
+        <Button
+          onClick={() => {
+            void orderQuery.refetch();
+            void shipmentQuery.refetch();
+          }}
+        >
+          {t('retry')}
+        </Button>
+      </div>
     );
   }
 
-  const statusLabel =
-    shipment.statusLabel ||
-    shipmentStatusLabel(tAccount, shipment.status) ||
-    shipment.status.replace(/_/g, ' ');
+  const reference = orderReference(order);
+  const shipment = shipmentQuery.data ?? null;
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
-      <div className="space-y-2">
+      <header className="space-y-2">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t.rich('trackingNumber', {
-            number: shipment.trackingNumber,
-            strong: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
-          })}
-        </p>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border bg-card p-4">
-          <p className="text-xs text-muted-foreground">{t('courier')}</p>
-          <p className="text-base font-semibold">{shipment.courier}</p>
-          <p className="text-xs text-muted-foreground">{shipment.service}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-muted-foreground">{t('orderNumber', { number: reference })}</p>
+          <OrderStatusBadge status={order.status} />
         </div>
-        <div className="rounded-lg border bg-card p-4">
-          <p className="text-xs text-muted-foreground">{t('currentStatus')}</p>
-          <p className="text-base font-semibold">{statusLabel}</p>
-          {shipment.estimatedDelivery ? (
-            <p className="text-xs text-muted-foreground">
-              {t('eta', { date: fmt.dateTime(shipment.estimatedDelivery) })}
-            </p>
+      </header>
+
+      {shipment ? (
+        <ShipmentDetails shipment={shipment} />
+      ) : (
+        <div className="space-y-4 rounded-2xl border bg-card p-6">
+          <p>{t(`noShipment.${noShipmentReason(order.status)}`)}</p>
+          {noShipmentReason(order.status) === 'onTheWay' ? (
+            <Button asChild variant="outline" size="sm">
+              <Link href={orderSupportHref(order.id, t('supportSubject', { number: reference }))}>
+                {t('askSupport')}
+              </Link>
+            </Button>
           ) : null}
         </div>
-      </div>
-
-      <section className="rounded-lg border bg-card p-6">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">{t('history')}</h2>
-          <Truck className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-        </div>
-        <ol className="mt-4 space-y-4">
-          {[...shipment.tracking]
-            .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
-            .map((event, index, events) => {
-              const label = shipmentStatusLabel(tAccount, event.status) ?? event.status;
-              const isLast = index === events.length - 1;
-              return (
-                <li key={`${event.timestamp}-${event.status}`} className="relative pl-6">
-                  <span
-                    className="absolute left-0 top-2 h-2.5 w-2.5 rounded-full bg-primary"
-                    aria-hidden="true"
-                  />
-                  {!isLast ? (
-                    <span
-                      className="absolute left-[4px] top-4 h-full w-px bg-border"
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                  <div className="space-y-1">
-                    <p className="text-sm font-semibold">{label}</p>
-                    <p className="text-xs text-muted-foreground">{event.description}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {event.location} - {fmt.dateTime(event.timestamp)}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-        </ol>
-      </section>
-
-      <section className="rounded-lg border bg-card p-6">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">{t('map')}</h2>
-          <MapPin className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-        </div>
-        <TrackingMap tracking={shipment.tracking} />
-      </section>
-
-      <TrackingActions
-        orderId={orderId}
-        trackingNumber={shipment.trackingNumber}
-        shareUrl={abs(`/order/tracking/${orderId}`)}
-      />
+      )}
 
       <div className="flex flex-wrap gap-3">
-        <Button asChild variant="outline">
-          <Link href={`/account/orders/${orderId}`}>{t('backToOrder')}</Link>
-        </Button>
         <Button asChild>
+          <Link href={`/account/orders/${order.id}`}>{t('backToOrder')}</Link>
+        </Button>
+        <Button asChild variant="outline">
           <Link href="/account/orders">{t('viewAllOrders')}</Link>
         </Button>
       </div>
     </div>
+  );
+}
+
+function noShipmentReason(status: string): 'waiting' | 'onTheWay' | 'stopped' {
+  switch (status.toLowerCase()) {
+    case 'shipped':
+    case 'out_for_delivery':
+    case 'delivered':
+      return 'onTheWay';
+    case 'cancelled':
+    case 'expired':
+      return 'stopped';
+    default:
+      return 'waiting';
+  }
+}
+
+function ShipmentDetails({ shipment }: { shipment: Shipment }) {
+  const t = useTranslations('account.tracking');
+  const tAccount = useTranslations('account');
+  const fmt = useFormat();
+  const { toast } = useToast();
+  const label = (status: string) =>
+    shipmentStatusLabel(tAccount, status) ?? humanizeStatus(status.toLowerCase());
+  const { trackingNumber } = shipment;
+  // Newest first; updates without a time go last.
+  const time = (occurredAt: string | null) => Date.parse(occurredAt ?? '') || 0;
+  const events = [...shipment.events].sort((a, b) => time(b.occurredAt) - time(a.occurredAt));
+  const hasLocations = events.some((event) => event.location);
+
+  const copyTrackingNumber = async () => {
+    try {
+      await navigator.clipboard.writeText(trackingNumber ?? '');
+      toast({ variant: 'success', title: t('copied') });
+    } catch {
+      toast({ variant: 'destructive', title: t('copyFailed') });
+    }
+  };
+
+  return (
+    <>
+      <dl className="grid gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl border bg-card p-5">
+          <dt className="text-sm text-muted-foreground">{t('currentStatus')}</dt>
+          <dd className="font-semibold">{label(shipment.lastStatus || shipment.status)}</dd>
+          {shipment.lastEventAt ? (
+            <dd className="text-sm text-muted-foreground">
+              {t('updatedAt', { date: fmt.dateTime(shipment.lastEventAt) })}
+            </dd>
+          ) : null}
+        </div>
+        <div className="rounded-2xl border bg-card p-5">
+          <dt className="text-sm text-muted-foreground">
+            {t('trackingNumberLabel')}
+            {shipment.courier ? ` (${shipment.courier.toUpperCase()})` : null}
+          </dt>
+          <dd className="break-all font-semibold">
+            {trackingNumber || t('trackingNumberMissing')}
+          </dd>
+          {trackingNumber ? (
+            <dd className="mt-2">
+              <Button type="button" variant="outline" size="sm" onClick={copyTrackingNumber}>
+                <Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                {t('copy')}
+              </Button>
+            </dd>
+          ) : null}
+        </div>
+      </dl>
+
+      <section className="rounded-2xl border bg-card p-6">
+        <h2 className="text-lg font-semibold">{t('history')}</h2>
+        {events.length === 0 ? (
+          <p className="mt-3 text-sm text-muted-foreground">{t('historyEmpty')}</p>
+        ) : (
+          <ol className="mt-4 space-y-4 border-l pl-5">
+            {events.map((event) => (
+              <li key={event.id} className="relative space-y-1">
+                <span
+                  className="absolute -left-[1.6rem] top-1.5 h-2.5 w-2.5 rounded-full bg-primary"
+                  aria-hidden="true"
+                />
+                <p className="text-sm font-semibold">{label(event.status)}</p>
+                {event.description ? <p className="text-sm">{event.description}</p> : null}
+                <p className="text-sm text-muted-foreground">
+                  {[event.location, event.occurredAt ? fmt.dateTime(event.occurredAt) : null]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      {hasLocations ? (
+        <section className="rounded-2xl border bg-card p-6">
+          <h2 className="text-lg font-semibold">{t('map')}</h2>
+          <TrackingMap tracking={events} />
+        </section>
+      ) : null}
+    </>
   );
 }

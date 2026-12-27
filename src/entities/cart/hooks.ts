@@ -203,8 +203,9 @@ export function useCartQuery(cartId?: string, anonId?: string) {
         return mapApiCartToCart(response.data);
       }
       const path = anonId ? `/carts?anonId=${encodeURIComponent(anonId)}` : '/carts';
-      const response = await apiClient<ApiResponse<ApiCart>>(path, { requiresAuth: true });
-      return mapApiCartToCart(response.data);
+      const response = await apiClient<Partial<ApiResponse<ApiCart>>>(path, { requiresAuth: true });
+      // Without an active cart the API answers 200 and a body without `data`.
+      return response.data ? mapApiCartToCart(response.data) : createFallbackCart(undefined, 'IDR');
     },
   });
 }
@@ -313,8 +314,14 @@ export function useAddToCartMutation() {
   return useMemo(
     () => ({
       ...mutation,
-      isProductInFlight: (productId: string, variantId?: string | null) =>
-        mutation.isGuardActive(`add:${productId}:${variantId ?? 'base'}`),
+      isProductInFlight: (
+        productId: string,
+        variantId?: string | null,
+        campaignId?: string | null,
+      ) =>
+        mutation.isGuardActive(
+          `add:${productId}:${variantId ?? 'base'}:${campaignId ?? 'regular'}`,
+        ),
     }),
     [mutation],
   );

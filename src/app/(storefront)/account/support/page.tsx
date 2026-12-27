@@ -1,202 +1,297 @@
 'use client';
 
-import { MessageCircle } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Suspense, useId, useState, type FormEvent } from 'react';
 
 import { useAuth } from '@/components/providers/AuthProvider';
+import { SignInRequired } from '@/components/sign-in-required';
+import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import {
-  customerOperationsApi,
-  type SupportMessage,
-  type SupportTicket,
-} from '@/lib/api/services/customerOperations';
-import { FULL_DATE_TIME, useFormat } from '@/shared/i18n/use-format';
-
-type MessageMap = Record<string, SupportMessage[]>;
+  OrderSelect,
+  referenceForOrderId,
+  useMyRecentOrders,
+} from '@/entities/orders/ui/OrderSelect';
+import {
+  useCreateTicketMutation,
+  useMyTicketsQuery,
+  useReplyToTicketMutation,
+  useTicketMessagesQuery,
+} from '@/entities/support/hooks';
+import type { SupportTicket } from '@/lib/api/services/customerOperations';
+import type { Order } from '@/lib/api/types';
+import { cn } from '@/lib/utils';
+import { humanizeStatus, ticketStatusLabel } from '@/shared/i18n/status';
+import { useFormat } from '@/shared/i18n/use-format';
 
 export default function SupportPage() {
   const t = useTranslations('account.support');
   const tAccount = useTranslations('account');
   const tCommon = useTranslations('common');
-  const fmt = useFormat();
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
-  const [tickets, setTickets] = useState<SupportTicket[]>([]);
-  const [messages, setMessages] = useState<MessageMap>({});
-  const [subject, setSubject] = useState('');
-  const [message, setMessage] = useState('');
-  const [orderId, setOrderId] = useState('');
-  const [reply, setReply] = useState<Record<string, string>>({});
-  const [notice, setNotice] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { isAuthenticated, isLoading } = useAuth();
 
-  const load = useCallback(async () => {
-    try {
-      const nextTickets = await customerOperationsApi.listTickets();
-      const messageEntries = await Promise.all(
-        nextTickets.map(
-          async (ticket) =>
-            [ticket.id, await customerOperationsApi.listTicketMessages(ticket.id)] as const,
-        ),
-      );
-      setTickets(nextTickets);
-      setMessages(Object.fromEntries(messageEntries));
-    } catch {
-      setNotice(t('loadFailed'));
-    }
-  }, [t]);
-
-  useEffect(() => {
-    if (isAuthenticated) void load();
-  }, [isAuthenticated, load]);
-
-  const create = async (event: FormEvent) => {
-    event.preventDefault();
-    setSaving(true);
-    try {
-      await customerOperationsApi.createTicket(subject, message, orderId);
-      setSubject('');
-      setMessage('');
-      setOrderId('');
-      setNotice(t('created'));
-      await load();
-    } catch {
-      setNotice(t('createFailed'));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const send = async (ticketId: string) => {
-    const text = reply[ticketId]?.trim();
-    if (!text) return;
-    try {
-      await customerOperationsApi.sendTicketMessage(ticketId, text);
-      setReply((current) => ({ ...current, [ticketId]: '' }));
-      setNotice(t('replySent'));
-      await load();
-    } catch {
-      setNotice(t('replyFailed'));
-    }
-  };
-
-  if (authLoading) return <div className="py-16 text-center">{tCommon('loading')}</div>;
-
+  if (isLoading) return <div className="py-16 text-center">{tCommon('loading')}</div>;
   if (!isAuthenticated) {
-    return (
-      <div className="mx-auto max-w-xl py-16 text-center">
-        <MessageCircle className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-        <h1 className="text-2xl font-bold">{t('title')}</h1>
-        <p className="mt-2 text-muted-foreground">{t('guestDescription')}</p>
-        <Button asChild className="mt-6">
-          <a href="/login">{tAccount('login')}</a>
-        </Button>
-      </div>
-    );
+    return <SignInRequired title={t('title')} description={t('guestDescription')} />;
   }
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
+      <Breadcrumbs
+        items={[
+          { label: tAccount('breadcrumb.home'), href: '/' },
+          { label: tAccount('breadcrumb.account'), href: '/account' },
+          { label: t('title') },
+        ]}
+      />
       <div>
         <h1 className="text-2xl font-bold">{t('title')}</h1>
         <p className="text-muted-foreground">{t('description')}</p>
       </div>
+      <Suspense fallback={null}>
+        <NewTicketForm />
+      </Suspense>
+      <TicketList />
+    </div>
+  );
+}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('newTicket')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={create} className="space-y-4">
-            <input
+function NewTicketForm() {
+  const t = useTranslations('account.support');
+  const formId = useId();
+  const searchParams = useSearchParams();
+  const { orders } = useMyRecentOrders();
+  const [subject, setSubject] = useState(searchParams?.get('subject') ?? '');
+  const [message, setMessage] = useState('');
+  const [orderId, setOrderId] = useState(searchParams?.get('orderId') ?? '');
+  const createTicket = useCreateTicketMutation();
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (createTicket.isPending) return;
+    createTicket.mutate(
+      {
+        subject: subject.trim(),
+        message: message.trim(),
+        // Only an order of this account; the id can come from the address bar.
+        orderId: orders.some((order) => order.id === orderId) ? orderId : undefined,
+      },
+      {
+        onSuccess: () => {
+          setSubject('');
+          setMessage('');
+          setOrderId('');
+        },
+      },
+    );
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <h2 className="text-lg font-semibold">{t('newTicket')}</h2>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={submit} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor={`${formId}-subject`}>{t('subject')}</Label>
+            <Input
+              id={`${formId}-subject`}
               required
               value={subject}
               onChange={(event) => setSubject(event.target.value)}
-              className="w-full rounded-md border bg-background px-3 py-2"
-              placeholder={t('subject')}
             />
-            <input
-              value={orderId}
-              onChange={(event) => setOrderId(event.target.value)}
-              className="w-full rounded-md border bg-background px-3 py-2"
-              placeholder={t('orderNumber')}
-            />
-            <textarea
+          </div>
+          {orders.length > 0 ? (
+            <div className="space-y-1.5">
+              <Label htmlFor={`${formId}-order`}>{t('orderNumber')}</Label>
+              <OrderSelect
+                id={`${formId}-order`}
+                orders={orders}
+                value={orderId}
+                onChange={setOrderId}
+                placeholder={t('orderNone')}
+              />
+            </div>
+          ) : null}
+          <div className="space-y-1.5">
+            <Label htmlFor={`${formId}-message`}>{t('message')}</Label>
+            <Textarea
+              id={`${formId}-message`}
               required
+              rows={4}
               value={message}
               onChange={(event) => setMessage(event.target.value)}
-              className="min-h-24 w-full rounded-md border bg-background px-3 py-2"
-              placeholder={t('message')}
             />
-            <Button disabled={saving}>{saving ? t('sending') : t('create')}</Button>
-          </form>
-        </CardContent>
-      </Card>
+          </div>
+          <Button type="submit" disabled={createTicket.isPending}>
+            {createTicket.isPending ? t('sending') : t('create')}
+          </Button>
+          {createTicket.isSuccess ? (
+            <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">
+              {t('created')}
+            </p>
+          ) : null}
+          {createTicket.isError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {t('createFailed')}
+            </p>
+          ) : null}
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
 
-      {notice && (
-        <p className="text-sm text-muted-foreground" role="status">
-          {notice}
-        </p>
+function TicketList() {
+  const t = useTranslations('account.support');
+  const tCommon = useTranslations('common');
+  const { orders } = useMyRecentOrders();
+  const { data: tickets, isLoading, isError, refetch } = useMyTicketsQuery({ enabled: true });
+
+  return (
+    <section className="space-y-4" aria-labelledby="my-tickets">
+      <h2 id="my-tickets" className="text-lg font-semibold">
+        {t('listTitle')}
+      </h2>
+      {isLoading ? (
+        <p role="status">{tCommon('loading')}</p>
+      ) : isError ? (
+        <div role="alert" className="space-y-3 rounded-xl border p-6">
+          <p className="text-sm text-destructive">{t('loadFailed')}</p>
+          <Button variant="outline" size="sm" onClick={() => void refetch()}>
+            {t('retry')}
+          </Button>
+        </div>
+      ) : !tickets?.length ? (
+        <p className="rounded-xl border border-dashed p-6 text-muted-foreground">{t('empty')}</p>
+      ) : (
+        tickets.map((ticket, index) => (
+          <Ticket key={ticket.id} ticket={ticket} orders={orders} defaultOpen={index === 0} />
+        ))
       )}
+    </section>
+  );
+}
 
-      <div className="space-y-4">
-        {tickets.length === 0 ? (
-          <Card>
-            <CardContent className="p-6 text-muted-foreground">{t('empty')}</CardContent>
-          </Card>
-        ) : (
-          tickets.map((ticket) => (
-            <Card key={ticket.id}>
-              <CardHeader>
-                <div className="flex flex-wrap justify-between gap-2">
-                  <CardTitle className="text-base">{ticket.subject}</CardTitle>
-                  <span className="rounded-full bg-muted px-3 py-1 text-xs">{ticket.status}</span>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-xs text-muted-foreground">
-                  {t('createdAt', { date: fmt.date(ticket.createdAt, FULL_DATE_TIME) })}
-                  {ticket.orderId ? ` • ${t('order', { orderId: ticket.orderId })}` : ''}
-                </p>
-                <div
-                  aria-label={t('conversation', { subject: ticket.subject })}
-                  className="space-y-2 rounded-md bg-muted/40 p-3"
-                >
-                  {(messages[ticket.id] ?? []).length === 0 ? (
-                    <p className="text-sm text-muted-foreground">{t('noMessages')}</p>
-                  ) : (
-                    messages[ticket.id].map((entry) => (
-                      <div key={entry.id} className="rounded-md border bg-background p-3 text-sm">
-                        <div className="mb-1 flex justify-between gap-3 text-xs text-muted-foreground">
-                          <span>{entry.authorType === 'customer' ? t('you') : t('team')}</span>
-                          <time dateTime={entry.createdAt}>
-                            {fmt.date(entry.createdAt, FULL_DATE_TIME)}
-                          </time>
-                        </div>
-                        <p className="whitespace-pre-wrap">{entry.message}</p>
-                      </div>
-                    ))
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    value={reply[ticket.id] ?? ''}
-                    onChange={(event) =>
-                      setReply((current) => ({ ...current, [ticket.id]: event.target.value }))
-                    }
-                    className="flex-1 rounded-md border bg-background px-3 py-2"
-                    placeholder={t('replyPlaceholder')}
-                  />
-                  <Button variant="outline" onClick={() => void send(ticket.id)}>
-                    {t('send')}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))
-        )}
-      </div>
+function Ticket({
+  ticket,
+  orders,
+  defaultOpen,
+}: {
+  ticket: SupportTicket;
+  orders: Order[];
+  defaultOpen: boolean;
+}) {
+  const t = useTranslations('account.support');
+  const tAccount = useTranslations('account');
+  const fmt = useFormat();
+  const [isOpen, setOpen] = useState(defaultOpen);
+
+  return (
+    <details
+      open={isOpen}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+      data-testid="support-ticket"
+      className="rounded-2xl border bg-card"
+    >
+      <summary className="cursor-pointer rounded-2xl p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <span className="font-semibold">{ticket.subject}</span>
+        <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+          <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-foreground">
+            {ticketStatusLabel(tAccount, ticket.status) ?? humanizeStatus(ticket.status)}
+          </span>
+          <span>{t('createdAt', { date: fmt.dateTime(ticket.createdAt) })}</span>
+          {ticket.orderId ? (
+            <span>{t('order', { number: referenceForOrderId(orders, ticket.orderId) })}</span>
+          ) : null}
+        </span>
+      </summary>
+      {isOpen ? <Conversation ticket={ticket} /> : null}
+    </details>
+  );
+}
+
+function Conversation({ ticket }: { ticket: SupportTicket }) {
+  const t = useTranslations('account.support');
+  const tCommon = useTranslations('common');
+  const fmt = useFormat();
+  const replyId = useId();
+  const [reply, setReply] = useState('');
+  const {
+    data: messages,
+    isLoading,
+    isError,
+    refetch,
+  } = useTicketMessagesQuery(ticket.id, {
+    enabled: true,
+  });
+  const sendReply = useReplyToTicketMutation(ticket.id);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const text = reply.trim();
+    if (!text || sendReply.isPending) return;
+    sendReply.mutate(text, { onSuccess: () => setReply('') });
+  };
+
+  return (
+    <div className="space-y-4 border-t p-5">
+      {isLoading ? (
+        <p role="status">{tCommon('loading')}</p>
+      ) : isError ? (
+        <div role="alert" className="space-y-3">
+          <p className="text-sm text-destructive">{t('messagesFailed')}</p>
+          <Button variant="outline" size="sm" onClick={() => void refetch()}>
+            {t('retry')}
+          </Button>
+        </div>
+      ) : (
+        <ol aria-label={t('conversation', { subject: ticket.subject })} className="space-y-3">
+          {(messages ?? []).map((entry) => (
+            <li
+              key={entry.id}
+              className={cn(
+                'w-fit max-w-[90%] rounded-2xl border px-4 py-3 text-sm',
+                entry.authorType === 'customer' ? 'ml-auto bg-accent/50' : 'bg-background',
+              )}
+            >
+              <p className="mb-1 text-xs text-muted-foreground">
+                <span className="font-semibold text-foreground">
+                  {entry.authorType === 'customer' ? t('you') : t('team')}
+                </span>
+                {' · '}
+                <time dateTime={entry.createdAt}>{fmt.dateTime(entry.createdAt)}</time>
+              </p>
+              <p className="whitespace-pre-wrap break-words">{entry.message}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+      <form onSubmit={submit} className="space-y-2">
+        <Label htmlFor={replyId}>{t('replyLabel')}</Label>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Input
+            id={replyId}
+            value={reply}
+            onChange={(event) => setReply(event.target.value)}
+            className="flex-1"
+          />
+          <Button type="submit" variant="outline" disabled={sendReply.isPending || !reply.trim()}>
+            {sendReply.isPending ? t('sending') : t('send')}
+          </Button>
+        </div>
+        {sendReply.isError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {t('replyFailed')}
+          </p>
+        ) : null}
+      </form>
     </div>
   );
 }

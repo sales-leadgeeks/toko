@@ -29,6 +29,7 @@ vi.mock('@/components/providers/AuthProvider', () => ({
     isAuthenticated: true,
     user: { id: 'user-1', email: 'test@example.com', name: 'Test User' },
   }),
+  useOptionalAuth: () => ({ isAuthenticated: true, isLoading: false }),
 }));
 
 function createQueryClient() {
@@ -125,7 +126,7 @@ describe('paid flow redirects to orders', () => {
       expect.arrayContaining([['cart', currentOrderId], ['cart'], ['orders']]),
     );
 
-    render(<CheckoutSuccessPage />);
+    render(<CheckoutSuccessPage />, { wrapper: Wrapper });
 
     const detailLink = await screen.findByRole('link', { name: /lihat detail pesanan/i });
     expect(detailLink.getAttribute('href')).toContain(`/order/confirmation/${currentOrderId}`);

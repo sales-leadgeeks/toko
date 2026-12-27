@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, type RenderOptions } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactElement, ReactNode } from 'react';
@@ -14,12 +15,14 @@ interface RenderWithIntlOptions extends Omit<RenderOptions, 'wrapper'> {
 
 /**
  * Renders `ui` inside the real `NextIntlClientProvider` with the real catalog for `locale`
- * (default `id`). Use it for `en` assertions; the global mock already renders `id` without it.
+ * (default `id`), with a fresh query client as every page has one. Use it for `en` assertions;
+ * the global mock already renders `id` without it.
  */
 export function renderWithIntl(
   ui: ReactElement,
   { locale = 'id', wrapper: Wrapper, ...options }: RenderWithIntlOptions = {},
 ) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   function IntlWrapper({ children }: { children: ReactNode }) {
     const content = Wrapper ? <Wrapper>{children}</Wrapper> : children;
     return (
@@ -29,7 +32,7 @@ export function renderWithIntl(
         timeZone={TIME_ZONE}
         formats={FORMATS}
       >
-        {content}
+        <QueryClientProvider client={queryClient}>{content}</QueryClientProvider>
       </NextIntlClientProvider>
     );
   }

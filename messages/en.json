@@ -50,42 +50,20 @@
       "pull": "Pull to refresh"
     },
     "empty": {
-      "products": {
-        "title": "No products yet",
-        "description": "We could not find any matching products. Try changing the filters or check back later.",
-        "cta": "View all products"
-      },
       "cart": {
         "title": "Your shopping cart is empty",
-        "description": "Start adding products to your cart to continue to checkout.",
+        "description": "Items you add will appear here.",
         "cta": "Shop now"
       },
       "orders": {
         "title": "No orders yet",
-        "description": "Your order history will appear here after you complete a checkout.",
+        "description": "Your orders will appear here after checkout.",
         "cta": "Continue shopping"
       },
       "favorites": {
         "title": "No favorites yet",
-        "description": "Save your favorite products to compare prices and get back to shopping faster.",
+        "description": "Tap the heart on a product to keep it here.",
         "cta": "Explore products"
-      },
-      "favoritesUnavailable": {
-        "title": "Favorites unavailable",
-        "description": "Some of your favorite products are no longer sold. Try finding similar products that are still available.",
-        "cta": "Find other products"
-      },
-      "searchResults": {
-        "title": "No search results found",
-        "description": "We could not find any products for \"{query}\". Try another keyword or remove some filters.",
-        "descriptionDefault": "We could not find any products for that keyword. Try another keyword.",
-        "cta": "View all products"
-      },
-      "categoryProducts": {
-        "title": "No products yet",
-        "description": "The {categories} category has no products yet. Try another category to find similar products.",
-        "descriptionDefault": "This category has no products yet. Try another category to find similar products.",
-        "cta": "Explore other categories"
       }
     },
     "retryToast": {
@@ -95,116 +73,98 @@
       "errorDescription": "The request could not be completed. Please try again later."
     },
     "landing": {
-      "cta": {
-        "badge": "New Member Bonus",
-        "title": "Sign Up Now, Claim a Rp50,000 Voucher",
-        "description": "Create a free account today to get exclusive promos, alerts for your favorite products, and member-only prices.",
-        "register": "Create a Free Account",
-        "login": "I Already Have an Account",
-        "newsletterTitle": "Newsletter",
-        "newsletterDescription": "Discount promos delivered straight to your inbox"
-      },
-      "features": {
-        "title": "Why Shop with Toko",
-        "description": "Our commitment to giving you the best shopping experience",
-        "shipping": {
-          "title": "Free Shipping over Rp100k",
-          "description": "Free delivery everywhere on orders of Rp100,000 or more."
-        },
-        "original": {
-          "title": "100% Authentic Guarantee",
-          "description": "Every item is guaranteed authentic, straight from official brands."
-        },
-        "payment": {
-          "title": "Flexible Payments",
-          "description": "Bank transfer, e-wallets, credit cards, and cash on delivery, hassle-free."
-        },
-        "returns": {
-          "title": "7-Day Returns",
-          "description": "Fast & easy return claims if a product is not as expected."
-        }
-      },
       "hero": {
-        "badge": "Official Shopping Platform",
+        "badge": "Online shop",
         "headline": "Choices for a <em>more beautiful life.</em>",
-        "description": "Discover curated products with quality you can feel, dependable service, and attention to detail.",
-        "browse": "See the curated collection",
-        "register": "Create a Free Account",
-        "freeShipping": "Free Shipping",
-        "guarantee": "100% Guarantee",
-        "securePayment": "Secure Payment",
-        "dealsBadge": "up to 50%",
-        "dealsTitle": "Seasonal Deals",
-        "dealsDescription": "Check the hottest promos & flash deals",
-        "electronicsTitle": "Gadgets & Electronics",
-        "electronicsDescription": "Laptops, Smartphones, & Accessories",
-        "fashionTitle": "Fashion & Style",
-        "fashionDescription": "Latest Men''s & Women''s Clothing",
-        "newTitle": "New Arrivals",
-        "newDescription": "This week''s collection"
-      },
-      "testimonials": {
-        "eyebrow": "Partner stories",
-        "title": "Brands growing with toko",
-        "description": "From independent brand owners to enterprise retailers, teams use toko landing pages to launch new collections without the drama.",
-        "items": {
-          "alya": {
-            "quote": "toko landing pages make our seasonal campaigns feel cinematic without an extra dev team. Their hero modules just plug in.",
-            "role": "Creative Director, Kinara Atelier"
+        "description": "Find products, compare your options, then order and track everything from one account.",
+        "browse": "See all products",
+        "register": "Create a free account",
+        "shortcuts": {
+          "label": "Shortcuts",
+          "newest": {
+            "title": "New arrivals",
+            "description": "Just added to the catalog"
           },
-          "bagus": {
-            "quote": "Performance stays high even with video, carousels, and dynamic recommendations all at once. Conversion is up 21% YoY.",
-            "role": "Head of Digital, Kolektif"
+          "flashSale": {
+            "title": "Flash sales",
+            "description": "Current offers and their schedule"
           },
-          "mita": {
-            "quote": "Toko gives every brand on our marketplace a consistent visual language and cut our campaign go-live time in half.",
-            "role": "VP Merchandising, Orbit Supply"
+          "vouchers": {
+            "title": "Vouchers",
+            "description": "Codes you can use right now"
+          },
+          "topRated": {
+            "title": "Top rated",
+            "description": "Sorted by customer rating"
           }
         }
       },
-      "quickNav": {
-        "title": "Featured Categories",
-        "viewAll": "View All"
-      },
       "featured": {
-        "eyebrow": "The edit",
-        "title": "Picks worth keeping.",
-        "description": "A collection of favorite products with standout quality, function, and detail.",
+        "eyebrow": "Top rated",
+        "title": "Products with the highest ratings.",
+        "description": "The order follows the ratings in customer reviews.",
         "browse": "Browse all products",
-        "curatedEyebrow": "Curated for you",
-        "curatedTitle": "Featured products",
-        "curatedDescription": "These picks are sorted by the products customers love most.",
-        "empty": "The curated collection is coming soon."
+        "empty": "No product has reviews yet. Have a look at the newest ones below.",
+        "listTitle": "Products"
       },
       "brands": {
         "title": "Shop by Brand",
-        "description": "Discover products from your favorite brands"
+        "description": "See everything from one brand"
       },
       "categories": {
         "title": "Shop by Category",
-        "description": "Explore our curated collection of products by category"
+        "description": "Start with the kind of item you need"
       },
       "userHome": {
         "fallbackName": "Shopper",
-        "verified": "Verified Account",
+        "verified": "Email verified",
         "welcome": "Welcome back, {name}!",
-        "description": "Find the best deals and check on your orders today.",
-        "lastOrder": "Latest Order",
-        "lastOrderStatus": "Out with the courier",
-        "trackOrder": "Track Order",
+        "description": "Pick up where you left off or check your orders.",
+        "lastOrder": "Latest order",
         "favorites": "Favorites",
-        "favoritesCount": "{count, plural, =1 {# Product} other {# Products}}",
+        "favoritesCount": "{count, plural, =1 {# product} other {# products}}",
         "cart": "Cart",
-        "cartCount": "{count, plural, =1 {# Item} other {# Items}}",
-        "history": "History",
-        "allOrders": "View All Orders",
-        "catalogTitle": "Recommended Catalog",
-        "catalogDescription": "Products tailored to your interests and activity",
+        "cartCount": "{count, plural, =1 {# item} other {# items}}",
+        "history": "Orders",
+        "allOrders": "View all orders",
+        "catalogTitle": "Recommended products",
         "tabs": {
-          "recommended": "For You",
-          "popular": "Best Sellers",
+          "recommended": "For you",
+          "popular": "Most popular",
           "deals": "Deals"
+        },
+        "viewOrder": "View order",
+        "payOrder": "Pay now",
+        "open": "View list",
+        "dealsEmpty": "No products are discounted right now."
+      },
+      "features": {
+        "title": "How shopping here works",
+        "shipping": {
+          "title": "Shipping cost before you pay",
+          "description": "Checkout shows the courier, service, and cost for your address."
+        },
+        "payment": {
+          "title": "Pay the way you like",
+          "description": "Choose a payment method at checkout. The order page shows the payment deadline."
+        },
+        "returns": {
+          "title": "Returns from your account",
+          "description": "Something wrong with your order? Request a return and follow it online."
+        },
+        "support": {
+          "title": "Help by ticket",
+          "description": "Ask your question in the Help Center and continue the conversation there."
         }
+      },
+      "cta": {
+        "title": "Keep your orders and favorites in one account",
+        "description": "With a free account you can track orders, save addresses, and hear when a price drops or an item is back in stock.",
+        "register": "Create a free account",
+        "login": "I already have an account"
+      },
+      "latest": {
+        "title": "New arrivals"
       }
     },
     "theme": {
@@ -226,7 +186,7 @@
       "autoRefresh": "Page will auto-refresh when back online",
       "retry": "Try again",
       "home": "Go to homepage",
-      "footnote": "The service worker will cache pages for offline access."
+      "footnote": "You may still be able to open pages you have visited before."
     },
     "legal": {
       "helpCenter": "Help Center",
@@ -234,9 +194,9 @@
         "title": "Privacy Policy",
         "intro": "We use account, address, and order data to provide the toko service, payments, delivery, support, and security.",
         "storedTitle": "Data we store",
-        "stored": "Account data, transactions, support conversations, and privacy preferences are kept as long as needed for those purposes and our legal obligations.",
+        "stored": "Account data, transactions, and support conversations are kept as long as needed for those purposes and our legal obligations.",
         "controlTitle": "Your controls",
-        "control": "You can manage communication preferences on your account privacy page, download a data export, or delete your account. Deleting your account anonymizes order data that must be kept for record keeping.",
+        "control": "You can download your data or delete your account on the <link>Privacy and data</link> page. Deleting your account anonymizes order data that must be kept for record keeping.",
         "contactTitle": "Contact us",
         "contact": "For privacy questions, visit the <link>Help Center</link>."
       },
@@ -283,6 +243,126 @@
       "description": "After signing in you'll come right back to this page.",
       "signIn": "Sign in",
       "cancel": "Not now"
+    },
+    "info": {
+      "faq": {
+        "title": "Questions and answers",
+        "intro": "Short answers about ordering, paying, and returning items at this store.",
+        "ordering": {
+          "title": "Ordering",
+          "how": {
+            "question": "How do I place an order?",
+            "answer": "Add products to your cart, open the cart, and continue to checkout. Choose an address, a courier, and a payment method. You see the final total before you pay."
+          },
+          "account": {
+            "question": "Do I need an account?",
+            "answer": "You can browse, fill your cart, and save favorites without an account. You need to sign in to check out, and your cart comes with you."
+          },
+          "variant": {
+            "question": "Why am I asked to choose a variant?",
+            "answer": "Some products come in different sizes, colors, or types. We ask you to choose so that you get the right one."
+          },
+          "voucher": {
+            "question": "How do I use a voucher?",
+            "answer": "Copy a code from the <vouchers>Vouchers</vouchers> page and enter it in your cart or at checkout. Each order takes one code. If a code cannot be used, you will see why."
+          }
+        },
+        "payment": {
+          "title": "Payment and cancellation",
+          "deadline": {
+            "question": "How long do I have to pay?",
+            "answer": "The order page shows the deadline. An order that is not paid by then is closed and its stock is released."
+          },
+          "retry": {
+            "question": "My payment failed. What should I do?",
+            "answer": "Open the order on the <orders>Orders</orders> page and pay again while it is still awaiting payment. If you have been charged, write to the <support>Help Center</support>."
+          },
+          "cancel": {
+            "question": "Can I cancel an order?",
+            "answer": "Yes, as long as it has not been paid. The button is on the order page. For a paid order, contact the <support>Help Center</support>."
+          },
+          "invoice": {
+            "question": "Where do I get an invoice?",
+            "answer": "Once the order is paid, you can download a PDF invoice from the order page."
+          }
+        },
+        "delivery": {
+          "title": "Delivery",
+          "cost": {
+            "question": "How much is shipping?",
+            "answer": "Shipping is calculated at checkout from your address and the courier service you choose."
+          },
+          "tracking": {
+            "question": "How do I track my order?",
+            "answer": "Open the order on the <orders>Orders</orders> page. The tracking number and the parcel’s progress appear there once the store has handed it to the courier."
+          },
+          "problem": {
+            "question": "My parcel is late or damaged.",
+            "answer": "Keep photos of the item and the packaging, then create a ticket in the <support>Help Center</support> and choose the order it is about."
+          }
+        },
+        "returns": {
+          "title": "Returns",
+          "request": {
+            "question": "How do I return an item?",
+            "answer": "Open the <returns>Returns</returns> page, choose the order, and tell us why. You can request a return for orders that are paid, shipped, or completed."
+          },
+          "status": {
+            "question": "What happens after I request a return?",
+            "answer": "The store reviews your request. Its status, such as approved or rejected, appears on the <returns>Returns</returns> page."
+          }
+        },
+        "accountTopic": {
+          "title": "Account",
+          "restock": {
+            "question": "Can you tell me when a price drops or an item is back?",
+            "answer": "Yes. Turn on price alerts on your <favorites>Favorites</favorites> page, or choose “Notify me” on a sold-out product."
+          },
+          "password": {
+            "question": "I forgot my password.",
+            "answer": "Request a link to set a new password on the <reset>Forgot password</reset> page."
+          },
+          "data": {
+            "question": "How do I download my data or delete my account?",
+            "answer": "Both are on the <privacy>Privacy and data</privacy> page in your account."
+          }
+        },
+        "more": {
+          "title": "Still have a question?",
+          "answer": "Write to us through the <support>Help Center</support>."
+        }
+      },
+      "contact": {
+        "title": "Contact us",
+        "intro": "We help through tickets in the Help Center. You need to sign in so that our reply reaches you.",
+        "openTicket": "Open the Help Center",
+        "before": {
+          "title": "This may be faster",
+          "order": "Status, payment, and tracking are on your <link>Orders</link> page.",
+          "return": "Want to return an item? Request it on the <link>Returns</link> page.",
+          "faq": "Common questions are answered in <link>Questions and answers</link>."
+        },
+        "ticket": {
+          "title": "What to put in a ticket",
+          "text": "Tell us what happened and choose the related order if there is one. Our reply appears in the same conversation."
+        }
+      },
+      "about": {
+        "title": "About toko",
+        "intro": "toko is an online shop for customers in Indonesia. All prices are in rupiah.",
+        "shopping": {
+          "title": "Shopping here",
+          "text": "The prices, stock, and shipping costs you see come straight from the store’s system. You see the full order total before you pay."
+        },
+        "reviews": {
+          "title": "Reviews",
+          "text": "A product’s rating is the average of the reviews customers wrote. Products without reviews show no stars."
+        },
+        "help": {
+          "title": "Help",
+          "text": "Read the <faq>Questions and answers</faq> or <contact>contact us</contact>."
+        }
+      }
     }
   },
   "nav": {
@@ -349,22 +429,22 @@
   },
   "footer": {
     "quickLinks": {
-      "title": "Quick Links",
+      "title": "Help and info",
       "products": "Products",
       "about": "About Us",
       "contact": "Contact",
-      "faq": "FAQ"
+      "faq": "Questions and answers",
+      "vouchers": "Vouchers",
+      "support": "Help Center"
     },
     "legal": {
-      "title": "Legal",
+      "title": "Policies",
       "privacy": "Privacy Policy",
       "terms": "Terms of Service",
       "shipping": "Shipping Policy",
-      "returns": "Returns"
+      "returns": "Request a return"
     },
     "copyright": "© {year} toko. All rights reserved.",
-    "privacy": "Privacy",
-    "terms": "Terms",
     "newsletter": {
       "title": "Subscribe to our newsletter",
       "description": "Get the latest updates on new products and upcoming sales",
@@ -382,38 +462,40 @@
     }
   },
   "catalog": {
-    "page": {
-      "eyebrow": "The collection",
-      "title": "Find your pick.",
-      "description": "Explore curated products for your spaces, routines, and everyday moments."
-    },
     "results": {
-      "heading": "Search Results",
+      "heading": "All products",
       "count": "{count, plural, one {# product found} other {# products found}}",
-      "countForQuery": "{count, plural, one {# product found} other {# products found}} for \"{query}\"",
       "showing": "Showing {from} - {to} of {total}",
-      "loadError": "Failed to load products.",
+      "loadError": "The products could not be loaded",
       "retry": "Try Again",
       "emptyTitle": "No products found",
-      "emptyQuery": "Try another keyword or remove some filters",
-      "emptyDefault": "No products are available yet",
+      "emptyQuery": "Try a more general keyword or check the spelling.",
+      "emptyDefault": "There are no products in the catalog yet.",
       "previous": "Previous",
       "next": "Next",
       "fuzzyNotice": "No exact matches for \"{query}\". Showing similar products.",
       "didYouMean": "Did you mean:",
-      "suggestionsLabel": "Search suggestions"
+      "suggestionsLabel": "Search suggestions",
+      "headingForQuery": "Results for “{query}”",
+      "loading": "Loading products…",
+      "loadErrorHint": "Check your connection and try again.",
+      "emptyFilters": "No product matches all of these filters.",
+      "clearFilters": "Clear search and filters",
+      "popularTitle": "Most popular products",
+      "pageOutOfRange": "This page has no products.",
+      "firstPage": "Go to the first page",
+      "pagination": "Result pages",
+      "page": "Page {page}"
     },
     "chips": {
       "query": "Search: \"{query}\"",
       "category": "Category: {value}",
       "brand": "Brand: {value}",
       "price": "Price: {min} - {max}",
-      "rating": "Rating: {rating}+",
       "inStock": "In Stock",
-      "discount": "Promo/Discount",
-      "remove": "Remove filter",
       "clearAll": "Clear All ({count})",
-      "priceFrom": "Price: from {min}"
+      "priceFrom": "Price: from {min}",
+      "removeNamed": "Remove filter {filter}"
     },
     "sort": {
       "label": "Sort",
@@ -463,7 +545,9 @@
     "card": {
       "quickView": "Quick View",
       "addToCart": "Add to cart",
-      "outOfStock": "Sold out"
+      "outOfStock": "Sold out",
+      "viewProduct": "View product",
+      "adding": "Adding…"
     },
     "compare": {
       "add": "Add to comparison",
@@ -473,62 +557,13 @@
     "favorite": {
       "add": "Add to favorites",
       "remove": "Remove from favorites",
-      "placeholderName": "Loading...",
       "toast": {
         "added": "Added to favorites",
         "addFailed": "Failed to add to favorites",
         "removed": "Removed from favorites",
         "removeFailed": "Failed to remove from favorites"
-      }
-    },
-    "productSort": {
-      "label": "Sort products",
-      "placeholder": "Sort by...",
-      "options": {
-        "nameAsc": "Name: A to Z",
-        "nameDesc": "Name: Z to A",
-        "priceAsc": "Price: Low to High",
-        "priceDesc": "Price: High to Low",
-        "newest": "Newest First",
-        "rating": "Highest Rated"
-      }
-    },
-    "pagination": {
-      "label": "Pagination",
-      "previous": "Previous",
-      "previousLabel": "Previous page",
-      "next": "Next",
-      "nextLabel": "Next page",
-      "page": "Page {page}"
-    },
-    "listing": {
-      "title": "All Products",
-      "available": "{count, plural, one {# product available} other {# products available}}",
-      "pageOf": " — Page {page} of {total}",
-      "clearAll": "Clear all",
-      "loadErrorTitle": "Failed to load products",
-      "loadErrorDescription": "Please try again later",
-      "retry": "Retry",
-      "resetFilters": "Reset filters",
-      "chips": {
-        "search": "Search: {query}",
-        "rating": "Rating {rating}+ stars",
-        "inStock": "In stock",
-        "discount": "Promo",
-        "price": "Price {min} - {max}"
-      }
-    },
-    "sidebar": {
-      "title": "Filters",
-      "priceRange": "Price Range",
-      "ratingAvailability": "Rating & Availability",
-      "andUp": "& up",
-      "inStockOnly": "In stock only",
-      "discountOnly": "On sale only",
-      "categories": "Categories",
-      "brands": "Brands",
-      "clearAll": "Clear all",
-      "showResults": "Show Results"
+      },
+      "storageUnavailable": "Your browser does not allow storage. Sign in to keep favorites in your account."
     },
     "priceRange": {
       "label": "Price Range",
@@ -543,25 +578,24 @@
       "perUser": "Max {limit}x per customer",
       "loadFailed": "Failed to load vouchers.",
       "copied": "Code {code} copied.",
-      "title": "Vouchers & Promos",
+      "title": "Vouchers",
       "retry": "Try Again",
-      "description": "Find and use discount vouchers to save more. Active promos are updated live from the server.",
-      "howToTitle": "How to use vouchers",
-      "howTo": "Vouchers can be used at checkout. Some vouchers cannot be combined; terms and conditions apply. Copy the code and enter it in the Promo Code field. Final eligibility depends on your cart and usage limits.",
+      "description": "Codes you can use right now.",
+      "howToTitle": "How to use a voucher",
+      "howTo": "Copy a code and enter it in your cart or at checkout. Each order takes one code. The discount depends on what is in your cart.",
       "emptyTitle": "No vouchers available yet",
-      "emptyDescription": "Please check back later.",
+      "emptyDescription": "Check back later, or see what is discounted in the flash sale.",
       "percent": "Percentage",
       "fixed": "Fixed amount",
       "copyCode": "Copy code {code}",
       "termsApply": "Terms and conditions apply.",
-      "valid": "Valid",
       "validUntil": "Valid until {date}",
-      "noExpiry": "No expiry date",
-      "combinable": "Combinable",
+      "noExpiry": "No end date",
       "shopNow": "Shop Now",
       "helpTitle": "Need help?",
-      "helpDescription": "Voucher not working? Contact our support team.",
-      "contactSupport": "Contact Support"
+      "helpDescription": "A code does not work? Ask the Help Center.",
+      "contactSupport": "Open the Help Center",
+      "copyFailed": "The code could not be copied. Copy it by hand: {code}"
     },
     "comparePage": {
       "rows": {
@@ -569,12 +603,10 @@
         "rating": "Rating",
         "brand": "Brand",
         "category": "Category",
-        "stock": "Stock",
-        "description": "Description"
+        "stock": "Stock"
       },
       "inStock": "In stock ({count})",
       "outOfStock": "Out of stock",
-      "noDescription": "No description.",
       "emptyTitle": "No products to compare yet",
       "emptyDescription": "Pick up to 3 products from the catalog to compare them side by side.",
       "browse": "Browse products",
@@ -584,7 +616,11 @@
       "clear": "Clear comparison",
       "caption": "Product comparison table",
       "product": "Product",
-      "remove": "Remove {title} from comparison"
+      "remove": "Remove {title} from comparison",
+      "available": "In stock",
+      "loadFailed": "The products could not be loaded.",
+      "retry": "Try again",
+      "unavailable": "The products you picked are no longer available."
     },
     "compareBar": {
       "label": "Compare <strong>{count}/{max}</strong>",
@@ -594,36 +630,20 @@
     },
     "favoritesPage": {
       "title": "My Favorites",
-      "count": "{count, plural, =1 {# product} other {# products}}"
+      "count": "{count, plural, =1 {# product} other {# products}}",
+      "guestNote": "Saved on this device. Sign in to keep them in your account.",
+      "loadFailed": "Your favorites could not be loaded.",
+      "retry": "Try again"
     },
     "flashSale": {
       "loadFailed": "Failed to load flash sales.",
-      "title": "Flash Sales",
+      "title": "Flash Sale",
       "retry": "Try Again",
-      "description": "Promo prices and times come from the active campaign.",
-      "endsIn": "Ends in · Up to 20% off",
+      "description": "Special prices for a limited time, while stock lasts.",
+      "endsIn": "Ends in",
       "nextTitle": "Next Flash Sale",
-      "setReminder": "Set Reminder",
-      "startsIn": "Starts in",
-      "categoriesLabel": "Flash sale categories",
-      "categories": {
-        "all": "All",
-        "electronics": "Electronics",
-        "fashion": "Fashion",
-        "home": "Home & Living",
-        "health": "Health",
-        "sports": "Sports"
-      },
-      "emptyTitle": "No active Flash Sale yet",
-      "emptyDescription": "Check back once the next campaign starts.",
-      "perks": {
-        "discountTitle": "Exclusive Discounts",
-        "discount": "Campaign prices are calculated by the server.",
-        "timeTitle": "Limited Time",
-        "time": "Keep an eye on the promo countdown.",
-        "stockTitle": "Limited Stock",
-        "stock": "The latest stock is shown in real time."
-      },
+      "emptyTitle": "No flash sale right now",
+      "emptyDescription": "In the meantime, browse the rest of our catalog.",
       "viewAllProducts": "View all products",
       "timer": {
         "days": "Days",
@@ -634,16 +654,17 @@
       "stockLeft": "{count} left",
       "soldOut": "Sold out",
       "adding": "Adding...",
-      "buyNow": "Buy Now",
-      "campaignEmpty": "The active campaign has no products yet.",
-      "noCampaign": "No active campaign yet.",
-      "section": {
-        "title": "Today''s Flash Sale",
-        "hot": "HOT",
-        "description": "Special discounts for a limited time only",
-        "endsIn": "Ends in:",
-        "viewAll": "View All Flash Sales"
-      }
+      "endsInUpTo": "Up to {percent}% off, ends in",
+      "startsAt": "Starts {date}",
+      "viewAll": "View all flash sale products",
+      "addToCart": "Add to cart",
+      "loading": "Loading flash sale",
+      "emptyDescriptionNext": "The next flash sale starts soon. See the schedule below."
+    },
+    "shelf": {
+      "viewAll": "View all",
+      "loadFailed": "The products could not be loaded.",
+      "retry": "Try again"
     }
   },
   "product": {
@@ -655,12 +676,6 @@
     "detail": {
       "loadErrorTitle": "Failed to load product",
       "notFound": "Product not found",
-      "highlights": {
-        "shippingTitle": "Protected shipping",
-        "shippingDescription": "Handled with care",
-        "paymentTitle": "Secure shopping",
-        "paymentDescription": "Verified payment"
-      },
       "variants": {
         "label": "Choose a variant",
         "available": "{count} available",
@@ -674,7 +689,10 @@
       "stickyBar": {
         "label": "Quick add to cart",
         "from": "From"
-      }
+      },
+      "noReviews": "No reviews yet",
+      "originalPrice": "Price before discount",
+      "specsTitle": "Specifications"
     },
     "gallery": {
       "noImage": "No image available",
@@ -692,11 +710,11 @@
     },
     "share": {
       "button": "Share",
-      "native": "Native Share",
+      "native": "Share with another app",
       "platforms": {
-        "twitter": "Twitter",
+        "twitter": "X (Twitter)",
         "facebook": "Facebook",
-        "message": "Message",
+        "message": "WhatsApp",
         "copy": "Copy Link"
       },
       "copied": {
@@ -711,7 +729,7 @@
         "copyLink": "Copy link",
         "twitter": "Share on Twitter",
         "facebook": "Share on Facebook",
-        "message": "Share via Message",
+        "message": "Share on WhatsApp",
         "native": "Native share"
       }
     },
@@ -720,12 +738,12 @@
       "noImage": "No image",
       "inStock": "In Stock ({count} available)",
       "outOfStock": "Out of Stock",
-      "noDescription": "No description available",
-      "quantity": "Quantity:",
+      "quantity": "Quantity",
       "adding": "Adding...",
       "addToCart": "Add to Cart",
-      "viewDetails": "View full details →",
-      "notFound": "Product not found"
+      "viewDetails": "View full details",
+      "notFound": "This product cannot be shown right now",
+      "available": "In stock"
     },
     "recommendations": {
       "emptyDefault": "No recommendations available",
@@ -809,7 +827,7 @@
       "stats": {
         "loadError": "Failed to load review statistics: {message}",
         "title": "Product rating",
-        "subtitle": "Average from toko customers.",
+        "subtitle": "Average of customer reviews.",
         "count": "{count, plural, one {# review} other {# reviews}}",
         "distribution": "Rating distribution",
         "empty": "No reviews have been published for this product yet."
@@ -827,7 +845,8 @@
           "title": "Review deleted",
           "description": "Your review has been deleted."
         }
-      }
+      },
+      "ratingLabel": "Rated {rating} out of 5"
     },
     "qa": {
       "section": {
@@ -935,12 +954,13 @@
       "close": "Close",
       "quantity": "Qty: {quantity}",
       "subtotal": "Subtotal",
-      "checkout": "Go to checkout"
+      "checkout": "Go to checkout",
+      "viewCart": "View cart"
     },
     "view": {
       "eyebrow": "Your bag",
       "title": "Shopping Cart",
-      "subtitle": "Review your products before continuing to payment",
+      "subtitle": "Check your items and quantities before checkout.",
       "savingChanges": "Saving cart changes…",
       "updatingQuantity": "Updating quantity…",
       "decrease": "Decrease quantity",
@@ -954,7 +974,7 @@
         "subtotal": "{count, plural, one {Subtotal (# item)} other {Subtotal (# items)}}",
         "discount": "Discount",
         "tax": "Tax",
-        "checkout": "Continue to Payment →",
+        "checkout": "Continue to Payment",
         "totalBeforeShipping": "Total (before shipping)"
       }
     },
@@ -981,7 +1001,7 @@
       "helper": "Enter a promo code to get a discount.",
       "savings": "Saves {amount} at checkout.",
       "inputLabel": "Enter code",
-      "placeholder": "e.g. SAVE10",
+      "placeholder": "Voucher code",
       "applying": "Applying promo…",
       "apply": "Apply",
       "appliedTitle": "Code {code} is active.",
@@ -1054,7 +1074,8 @@
       "updatedQuote": "Shipping cost updated {time}",
       "autoUpdate": "Shipping cost updates automatically when the address or cart changes.",
       "empty": "No shipping options available.",
-      "eta": "Estimated arrival {range}"
+      "eta": "Estimated arrival {range}",
+      "etaUnknown": "No delivery estimate"
     },
     "payment": {
       "title": "Payment Method",
@@ -1118,7 +1139,6 @@
     },
     "summary": {
       "title": "Order Summary",
-      "description": "Review the total cost before proceeding to payment.",
       "subtotal": "Subtotal",
       "discount": "Discount",
       "tax": "Tax",
@@ -1140,17 +1160,16 @@
     "review": {
       "title": "Review Order",
       "description": "Make sure your order details are correct before continuing to payment.",
-      "orderId": "Order ID: {orderId}",
       "addressTitle": "Shipping Address",
-      "supportSubject": "Payment help {orderId}",
+      "supportSubject": "Payment for order {number}",
       "missingOrder": {
         "title": "Order not found",
-        "description": "We could not find an orderId in this link.",
-        "action": "Back to cart"
+        "description": "This link does not name an order. Open your orders to continue a payment.",
+        "action": "View my orders"
       },
       "payment": {
         "title": "Payment Method",
-        "description": "We use Midtrans Snap to process payments securely.",
+        "description": "You will pay on the payment provider’s page, then come back here.",
         "processing": "Processing payment…",
         "payNow": "Pay Now",
         "connecting": "Contacting the payment provider…",
@@ -1161,8 +1180,7 @@
         "expired": "The payment window has ended. Please create the payment again.",
         "remaining": "Time left to pay: <strong>{countdown}</strong>",
         "deadlineHint": "Make sure you complete the payment before the deadline.",
-        "contactSupport": "Contact support",
-        "token": "Payment token: <mono>{token}</mono>",
+        "contactSupport": "Contact the Help Center",
         "backToCart": "Back to cart",
         "refundPending": "We have received your payment, but this order can no longer be processed. The funds will be refunded."
       },
@@ -1171,8 +1189,8 @@
         "viewDetails": "View Details"
       },
       "errors": {
-        "intentFailed": "Could not create a payment intent. Please try again.",
-        "gatewayUnavailable": "The payment URL is unavailable. Please try again.",
+        "intentFailed": "The payment could not be started. Please try again.",
+        "gatewayUnavailable": "The payment page is not available. Please try again.",
         "statusFailed": "Payment has not succeeded (status: {status}). Please try again.",
         "intentInProgress": "A payment for this order is already being processed. Please wait a few seconds, then try again."
       },
@@ -1193,7 +1211,6 @@
       },
       "instructions": {
         "title": "Payment instructions",
-        "providerFallback": "Payment provider",
         "bankTransfer": "Bank transfer",
         "bankFallback": "Bank",
         "accountFallback": "Toko",
@@ -1214,42 +1231,59 @@
         "proofErrorUnauthorized": "Your session has ended. Sign in again, then upload the proof.",
         "proofErrorNotFound": "We could not find this order. Refresh the page and try again.",
         "proofErrorRejected": "The file was not accepted. Choose another file and try again."
+      },
+      "orderNumber": "Order {number}",
+      "closed": {
+        "unpayable": "This order is closed and can no longer be paid.",
+        "paid": "This order has already been paid.",
+        "viewOrder": "View order"
       }
     },
     "success": {
       "missing": {
-        "title": "Payment successful",
-        "description": "Your order has been recorded. Go back to the catalog to keep shopping.",
-        "action": "Continue shopping"
+        "title": "Order not found",
+        "description": "This link does not name an order. All of your orders are on the Orders page.",
+        "action": "View my orders"
       },
-      "title": "Payment Successful!",
-      "description": "Thank you! Your order number <strong>{orderId}</strong> has been created.",
-      "instructionsTitle": "Payment Instructions:",
-      "instructions": "Please complete the payment using the selected method. A confirmation email with the payment details has been sent to your email address.",
       "viewOrder": "View order details",
-      "shopAgain": "Shop Again",
-      "emailNote": "A confirmation email has been sent. Check your inbox or spam folder."
+      "shopAgain": "Shop again",
+      "unavailable": {
+        "title": "The order could not be loaded",
+        "description": "Check your connection and try again. The payment status is also on the Orders page.",
+        "retry": "Try again"
+      },
+      "paid": {
+        "title": "Payment successful",
+        "description": "Thank you. We have received the payment for order <strong>{number}</strong>."
+      },
+      "waiting": {
+        "title": "We have not received the payment yet",
+        "description": "Order <strong>{number}</strong> is still waiting for payment. If you have just paid, the status will change shortly."
+      },
+      "stopped": {
+        "title": "This order is closed",
+        "description": "Order <strong>{number}</strong> was cancelled or passed its payment deadline."
+      },
+      "continuePayment": "Continue payment"
     },
     "failed": {
       "missing": {
-        "title": "Payment not processed yet",
-        "description": "We could not find that order. Please go back to the cart.",
-        "action": "Back to cart"
+        "title": "Order not found",
+        "description": "This link does not name an order. All of your orders are on the Orders page.",
+        "action": "View my orders"
       },
-      "title": "Payment Not Successful",
-      "status": "The latest status for order <strong>{orderId}</strong> is {status}.",
-      "statusUnknown": "We have not received the latest status for order <strong>{orderId}</strong> yet.",
-      "reasonTitle": "Failure Reason:",
-      "whatToDo": "What should you do?",
+      "title": "Payment not successful",
+      "status": "Payment for order <strong>{number}</strong>: {status}.",
+      "statusUnknown": "We have not received the latest status for order <strong>{number}</strong> yet.",
+      "whatToDo": "What to do next",
       "tips": {
-        "retry": "• Try paying again using the button below",
-        "balance": "• Make sure your balance or card limit is sufficient",
-        "support": "• If the problem persists, contact our customer service"
+        "retry": "Try paying again with the button below.",
+        "balance": "Make sure your balance or card limit is sufficient.",
+        "support": "If you have already been charged, contact the Help Center.",
+        "reorder": "This order can no longer be paid. Place a new one from the order page."
       },
-      "retry": "Try Paying Again",
-      "backToCart": "Back to Cart",
-      "shopFirst": "Keep Shopping",
-      "help": "Need help? Contact our customer service at <link>{email}</link>"
+      "retry": "Try paying again",
+      "help": "Contact the Help Center"
     },
     "toast": {
       "draftProgress": "Creating order draft…",
@@ -1280,13 +1314,12 @@
         "retry": "Try again",
         "emptyTitle": "No saved addresses yet",
         "emptyDescription": "Add a new address for a faster checkout in the future.",
-        "addFirst": "Add your first address",
         "busy": {
           "creating": "Saving new address…",
           "updating": "Updating address…",
           "deleting": "Deleting address…",
-          "settingDefault": "Setting default…",
-          "syncing": "Syncing addresses…"
+          "settingDefault": "Changing the default address…",
+          "syncing": "Refreshing addresses…"
         },
         "create": {
           "title": "Add address",
@@ -1295,8 +1328,8 @@
         },
         "edit": {
           "title": "Edit address",
-          "description": "Update your address details.",
-          "submit": "Update address"
+          "description": "Change the details of this address.",
+          "submit": "Save changes"
         },
         "delete": {
           "title": "Delete address",
@@ -1313,12 +1346,11 @@
         "alreadySelected": "Address already selected",
         "useThisLabel": "Use this address",
         "use": "Use",
-        "isDefaultLabel": "Default address",
-        "makeDefaultLabel": "Make default address",
+        "makeDefaultLabel": "Make the address for {name} the default",
         "makeDefault": "Make default",
         "editLabel": "Edit address for {name}",
         "edit": "Edit",
-        "deleteDisabledLabel": "Deleting this address is disabled",
+        "deleteDisabledLabel": "This address cannot be deleted",
         "deleteLabel": "Delete address for {name}",
         "delete": "Delete"
       },
@@ -1416,15 +1448,21 @@
       "shippingUnavailable": "The shipping service is unavailable right now. Please try again.",
       "shippingServiceInvalid": "This shipping option is no longer available. Choose another one.",
       "totalNotPayable": "An order total of Rp0 cannot be paid. Change your cart or voucher to continue."
+    },
+    "paymentStatus": {
+      "pending": "waiting for payment",
+      "paid": "paid",
+      "failed": "failed",
+      "expired": "deadline passed",
+      "refunded": "refunded",
+      "refund_pending": "refund in progress"
     }
   },
   "auth": {
     "shell": {
-      "tagline": "Shopping that feels personal",
-      "headline": "Objects chosen with intention.",
-      "description": "Discover curated collections, reliable delivery, and a calm shopping experience.",
-      "securePayment": "Curated products & secure payment",
-      "shipping": "Delivery across Indonesia"
+      "tagline": "Your toko account",
+      "headline": "All your shopping in one place.",
+      "description": "Track orders, save addresses and favorites, and hear when a price drops."
     },
     "fields": {
       "name": "Name",
@@ -1447,18 +1485,9 @@
       "termsRequired": "You must accept the terms and conditions",
       "passwordMismatch": "Passwords do not match"
     },
-    "social": {
-      "divider": "or continue with",
-      "or": "or",
-      "signInWith": "Sign in with {provider}",
-      "google": "Continue with Google",
-      "github": "Continue with GitHub",
-      "apple": "Continue with Apple"
-    },
     "login": {
-      "eyebrow": "Back to the store",
       "title": "Welcome back",
-      "description": "Sign in to continue to your account and curated collection.",
+      "description": "Sign in to keep shopping and see your orders.",
       "forgotPassword": "Forgot password?",
       "submit": "Sign in",
       "submitting": "Signing in...",
@@ -1466,9 +1495,8 @@
       "registered": "Account created, please sign in."
     },
     "register": {
-      "eyebrow": "Start your collection",
       "title": "Create an account",
-      "description": "Start shopping with toko today, with a more personal experience.",
+      "description": "With an account you can check out and track your orders.",
       "terms": "I agree to the <terms>Terms and Conditions</terms> and <privacy>Privacy Policy</privacy>",
       "submit": "Register",
       "submitting": "Creating account...",
@@ -1539,7 +1567,9 @@
     },
     "guard": {
       "title": "Preparing your account",
-      "description": "Please wait a moment."
+      "description": "Please wait a moment.",
+      "signIn": "Sign in",
+      "createAccount": "Create an account"
     }
   },
   "account": {
@@ -1555,29 +1585,33 @@
     "backToAccount": "Back to account",
     "login": "Log in",
     "dashboard": {
-      "logoutFailed": "Failed to logout",
+      "logoutFailed": "You are still signed in. Please try again.",
       "guestTitle": "Account",
-      "guestDescription": "Please sign in to access your account.",
-      "signIn": "Sign in",
-      "createAccount": "Create account",
+      "guestDescription": "Sign in to see your orders, addresses, and account settings.",
       "welcome": "Welcome, {name}",
       "unverified": "Your email is not verified yet.",
       "verifyNow": "Verify now",
       "links": {
         "profile": "Profile",
-        "orders": "View Orders",
-        "addresses": "Manage Addresses",
+        "orders": "Orders",
+        "addresses": "Addresses",
         "favorites": "Favorites",
-        "searches": "Search History",
+        "searches": "Search history",
         "loyalty": "Loyalty",
-        "push": "Push Notifications",
-        "logout": "Logout",
-        "alerts": "Product Alerts"
-      }
+        "push": "Push notifications",
+        "logout": "Sign out",
+        "alerts": "Product alerts",
+        "returns": "Returns",
+        "support": "Help Center",
+        "notifications": "Notifications",
+        "privacy": "Privacy and data"
+      },
+      "menu": "Account menu"
     },
     "addresses": {
-      "title": "Address book",
-      "description": "Add or edit shipping addresses for a faster checkout."
+      "title": "Addresses",
+      "description": "The addresses you can choose at checkout.",
+      "guestDescription": "Sign in to save delivery addresses."
     },
     "loyalty": {
       "title": "Loyalty Program",
@@ -1627,12 +1661,13 @@
         "pageOf": "Page {page} of {total}",
         "previousPage": "Previous page",
         "nextPage": "Next page"
-      }
+      },
+      "guestDescription": "Sign in to see your points and tier."
     },
     "notifications": {
       "title": "Notifications",
       "description": "Updates on your orders and account.",
-      "loadFailed": "Failed to load notifications.",
+      "loadFailed": "Your notifications could not be loaded.",
       "emptyTitle": "No notifications yet",
       "emptyDescription": "Notifications about your order and delivery status will appear here.",
       "markAllRead": "Mark all as read",
@@ -1645,7 +1680,10 @@
         "empty": "No notifications yet.",
         "loading": "Loading…",
         "viewAll": "View all"
-      }
+      },
+      "guestDescription": "Sign in to see notifications about your orders.",
+      "retry": "Try again",
+      "pushSettings": "Manage push notifications on this device"
     },
     "alerts": {
       "title": "My alerts",
@@ -1694,30 +1732,31 @@
     },
     "shipmentStatus": {
       "pending": "Awaiting Shipment",
-      "picked_up": "Picked Up by Courier",
       "in_transit": "In Transit",
-      "on_delivery": "Out for Delivery",
       "delivered": "Delivered",
-      "failed": "Delivery Failed"
+      "picked": "Picked Up by Courier",
+      "shipped": "Shipped",
+      "out_for_delivery": "Out for Delivery",
+      "returned": "Returned to Sender"
     },
     "orders": {
       "title": "My Orders",
       "description": "Your purchase history.",
-      "filterStatus": "Filter by status",
       "loadFailed": "Failed to load order history",
       "retry": "Try Again",
       "loadMore": "Load More",
       "itemCount": "{count, plural, one {# item} other {# items}}",
-      "totalSpent": "Order Total",
+      "totalSpent": "Total",
       "pay": "Pay",
-      "detail": "Details"
+      "detail": "Details",
+      "loadFailedHint": "Check your connection and try again."
     },
     "orderDetail": {
       "notFoundTitle": "Order not found",
-      "notFoundDescription": "The order ID is missing. Please go back to your order list.",
+      "notFoundDescription": "Check the link, or open your list of orders.",
       "viewMyOrders": "View my orders",
-      "unavailableTitle": "Order details are not available yet",
-      "unavailableDescription": "We could not load this order yet. Please try again later.",
+      "unavailableTitle": "The order could not be loaded",
+      "unavailableDescription": "Check your connection, then reload this page.",
       "backToOrders": "Back to orders",
       "orderNumber": "Order number",
       "createdAt": "Placed {date}",
@@ -1725,14 +1764,13 @@
       "trackShipment": "Track shipment",
       "cancelOrder": "Cancel order",
       "items": "Items in this order",
-      "qtyPrice": "Qty {qty} - {price}",
+      "qtyPrice": "{qty} × {price}",
       "subtotal": "Subtotal",
       "rateProduct": "Rate this product",
       "statusTitle": "Order status",
-      "paymentSummary": "Payment summary",
-      "status": "Status",
+      "paymentSummary": "Payment",
       "method": "Method",
-      "paymentStatus": "Payment status",
+      "paymentStatus": "Status",
       "paymentPending": "Payment details will appear once the order is processed.",
       "shippingAddress": "Shipping address",
       "costBreakdown": "Cost breakdown",
@@ -1750,7 +1788,11 @@
         "cancelledDescription": "Your order has been cancelled.",
         "cancelFailed": "Failed to cancel the order. Please try again.",
         "cancelAlreadySubmitted": "Your cancellation was already submitted. The order status will update shortly."
-      }
+      },
+      "methodUnknown": "Not chosen yet",
+      "requestReturn": "Request a return",
+      "shippingNone": "This order was not shipped.",
+      "shippingNoTracking": "The order has been handed over for delivery, but there is no tracking number yet."
     },
     "invoice": {
       "download": "Download invoice",
@@ -1765,26 +1807,16 @@
       }
     },
     "cancelModal": {
-      "reasons": {
-        "changedMind": "Changed my mind",
-        "betterPrice": "Found a better price",
-        "accidental": "Order placed by mistake",
-        "other": "Other reason"
-      },
-      "title": "Cancel order",
-      "description": "Cancelling stops the order from being processed. If you have already paid, the funds will be refunded according to our policy.",
-      "helper": "Tell us why you are cancelling so our team can help.",
-      "noteRequired": "Please explain why you are cancelling.",
-      "noteLabel": "Cancellation reason",
-      "notePlaceholder": "e.g. I want to change the product color.",
-      "cancel": "Cancel",
+      "title": "Cancel this order?",
+      "description": "The order has not been paid, so there is nothing to refund. This cannot be undone.",
+      "cancel": "Keep order",
       "submitting": "Cancelling...",
-      "confirm": "Confirm cancellation"
+      "confirm": "Yes, cancel it"
     },
     "privacy": {
-      "title": "Privacy Settings",
-      "guestDescription": "Please log in to manage your privacy.",
-      "description": "Manage your account data and privacy preferences.",
+      "title": "Privacy and data",
+      "guestDescription": "Sign in to download your data or delete your account.",
+      "description": "Download your data or delete this account.",
       "toast": {
         "saved": "Privacy preferences saved.",
         "saveFailed": "Failed to save preferences.",
@@ -1793,87 +1825,57 @@
         "deleted": "Account deleted.",
         "deleteFailed": "Failed to delete account."
       },
-      "communication": {
-        "title": "Communication Preferences",
-        "description": "Choose which emails you want to receive from us.",
-        "marketing": "Marketing & Promo Emails",
-        "marketingDescription": "Get news about discounts, new products, and exclusive offers.",
-        "marketingLabel": "Marketing emails",
-        "orders": "Order & Delivery Updates",
-        "ordersDescription": "Notifications about order, delivery, and return status.",
-        "ordersLabel": "Order updates",
-        "security": "Security Alerts",
-        "securityDescription": "Notifications about suspicious logins, password changes, etc.",
-        "securityLabel": "Security alerts"
-      },
-      "visibility": {
-        "title": "Profile Visibility",
-        "description": "Control who can see your profile information.",
-        "question": "Who can see your profile?",
-        "public": "Public",
-        "publicDescription": "Everyone can see your name, avatar, and review history.",
-        "friends": "Friends Only",
-        "friendsDescription": "Only people you follow can see your full profile.",
-        "private": "Private",
-        "privateDescription": "Only you can see your profile. Your name stays visible on reviews."
-      },
-      "data": {
-        "title": "Data Processing",
-        "description": "Manage how your data is processed and stored.",
-        "essential": "Essential Data Processing",
-        "essentialDescription": "Required to provide core services (orders, payment, delivery). Cannot be disabled.",
-        "essentialLabel": "Essential data",
-        "analytics": "Analytics & Service Improvement",
-        "analyticsDescription": "Help us improve our products with anonymous usage data.",
-        "analyticsLabel": "Analytics",
-        "personalization": "Personalization & Recommendations",
-        "personalizationDescription": "Use your shopping history to show relevant products.",
-        "personalizationLabel": "Personalization"
-      },
-      "rights": {
-        "title": "Your Data Rights",
-        "description": "Manage your personal data in line with data protection regulations.",
-        "export": "Download My Data",
-        "exportDescription": "Get a copy of all your account data (JSON/CSV)",
-        "delete": "Delete Account",
-        "deleteDescription": "Permanently delete your account and all related data",
-        "listTitle": "Your rights:",
-        "access": "Access the personal data we store",
-        "rectify": "Request correction of inaccurate data",
-        "erase": "Request erasure (right to be forgotten)",
-        "restrict": "Restrict or object to certain processing",
-        "portability": "Data portability - move to another service",
-        "complaint": "Complain to a data protection authority"
-      },
-      "cookies": {
-        "title": "Cookies & Tracking",
-        "description": "Manage cookie and tracking technology preferences.",
-        "essential": "Essential Cookies",
-        "essentialDescription": "Required for the site to work (login, cart, security). Always on.",
-        "functional": "Functional Cookies",
-        "functionalDescription": "Remember preferences (language, currency, display).",
-        "analytics": "Analytics Cookies",
-        "analyticsDescription": "Measure site performance and anonymous user behavior.",
-        "marketing": "Marketing Cookies",
-        "marketingDescription": "Show relevant ads and measure campaign effectiveness.",
-        "manage": "Manage Cookie Details"
-      },
       "saving": "Saving...",
       "save": "Save Changes",
-      "deleteDialog": {
-        "title": "Delete Account Permanently",
-        "description": "This cannot be undone. All your data, including order history, addresses, favorites, and preferences, will be permanently deleted within 30 days.",
+      "loadFailed": "Your preferences could not be loaded.",
+      "retry": "Try again",
+      "policyNote": "The <link>Privacy Policy</link> explains how we use your data.",
+      "preferences": {
+        "title": "Preferences",
+        "marketingEmails": {
+          "label": "Promo emails",
+          "description": "Discounts and new products by email."
+        },
+        "orderUpdates": {
+          "label": "Order updates",
+          "description": "Emails when an order or return changes status."
+        },
+        "securityAlerts": {
+          "label": "Security alerts",
+          "description": "Emails about important activity on your account."
+        },
+        "analyticsTracking": {
+          "label": "Analytics",
+          "description": "Usage data that helps improve this store."
+        },
+        "dataProcessing": {
+          "label": "Personalization",
+          "description": "Recommendations based on your shopping history."
+        }
+      },
+      "export": {
+        "title": "Download your data",
+        "description": "A JSON file with your profile and your list of orders.",
+        "action": "Download data",
+        "preparing": "Preparing the file…"
+      },
+      "delete": {
+        "title": "Delete account",
+        "description": "The account is deleted right away and cannot be restored.",
+        "action": "Delete account",
+        "confirmTitle": "Delete this account?",
+        "confirmDescription": "Your profile, addresses, and favorites are deleted right away. Order records are kept for the store’s accounts, but no longer linked to you.",
         "cancel": "Cancel",
-        "deleting": "Deleting...",
-        "confirm": "Delete My Account"
+        "deleting": "Deleting…",
+        "confirm": "Yes, delete account"
       }
     },
     "profile": {
       "title": "Profile",
-      "guestDescription": "Please log in to view your profile.",
+      "guestDescription": "Sign in to view and edit your profile.",
       "description": "Manage your account information.",
       "updated": "Profile updated.",
-      "verificationSent": "Verification email sent.",
+      "verificationSent": "Verification email sent. Check your inbox.",
       "emailVerified": "Email verified",
       "emailUnverified": "Email not verified",
       "verifiedDescription": "Thank you, your email is active.",
@@ -1897,29 +1899,27 @@
         "title": "Account Security",
         "description": "Review where you are signed in and sign out of every device.",
         "processing": "Processing...",
-        "logoutAll": "Log out all devices",
+        "logoutAll": "Sign out everywhere",
         "loggedOutAll": "All sessions have been signed out.",
         "loadFailed": "Failed to load active sessions.",
         "empty": "No active sessions yet.",
         "thisDevice": "This device",
         "ip": "IP: {ip}",
-        "signedIn": "Signed in: {date}",
+        "signedIn": "Signed in {date}",
         "expiredHint": "Sessions that have already expired can still be listed until they are cleaned up.",
         "confirmTitle": "Log out of all devices?",
         "confirmDescription": "This signs you out everywhere, including this device. You will need to sign in again.",
         "confirm": "Log out everywhere",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "device": "{browser} on {system}",
+        "unknownDevice": "Unknown device"
       }
     },
     "push": {
-      "guestTitle": "Sign in to manage notifications",
-      "guestDescription": "You need to sign in to access push notification settings.",
-      "signIn": "Sign in",
-      "register": "Register",
+      "guestDescription": "Sign in to manage push notifications.",
       "title": "Push Notifications",
-      "description": "Manage real-time notification preferences for order updates, promos, and more.",
+      "description": "Choose what you want to hear about on this device.",
       "settingsDescription": "Get real-time notifications without opening the app",
-      "backToAccount": "← Back to Account",
       "toast": {
         "subscribed": "Push notifications turned on",
         "subscribeFailed": "Failed to turn on push notifications",
@@ -1977,35 +1977,36 @@
     },
     "support": {
       "title": "Help Center",
-      "guestDescription": "Please log in to create and view tickets.",
-      "description": "Create a ticket and continue the conversation with our team.",
-      "loadFailed": "Failed to load support tickets.",
-      "created": "Ticket created.",
-      "createFailed": "Failed to create ticket.",
-      "replySent": "Reply sent.",
-      "replyFailed": "Failed to send reply.",
+      "guestDescription": "Sign in to create a ticket and read the replies.",
+      "description": "Ask your question and continue the conversation with our team here.",
+      "loadFailed": "Your tickets could not be loaded.",
+      "created": "Ticket sent. Our team’s reply will appear below.",
+      "createFailed": "The ticket was not sent. Please try again.",
+      "replyFailed": "Your reply was not sent. Please try again.",
       "newTicket": "New ticket",
       "subject": "Subject",
-      "orderNumber": "Order number (optional)",
-      "message": "Describe your issue",
+      "orderNumber": "Related order (optional)",
+      "message": "Tell us what happened",
       "sending": "Sending...",
       "create": "Create ticket",
       "empty": "No tickets yet.",
       "createdAt": "Created {date}",
-      "order": "Order {orderId}",
+      "order": "Order {number}",
       "conversation": "Ticket conversation {subject}",
-      "noMessages": "No messages yet.",
       "you": "You",
       "team": "Support team",
-      "replyPlaceholder": "Write a reply",
-      "send": "Send"
+      "send": "Send",
+      "orderNone": "Not about an order",
+      "listTitle": "My tickets",
+      "messagesFailed": "The conversation could not be loaded.",
+      "replyLabel": "Write a reply",
+      "retry": "Try again"
     },
     "recentOrders": {
       "title": "Recent Orders",
       "empty": "No orders yet",
       "startShopping": "Start shopping",
-      "viewAll": "View all →",
-      "orderNumber": "Order #{number}",
+      "viewAll": "View all",
       "itemCount": "{count, plural, =1 {# item} other {# items}}"
     },
     "confirmation": {
@@ -2038,30 +2039,31 @@
           "label": "Cancelled",
           "message": "This order has been cancelled."
         },
-        "fallbackMessage": "Your order status."
+        "fallbackMessage": "Your order status.",
+        "expired": {
+          "label": "Expired",
+          "message": "The payment deadline has passed, so this order was closed."
+        }
       },
       "reorderSuccess": "Products added to cart",
       "reorderSuccessDescription": "Continue to checkout to order again.",
       "reorderFailed": "Failed to add the products to your cart again. Please try again.",
       "notFoundTitle": "Order not found",
-      "notFoundDescription": "We could not find the order ID. You will be redirected to the 404 page.",
+      "notFoundDescription": "Check the link, or open your list of orders.",
       "viewMyOrders": "View My Orders",
       "continueShopping": "Continue Shopping",
-      "createdTitle": "Order Placed",
-      "orderId": "Order ID: <mono>{orderId}</mono>",
-      "processing": "Your order details are being processed. Please check your order history.",
       "orderNumber": "Order Number",
       "totalPayment": "Payment Total",
       "completePayment": "Complete your payment",
       "timeLeft": "Time left to pay: <strong>{countdown}</strong>",
-      "expired": "The payment window has ended. Please create a new payment.",
+      "expired": "The payment deadline has passed. Try paying again to start a new payment.",
       "payPrompt": "Complete your payment soon so your order can be processed.",
-      "validUntil": "Valid until {date}.",
-      "autoCancel": "If the payment is delayed, the order will be cancelled automatically.",
+      "validUntil": "Pay by {date}.",
+      "autoCancel": "The order closes automatically if it is not paid by the deadline.",
       "payNow": "Pay Now",
       "noPaymentLink": "The payment link is not available yet. You can create a new payment.",
       "retryPayment": "Try paying again",
-      "contactSupport": "Contact support",
+      "contactSupport": "Contact the Help Center",
       "supportSubject": "Payment help {orderNumber}",
       "statusTitle": "Order status",
       "shippingTitle": "Delivery",
@@ -2073,74 +2075,109 @@
       "trackShipment": "Track shipment",
       "shippingPending": "Delivery details will appear once the order is processed.",
       "itemsTitle": "Items in this order",
-      "itemsDescription": "Add products you bought before to your cart again.",
+      "itemsDescription": "Want the same items again? Put them back in your cart.",
       "reordering": "Adding...",
       "reorder": "Buy again",
-      "qtyPrice": "Qty {qty} - {price}",
+      "qtyPrice": "{qty} × {price}",
       "viewProduct": "View product",
       "review": "Write a review",
       "cancelOrder": "Cancel order",
       "toast": {
         "cancelled": "Order cancelled",
-        "cancelledDescription": "Your order has been cancelled. Our team will process a refund if needed.",
+        "cancelledDescription": "Your order has been cancelled.",
         "cancelFailed": "Failed to cancel the order. Please try again.",
         "cancelAlreadySubmitted": "Your cancellation was already submitted. The order status will update shortly."
-      }
+      },
+      "loadFailedTitle": "The order could not be loaded",
+      "loadFailedDescription": "Check your connection and try again.",
+      "retry": "Try again",
+      "shippingNone": "This order was not shipped."
     },
     "tracking": {
       "mapLoading": "Loading map...",
       "mapResolving": "Loading the tracking map and location coordinates...",
       "mapEmpty": "Delivery location data is not available yet or could not be geocoded.",
-      "notFoundTitle": "Tracking not found",
-      "notFoundDescription": "The order ID is missing. Please check your link.",
+      "notFoundTitle": "Order not found",
+      "notFoundDescription": "Check the link, or open your list of orders.",
       "backToOrder": "Back to order",
-      "loadFailedTitle": "Failed to load tracking",
-      "loadFailedDescription": "We could not fetch the delivery information yet. Please try again later.",
       "title": "Track Shipment",
-      "trackingNumber": "Tracking number <strong>{number}</strong>",
       "courier": "Courier",
       "currentStatus": "Current status",
-      "eta": "Estimated arrival {date}",
       "history": "Delivery history",
       "map": "Delivery map",
       "viewAllOrders": "View all orders",
-      "actions": {
-        "shareTitle": "Track Shipment",
-        "shareText": "Track the order shipment (tracking no. {number})",
-        "copied": "Link copied",
-        "copiedDescription": "The tracking link has been copied to your clipboard.",
-        "copyFailed": "Failed to copy link",
-        "copyFailedDescription": "Copy the URL from your browser''s address bar.",
-        "notifyOff": "Notifications turned off",
-        "notifyOffDescription": "You will not receive delivery updates on this device.",
-        "notifyOn": "Notifications turned on",
-        "notifyOnDescription": "We will let you know when the delivery status changes.",
-        "notifyDenied": "Notification permission denied",
-        "notifyDeniedDescription": "Enable notifications for this site in your browser settings.",
-        "share": "Share tracking link",
-        "notifyActive": "Notifications on",
-        "notifyMe": "Notify me"
-      }
+      "orderNumber": "Order {number}",
+      "loadFailedTitle": "The delivery information could not be loaded",
+      "loadFailedDescription": "Check your connection and try again.",
+      "retry": "Try again",
+      "trackingNumberLabel": "Tracking number",
+      "trackingNumberMissing": "Not available yet",
+      "copy": "Copy tracking number",
+      "copied": "Tracking number copied.",
+      "copyFailed": "The tracking number could not be copied. Please copy it by hand.",
+      "updatedAt": "Updated {date}",
+      "historyEmpty": "The courier has not sent any updates yet.",
+      "noShipment": {
+        "waiting": "The order has not been shipped yet. The tracking number appears here once the courier has it.",
+        "onTheWay": "The order has been shipped, but the store has not added a tracking number. Ask the Help Center if you need it.",
+        "stopped": "This order was not shipped."
+      },
+      "askSupport": "Ask the Help Center",
+      "supportSubject": "Delivery of order {number}"
     },
     "returns": {
-      "loadFailed": "Failed to load return requests.",
-      "created": "Return request created.",
-      "createFailed": "Failed to create the request. Make sure the order number is eligible.",
+      "loadFailed": "Your return requests could not be loaded.",
+      "created": "Return request sent. See its status in the list below.",
+      "createFailed": "The request was not sent. Please try again.",
       "title": "Order Returns",
-      "guestDescription": "Please log in to view and request returns.",
-      "description": "Request and track returns in one place.",
+      "guestDescription": "Sign in to request a return and see its status.",
+      "description": "Choose an order, tell us why, and follow the status here.",
       "formTitle": "Request a return",
-      "orderNumber": "Order number",
-      "orderPlaceholder": "Order UUID",
+      "orderNumber": "Order",
+      "orderPlaceholder": "Choose an order",
       "reason": "Reason",
-      "reasonPlaceholder": "Damaged product, wrong size, ...",
-      "notes": "Additional notes",
+      "reasonPlaceholder": "For example: arrived damaged",
+      "notes": "Notes (optional)",
       "sending": "Sending...",
       "submit": "Submit request",
       "listTitle": "My requests",
       "empty": "No return requests yet.",
-      "order": "Order {orderId}",
-      "alreadySubmitted": "This request was already submitted. Check the list below for its status."
+      "order": "Order {number}",
+      "alreadySubmitted": "This request was already submitted. Check the list below for its status.",
+      "noReturnableOrders": "You have no orders to return. You can request a return for orders that are paid, shipped, or completed.",
+      "errors": {
+        "exists": "This order already has an open return request.",
+        "notAllowed": "This order cannot be returned yet."
+      },
+      "retry": "Try again"
+    },
+    "paymentMethod": {
+      "bank_transfer": "Bank Transfer",
+      "virtual_account": "Virtual Account",
+      "credit_card": "Credit Card",
+      "ewallet_gopay": "GoPay",
+      "ewallet_ovo": "OVO",
+      "ewallet_dana": "DANA"
+    },
+    "paymentStatus": {
+      "pending": "Not paid yet",
+      "paid": "Paid",
+      "failed": "Not successful"
+    },
+    "returnStatus": {
+      "requested": "Requested",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "received": "Item received",
+      "refunded": "Refunded",
+      "cancelled": "Cancelled"
+    },
+    "ticketStatus": {
+      "open": "New",
+      "pending_customer": "Waiting for your reply",
+      "pending_agent": "Waiting for our team",
+      "resolved": "Resolved",
+      "closed": "Closed"
     }
   },
   "errors": {
@@ -2180,18 +2217,18 @@
   },
   "seo": {
     "site": {
-      "description": "Modern modular storefront for the toko e-commerce experience.",
+      "description": "Shop online at toko: find products, pay, and track your orders.",
       "ogImageAlt": "toko default preview image"
     },
     "og": {
-      "tagline": "Modern modular storefront components"
+      "tagline": "Online shopping in Indonesia"
     },
     "breadcrumb": {
       "home": "Home"
     },
     "products": {
       "title": "Products",
-      "description": "Explore curated products from toko for your next purchase."
+      "description": "See every product at toko, with prices and availability."
     },
     "product": {
       "fallbackTitle": "Product",
@@ -2199,12 +2236,44 @@
       "imageAlt": "{title} image {index}"
     },
     "featured": {
-      "title": "Featured Collection",
-      "description": "Hand-picked toko products, curated for better everyday living."
+      "title": "Top Rated",
+      "description": "The toko products customers rate highest."
     },
     "cart": {
       "title": "Shopping Cart",
       "description": "Review the products in your shopping cart before proceeding to checkout."
+    },
+    "faq": {
+      "title": "Questions and Answers",
+      "description": "How to order, pay, track, and return at toko."
+    },
+    "about": {
+      "title": "About Us",
+      "description": "About toko and how it works."
+    },
+    "contact": {
+      "title": "Contact Us",
+      "description": "How to get help from toko."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "The data toko keeps and how to control it."
+    },
+    "terms": {
+      "title": "Terms and Conditions",
+      "description": "The terms for ordering, paying, and returning at toko."
+    },
+    "shipping": {
+      "title": "Shipping Policy",
+      "description": "Couriers, shipping costs, and tracking at toko."
+    },
+    "flashSales": {
+      "title": "Flash Sale",
+      "description": "Special prices running now and what comes next."
+    },
+    "vouchers": {
+      "title": "Vouchers",
+      "description": "Voucher codes you can use at toko right now."
     }
   },
   "admin": {

@@ -53,7 +53,9 @@ describe('storefront metadata in the default locale (id)', () => {
     const { layout, cart, featured, products } = await loadPages();
 
     const root = await layout.generateMetadata();
-    expect(root.description).toBe('Etalase modular modern untuk pengalaman belanja online toko.');
+    expect(root.description).toBe(
+      'Belanja online di toko: cari produk, bayar, dan pantau pesanan Anda.',
+    );
     expect(root.openGraph?.images).toEqual([
       {
         url: 'https://example.com/api/og',
@@ -71,10 +73,8 @@ describe('storefront metadata in the default locale (id)', () => {
     );
 
     const featuredMeta = await featured.generateMetadata();
-    expect(featuredMeta.title).toBe('Koleksi Pilihan');
-    expect(featuredMeta.description).toBe(
-      'Produk pilihan toko, dikurasi untuk keseharian yang lebih baik.',
-    );
+    expect(featuredMeta.title).toBe('Rating Tertinggi');
+    expect(featuredMeta.description).toBe('Produk toko dengan rating tertinggi dari pembeli.');
 
     const productsMeta = await products.generateMetadata();
     expect(productsMeta.title).toBe('Produk');
@@ -92,7 +92,9 @@ describe('storefront metadata when the locale is en', () => {
     const { layout, cart, featured, products } = await loadPages();
 
     const root = await layout.generateMetadata();
-    expect(root.description).toBe('Modern modular storefront for the toko e-commerce experience.');
+    expect(root.description).toBe(
+      'Shop online at toko: find products, pay, and track your orders.',
+    );
     expect(root.openGraph?.images).toEqual([
       expect.objectContaining({ url: 'https://example.com/api/og?locale=en' }),
     ]);
@@ -104,10 +106,8 @@ describe('storefront metadata when the locale is en', () => {
     );
 
     const featuredMeta = await featured.generateMetadata();
-    expect(featuredMeta.title).toBe('Featured Collection');
-    expect(featuredMeta.description).toBe(
-      'Hand-picked toko products, curated for better everyday living.',
-    );
+    expect(featuredMeta.title).toBe('Top Rated');
+    expect(featuredMeta.description).toBe('The toko products customers rate highest.');
 
     const productsMeta = await products.generateMetadata();
     expect(productsMeta.title).toBe('Products');

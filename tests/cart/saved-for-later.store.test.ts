@@ -48,10 +48,20 @@ describe('saved for later store', () => {
     expect(items[0]!.quantity).toBe(5);
   });
 
-  it('removes a saved item by product id', () => {
+  it('keeps variants of one product apart', () => {
+    const { save, remove } = useSavedForLaterStore.getState();
+    save(item({ variantId: 'size-m' }));
+    save(item({ variantId: 'size-l' }));
+    expect(useSavedForLaterStore.getState().items).toHaveLength(2);
+
+    remove({ productId: 'p1', variantId: 'size-l' });
+    expect(useSavedForLaterStore.getState().items.map((i) => i.variantId)).toEqual(['size-m']);
+  });
+
+  it('removes a saved item', () => {
     useSavedForLaterStore.getState().save(item({ productId: 'p1' }));
     useSavedForLaterStore.getState().save(item({ productId: 'p2' }));
-    useSavedForLaterStore.getState().remove('p1');
+    useSavedForLaterStore.getState().remove({ productId: 'p1' });
 
     expect(useSavedForLaterStore.getState().items.map((i) => i.productId)).toEqual(['p2']);
   });

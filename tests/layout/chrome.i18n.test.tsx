@@ -59,7 +59,7 @@ describe('storefront chrome in English', () => {
   it('footer renders headings, links and the copyright year from the en catalog', () => {
     renderWithIntl(<Footer />, { locale: 'en' });
 
-    expect(screen.getByRole('heading', { name: 'Quick Links' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Help and info' })).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Subscribe to our newsletter' }),
     ).toBeInTheDocument();
@@ -67,6 +67,14 @@ describe('storefront chrome in English', () => {
       'href',
       '/shipping',
     );
+    for (const [name, href] of [
+      ['Questions and answers', '/faq'],
+      ['Contact', '/contact'],
+      ['About Us', '/about'],
+      ['Help Center', '/account/support'],
+    ]) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+    }
     expect(
       screen.getByText(`© ${new Date().getFullYear()} toko. All rights reserved.`),
     ).toBeInTheDocument();

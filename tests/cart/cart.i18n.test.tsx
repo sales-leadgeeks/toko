@@ -73,7 +73,7 @@ describe('cart page in English', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Shopping Cart' })).toBeInTheDocument();
     expect(
-      screen.getByText('Review your products before continuing to payment'),
+      screen.getByText('Check your items and quantities before checkout.'),
     ).toBeInTheDocument();
     const item = screen.getByTestId('cart-item');
     expect(within(item).getByRole('button', { name: 'Decrease quantity' })).toBeInTheDocument();
@@ -88,10 +88,10 @@ describe('cart page in English', () => {
     expect(screen.getByText('Total (before shipping)').parentElement).toHaveTextContent(
       /1,234,000/,
     );
-    expect(screen.getByRole('link', { name: 'Continue to Payment →' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Continue to Payment' })).toBeInTheDocument();
     // Promo field rendered inside the cart.
     expect(screen.getByRole('heading', { name: 'Promo Code' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Enter code')).toHaveAttribute('placeholder', 'e.g. SAVE10');
+    expect(screen.getByLabelText('Enter code')).toHaveAttribute('placeholder', 'Voucher code');
     expect(screen.getByText('Enter a promo code to get a discount.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Apply' })).toBeInTheDocument();
   });
@@ -110,7 +110,7 @@ describe('cart page in English', () => {
       screen.getByRole('heading', { level: 1, name: 'Keranjang Belanja' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Subtotal (2 barang)')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Lanjut ke Pembayaran →' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Lanjut ke Pembayaran' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Simpan Nanti' })).toBeInTheDocument();
   });
 

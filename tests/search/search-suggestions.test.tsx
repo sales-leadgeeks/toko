@@ -37,11 +37,11 @@ vi.mock('@/entities/cart/hooks', () => ({
 }));
 vi.mock('@/entities/favorites/hooks', () => ({
   useIsFavorite: () => false,
-  useAddFavoriteMutation: () => ({ mutate: vi.fn(), isProductInFlight: () => false }),
-  useRemoveFavoriteMutation: () => ({ mutate: vi.fn(), isProductInFlight: () => false }),
+  useToggleFavoriteMutation: () => ({ toggle: vi.fn(), isProductInFlight: () => false }),
 }));
 vi.mock('@/components/providers/AuthProvider', () => ({
   useAuth: () => ({ isAuthenticated: false, user: null }),
+  useOptionalAuth: () => ({ isAuthenticated: false, user: null }),
 }));
 
 beforeAll(() => {
@@ -146,9 +146,9 @@ describe('product search results: suggestions, fuzzy mode and facets', () => {
 
     renderWithIntl(<AdvancedSearchResults />, { locale: 'en' });
 
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'No exact matches for "macbok". Showing similar products.',
-    );
+    expect(
+      screen.getByText('No exact matches for "macbok". Showing similar products.'),
+    ).toHaveAttribute('role', 'status');
   });
 
   it('does not show the fuzzy notice for exact matches', () => {

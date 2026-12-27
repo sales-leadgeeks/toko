@@ -75,14 +75,13 @@ describe('auth validation keys', () => {
 });
 
 describe('auth pages in English', () => {
-  it('renders the login page, shell and social buttons in English', async () => {
+  it('renders the login page and shell in English', async () => {
     renderWithIntl(<LoginPage />, { locale: 'en', wrapper: Providers });
 
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
-    expect(screen.getByText('Back to the store')).toBeInTheDocument();
-    expect(screen.getByText('Shopping that feels personal')).toBeInTheDocument();
-    expect(screen.getByText('Delivery across Indonesia')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeInTheDocument();
+    expect(screen.getByText('All your shopping in one place.')).toBeInTheDocument();
+    // The API has no social sign-in, so no button may promise it.
+    expect(screen.queryByRole('button', { name: /Google|GitHub|Apple/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Register' })).toHaveAttribute('href', '/register');
     expect(screen.getByText(/Don't have an account\?/)).toBeInTheDocument();
   });

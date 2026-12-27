@@ -1,7 +1,7 @@
 /**
  * Constants for UI components
  */
-import type { OrderStatus, ShipmentStatus, PaymentMethod } from './types';
+import type { OrderStatus, PaymentMethod } from './types';
 
 export interface StatusLabel {
   label: string;
@@ -52,42 +52,6 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, StatusLabel> = {
     label: 'Kedaluwarsa',
     color: 'gray',
     icon: 'clock',
-  },
-};
-
-/**
- * Shipment status labels in Indonesian
- */
-export const SHIPMENT_STATUS_LABELS: Record<ShipmentStatus, StatusLabel> = {
-  pending: {
-    label: 'Menunggu Pengiriman',
-    color: 'yellow',
-    icon: 'clock',
-  },
-  picked_up: {
-    label: 'Diambil Kurir',
-    color: 'blue',
-    icon: 'box',
-  },
-  in_transit: {
-    label: 'Dalam Perjalanan',
-    color: 'blue',
-    icon: 'truck',
-  },
-  on_delivery: {
-    label: 'Sedang Diantar',
-    color: 'purple',
-    icon: 'map-pin',
-  },
-  delivered: {
-    label: 'Terkirim',
-    color: 'green',
-    icon: 'check-circle',
-  },
-  failed: {
-    label: 'Gagal Dikirim',
-    color: 'red',
-    icon: 'x-circle',
   },
 };
 

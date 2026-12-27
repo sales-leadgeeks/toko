@@ -3,6 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
+import { paymentOutcomeLabel } from '../../_lib/payment-status';
+
 import { Button } from '@/components/ui/button';
 import { usePaymentStatusQuery } from '@/entities/payment/api/hooks';
 import type { PaymentStatus } from '@/entities/payment/schemas';
@@ -39,6 +41,7 @@ function ActivePaymentStatusWatcher({
   onError,
 }: Omit<PaymentStatusWatcherProps, 'active'>) {
   const t = useTranslations('checkout.review.watcher');
+  const tCheckout = useTranslations('checkout');
   const statusQuery = usePaymentStatusQuery(orderId, { enabled: Boolean(orderId) });
   const initialCheckTokenRef = useRef(manualCheckToken);
   const { restart } = statusQuery;
@@ -81,7 +84,8 @@ function ActivePaymentStatusWatcher({
       {statusQuery.data ? (
         <p className="text-sm text-muted-foreground">
           {t.rich('current', {
-            status: statusQuery.data.status,
+            status:
+              paymentOutcomeLabel(tCheckout, statusQuery.data.status) ?? statusQuery.data.status,
             strong: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
           })}
         </p>

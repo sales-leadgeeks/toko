@@ -1,244 +1,153 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, act } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import React from 'react';
+import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { renderWithIntl } from '../utils/renderWithIntl';
+
 import FlashSalesPage from '@/app/(storefront)/flash-sales/page';
+import { FlashSaleSection } from '@/components/landing/flash-sale-section';
+import { server } from '@/mocks/server';
+import { apiPath } from '@/mocks/utils';
 
-const pushMock = vi.fn();
+const mutate = vi.hoisted(() => vi.fn());
+vi.mock('@/entities/cart/hooks', () => ({
+  useAddToCartMutation: () => ({ mutate, mutateAsync: mutate, isPending: false }),
+}));
 
-vi.mock('next/navigation', async () => {
-  const actual = await vi.importActual<typeof import('next/navigation')>('next/navigation');
-  return {
-    ...actual,
-    useRouter: () => ({
-      push: pushMock,
-    }),
-  };
+const HOUR = 3600_000;
+const at = (hours: number) => new Date(Date.now() + hours * HOUR).toISOString();
+
+const item = (overrides: Record<string, unknown> = {}) => ({
+  id: 'item-1',
+  productId: 'p1',
+  title: 'Kursi Kayu',
+  slug: 'kursi-kayu',
+  originalPrice: 250000,
+  salePrice: 200000,
+  discountBps: 2000,
+  stock: 4,
+  stockLimit: 10,
+  soldCount: 6,
+  ...overrides,
 });
 
-vi.mock('@/entities/cart/hooks', () => ({
-  useAddToCartMutation: () => ({
-    mutate: vi.fn(),
-    isProductInFlight: () => false,
-  }),
-  useCartStore: () => ({
-    cartId: 'test-cart-id',
-  }),
-}));
+const campaign = (overrides: Record<string, unknown> = {}) => ({
+  id: 'sale-1',
+  name: 'Promo Akhir Tahun',
+  slug: 'akhir-tahun',
+  status: 'ACTIVE',
+  startsAt: at(-1),
+  endsAt: at(30),
+  items: [item()],
+  ...overrides,
+});
 
-vi.mock('@/entities/favorites/ui/FavToggle', () => ({
-  FavToggle: () => (
-    <button data-testid="fav-toggle" aria-label="Add to favorites">
-      ♡
-    </button>
-  ),
-}));
-
-vi.mock('@/entities/catalog/hooks', () => ({
-  useProducts: () => ({
-    data: {
-      data: [
-        {
-          id: 'prod-1',
-          slug: 'test-product-1',
-          title: 'Flash Product 1',
-          price: 100000,
-          currency: 'IDR',
-          imageUrl: '/images/product1.jpg',
-          images: ['/images/product1.jpg'],
-          stock: 50,
-        },
-        {
-          id: 'prod-2',
-          slug: 'test-product-2',
-          title: 'Flash Product 2',
-          price: 200000,
-          currency: 'IDR',
-          imageUrl: '/images/product2.jpg',
-          images: ['/images/product2.jpg'],
-          stock: 10,
-        },
-        {
-          id: 'prod-3',
-          slug: 'test-product-3',
-          title: 'Flash Product 3',
-          price: 150000,
-          currency: 'IDR',
-          imageUrl: '/images/product3.jpg',
-          images: ['/images/product3.jpg'],
-          stock: 100,
-        },
-        {
-          id: 'prod-4',
-          slug: 'test-product-4',
-          title: 'Flash Product 4',
-          price: 300000,
-          currency: 'IDR',
-          imageUrl: '/images/product4.jpg',
-          images: ['/images/product4.jpg'],
-          stock: 5,
-        },
-      ],
-    },
-    isLoading: false,
-  }),
-}));
-
-function createQueryClient() {
-  return new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-      },
-    },
-  });
+function serveCampaigns(campaigns: unknown[]) {
+  server.use(http.get(apiPath('/flash-sales'), () => HttpResponse.json({ data: campaigns })));
 }
 
-describe('FlashSalesPage', () => {
-  let queryClient: QueryClient;
+beforeEach(() => mutate.mockReset());
 
-  beforeEach(() => {
-    queryClient = createQueryClient();
-    pushMock.mockClear();
-  });
+describe('flash sales page', () => {
+  it('shows the running sale with its real discount, prices, stock and time left', async () => {
+    serveCampaigns([campaign()]);
+    renderWithIntl(<FlashSalesPage />);
 
-  function Wrapper({ children }: { children: React.ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
-  }
-
-  it('renders flash sales header with timer', async () => {
-    render(<FlashSalesPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        expect(screen.getByRole('heading', { level: 1, name: 'Flash Sale' })).toBeInTheDocument();
-      },
-      { timeout: 10000 },
+    expect(await screen.findByText('Promo Akhir Tahun')).toBeInTheDocument();
+    expect(screen.getByText('Diskon hingga 20%, berakhir dalam')).toBeInTheDocument();
+    // More than a day left: the countdown must not silently drop the days.
+    expect(within(screen.getByRole('timer')).getByText('Hari')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Kursi Kayu' })).toHaveAttribute(
+      'href',
+      '/products/kursi-kayu',
     );
-
-    expect(screen.getByText(/diskon hingga/i)).toBeInTheDocument();
-    expect(screen.getByText('Flash Sale Berlangsung')).toBeInTheDocument();
-    // Multiple elements for Jam/Mnt/Det (current and next sale)
-    expect(screen.getAllByText(/Jam/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText(/Mnt/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText(/Det/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Rp 200.000')).toBeInTheDocument();
+    expect(screen.getByText('Sisa 4 unit')).toBeInTheDocument();
   });
 
-  it('renders next flash sale preview', async () => {
-    render(<FlashSalesPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        expect(screen.getByText('Flash Sale Berikutnya')).toBeInTheDocument();
-      },
-      { timeout: 10000 },
+  it('buys at the sale price', async () => {
+    serveCampaigns([campaign()]);
+    server.use(
+      http.get(apiPath('/products/kursi-kayu'), () =>
+        HttpResponse.json({
+          data: {
+            id: 'p1',
+            title: 'Kursi Kayu',
+            slug: 'kursi-kayu',
+            price: 250000,
+            inStock: true,
+            stock: 4,
+            images: [],
+            variants: [],
+          },
+        }),
+      ),
     );
+    renderWithIntl(<FlashSalesPage />);
 
-    expect(screen.getByText(/mulai dalam/i)).toBeInTheDocument();
-    expect(screen.getByText(/Hari/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /setel pengingat/i })).toBeInTheDocument();
-  });
+    await userEvent.click(await screen.findByRole('button', { name: 'Keranjang' }));
 
-  it('renders category filter tabs', async () => {
-    render(<FlashSalesPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        expect(screen.getByRole('button', { name: /semua/i })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /elektronik/i })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /fesyen/i })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /rumah tangga/i })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /kesehatan/i })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /olahraga/i })).toBeInTheDocument();
-      },
-      { timeout: 10000 },
+    await waitFor(() =>
+      expect(mutate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          productId: 'p1',
+          campaignId: 'sale-1',
+          price: { amount: 200000, currency: 'IDR' },
+        }),
+      ),
     );
   });
 
-  it('renders product cards with discount badges', { timeout: 20000 }, async () => {
-    render(<FlashSalesPage />, { wrapper: Wrapper });
+  it('announces the next sale and offers other products while none is running', async () => {
+    serveCampaigns([
+      campaign({ id: 'later', name: 'Nanti', startsAt: at(72), endsAt: at(80) }),
+      campaign({ id: 'soon', name: 'Segera', startsAt: at(5), endsAt: at(8) }),
+    ]);
+    renderWithIntl(<FlashSalesPage />);
 
-    await waitFor(
-      () => {
-        expect(screen.getByText('Flash Product 1')).toBeInTheDocument();
-        expect(screen.getByText('Flash Product 2')).toBeInTheDocument();
-        expect(screen.getByText('Flash Product 3')).toBeInTheDocument();
-        expect(screen.getByText('Flash Product 4')).toBeInTheDocument();
-      },
-      { timeout: 15000 },
-    );
-
-    // Skip discount badge checks that may be affected by timer issues
-    // The products render correctly which is the main test
+    expect(await screen.findByText('Belum ada flash sale saat ini')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Flash Sale Berikutnya' })).toBeInTheDocument();
+    // The one that starts first, whatever order the API uses.
+    expect(screen.getByText('Segera')).toBeInTheDocument();
+    expect(screen.queryByText('Nanti')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Lihat semua produk' })).toBeInTheDocument();
   });
 
-  it('shows original price crossed out and discounted price', { timeout: 10000 }, async () => {
-    render(<FlashSalesPage />, { wrapper: Wrapper });
+  it('has no control that does nothing', async () => {
+    serveCampaigns([campaign()]);
+    renderWithIntl(<FlashSalesPage />);
+    await screen.findByText('Promo Akhir Tahun');
 
-    await waitFor(
-      () => {
-        // Multiple Rp elements exist (original and discounted prices)
-        const rpElements = screen.getAllByText(/Rp/i);
-        expect(rpElements.length).toBeGreaterThanOrEqual(2);
-      },
-      { timeout: 10000 },
-    );
+    for (const name of [/Elektronik/, /Fesyen/, /Pengingat/]) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
+    }
   });
 
-  it('shows stock indicator for low stock products', async () => {
-    render(<FlashSalesPage />, { wrapper: Wrapper });
+  it('can be retried after an error', async () => {
+    server.use(http.get(apiPath('/flash-sales'), () => new HttpResponse(null, { status: 500 })));
+    renderWithIntl(<FlashSalesPage />);
 
-    await waitFor(
-      () => {
-        expect(screen.getByText(/Sisa 5/i)).toBeInTheDocument();
-        expect(screen.getByText(/Sisa 10/i)).toBeInTheDocument();
-      },
-      { timeout: 10000 },
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Gagal memuat flash sale.');
+    serveCampaigns([campaign()]);
+    await userEvent.click(screen.getByRole('button', { name: 'Coba Lagi' }));
+    expect(await screen.findByText('Promo Akhir Tahun')).toBeInTheDocument();
   });
+});
 
-  it('renders benefit cards', { timeout: 10000 }, async () => {
-    render(<FlashSalesPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        expect(screen.getByRole('heading', { name: /Diskon Eksklusif/i })).toBeInTheDocument();
-        expect(screen.getByRole('heading', { name: /Waktu Terbatas/i })).toBeInTheDocument();
-        expect(screen.getByRole('heading', { name: /Stok Terbatas/i })).toBeInTheDocument();
-      },
-      { timeout: 10000 },
-    );
-  });
-
-  it('renders view all link', async () => {
-    render(<FlashSalesPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        expect(screen.getByRole('link', { name: /lihat semua produk/i })).toBeInTheDocument();
-      },
-      { timeout: 10000 },
-    );
-  });
-
-  it('shows loading skeleton when products are loading', async () => {
-    vi.resetModules();
-    vi.doMock('@/lib/api', () => ({
-      useProducts: () => ({
-        data: null,
-        isLoading: true,
+describe('flash sale on the home page', () => {
+  it('stays away when no sale is running', async () => {
+    const seen = vi.fn();
+    server.use(
+      http.get(apiPath('/flash-sales'), () => {
+        seen();
+        return HttpResponse.json({ data: null });
       }),
-    }));
+    );
+    const { container } = renderWithIntl(<FlashSaleSection />);
 
-    const { default: LoadingFlashSalesPage } = await import('@/app/(storefront)/flash-sales/page');
-
-    render(<LoadingFlashSalesPage />, { wrapper: Wrapper });
-
-    expect(screen.queryByText(/memuat/i)).not.toBeInTheDocument(); // Skeleton doesn't show text
-    // Should render skeleton cards
-    const skeletonDivs = document.querySelectorAll('.animate-pulse');
-    expect(skeletonDivs.length).toBeGreaterThan(0);
+    await waitFor(() => expect(seen).toHaveBeenCalled());
+    expect(container).toBeEmptyDOMElement();
   });
 });

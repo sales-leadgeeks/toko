@@ -2,217 +2,154 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { HttpResponse, delay, http } from 'msw';
 import React, { type ReactNode } from 'react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  useAddFavoriteMutation,
-  useFavoritesQuery,
-  useRemoveFavoriteMutation,
-} from '@/entities/favorites/hooks';
+import { useFavoritesQuery, useToggleFavoriteMutation } from '@/entities/favorites/hooks';
+import { getFavoritesQueryKey } from '@/entities/favorites/keys';
+import { readGuestFavorites, writeGuestFavorites } from '@/entities/favorites/storage';
+import type { FavoriteItem, FavoriteProduct } from '@/entities/favorites/types';
 import { setAccessToken } from '@/lib/api/apiClient';
 import { mockFavorites } from '@/mocks/handlers.favorites';
 import { server } from '@/mocks/server';
 import { apiPath } from '@/mocks/utils';
 
-function createQueryClient() {
-  return new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-      },
-    },
-  });
-}
+const auth = vi.hoisted(() => ({
+  value: null as null | {
+    isAuthenticated: boolean;
+    isLoading: boolean;
+    user: { id: string } | null;
+  },
+}));
 
-function withQueryClient(client: QueryClient) {
-  return function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+vi.mock('@/components/providers/AuthProvider', () => ({ useOptionalAuth: () => auth.value }));
+
+const SIGNED_IN = { isAuthenticated: true, isLoading: false, user: { id: 'user-1' } };
+const SIGNED_OUT = { isAuthenticated: false, isLoading: false, user: null };
+
+const chair: FavoriteProduct = {
+  productId: 'product-chair',
+  productName: 'Kursi Kayu',
+  productSlug: 'kursi-kayu',
+  price: 250000,
+};
+
+function setup() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+  return {
+    queryClient,
+    ...renderHook(() => ({ query: useFavoritesQuery(), toggle: useToggleFavoriteMutation() }), {
+      wrapper,
+    }),
   };
 }
 
-describe('favorites optimistic mutations', () => {
-  beforeEach(() => {
-    setAccessToken('mock-access-token');
-    mockFavorites.length = 0;
-  });
-  it('adds favorite optimistically before server responds', async () => {
-    const queryClient = createQueryClient();
-    const Wrapper = withQueryClient(queryClient);
-    const testProductId = 'test-product-123';
+const ids = (items: FavoriteItem[] | undefined) => items?.map((item) => item.productId);
 
-    const { result: favoritesResult } = renderHook(() => useFavoritesQuery('guest', true), {
-      wrapper: Wrapper,
-    });
+beforeEach(() => {
+  setAccessToken('mock-access-token');
+  localStorage.removeItem('toko:favorites:guest');
+  mockFavorites.length = 0;
+  auth.value = SIGNED_IN;
+});
 
-    await waitFor(() => {
-      expect(favoritesResult.current.data).toBeDefined();
-    });
-
-    const initialCount = favoritesResult.current.data!.length;
-
-    server.use(
-      http.post(apiPath('/favorites'), async ({ request }) => {
-        await delay(100);
-        const body = (await request.json()) as { productId: string };
-        mockFavorites.push({
-          productId: body.productId,
-          productName: 'Mock Product',
-          productSlug: body.productId,
-          price: 10000,
-          imageUrl: 'https://mock.image',
-          createdAt: new Date().toISOString(),
-        });
-        return HttpResponse.json({ favorited: true }, { status: 200 });
-      }),
-    );
-
-    const { result: mutationResult } = renderHook(() => useAddFavoriteMutation('guest'), {
-      wrapper: Wrapper,
-    });
-
-    await act(async () => {
-      mutationResult.current.mutate(testProductId);
-    });
-
-    const optimisticFavorites = queryClient.getQueryData<any>(['favorites', 'guest']);
-    expect(optimisticFavorites).toBeDefined();
-    expect(optimisticFavorites.length).toBe(initialCount + 1);
-    expect(optimisticFavorites.some((fav: any) => fav.productId === testProductId)).toBe(true);
-
-    await waitFor(() => {
-      expect(mutationResult.current.isSuccess).toBe(true);
-    });
-
-    const finalFavorites = favoritesResult.current.data!;
-    expect(finalFavorites.some((fav) => fav.productId === testProductId)).toBe(true);
-  });
-
-  it('removes favorite optimistically before server responds', async () => {
-    const queryClient = createQueryClient();
-    const Wrapper = withQueryClient(queryClient);
-    const testProductId = 'test-product-456';
-
-    const { result: addMutationResult } = renderHook(() => useAddFavoriteMutation('guest'), {
-      wrapper: Wrapper,
-    });
-
-    await act(async () => {
-      addMutationResult.current.mutate(testProductId);
-    });
-
-    await waitFor(() => {
-      expect(addMutationResult.current.isSuccess).toBe(true);
-    });
-
-    const { result: favoritesResult } = renderHook(() => useFavoritesQuery('guest', true), {
-      wrapper: Wrapper,
-    });
-
-    await waitFor(() => {
-      expect(favoritesResult.current.data?.some((fav) => fav.productId === testProductId)).toBe(
-        true,
-      );
-    });
-
-    const initialCount = favoritesResult.current.data!.length;
-
-    server.use(
-      http.delete(apiPath('/favorites/:productId'), async ({ params }) => {
-        await delay(100);
-        const { productId } = params as { productId: string };
-        const index = mockFavorites.findIndex((fav) => fav.productId === productId);
-        if (index !== -1) {
-          mockFavorites.splice(index, 1);
-        }
-        return HttpResponse.json({ favorited: false }, { status: 200 });
-      }),
-    );
-
-    const { result: removeMutationResult } = renderHook(() => useRemoveFavoriteMutation('guest'), {
-      wrapper: Wrapper,
-    });
-
-    await act(async () => {
-      removeMutationResult.current.mutate(testProductId);
-    });
-
-    const optimisticFavorites = queryClient.getQueryData<any>(['favorites', 'guest']);
-    expect(optimisticFavorites).toBeDefined();
-    expect(optimisticFavorites.length).toBe(initialCount - 1);
-    expect(optimisticFavorites.some((fav: any) => fav.productId === testProductId)).toBe(false);
-
-    await waitFor(() => {
-      expect(removeMutationResult.current.isSuccess).toBe(true);
-    });
-  });
-
-  it('handles rapid toggle without race conditions', async () => {
-    const queryClient = createQueryClient();
-    const Wrapper = withQueryClient(queryClient);
-    const testProductId = 'test-rapid-toggle';
-
-    const { result: addMutation } = renderHook(() => useAddFavoriteMutation('guest'), {
-      wrapper: Wrapper,
-    });
-    const { result: removeMutation } = renderHook(() => useRemoveFavoriteMutation('guest'), {
-      wrapper: Wrapper,
-    });
-
-    await act(async () => {
-      addMutation.current.mutate(testProductId);
-    });
-
-    await waitFor(() => {
-      expect(addMutation.current.isSuccess).toBe(true);
-    });
-
-    await act(async () => {
-      removeMutation.current.mutate(testProductId);
-    });
-
-    await waitFor(() => {
-      expect(removeMutation.current.isSuccess).toBe(true);
-    });
-
-    const finalFavorites = queryClient.getQueryData<any>(['favorites', 'guest']);
-    expect(finalFavorites?.some((fav: any) => fav.productId === testProductId)).toBe(false);
-  });
-
-  it('rolls back optimistic update on error', async () => {
-    const queryClient = createQueryClient();
-    const Wrapper = withQueryClient(queryClient);
-    const testProductId = 'test-error-rollback';
-
-    const { result: favoritesResult } = renderHook(() => useFavoritesQuery('guest', true), {
-      wrapper: Wrapper,
-    });
-
-    await waitFor(() => {
-      expect(favoritesResult.current.data).toBeDefined();
-    });
-
-    const initialFavorites = favoritesResult.current.data!;
-
+describe('favorites of a signed-in customer', () => {
+  it('shows a new favorite before the server answers, then keeps it', async () => {
+    const { result, queryClient } = setup();
+    await waitFor(() => expect(result.current.query.data).toEqual([]));
     server.use(
       http.post(apiPath('/favorites'), async () => {
         await delay(50);
-        return HttpResponse.json({ message: 'Server error' }, { status: 500 });
+        mockFavorites.push({ ...chair, createdAt: new Date().toISOString() });
+        return HttpResponse.json({ favorited: true });
       }),
     );
 
-    const { result: mutationResult } = renderHook(() => useAddFavoriteMutation('guest'), {
-      wrapper: Wrapper,
-    });
+    await act(async () => result.current.toggle.toggle(chair, true));
 
-    await act(async () => {
-      mutationResult.current.mutate(testProductId);
-    });
+    expect(ids(queryClient.getQueryData(getFavoritesQueryKey('user-1')))).toEqual([
+      chair.productId,
+    ]);
+    await waitFor(() => expect(result.current.toggle.isSuccess).toBe(true));
+    expect(ids(result.current.query.data)).toEqual([chair.productId]);
+  });
 
-    await waitFor(() => {
-      expect(mutationResult.current.isError).toBe(true);
-    });
+  it('removes a favorite', async () => {
+    mockFavorites.push({ ...chair, createdAt: new Date().toISOString() });
+    const { result } = setup();
+    await waitFor(() => expect(ids(result.current.query.data)).toEqual([chair.productId]));
 
-    const rolledBackFavorites = queryClient.getQueryData<any>(['favorites', 'guest']);
-    expect(rolledBackFavorites).toEqual(initialFavorites);
+    await act(async () => result.current.toggle.toggle(chair, false));
+
+    await waitFor(() => expect(result.current.query.data).toEqual([]));
+    expect(mockFavorites).toHaveLength(0);
+  });
+
+  it('puts the list back when the server refuses', async () => {
+    const { result } = setup();
+    await waitFor(() => expect(result.current.query.data).toEqual([]));
+    server.use(
+      http.post(apiPath('/favorites'), () =>
+        HttpResponse.json({ error: { code: 'INTERNAL', message: 'nope' } }, { status: 500 }),
+      ),
+    );
+
+    await act(async () => result.current.toggle.toggle(chair, true));
+
+    await waitFor(() => expect(result.current.toggle.isError).toBe(true));
+    await waitFor(() => expect(result.current.query.data).toEqual([]));
+  });
+});
+
+describe('favorites of a guest', () => {
+  beforeEach(() => {
+    auth.value = SIGNED_OUT;
+  });
+
+  it('keeps them on this device without calling the API', async () => {
+    const requests: string[] = [];
+    server.use(
+      http.all(apiPath('/favorites'), ({ request }) => {
+        requests.push(request.method);
+        return HttpResponse.json({}, { status: 401 });
+      }),
+    );
+    const { result } = setup();
+    await waitFor(() => expect(result.current.query.data).toEqual([]));
+
+    await act(async () => result.current.toggle.toggle(chair, true));
+
+    await waitFor(() => expect(result.current.query.data).toMatchObject([chair]));
+    expect(readGuestFavorites()).toMatchObject([chair]);
+
+    await act(async () => result.current.toggle.toggle(chair, false));
+    await waitFor(() => expect(result.current.query.data).toEqual([]));
+    expect(requests).toEqual([]);
+  });
+
+  it('moves them into the account at sign-in without undoing one already there', async () => {
+    const lamp = {
+      ...chair,
+      productId: 'product-lamp',
+      productSlug: 'lampu',
+      productName: 'Lampu',
+    };
+    const createdAt = '2026-10-01T00:00:00Z';
+    writeGuestFavorites([
+      { ...chair, createdAt },
+      { ...lamp, createdAt },
+    ]);
+    // POST /favorites toggles: sending the chair again would remove it from the account.
+    mockFavorites.push({ ...chair, createdAt });
+    auth.value = SIGNED_IN;
+
+    const { result } = setup();
+
+    await waitFor(() =>
+      expect(ids(result.current.query.data)?.sort()).toEqual([chair.productId, lamp.productId]),
+    );
+    expect(readGuestFavorites()).toEqual([]);
   });
 });

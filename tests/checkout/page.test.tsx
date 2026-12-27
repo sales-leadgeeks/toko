@@ -26,6 +26,7 @@ vi.mock('@/components/providers/AuthProvider', () => ({
     isAuthenticated: true,
     user: { id: 'user-1', email: 'test@example.com', name: 'Test User' },
   }),
+  useOptionalAuth: () => ({ isAuthenticated: true, isLoading: false }),
 }));
 
 beforeEach(() => {

@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { useOrders } from '@/entities/orders/api/hooks';
+import { orderReference } from '@/entities/orders/reference';
+import { OrderStatusBadge } from '@/entities/orders/ui/OrderStatusBadge';
 import { cn } from '@/lib/utils';
-import { orderStatusLabel } from '@/shared/i18n/status';
 import { useFormat } from '@/shared/i18n/use-format';
 import { BaseSkeleton } from '@/shared/ui/skeletons/BaseSkeleton';
 
@@ -61,9 +62,6 @@ export function RecentOrders({ limit = 5, className }: RecentOrdersProps) {
       </div>
       <div className="space-y-3">
         {orders.map((order) => {
-          const statusLabel = orderStatusLabel(t, order.status) || order.status;
-          const statusColor = getStatusColor(order.status);
-
           return (
             <Link
               key={order.id}
@@ -72,15 +70,9 @@ export function RecentOrders({ limit = 5, className }: RecentOrdersProps) {
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <p className="font-medium">
-                      {t('recentOrders.orderNumber', { number: order.orderNumber })}
-                    </p>
-                    <span
-                      className={cn('rounded-full px-2 py-0.5 text-xs font-medium', statusColor)}
-                    >
-                      {statusLabel}
-                    </span>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <p className="font-medium">{orderReference(order)}</p>
+                    <OrderStatusBadge status={order.status} />
                   </div>
                   <p className="text-sm text-muted-foreground">
                     {t('recentOrders.itemCount', { count: order.itemCount || 0 })}
@@ -122,17 +114,4 @@ function RecentOrdersSkeleton() {
       </div>
     </div>
   );
-}
-
-function getStatusColor(status: string): string {
-  const colors: Record<string, string> = {
-    pending: 'bg-yellow-100 text-yellow-800',
-    packed: 'bg-blue-100 text-blue-800',
-    shipped: 'bg-purple-100 text-purple-800',
-    out_for_delivery: 'bg-purple-100 text-purple-800',
-    delivered: 'bg-green-100 text-green-800',
-    cancelled: 'bg-red-100 text-red-800',
-  };
-
-  return colors[status] || 'bg-gray-100 text-gray-800';
 }

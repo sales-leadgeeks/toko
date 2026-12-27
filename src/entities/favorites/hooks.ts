@@ -1,18 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { QueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useReducer, useRef } from 'react';
 
 import { listFavorites, toggleFavorite } from './api';
 import { getFavoritesQueryKey } from './keys';
-import { getGuestId, readGuestFavorites, writeGuestFavorites } from './storage';
-import type { FavoriteItem, ToggleFavoriteResponse } from './types';
+import { readGuestFavorites, writeGuestFavorites } from './storage';
+import type { FavoriteItem, FavoriteProduct, ToggleFavoriteResponse } from './types';
 
+import { useOptionalAuth } from '@/components/providers/AuthProvider';
+import { ApiClientError } from '@/lib/api/apiClient';
 import { normalizeError } from '@/shared/lib/normalizeError';
 import { capturePosthogEvent } from '@/shared/telemetry/posthog';
 import { getSentry } from '@/shared/telemetry/sentry';
 import { useToast } from '@/shared/ui/toast';
 
+type ToggleVariables = { product: FavoriteProduct; favorited: boolean };
 type MutationContext = { previousFavorites?: FavoriteItem[] };
 
 function useInFlightRegistry() {
@@ -40,230 +42,146 @@ function useInFlightRegistry() {
   return { add, remove, has };
 }
 
-function readFavoritesCache(
-  queryClient: QueryClient,
-  userIdOrGuestId?: string,
-): FavoriteItem[] | undefined {
-  return queryClient.getQueryData<FavoriteItem[]>(getFavoritesQueryKey(userIdOrGuestId));
+/**
+ * Moves the favorites kept on this device into the account. The endpoint toggles, so only
+ * products the account does not have yet are sent.
+ */
+async function moveGuestFavoritesToAccount(accountItems: FavoriteItem[]): Promise<boolean> {
+  const guestItems = readGuestFavorites();
+  if (guestItems.length === 0) return false;
+
+  const owned = new Set(accountItems.map((item) => item.productId));
+  const failed: FavoriteItem[] = [];
+  let moved = false;
+  for (const item of guestItems) {
+    if (owned.has(item.productId)) continue;
+    try {
+      await toggleFavorite(item.productId);
+      moved = true;
+    } catch (error) {
+      // Keep it for the next visit, unless the API refuses the product itself.
+      const refused = error instanceof ApiClientError && error.status >= 400 && error.status < 500;
+      if (!refused) failed.push(item);
+    }
+  }
+  writeGuestFavorites(failed);
+  return moved;
 }
 
-function writeFavoritesCache(
-  queryClient: QueryClient,
-  userIdOrGuestId: string | undefined,
-  items: FavoriteItem[] | undefined,
-): void {
-  queryClient.setQueryData(getFavoritesQueryKey(userIdOrGuestId), items);
+function useFavoritesOwner() {
+  const auth = useOptionalAuth();
+  const userId = auth?.isAuthenticated ? auth.user?.id : undefined;
+  return {
+    isAuthenticated: auth?.isAuthenticated ?? false,
+    isResolving: auth?.isLoading ?? false,
+    queryKey: getFavoritesQueryKey(userId),
+  };
 }
 
-async function cancelFavoritesQueries(queryClient: QueryClient, userIdOrGuestId?: string) {
-  await queryClient.cancelQueries({ queryKey: getFavoritesQueryKey(userIdOrGuestId) });
-}
-
-function invalidateFavoritesQueries(queryClient: QueryClient, userIdOrGuestId?: string) {
-  void queryClient.invalidateQueries({ queryKey: getFavoritesQueryKey(userIdOrGuestId) });
-}
-
-export function useFavoritesQuery(userIdOrGuestId?: string, isAuthenticated = false) {
+/** The account's favorites when signed in, otherwise the ones kept on this device. */
+export function useFavoritesQuery() {
+  const { isAuthenticated, isResolving, queryKey } = useFavoritesOwner();
   return useQuery<FavoriteItem[]>({
-    queryKey: getFavoritesQueryKey(userIdOrGuestId),
+    queryKey,
+    enabled: !isResolving,
     queryFn: async () => {
-      // If not authenticated, return guest favorites from local storage
-      if (!isAuthenticated) {
-        return readGuestFavorites();
-      }
-
-      try {
-        return await listFavorites();
-      } catch (error) {
-        // Fallback to guest favorites on error
-        const guestFavorites = readGuestFavorites();
-        if (guestFavorites.length > 0) {
-          return guestFavorites;
-        }
-        throw error;
-      }
+      if (!isAuthenticated) return readGuestFavorites();
+      const items = await listFavorites();
+      return (await moveGuestFavoritesToAccount(items)) ? listFavorites() : items;
     },
     staleTime: 5 * 60 * 1000,
   });
 }
 
-export function useAddFavoriteMutation(userIdOrGuestId?: string) {
+function withProduct(items: FavoriteItem[], product: FavoriteProduct): FavoriteItem[] {
+  if (items.some((item) => item.productId === product.productId)) return items;
+  return [{ ...product, createdAt: new Date().toISOString() }, ...items];
+}
+
+/** Adds or removes a favorite, in the account when signed in and on this device otherwise. */
+export function useToggleFavoriteMutation() {
   const t = useTranslations('catalog.favorite');
   const queryClient = useQueryClient();
+  const { isAuthenticated, queryKey } = useFavoritesOwner();
   const { toast } = useToast();
   const { add, remove, has } = useInFlightRegistry();
 
-  const mutation = useMutation<ToggleFavoriteResponse, Error, string, MutationContext>({
-    mutationFn: async (productId: string) => {
-      const sentry = getSentry();
-      sentry?.addBreadcrumb({
+  const mutation = useMutation<ToggleFavoriteResponse, Error, ToggleVariables, MutationContext>({
+    mutationFn: async ({ product, favorited }) => {
+      getSentry()?.addBreadcrumb({
         category: 'favorites',
-        message: `Toggling favorite (add): ${productId}`,
+        message: `Toggling favorite (${favorited ? 'add' : 'remove'}): ${product.productId}`,
         level: 'info',
       });
+      if (isAuthenticated) return toggleFavorite(product.productId);
 
-      return toggleFavorite(productId);
+      const stored = readGuestFavorites();
+      const next = favorited
+        ? withProduct(stored, product)
+        : stored.filter((item) => item.productId !== product.productId);
+      if (!writeGuestFavorites(next)) throw new Error(t('storageUnavailable'));
+      return { favorited };
     },
-    onMutate: async (productId) => {
-      await cancelFavoritesQueries(queryClient, userIdOrGuestId);
-
-      const previousFavorites = readFavoritesCache(queryClient, userIdOrGuestId) ?? [];
-      const exists = previousFavorites.some((item) => item.productId === productId);
-
-      if (!exists) {
-        // Optimistic add with placeholder data
-        const optimisticItem: FavoriteItem = {
-          productId,
-          productName: t('placeholderName'),
-          productSlug: productId,
-          price: 0,
-          createdAt: new Date().toISOString(),
-        };
-        const optimisticFavorites = [...previousFavorites, optimisticItem];
-        writeFavoritesCache(queryClient, userIdOrGuestId, optimisticFavorites);
-      }
-
-      return { previousFavorites } satisfies MutationContext;
+    onMutate: async ({ product, favorited }) => {
+      await queryClient.cancelQueries({ queryKey });
+      const previousFavorites = queryClient.getQueryData<FavoriteItem[]>(queryKey);
+      const current = previousFavorites ?? [];
+      queryClient.setQueryData<FavoriteItem[]>(
+        queryKey,
+        favorited
+          ? withProduct(current, product)
+          : current.filter((item) => item.productId !== product.productId),
+      );
+      return { previousFavorites };
     },
-    onSuccess: (data, productId) => {
-      if (data.favorited) {
-        capturePosthogEvent('fav_add', { productId });
-        toast({
-          id: `fav-${productId}-add-success`,
-          title: t('toast.added'),
-          variant: 'success',
-        });
-      }
-    },
-    onError: (error, productId, context) => {
-      writeFavoritesCache(queryClient, userIdOrGuestId, context?.previousFavorites);
-
-      const message = normalizeError(error);
+    onSuccess: (data, { product: { productId } }) => {
+      // The API reports the resulting state, which can differ from the one asked for when
+      // the list on screen was out of date.
+      capturePosthogEvent(data.favorited ? 'fav_add' : 'fav_remove', { productId });
       toast({
-        id: `fav-${productId}-add-error`,
-        title: t('toast.addFailed'),
-        description: message,
+        id: `fav-${productId}-${data.favorited ? 'add' : 'remove'}-success`,
+        title: data.favorited ? t('toast.added') : t('toast.removed'),
+        variant: 'success',
+      });
+    },
+    onError: (error, { product: { productId }, favorited }, context) => {
+      queryClient.setQueryData(queryKey, context?.previousFavorites);
+      toast({
+        id: `fav-${productId}-${favorited ? 'add' : 'remove'}-error`,
+        title: favorited ? t('toast.addFailed') : t('toast.removeFailed'),
+        description: normalizeError(error),
         variant: 'destructive',
       });
     },
     onSettled: () => {
-      invalidateFavoritesQueries(queryClient, userIdOrGuestId);
+      void queryClient.invalidateQueries({ queryKey });
     },
   });
 
-  const mutate = useCallback(
-    (productId: string) => {
-      const guardKey = `add:${productId}`;
-      if (!add(guardKey)) {
-        return;
-      }
-
-      mutation.mutate(productId, {
-        onSettled: () => {
-          remove(guardKey);
-        },
-      });
+  const { mutate } = mutation;
+  const toggle = useCallback(
+    (product: FavoriteProduct, favorited: boolean) => {
+      if (!add(product.productId)) return;
+      mutate({ product, favorited }, { onSettled: () => remove(product.productId) });
     },
-    [add, mutation, remove],
+    [add, mutate, remove],
   );
 
   return useMemo(
     () => ({
-      ...mutation,
-      mutate,
-      isProductInFlight: (productId: string) => has(`add:${productId}`),
+      toggle,
+      isProductInFlight: has,
+      isSuccess: mutation.isSuccess,
+      isError: mutation.isError,
     }),
-    [has, mutation, mutate],
+    [has, mutation.isError, mutation.isSuccess, toggle],
   );
 }
 
-export function useRemoveFavoriteMutation(userIdOrGuestId?: string) {
-  const t = useTranslations('catalog.favorite');
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
-  const { add, remove, has } = useInFlightRegistry();
-
-  const mutation = useMutation<ToggleFavoriteResponse, Error, string, MutationContext>({
-    mutationFn: async (productId: string) => {
-      const sentry = getSentry();
-      sentry?.addBreadcrumb({
-        category: 'favorites',
-        message: `Toggling favorite (remove): ${productId}`,
-        level: 'info',
-      });
-
-      return toggleFavorite(productId);
-    },
-    onMutate: async (productId) => {
-      await cancelFavoritesQueries(queryClient, userIdOrGuestId);
-
-      const previousFavorites = readFavoritesCache(queryClient, userIdOrGuestId) ?? [];
-      const optimisticFavorites = previousFavorites.filter((item) => item.productId !== productId);
-
-      writeFavoritesCache(queryClient, userIdOrGuestId, optimisticFavorites);
-
-      return { previousFavorites } satisfies MutationContext;
-    },
-    onSuccess: (data, productId) => {
-      if (!data.favorited) {
-        capturePosthogEvent('fav_remove', { productId });
-        toast({
-          id: `fav-${productId}-remove-success`,
-          title: t('toast.removed'),
-          variant: 'success',
-        });
-      }
-    },
-    onError: (error, productId, context) => {
-      writeFavoritesCache(queryClient, userIdOrGuestId, context?.previousFavorites);
-
-      const message = normalizeError(error);
-      toast({
-        id: `fav-${productId}-remove-error`,
-        title: t('toast.removeFailed'),
-        description: message,
-        variant: 'destructive',
-      });
-    },
-    onSettled: () => {
-      invalidateFavoritesQueries(queryClient, userIdOrGuestId);
-    },
-  });
-
-  const mutate = useCallback(
-    (productId: string) => {
-      const guardKey = `remove:${productId}`;
-      if (!add(guardKey)) {
-        return;
-      }
-
-      mutation.mutate(productId, {
-        onSettled: () => {
-          remove(guardKey);
-        },
-      });
-    },
-    [add, mutation, remove],
-  );
-
+export function useIsFavorite(productId: string): boolean {
+  const { data } = useFavoritesQuery();
   return useMemo(
-    () => ({
-      ...mutation,
-      mutate,
-      isProductInFlight: (productId: string) => has(`remove:${productId}`),
-    }),
-    [has, mutation, mutate],
+    () => data?.some((item) => item.productId === productId) ?? false,
+    [data, productId],
   );
-}
-
-export function useIsFavorite(
-  productId: string,
-  userIdOrGuestId?: string,
-  isAuthenticated = false,
-): boolean {
-  const { data } = useFavoritesQuery(userIdOrGuestId, isAuthenticated);
-  return useMemo(() => {
-    if (!data) return false;
-    return data.some((item) => item.productId === productId);
-  }, [data, productId]);
 }

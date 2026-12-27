@@ -1,189 +1,113 @@
-/** @jsxImportSource react */
 'use client';
 
+import { XCircle } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense } from 'react';
 
 import { OrderSummary } from '../_components/OrderSummary';
+import { paymentOutcomeLabel } from '../_lib/payment-status';
 
-import { EmptyState } from '@/components/empty-state';
+import { CustomerGuard } from '@/components/customer-guard';
 import { Button } from '@/components/ui/button';
-import type { OrderDraft } from '@/entities/checkout/api/hooks';
-import { loadOrderDraft } from '@/entities/checkout/utils/draftStorage';
-import { isPaymentMethod } from '@/lib/api/constants';
-import { cn } from '@/lib/utils';
+import { useOrderQuery } from '@/entities/orders/api/hooks';
+import { orderReference } from '@/entities/orders/reference';
+import { orderSupportHref } from '@/entities/orders/support-link';
+import { EmptyState } from '@/shared/ui/EmptyState';
+import { OrderTrackingSkeleton } from '@/shared/ui/skeletons/OrderTrackingSkeleton';
 
 export default function CheckoutFailedPage() {
   return (
-    <Suspense fallback={<CheckoutFailedSkeleton />}>
-      <CheckoutFailedContent />
+    <Suspense fallback={<OrderTrackingSkeleton />}>
+      <CustomerGuard>
+        <CheckoutFailedContent />
+      </CustomerGuard>
     </Suspense>
   );
 }
 
-const SUPPORT_EMAIL = 'support@toko.com';
-
 function CheckoutFailedContent() {
   const t = useTranslations('checkout');
   const searchParams = useSearchParams();
-  const router = useRouter();
   const orderId = searchParams.get('orderId') ?? '';
   const status = searchParams.get('status');
-  const reason = searchParams.get('reason');
-
-  const [orderDraft, setOrderDraft] = useState<OrderDraft | null>(null);
-
-  useEffect(() => {
-    if (!orderId) {
-      return;
-    }
-
-    const storedDraft = loadOrderDraft(orderId);
-    if (storedDraft) {
-      // Draft lives in client-only sessionStorage; reading it post-mount avoids
-      // a hydration mismatch, so syncing into state here is intentional.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setOrderDraft(storedDraft);
-    }
-  }, [orderId]);
+  const { data: order, isLoading } = useOrderQuery(orderId);
 
   if (!orderId) {
     return (
       <EmptyState
         title={t('failed.missing.title')}
         description={t('failed.missing.description')}
-        action={{ label: t('failed.missing.action'), onClick: () => router.push('/cart') }}
+        cta={{ label: t('failed.missing.action'), href: '/account/orders' }}
+        headingLevel={1}
       />
     );
   }
 
-  const totals = orderDraft?.totals ?? null;
+  if (isLoading) return <OrderTrackingSkeleton />;
+
+  const orderStatus = order?.status.toLowerCase();
+  // An expired or cancelled order cannot be paid again; without the order, let the API decide.
+  const canRetry = !orderStatus || orderStatus === 'pending_payment';
+  const reference = order ? orderReference(order) : orderId.slice(0, 8).toUpperCase();
+  const statusLabel = paymentOutcomeLabel(t, status);
+  const strong = (chunks: React.ReactNode) => (
+    <span className="font-semibold text-foreground">{chunks}</span>
+  );
 
   return (
     <div className="space-y-8">
       <div className="space-y-2 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
-          <svg
-            className="h-8 w-8 text-red-600"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </div>
+        <XCircle className="mx-auto h-14 w-14 text-red-600 dark:text-red-400" aria-hidden="true" />
         <h1 className="text-3xl font-bold">{t('failed.title')}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t.rich(status ? 'failed.status' : 'failed.statusUnknown', {
-            orderId,
-            status: status ?? '',
-            strong: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
-          })}
+        <p className="text-muted-foreground">
+          {statusLabel
+            ? t.rich('failed.status', { number: reference, status: statusLabel, strong })
+            : t.rich('failed.statusUnknown', { number: reference, strong })}
         </p>
       </div>
 
       <div className="mx-auto max-w-2xl space-y-6">
-        {reason && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-            <h3 className="font-semibold text-red-900">{t('failed.reasonTitle')}</h3>
-            <p className="mt-1 text-sm text-red-800">{reason}</p>
-          </div>
-        )}
-
-        <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4">
-          <h3 className="font-semibold text-yellow-900">{t('failed.whatToDo')}</h3>
-          <ul className="mt-2 space-y-1 text-sm text-yellow-800">
-            <li>{t('failed.tips.retry')}</li>
-            <li>{t('failed.tips.balance')}</li>
+        <section className="rounded-2xl border bg-card p-6 text-sm">
+          <h2 className="text-lg font-semibold">{t('failed.whatToDo')}</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
+            {canRetry ? (
+              <>
+                <li>{t('failed.tips.retry')}</li>
+                <li>{t('failed.tips.balance')}</li>
+              </>
+            ) : (
+              <li>{t('failed.tips.reorder')}</li>
+            )}
             <li>{t('failed.tips.support')}</li>
           </ul>
-        </div>
+        </section>
 
-        {orderDraft && (
-          <>
-            <section className="space-y-3 rounded-lg border p-6">
-              <h2 className="text-lg font-semibold">{t('orderDetails.shippingTitle')}</h2>
-              <div className="space-y-2 text-sm">
-                <p className="font-medium text-foreground">
-                  {orderDraft.address.receiverName} • {orderDraft.address.phone}
-                </p>
-                <p className="text-muted-foreground">
-                  {orderDraft.address.addressLine1}
-                  {orderDraft.address.addressLine2 ? `, ${orderDraft.address.addressLine2}` : ''}
-                </p>
-                <p className="text-muted-foreground">
-                  {orderDraft.address.city}, {orderDraft.address.province}{' '}
-                  {orderDraft.address.postalCode}
-                </p>
-                <p className="text-muted-foreground">{orderDraft.address.country}</p>
-              </div>
-            </section>
-
-            {orderDraft.paymentMethod && (
-              <section className="space-y-3 rounded-lg border p-6">
-                <h2 className="text-lg font-semibold">{t('orderDetails.paymentTitle')}</h2>
-                <p className="text-sm text-muted-foreground">
-                  {isPaymentMethod(orderDraft.paymentMethod)
-                    ? t(`payment.methods.${orderDraft.paymentMethod}.label`)
-                    : orderDraft.paymentMethod}
-                </p>
-              </section>
-            )}
-          </>
-        )}
-
-        {totals ? <OrderSummary totals={totals} /> : null}
+        {order ? <OrderSummary totals={order.pricing} /> : null}
 
         <div className="flex flex-wrap justify-center gap-3">
-          <Button asChild size="lg">
-            <Link href={`/checkout/review?orderId=${encodeURIComponent(orderId)}`}>
-              {t('failed.retry')}
+          {canRetry ? (
+            <Button asChild size="lg">
+              <Link href={`/checkout/review?orderId=${encodeURIComponent(orderId)}`}>
+                {t('failed.retry')}
+              </Link>
+            </Button>
+          ) : null}
+          <Button asChild variant={canRetry ? 'outline' : 'default'} size="lg">
+            <Link href={`/order/confirmation/${encodeURIComponent(orderId)}`}>
+              {t('success.viewOrder')}
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg">
-            <Link href="/cart">{t('failed.backToCart')}</Link>
+            <Link
+              href={orderSupportHref(orderId, t('review.supportSubject', { number: reference }))}
+            >
+              {t('failed.help')}
+            </Link>
           </Button>
-          <Button asChild variant="outline" size="lg">
-            <Link href="/products">{t('failed.shopFirst')}</Link>
-          </Button>
-        </div>
-
-        <div className="rounded-lg bg-muted/50 p-4 text-center text-sm text-muted-foreground">
-          <p>
-            {t.rich('failed.help', {
-              email: SUPPORT_EMAIL,
-              link: (chunks) => (
-                <a
-                  href={`mailto:${SUPPORT_EMAIL}`}
-                  className="font-medium text-primary hover:underline"
-                >
-                  {chunks}
-                </a>
-              ),
-            })}
-          </p>
         </div>
       </div>
-    </div>
-  );
-}
-
-function CheckoutFailedSkeleton() {
-  return (
-    <div className="space-y-6 text-center">
-      <div className={cn('mx-auto h-8 w-72 rounded bg-muted animate-pulse', 'prm:no-anim')} />
-      <div className={cn('mx-auto h-6 w-80 rounded bg-muted animate-pulse', 'prm:no-anim')} />
-      <div
-        className={cn(
-          'mx-auto h-48 w-full max-w-2xl rounded-lg border bg-muted animate-pulse',
-          'prm:no-anim',
-        )}
-      />
     </div>
   );
 }

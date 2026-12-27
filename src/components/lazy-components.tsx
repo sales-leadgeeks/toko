@@ -10,10 +10,6 @@ import { Skeleton } from '@/components/ui/skeleton';
  */
 
 // Heavy components that can be lazy-loaded
-export const LazyFilterSidebar = lazy(() =>
-  import('@/components/filter-sidebar').then((mod) => ({ default: mod.FilterSidebar })),
-);
-
 export const LazyProductImageGallery = lazy(() =>
   import('@/components/product-image-gallery').then((mod) => ({
     default: mod.ProductImageGallery,
@@ -78,12 +74,6 @@ export const LazyCompareBar = lazy(() =>
   import('@/components/product-compare-bar').then((mod) => ({ default: mod.CompareBar })),
 );
 
-export const LazyProductRecommendations = lazy(() =>
-  import('@/components/product-recommendations').then((mod) => ({
-    default: mod.ProductRecommendations,
-  })),
-);
-
 export const LazyFrequentlyBoughtTogether = lazy(() =>
   import('@/components/frequently-bought-together').then((mod) => ({
     default: mod.FrequentlyBoughtTogether,
@@ -99,12 +89,6 @@ export const LazyCustomersAlsoViewed = lazy(() =>
 // Landing page components
 export const LazyLandingHero = lazy(() =>
   import('@/components/landing/landing-hero').then((mod) => ({ default: mod.LandingHero })),
-);
-
-export const LazyCategoryQuickNav = lazy(() =>
-  import('@/components/landing/category-quick-nav').then((mod) => ({
-    default: mod.CategoryQuickNav,
-  })),
 );
 
 export const LazyFlashSaleSection = lazy(() =>
@@ -125,14 +109,8 @@ export const LazyBrandsSection = lazy(() =>
   import('@/components/brands-section').then((mod) => ({ default: mod.BrandsSection })),
 );
 
-export const LazyProductsCatalog = lazy(() =>
-  import('@/components/products-catalog').then((mod) => ({ default: mod.ProductsCatalog })),
-);
-
-export const LazyLandingTestimonials = lazy(() =>
-  import('@/components/landing/landing-testimonials').then((mod) => ({
-    default: mod.LandingTestimonials,
-  })),
+export const LazyLatestProducts = lazy(() =>
+  import('@/components/landing/latest-products').then((mod) => ({ default: mod.LatestProducts })),
 );
 
 export const LazyLandingCTA = lazy(() =>
@@ -282,33 +260,4 @@ export function LazyWrapper({
       {children}
     </Suspense>
   );
-}
-
-/**
- * Hook for preloading lazy components
- */
-export function usePreloadComponent() {
-  const preload = {
-    filterSidebar: () => import('@/components/filter-sidebar'),
-    productImageGallery: () => import('@/components/product-image-gallery'),
-    locationPicker: () => import('@/components/ui/location-picker'),
-    productQuickView: () => import('@/components/product-quick-view'),
-    searchAutocomplete: () => import('@/components/search-autocomplete'),
-    notificationBell: () => import('@/components/notification-bell'),
-    cartDrawer: () => import('@/components/cart-drawer'),
-    compareBar: () => import('@/components/product-compare-bar'),
-    productRecommendations: () => import('@/components/product-recommendations'),
-    landingHero: () => import('@/components/landing/landing-hero'),
-    categoryQuickNav: () => import('@/components/landing/category-quick-nav'),
-    flashSaleSection: () => import('@/components/landing/flash-sale-section'),
-    landingFeatures: () => import('@/components/landing/landing-features'),
-    categoriesSection: () => import('@/components/categories-section'),
-    brandsSection: () => import('@/components/brands-section'),
-    productsCatalog: () => import('@/components/products-catalog'),
-    landingTestimonials: () => import('@/components/landing/landing-testimonials'),
-    landingCTA: () => import('@/components/landing/landing-cta'),
-    userHome: () => import('@/components/user-home'),
-  };
-
-  return preload;
 }

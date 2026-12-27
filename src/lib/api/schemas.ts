@@ -29,11 +29,12 @@ export const productSchema = z.object({
   brandName: z.string().optional(),
   imageUrl: z.string().url().optional(), // Primary image
   images: z.array(z.string().url()).optional().default([]),
-  stock: z.number().int().nonnegative(),
-  inStock: z.boolean().default(true),
+  stock: z.number().int().nonnegative().optional(),
+  inStock: z.boolean().optional(),
   rating: z.number().min(0).max(5).optional(),
   reviewCount: z.number().int().nonnegative().optional(),
   tags: z.array(z.string()).optional().default([]),
+  specs: z.array(z.object({ key: z.string(), value: z.string() })).optional(),
   createdAt: z.string().optional(),
   variants: z
     .array(
@@ -83,6 +84,7 @@ export const cartViewItemSchema = z.object({
   id: z.string(),
   productId: z.string(),
   variantId: z.string().optional().nullable(),
+  slug: z.string().optional(),
   name: z.string(),
   quantity: z.number().int().min(1),
   price: z.object({ amount: z.number(), currency: z.string() }),

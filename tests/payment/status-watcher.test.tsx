@@ -107,7 +107,9 @@ describe('PaymentStatusWatcher', () => {
       </Wrapper>,
     );
 
-    await waitFor(() => expect(screen.getByText(/Status saat ini:/i)).toHaveTextContent('PENDING'));
+    await waitFor(() =>
+      expect(screen.getByText(/Status saat ini:/i)).toHaveTextContent('menunggu pembayaran'),
+    );
     expect(screen.queryByRole('button', { name: 'Periksa lagi' })).not.toBeInTheDocument();
 
     await act(async () => {

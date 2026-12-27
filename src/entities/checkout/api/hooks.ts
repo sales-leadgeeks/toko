@@ -93,7 +93,7 @@ export function useShippingQuoteMutation() {
               : typeof opt.value === 'number'
                 ? opt.value
                 : 0;
-        const etd = opt.etd || opt.estimated_delivery_time || opt.duration || '2-3 days';
+        const etd = opt.etd ?? '';
         const serviceCode = service.toLowerCase().replace(/\s+/g, '-');
         const courier = apiPayload.courier;
 

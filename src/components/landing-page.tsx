@@ -1,21 +1,17 @@
 'use client';
 
-import { Suspense } from 'react';
+import {
+  LazyBrandsSection,
+  LazyCategoriesSection,
+  LazyFlashSaleSection,
+  LazyLandingCTA,
+  LazyLandingFeatures,
+  LazyLandingHero,
+  LazyLatestProducts,
+  LazyWrapper,
+} from '@/components/lazy-components';
 
-import { LazyWrapper } from '@/components/lazy-components';
-import { LazyLandingHero } from '@/components/lazy-components';
-import { LazyCategoryQuickNav } from '@/components/lazy-components';
-import { LazyFlashSaleSection } from '@/components/lazy-components';
-import { LazyLandingFeatures } from '@/components/lazy-components';
-import { LazyCategoriesSection } from '@/components/lazy-components';
-import { LazyBrandsSection } from '@/components/lazy-components';
-import { LazyProductsCatalog } from '@/components/lazy-components';
-import { LazyLandingTestimonials } from '@/components/lazy-components';
-import { LazyLandingCTA } from '@/components/lazy-components';
-
-/**
- * Public landing page for guests/unauthenticated users with Bento Minimalist layout
- */
+/** Home page for visitors who are not signed in. */
 export function LandingPage() {
   return (
     <div className="space-y-12 sm:space-y-16">
@@ -23,25 +19,19 @@ export function LandingPage() {
         <LazyLandingHero />
       </LazyWrapper>
       <LazyWrapper>
-        <LazyCategoryQuickNav />
-      </LazyWrapper>
-      <LazyWrapper>
         <LazyFlashSaleSection />
-      </LazyWrapper>
-      <LazyWrapper>
-        <LazyLandingFeatures />
       </LazyWrapper>
       <LazyWrapper>
         <LazyCategoriesSection />
       </LazyWrapper>
+      <LazyWrapper fallbackVariant="grid">
+        <LazyLatestProducts />
+      </LazyWrapper>
       <LazyWrapper>
         <LazyBrandsSection />
       </LazyWrapper>
-      <LazyWrapper fallbackVariant="grid">
-        <LazyProductsCatalog />
-      </LazyWrapper>
       <LazyWrapper>
-        <LazyLandingTestimonials />
+        <LazyLandingFeatures />
       </LazyWrapper>
       <LazyWrapper>
         <LazyLandingCTA />

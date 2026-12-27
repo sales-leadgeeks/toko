@@ -7,13 +7,11 @@ import enMessages from '../../messages/en.json';
 import idMessages from '../../messages/id.json';
 import { renderWithIntl } from '../utils/renderWithIntl';
 
-import { FilterSidebar } from '@/components/filter-sidebar';
-import { Pagination } from '@/components/pagination';
 import { ProductCard } from '@/components/product-card';
 import { AdvancedFilterSidebar } from '@/entities/search/ui/AdvancedFilterSidebar';
 import { AdvancedSearchResults } from '@/entities/search/ui/AdvancedSearchResults';
 import type { Product } from '@/lib/api';
-import { emptyCart, emptyCategoryProducts, emptySearchResults } from '@/shared/ui/empty-presets';
+import { emptyCart } from '@/shared/ui/empty-presets';
 import { useCompareStore } from '@/stores/compare-store';
 
 const searchState = vi.hoisted(() => ({
@@ -61,11 +59,11 @@ vi.mock('@/entities/cart/hooks', () => ({
 }));
 vi.mock('@/entities/favorites/hooks', () => ({
   useIsFavorite: () => false,
-  useAddFavoriteMutation: () => ({ mutate: vi.fn(), isProductInFlight: () => false }),
-  useRemoveFavoriteMutation: () => ({ mutate: vi.fn(), isProductInFlight: () => false }),
+  useToggleFavoriteMutation: () => ({ toggle: vi.fn(), isProductInFlight: () => false }),
 }));
 vi.mock('@/components/providers/AuthProvider', () => ({
   useAuth: () => ({ isAuthenticated: false, user: null }),
+  useOptionalAuth: () => ({ isAuthenticated: false, user: null }),
 }));
 
 const ResizeObserverMock = class {
@@ -125,14 +123,27 @@ describe('catalog listing in English', () => {
 
     renderWithIntl(<AdvancedSearchResults />, { locale: 'en' });
 
-    expect(screen.getByRole('heading', { name: 'Search Results' })).toBeInTheDocument();
-    expect(screen.getByText('0 products found for "chair"')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Results for “chair”' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('0 products found')).toBeInTheDocument();
     expect(screen.getByText('Search: "chair"')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Remove filter' }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Remove filter In Stock' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Sort' })).toHaveTextContent('Relevance');
-    expect(screen.getByText('Showing 0 - 0 of 0')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'No products found' })).toBeInTheDocument();
-    expect(screen.getByText('Try another keyword or remove some filters')).toBeInTheDocument();
+    expect(screen.getByText(/Try a more general keyword/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Clear search and filters' })).toBeInTheDocument();
+  });
+
+  it('does not show a discount or rating filter the API cannot apply', () => {
+    searchState.params = new URLSearchParams('discount=true&rating=4');
+
+    renderWithIntl(<AdvancedSearchResults />, { locale: 'en' });
+
+    expect(screen.queryByRole('button', { name: /^Remove filter/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'All products' })).toBeInTheDocument();
+    // Without a search term the default order is newest first, not relevance.
+    expect(screen.getByRole('combobox', { name: 'Sort' })).toHaveTextContent('Newest');
   });
 
   it('search results pluralise the English count and translate pagination', () => {
@@ -169,39 +180,6 @@ describe('catalog listing in English', () => {
     expect(within(sheet).getByRole('button', { name: 'Apply' })).toBeInTheDocument();
     expect(within(sheet).getByRole('button', { name: 'Close' })).toBeInTheDocument();
   });
-
-  it('legacy filter sidebar translates its sections', () => {
-    renderWithIntl(
-      <FilterSidebar
-        categories={['fashion']}
-        selectedCategories={['fashion']}
-        onToggleCategory={vi.fn()}
-        onRatingChange={vi.fn()}
-        onToggleInStock={vi.fn()}
-        onToggleDiscount={vi.fn()}
-        onClearFilters={vi.fn()}
-      />,
-      { locale: 'en' },
-    );
-
-    expect(screen.getByRole('heading', { name: 'Filters' })).toBeInTheDocument();
-    expect(screen.getByText('Rating & Availability')).toBeInTheDocument();
-    expect(screen.getByText('In stock only')).toBeInTheDocument();
-    expect(screen.getByText('On sale only')).toBeInTheDocument();
-    expect(screen.getAllByText(/& up$/)).toHaveLength(3);
-    expect(screen.getByRole('button', { name: 'Clear all' })).toBeInTheDocument();
-  });
-
-  it('pagination labels its controls in English', () => {
-    renderWithIntl(<Pagination currentPage={2} totalPages={3} onPageChange={vi.fn()} />, {
-      locale: 'en',
-    });
-
-    expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Previous page' })).toHaveTextContent('Previous');
-    expect(screen.getByRole('button', { name: 'Next page' })).toHaveTextContent('Next');
-    expect(screen.getByRole('button', { name: 'Page 3' })).toBeInTheDocument();
-  });
 });
 
 describe('empty-state presets with a translator', () => {
@@ -210,36 +188,18 @@ describe('empty-state presets with a translator', () => {
   it('builds English presets from the common.empty catalog', () => {
     expect(emptyCart(t)).toEqual({
       title: 'Your shopping cart is empty',
-      description: 'Start adding products to your cart to continue to checkout.',
+      description: 'Items you add will appear here.',
       cta: { label: 'Shop now', href: '/products' },
     });
-    expect(emptySearchResults('chair', t).description).toBe(
-      'We could not find any products for "chair". Try another keyword or remove some filters.',
-    );
-    expect(emptyCategoryProducts(['Fashion', 'Home'], t).description).toBe(
-      'The Fashion, Home category has no products yet. Try another category to find similar products.',
-    );
-    expect(emptyCategoryProducts([], t).description).toBe(
-      'This category has no products yet. Try another category to find similar products.',
-    );
   });
 
-  it('keeps the Indonesian preset text identical to the pre-migration strings', () => {
+  it('builds the Indonesian preset', () => {
     const id = createTranslator({ locale: 'id', messages: idMessages, namespace: 'common.empty' });
 
     expect(emptyCart(id)).toEqual({
       title: 'Keranjang belanja kosong',
-      description: 'Mulai tambahkan produk ke keranjang Anda untuk melanjutkan ke proses checkout.',
+      description: 'Barang yang Anda tambahkan akan muncul di sini.',
       cta: { label: 'Belanja sekarang', href: '/products' },
     });
-    expect(emptySearchResults('kursi', id).description).toBe(
-      'Kami tidak menemukan produk untuk "kursi". Coba kata kunci lain atau hapus beberapa filter.',
-    );
-    expect(emptyCategoryProducts(['Fashion', 'Home'], id).description).toBe(
-      'Kategori Fashion, Home belum memiliki produk. Coba lihat kategori lain untuk menemukan produk serupa.',
-    );
-    expect(emptyCategoryProducts(undefined, id).description).toBe(
-      'Kategori ini belum memiliki produk. Coba lihat kategori lain untuk menemukan produk serupa.',
-    );
   });
 });

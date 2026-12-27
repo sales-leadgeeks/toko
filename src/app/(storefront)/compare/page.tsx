@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { Price } from '@/components/price';
 import { Rating } from '@/components/rating';
 import { Button } from '@/components/ui/button';
+import { productAvailability } from '@/entities/catalog/availability';
 import { useCompareProducts } from '@/entities/compare/useCompareProducts';
 import type { Product } from '@/lib/api';
 import { EmptyState } from '@/shared/ui/EmptyState';
@@ -16,7 +17,7 @@ import { useCompareStore } from '@/stores/compare-store';
 type CompareTranslator = ReturnType<typeof useTranslations<'catalog.comparePage'>>;
 
 interface CompareRow {
-  labelKey: 'price' | 'rating' | 'brand' | 'category' | 'stock' | 'description';
+  labelKey: 'price' | 'rating' | 'brand' | 'category' | 'stock';
   render: (product: Product, t: CompareTranslator) => React.ReactNode;
 }
 
@@ -34,7 +35,7 @@ const rows: CompareRow[] = [
   {
     labelKey: 'rating',
     render: (product) =>
-      typeof product.rating === 'number' ? (
+      product.rating ? (
         <Rating value={product.rating} reviewCount={product.reviewCount} />
       ) : (
         <span className="text-muted-foreground">—</span>
@@ -50,26 +51,25 @@ const rows: CompareRow[] = [
   },
   {
     labelKey: 'stock',
-    render: (product, t) =>
-      product.inStock && product.stock > 0 ? (
-        <span className="text-emerald-600">{t('inStock', { count: product.stock })}</span>
-      ) : (
-        <span className="text-destructive">{t('outOfStock')}</span>
-      ),
-  },
-  {
-    labelKey: 'description',
-    render: (product, t) => (
-      <p className="line-clamp-4 text-sm text-muted-foreground">
-        {product.description || t('noDescription')}
-      </p>
-    ),
+    render: (product, t) => {
+      const availability = productAvailability(product);
+      if (availability.status !== 'available') {
+        return <span className="text-destructive">{t('outOfStock')}</span>;
+      }
+      return (
+        <span className="text-emerald-700 dark:text-emerald-400">
+          {availability.quantity === null
+            ? t('available')
+            : t('inStock', { count: availability.quantity })}
+        </span>
+      );
+    },
   },
 ];
 
 export default function ComparePage() {
   const t = useTranslations('catalog.comparePage');
-  const { products, productIds, isLoading } = useCompareProducts();
+  const { products, productIds, isLoading, isError, refetch } = useCompareProducts();
   const remove = useCompareStore((state) => state.remove);
   const clear = useCompareStore((state) => state.clear);
 
@@ -80,15 +80,29 @@ export default function ComparePage() {
         title={t('emptyTitle')}
         description={t('emptyDescription')}
         cta={{ label: t('browse'), href: '/products' }}
+        headingLevel={1}
       />
     );
   }
 
-  if (isLoading && products.length === 0) {
+  if (products.length === 0) {
     return (
       <div className="space-y-4">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('loading')}</p>
+        {isLoading ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t('loading')}
+          </p>
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">
+              {isError ? t('loadFailed') : t('unavailable')}
+            </p>
+            <Button variant="outline" onClick={isError ? () => void refetch() : clear}>
+              {isError ? t('retry') : t('clear')}
+            </Button>
+          </>
+        )}
       </div>
     );
   }
@@ -107,18 +121,26 @@ export default function ComparePage() {
         </Button>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] border-collapse text-sm">
+      <div
+        className="overflow-x-auto rounded-xl border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        role="region"
+        aria-label={t('caption')}
+        tabIndex={0}
+      >
+        <table className="w-full border-collapse text-sm">
           <caption className="sr-only">{t('caption')}</caption>
           <thead>
             <tr>
-              <th scope="col" className="w-32 p-3 text-left align-bottom text-muted-foreground">
+              <th
+                scope="col"
+                className="w-24 p-3 text-left align-bottom text-muted-foreground sm:w-32"
+              >
                 {t('product')}
               </th>
               {products.map((product) => {
                 const image = product.imageUrl || product.images?.[0] || '';
                 return (
-                  <th key={product.id} scope="col" className="p-3 align-top">
+                  <th key={product.id} scope="col" className="min-w-36 p-3 align-top">
                     <div className="space-y-3">
                       <div className="relative mx-auto aspect-square w-full max-w-[160px] overflow-hidden rounded-lg border bg-muted">
                         {image ? (
@@ -134,7 +156,7 @@ export default function ComparePage() {
                           type="button"
                           onClick={() => remove(product.id)}
                           aria-label={t('remove', { title: product.title })}
-                          className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded-full border border-border bg-background/90 text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="absolute right-1 top-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background/90 text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>

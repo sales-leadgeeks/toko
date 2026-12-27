@@ -407,7 +407,7 @@ exports[`Skeleton accessibility > { name: 'OrdersTableSkeleton', renderCase: [Fu
 
 exports[`Skeleton accessibility > { name: 'ProductCardSkeleton', renderCase: [Function renderCase] } renders loading role with sr-only text 1`] = `
 <div
-  class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+  class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4"
   role="status"
 >
   <span
@@ -420,7 +420,7 @@ exports[`Skeleton accessibility > { name: 'ProductCardSkeleton', renderCase: [Fu
   >
     <div
       aria-hidden="true"
-      class="pointer-events-none animate-pulse prm:no-anim rounded bg-muted/50 aspect-video w-full"
+      class="pointer-events-none animate-pulse prm:no-anim rounded bg-muted/50 aspect-[4/3] w-full"
     />
     <div
       class="space-y-2"
@@ -444,7 +444,7 @@ exports[`Skeleton accessibility > { name: 'ProductCardSkeleton', renderCase: [Fu
   >
     <div
       aria-hidden="true"
-      class="pointer-events-none animate-pulse prm:no-anim rounded bg-muted/50 aspect-video w-full"
+      class="pointer-events-none animate-pulse prm:no-anim rounded bg-muted/50 aspect-[4/3] w-full"
     />
     <div
       class="space-y-2"

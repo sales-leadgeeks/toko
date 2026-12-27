@@ -1,6 +1,5 @@
 import type { FavoriteItem } from './types';
 
-const GUEST_ID_KEY = 'toko:guest-id';
 const FAVORITES_KEY = 'toko:favorites:guest';
 
 function canUseStorage(): boolean {
@@ -15,26 +14,6 @@ function canUseStorage(): boolean {
     return true;
   } catch {
     return false;
-  }
-}
-
-export function getGuestId(): string | null {
-  if (!canUseStorage()) {
-    return null;
-  }
-
-  try {
-    let guestId = window.sessionStorage.getItem(GUEST_ID_KEY);
-    if (!guestId) {
-      guestId = `guest-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
-      window.sessionStorage.setItem(GUEST_ID_KEY, guestId);
-    }
-    return guestId;
-  } catch (error) {
-    if (process.env.NODE_ENV === 'development') {
-      console.warn('Failed to get guest ID:', error);
-    }
-    return null;
   }
 }
 
@@ -83,16 +62,4 @@ export function writeGuestFavorites(items: FavoriteItem[]): boolean {
     }
     return false;
   }
-}
-
-export function mergeGuestFavorites(serverItems: FavoriteItem[]): FavoriteItem[] {
-  const guestItems = readGuestFavorites();
-  if (guestItems.length === 0) {
-    return serverItems;
-  }
-
-  const productIdSet = new Set(serverItems.map((item) => item.productId));
-  const uniqueGuestItems = guestItems.filter((item) => !productIdSet.has(item.productId));
-
-  return [...serverItems, ...uniqueGuestItems];
 }

@@ -22,7 +22,7 @@ export default function SearchHistoryPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <Breadcrumbs
         items={[
           { label: t('breadcrumb.home'), href: '/' },

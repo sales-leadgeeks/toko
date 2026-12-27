@@ -246,6 +246,22 @@ describe('returns page', () => {
         listCalls += 1;
         return HttpResponse.json({ data: [] });
       }),
+      http.get('*/orders', () =>
+        HttpResponse.json({
+          data: [
+            {
+              id: 'order-1',
+              orderNumber: 'ORD-1',
+              status: 'delivered',
+              total: 1000,
+              currency: 'IDR',
+              itemCount: 1,
+              createdAt: '2026-10-01T00:00:00Z',
+            },
+          ],
+          pagination: { page: 1, perPage: 100, totalItems: 1 },
+        }),
+      ),
     );
   });
 
@@ -256,7 +272,9 @@ describe('returns page', () => {
   async function submitReturn() {
     renderWithIntl(<ReturnsPage />, { locale: 'en' });
     await waitFor(() => expect(listCalls).toBe(1));
-    fireEvent.change(screen.getByLabelText('Order number'), { target: { value: 'ORD-1' } });
+    // The shopper picks one of their own orders instead of typing an id.
+    await screen.findByRole('option', { name: /^ORD-1 · / });
+    fireEvent.change(screen.getByLabelText('Order'), { target: { value: 'order-1' } });
     fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Damaged' } });
     fireEvent.click(screen.getByRole('button', { name: 'Submit request' }));
   }
@@ -267,7 +285,7 @@ describe('returns page', () => {
       http.post('*/orders/:orderId/returns', ({ request }) => {
         seen.push(request.headers.get(IDEMPOTENCY_HEADER));
         return HttpResponse.json(
-          { data: { id: 'r1', orderId: 'ORD-1', status: 'REQUESTED', reason: 'Damaged' } },
+          { data: { id: 'r1', orderId: 'order-1', status: 'REQUESTED', reason: 'Damaged' } },
           { status: 201 },
         );
       }),
@@ -297,7 +315,7 @@ describe('returns page', () => {
     expect(seen[0]).toMatch(UUID_V4);
     // The list is reloaded to show what the first attempt created, and the form is cleared.
     await waitFor(() => expect(listCalls).toBe(2));
-    expect(screen.getByLabelText('Order number')).toHaveValue('');
-    expect(screen.queryByText(/Failed to create the request/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Order')).toHaveValue('');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

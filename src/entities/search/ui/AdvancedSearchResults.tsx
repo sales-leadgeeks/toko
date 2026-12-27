@@ -1,16 +1,15 @@
 'use client';
 
-import { Search, Filter, X, Loader2, Star, Tag, Truck, Zap } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { ProductCard } from '@/components/product-card';
+import { ProductShelf } from '@/components/product-shelf';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -18,16 +17,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useProducts } from '@/entities/catalog/hooks';
-import {
-  useSearchStateFromUrl,
-  useSearchUrl,
-  useActiveFilterCount,
-  SORT_OPTIONS,
-  buildSearchUrl,
-} from '@/entities/search/hooks';
+import { useActiveFilterCount, SORT_OPTIONS, buildSearchUrl } from '@/entities/search/hooks';
 import {
   PRICE_FILTER_MAX,
   PRODUCTS_PAGE_SIZE,
@@ -40,19 +31,23 @@ import {
   AdvancedFilterSidebar as AdvancedFilterSidebarComponent,
   type FacetCountsState,
 } from '@/entities/search/ui/AdvancedFilterSidebar';
-import type { ProductFacets } from '@/lib/api/types';
-import { cn } from '@/lib/utils';
+import type { ProductFacets, ProductFacetTerm } from '@/lib/api/types';
 import { useFormat } from '@/shared/i18n/use-format';
-import { EmptyState } from '@/shared/ui/EmptyState';
 import { ProductCardSkeleton } from '@/shared/ui/skeletons/ProductCardSkeleton';
 
 const ITEMS_PER_PAGE = PRODUCTS_PAGE_SIZE;
+
+/** The name behind a slug from the URL, or the slug itself while the facets are loading. */
+function facetName(terms: ProductFacetTerm[] | undefined, slug: string) {
+  return terms?.find((term) => term.slug === slug)?.name ?? slug;
+}
 
 export function AdvancedSearchResults() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations('catalog');
   const fmt = useFormat();
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   // Parse initial filters from URL - compute directly from searchParams to avoid useEffect setState
   const initialFilters = useMemo(() => parseSearchStateFromUrl(searchParams), [searchParams]);
@@ -69,8 +64,6 @@ export function AdvancedSearchResults() {
     setSortBy(initialFilters.sortBy || 'relevance');
   }
 
-  // Generate URL for current filters
-  const searchUrl = useSearchUrl({ ...filters, page: currentPage, sortBy });
   const activeCount = useActiveFilterCount(filters);
 
   // Update URL when filters change
@@ -87,6 +80,13 @@ export function AdvancedSearchResults() {
     (page: number) => {
       setCurrentPage(page);
       router.push(buildSearchUrl({ ...filters, page, sortBy }) as Route, { scroll: false });
+      // The buttons sit below the grid, so take the shopper back to the start of the new page.
+      const heading = headingRef.current;
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+        heading.scrollIntoView?.({ block: 'start' });
+      }
     },
     [filters, sortBy, router],
   );
@@ -107,13 +107,9 @@ export function AdvancedSearchResults() {
       categories: [],
       brands: [],
       priceRange: [0, PRICE_FILTER_MAX],
-      rating: null,
       inStockOnly: false,
-      discountOnly: false,
       sortBy: 'relevance',
       page: 1,
-      pageSize: ITEMS_PER_PAGE,
-      attributes: {},
     };
     setFilters(cleared);
     router.push('/products' as Route, { scroll: false });
@@ -166,14 +162,14 @@ export function AdvancedSearchResults() {
     }
     filters.categories?.forEach((cat) => {
       items.push({
-        label: t('chips.category', { value: cat }),
+        label: t('chips.category', { value: facetName(lastFacets?.categories, cat) }),
         onRemove: () =>
           handleFiltersChange({ categories: filters.categories!.filter((c) => c !== cat) }),
       });
     });
     filters.brands?.forEach((brand) => {
       items.push({
-        label: t('chips.brand', { value: brand }),
+        label: t('chips.brand', { value: facetName(lastFacets?.brands, brand) }),
         onRemove: () => handleFiltersChange({ brands: filters.brands!.filter((b) => b !== brand) }),
       });
     });
@@ -188,87 +184,56 @@ export function AdvancedSearchResults() {
         onRemove: () => handleFiltersChange({ priceRange: undefined }),
       });
     }
-    if (filters.rating) {
-      items.push({
-        label: t('chips.rating', { rating: filters.rating }),
-        onRemove: () => handleFiltersChange({ rating: null }),
-      });
-    }
     if (filters.inStockOnly) {
       items.push({
         label: t('chips.inStock'),
         onRemove: () => handleFiltersChange({ inStockOnly: false }),
       });
     }
-    if (filters.discountOnly) {
-      items.push({
-        label: t('chips.discount'),
-        onRemove: () => handleFiltersChange({ discountOnly: false }),
-      });
-    }
-    if (filters.attributes) {
-      Object.entries(filters.attributes).forEach(([attr, values]) => {
-        values.forEach((val) => {
-          items.push({
-            label: `${attr}: ${val}`,
-            onRemove: () =>
-              handleFiltersChange({
-                attributes: {
-                  ...filters.attributes!,
-                  [attr]: filters.attributes![attr].filter((v) => v !== val),
-                },
-              }),
-          });
-        });
-      });
-    }
     return items;
-  }, [filters, fmt, handleFiltersChange, t]);
-
-  if (error) {
-    return (
-      <div className="py-12 text-center text-destructive">
-        <p>{t('results.loadError')}</p>
-        <p className="text-sm">{error.message}</p>
-        <Button onClick={() => refetch()} variant="outline" className="mt-4">
-          {t('results.retry')}
-        </Button>
-      </div>
-    );
-  }
+  }, [filters, fmt, handleFiltersChange, lastFacets, t]);
 
   return (
     <div className="space-y-6">
-      {/* Search Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">{t('results.heading')}</h1>
-          <p className="text-muted-foreground">
+          <h1
+            ref={headingRef}
+            className="scroll-mt-28 break-words text-3xl font-bold tracking-tight"
+          >
             {filters.query
-              ? t('results.countForQuery', { count: totalItems, query: filters.query })
-              : t('results.count', { count: totalItems })}
+              ? t('results.headingForQuery', { query: filters.query })
+              : t('results.heading')}
+          </h1>
+          <p className="mt-1 text-muted-foreground" role="status">
+            {showLoadingState
+              ? t('results.loading')
+              : error
+                ? null
+                : t('results.count', { count: totalItems })}
           </p>
         </div>
 
         {/* Active filters chips */}
         {activeCount > 0 && (
           <div className="flex flex-wrap gap-2">
-            {activeFilters.map((filter, i) => (
+            {activeFilters.map((filter) => (
               <span
-                key={i}
-                className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm text-primary"
+                key={filter.label}
+                className="inline-flex max-w-full items-center rounded-full bg-primary/10 pl-3 text-sm text-primary"
               >
-                {filter.label}
+                <span className="truncate">{filter.label}</span>
                 <button
+                  type="button"
                   onClick={filter.onRemove}
-                  className="ml-1 hover:text-primary/70"
-                  aria-label={t('chips.remove')}
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-primary/10"
+                  aria-label={t('chips.removeNamed', { filter: filter.label })}
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </span>
             ))}
-            {activeFilters.length > 3 && (
+            {activeFilters.length > 1 && (
               <Button variant="ghost" size="sm" onClick={handleClearFilters}>
                 {t('chips.clearAll', { count: activeCount })}
               </Button>
@@ -288,7 +253,7 @@ export function AdvancedSearchResults() {
         />
 
         {/* Results Area */}
-        <section className="flex-1 space-y-6">
+        <section className="min-w-0 flex-1 space-y-6">
           {/* Toolbar */}
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-2">
@@ -300,36 +265,63 @@ export function AdvancedSearchResults() {
                 <SelectContent>
                   {SORT_OPTIONS.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
-                      {t(`sort.options.${option.labelKey}`)}
+                      {/* Without a search term the API's default order is newest first. */}
+                      {option.value === 'relevance' && !filters.query
+                        ? t('sort.options.newest')
+                        : t(`sort.options.${option.labelKey}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
-            <div className="text-sm text-muted-foreground">
-              {t('results.showing', {
-                from: totalItems > 0 ? (currentPage - 1) * ITEMS_PER_PAGE + 1 : 0,
-                to: Math.min(currentPage * ITEMS_PER_PAGE, totalItems),
-                total: totalItems,
-              })}
-            </div>
+            {products.length > 0 ? (
+              <p className="text-sm text-muted-foreground">
+                {t('results.showing', {
+                  from: (currentPage - 1) * ITEMS_PER_PAGE + 1,
+                  to: (currentPage - 1) * ITEMS_PER_PAGE + products.length,
+                  total: totalItems,
+                })}
+              </p>
+            ) : null}
           </div>
 
           {/* Results Grid */}
           {showLoadingState ? (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <ProductCardSkeleton key={i} />
-              ))}
+            <ProductCardSkeleton count={6} />
+          ) : error ? (
+            <div role="alert" className="rounded-2xl border border-dashed px-6 py-16 text-center">
+              <p className="font-medium">{t('results.loadError')}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t('results.loadErrorHint')}</p>
+              <Button onClick={() => void refetch()} variant="outline" className="mt-4">
+                {t('results.retry')}
+              </Button>
+            </div>
+          ) : products.length === 0 && totalItems > 0 ? (
+            <div className="space-y-4 rounded-2xl border border-dashed px-6 py-16 text-center">
+              <p className="font-medium">{t('results.pageOutOfRange')}</p>
+              <Button onClick={() => handlePageChange(1)} variant="outline">
+                {t('results.firstPage')}
+              </Button>
             </div>
           ) : products.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-6 py-16 text-center">
-              <EmptyState
-                icon={<Search className="h-12 w-12 text-muted-foreground/50" />}
-                title={t('results.emptyTitle')}
-                description={filters.query ? t('results.emptyQuery') : t('results.emptyDefault')}
-              />
+            <div className="space-y-8">
+              <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-12 text-center">
+                <Search className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
+                <h2 className="text-xl font-semibold">{t('results.emptyTitle')}</h2>
+                <p className="max-w-md text-sm text-muted-foreground">
+                  {filters.query
+                    ? t('results.emptyQuery')
+                    : activeCount > 0
+                      ? t('results.emptyFilters')
+                      : t('results.emptyDefault')}
+                </p>
+                {activeCount > 0 ? (
+                  <Button variant="outline" onClick={handleClearFilters}>
+                    {t('results.clearFilters')}
+                  </Button>
+                ) : null}
+              </div>
               {suggestions.length > 0 && (
                 <nav aria-label={t('results.suggestionsLabel')} className="space-y-2">
                   <p className="text-sm font-medium">{t('results.didYouMean')}</p>
@@ -347,6 +339,11 @@ export function AdvancedSearchResults() {
                   </ul>
                 </nav>
               )}
+              <ProductShelf
+                title={t('results.popularTitle')}
+                filters={{ sort: 'popularity:desc', limit: 4 }}
+                limit={4}
+              />
             </div>
           ) : (
             <>
@@ -358,15 +355,20 @@ export function AdvancedSearchResults() {
                   {t('results.fuzzyNotice', { query: filters.query })}
                 </p>
               )}
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3" role="list">
                 {products.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                  <li key={product.id} className="flex">
+                    <ProductCard product={product} className="w-full" />
+                  </li>
                 ))}
-              </div>
+              </ul>
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="flex items-center justify-center gap-2 pt-4">
+                <nav
+                  aria-label={t('results.pagination')}
+                  className="flex flex-wrap items-center justify-center gap-2 pt-4"
+                >
                   <Button
                     variant="outline"
                     size="sm"
@@ -393,7 +395,9 @@ export function AdvancedSearchResults() {
                           key={pageNum}
                           variant={currentPage === pageNum ? 'default' : 'outline'}
                           size="sm"
-                          className="h-8 w-8 p-0"
+                          className="h-9 w-9 p-0"
+                          aria-label={t('results.page', { page: pageNum })}
+                          aria-current={currentPage === pageNum ? 'page' : undefined}
                           onClick={() => handlePageChange(pageNum)}
                         >
                           {pageNum}
@@ -410,7 +414,7 @@ export function AdvancedSearchResults() {
                   >
                     {t('results.next')}
                   </Button>
-                </div>
+                </nav>
               )}
             </>
           )}

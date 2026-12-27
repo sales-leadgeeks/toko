@@ -1,0 +1,22 @@
+import type { Product, ProductVariant } from '@/lib/api/types';
+
+export type ProductAvailability =
+  /** `quantity` is null when the API says "in stock" without a count. */
+  { status: 'available'; quantity: number | null } | { status: 'sold-out' } | { status: 'unknown' };
+
+/**
+ * `inStock` decides whether a product can be bought. `stock` is only a count: it is missing in
+ * the recommendation and favorites lists, so its absence must not read as "sold out".
+ */
+export function productAvailability(
+  product: Pick<Product, 'inStock' | 'stock'>,
+): ProductAvailability {
+  if (product.inStock === undefined) return { status: 'unknown' };
+  if (!product.inStock) return { status: 'sold-out' };
+  return { status: 'available', quantity: product.stock ?? null };
+}
+
+/** Readable name of a variant, e.g. `Hitam / XL`. */
+export function variantLabel(variant: ProductVariant): string {
+  return Object.values(variant.attributes).join(' / ') || variant.sku || variant.id.slice(0, 8);
+}

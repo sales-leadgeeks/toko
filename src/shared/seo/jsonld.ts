@@ -86,9 +86,7 @@ export function productJsonLd(product: ProductJsonLdInput | null | undefined) {
   const priceCurrency = 'IDR';
   const productUrl = product.url ?? abs(`/products/${product.slug}`);
   const availability =
-    product.inStock && product.stock > 0
-      ? 'https://schema.org/InStock'
-      : 'https://schema.org/OutOfStock';
+    product.inStock !== false ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock';
 
   // Combine imageUrl and images array
   const allImages: string[] = [];
@@ -119,69 +117,11 @@ export function productJsonLd(product: ProductJsonLdInput | null | undefined) {
     sku: product.id,
     url: productUrl,
     image: images.length ? images : undefined,
-    brand: {
-      '@type': 'Brand',
-      name: product.brandName ?? product.brand ?? 'toko',
-    },
+    brand:
+      product.brandName || product.brand
+        ? { '@type': 'Brand', name: product.brandName ?? product.brand }
+        : undefined,
     category: product.categoryName,
     offers,
-  } as const;
-}
-
-export interface OrderJsonLdInput {
-  orderId: string;
-  url?: string;
-  total: number;
-  currency?: string;
-  acceptedOffers?: Array<{
-    name?: string;
-    price?: number;
-    sku?: string;
-    quantity?: number;
-  }>;
-}
-
-export function orderJsonLd(order: OrderJsonLdInput | null | undefined) {
-  if (!order || !order.orderId || !Number.isFinite(order.total)) {
-    return null;
-  }
-
-  const priceCurrency = 'IDR';
-  const orderUrl = order.url ?? abs(`/order/confirmation/${encodeURIComponent(order.orderId)}`);
-
-  const acceptedOffer = (order.acceptedOffers ?? [])
-    .filter((entry) => Number.isFinite(entry?.price))
-    .map((entry) => ({
-      '@type': 'Offer',
-      priceCurrency,
-      price: entry?.price?.toFixed(2),
-      itemOffered: entry?.name
-        ? {
-            '@type': 'Product',
-            name: entry.name,
-            sku: entry.sku,
-          }
-        : undefined,
-      acceptedPaymentMethod: 'https://schema.org/CreditCard',
-      eligibleQuantity: entry?.quantity
-        ? {
-            '@type': 'QuantitativeValue',
-            value: entry.quantity,
-          }
-        : undefined,
-    }));
-
-  return {
-    '@context': SCHEMA_CONTEXT,
-    '@type': 'Order',
-    orderNumber: order.orderId,
-    url: orderUrl,
-    priceCurrency,
-    price: order.total.toFixed(2),
-    acceptedOffer: acceptedOffer.length ? acceptedOffer : undefined,
-    customer: {
-      '@type': 'Person',
-      name: 'Customer',
-    },
   } as const;
 }

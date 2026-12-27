@@ -57,7 +57,7 @@ describe('OrderConfirmationPage - cancel', () => {
 
   const openAndConfirmCancel = () => {
     fireEvent.click(screen.getByRole('button', { name: /batalkan pesanan/i }));
-    fireEvent.click(screen.getByRole('button', { name: /konfirmasi batal/i }));
+    fireEvent.click(screen.getByRole('button', { name: /ya, batalkan/i }));
   };
 
   it('reports a replayed cancel as already submitted and closes the dialog', async () => {
@@ -75,7 +75,7 @@ describe('OrderConfirmationPage - cancel', () => {
     );
     expect(mockToast).not.toHaveBeenCalledWith(expect.objectContaining({ variant: 'destructive' }));
     await waitFor(() =>
-      expect(screen.queryByRole('button', { name: /konfirmasi batal/i })).not.toBeInTheDocument(),
+      expect(screen.queryByRole('button', { name: /ya, batalkan/i })).not.toBeInTheDocument(),
     );
   });
 
@@ -88,6 +88,6 @@ describe('OrderConfirmationPage - cancel', () => {
     await waitFor(() =>
       expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ variant: 'destructive' })),
     );
-    expect(screen.getByRole('button', { name: /konfirmasi batal/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /ya, batalkan/i })).toBeInTheDocument();
   });
 });

@@ -64,7 +64,7 @@ export function buildOrderDetail(orderId: string) {
           method: 'bank_transfer',
           status: 'pending',
           paymentUrl: 'https://payment.example.com/pay',
-          paymentExpiry:
+          expiryAt:
             orderId === 'order-expired-payment'
               ? new Date(Date.now() - 3600000).toISOString() // Expired 1 hour ago
               : new Date(Date.now() + 3600000).toISOString(), // Expires in 1 hour
@@ -102,5 +102,35 @@ export function buildOrderDetail(orderId: string) {
       postalCode: '12345',
       country: 'Indonesia',
     },
+  };
+}
+
+/** Shipment as `GET orders/{orderId}/shipment` returns it. */
+export function buildShipment(orderId: string) {
+  const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3600_000).toISOString();
+  return {
+    id: `shipment-${orderId}`,
+    orderId,
+    status: 'SHIPPED',
+    courier: 'jne',
+    trackingNumber: 'JNE0123456789',
+    lastStatus: 'IN_TRANSIT',
+    lastEventAt: hoursAgo(4),
+    events: [
+      {
+        id: 'event-1',
+        status: 'PICKED',
+        description: 'Paket diambil oleh kurir.',
+        location: 'Jakarta',
+        occurredAt: hoursAgo(12),
+      },
+      {
+        id: 'event-2',
+        status: 'IN_TRANSIT',
+        description: 'Paket dalam perjalanan ke kota tujuan.',
+        location: 'Bandung',
+        occurredAt: hoursAgo(4),
+      },
+    ],
   };
 }

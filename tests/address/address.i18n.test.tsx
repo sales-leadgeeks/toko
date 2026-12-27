@@ -126,9 +126,8 @@ describe('AddressCard in English', () => {
     expect(screen.getByRole('button', { name: 'Address already selected' })).toHaveTextContent(
       'Use',
     );
-    expect(screen.getByRole('button', { name: 'Default address' })).toHaveTextContent(
-      'Make default',
-    );
+    // Already the default: the badge says so, a disabled button would only add noise.
+    expect(screen.queryByRole('button', { name: /default/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit address for Jane Doe' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Delete address for Jane Doe' })).toHaveTextContent(
       'Delete',
