@@ -1672,10 +1672,6 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.paymentStatus.refunded': 'dana dikembalikan',
     'checkout.paymentStatus.refund_pending': 'pengembalian dana diproses',
     'checkout.totalChanged.title': 'Total pesanan berubah',
-    'checkout.totalChanged.description': [
-      'Pesanan ORD-1 sudah dibuat, tetapi totalnya berbeda dari yang Anda lihat. Biasanya karena voucher sudah tidak berlaku. Belum ada yang dibayar.',
-      { number: 'ORD-1' },
-    ],
     'checkout.totalChanged.before': 'Total yang Anda lihat',
     'checkout.totalChanged.now': 'Total sekarang',
     'checkout.totalChanged.accept': ['Bayar Rp 1', { total: 'Rp 1' }],
@@ -1684,6 +1680,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.totalChanged.cancelFailed': 'Pesanan belum bisa dibatalkan.',
     'checkout.totalChanged.cancelled':
       'Pesanan dibatalkan. Periksa total baru sebelum memesan lagi.',
+    'checkout.totalChanged.description': [
+      'Pesanan ORD-1 sudah dibuat, tetapi totalnya berbeda dari yang Anda lihat. Biasanya karena voucher sudah tidak berlaku atau isi keranjang berubah. Belum ada yang dibayar.',
+      { number: 'ORD-1' },
+    ],
     'checkout.fixCart.stock': 'Kurangi jumlahnya atau hapus produk ini, lalu pesan lagi.',
     'checkout.fixCart.sale': 'Hapus produk ini, lalu tambahkan lagi dengan harga normal.',
     'checkout.fixCart.unavailable': 'Hapus produk ini untuk melanjutkan.',
@@ -5153,10 +5153,6 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.paymentStatus.refunded': 'refunded',
     'checkout.paymentStatus.refund_pending': 'refund in progress',
     'checkout.totalChanged.title': 'The order total has changed',
-    'checkout.totalChanged.description': [
-      'Order ORD-1 was created, but its total differs from the one you saw. This usually means the voucher no longer applies. Nothing has been paid yet.',
-      { number: 'ORD-1' },
-    ],
     'checkout.totalChanged.before': 'Total you saw',
     'checkout.totalChanged.now': 'Total now',
     'checkout.totalChanged.accept': ['Pay Rp 1', { total: 'Rp 1' }],
@@ -5165,6 +5161,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.totalChanged.cancelFailed': 'The order could not be cancelled.',
     'checkout.totalChanged.cancelled':
       'The order was cancelled. Check the new total before you order again.',
+    'checkout.totalChanged.description': [
+      'Order ORD-1 was created, but its total differs from the one you saw. This usually means the voucher no longer applies or the cart has changed. Nothing has been paid yet.',
+      { number: 'ORD-1' },
+    ],
     'checkout.fixCart.stock': 'Reduce the quantity or remove this product, then order again.',
     'checkout.fixCart.sale': 'Remove this product, then add it again at the regular price.',
     'checkout.fixCart.unavailable': 'Remove this product to continue.',

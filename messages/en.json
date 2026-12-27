@@ -1472,7 +1472,7 @@
     },
     "totalChanged": {
       "title": "The order total has changed",
-      "description": "Order {number} was created, but its total differs from the one you saw. This usually means the voucher no longer applies. Nothing has been paid yet.",
+      "description": "Order {number} was created, but its total differs from the one you saw. This usually means the voucher no longer applies or the cart has changed. Nothing has been paid yet.",
       "before": "Total you saw",
       "now": "Total now",
       "accept": "Pay {total}",
