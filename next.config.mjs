@@ -66,7 +66,8 @@ const nextConfig = {
         ],
       },
       {
-        source: '/:path*\\.(avif|webp|png|jpg|jpeg|gif|svg)',
+        // The images in `public/`. Matching any path would also cache pages such as /products/a.png.
+        source: '/:file(apple-touch-icon\\.png|icon-[\\w-]+\\.(?:png|svg))',
         headers: [
           {
             key: 'Cache-Control',
@@ -76,7 +77,7 @@ const nextConfig = {
       },
       {
         // An SVG opened on its own is a document and could run scripts.
-        source: '/:path*\\.svg',
+        source: '/:file(icon-[\\w-]+\\.svg)',
         headers: [
           {
             key: 'Content-Security-Policy',

@@ -69,10 +69,11 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-// Everything that can answer with a page, so none is served without the policy. Files are excluded
-// by extension, not by "contains a dot": a product slug may contain one.
+// Everything that can answer with a page, so none is served without the policy. Files are named one
+// by one, not by extension: a product slug may end in `.js` or `.png`. A new file in `public/` that is
+// missing here still works; tests/proxy/security-headers.test.ts asks to add it.
 export const config = {
   matcher: [
-    '/((?!api(?:/|$)|_next/static|_next/image|.*\\.(?:avif|css|gif|ico|jpe?g|js|json|map|png|svg|txt|webmanifest|webp|woff2?|xml)$).*)',
+    '/((?!api(?:/|$)|_next/static|_next/image|(?:apple-touch-icon\\.png|icon-[\\w-]+\\.(?:png|svg)|manifest\\.json|mockServiceWorker\\.js|robots\\.txt|sitemap\\.xml|serwist/sw\\.js(?:\\.map)?)$).*)',
   ],
 };
