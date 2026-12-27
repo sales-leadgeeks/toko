@@ -153,7 +153,9 @@ export function useToggleFavoriteMutation() {
         variant: 'destructive',
       });
     },
-    onSettled: () => {
+    // The guard ends here: options of one `mutate` call are only honoured for the latest call.
+    onSettled: (_data, _error, { product: { productId } }) => {
+      remove(productId);
       void queryClient.invalidateQueries({ queryKey });
     },
   });
@@ -162,9 +164,9 @@ export function useToggleFavoriteMutation() {
   const toggle = useCallback(
     (product: FavoriteProduct, favorited: boolean) => {
       if (!add(product.productId)) return;
-      mutate({ product, favorited }, { onSettled: () => remove(product.productId) });
+      mutate({ product, favorited });
     },
-    [add, mutate, remove],
+    [add, mutate],
   );
 
   return useMemo(

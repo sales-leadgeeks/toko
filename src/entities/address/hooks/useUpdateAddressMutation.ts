@@ -181,7 +181,9 @@ export function useUpdateAddressMutation(
         variant: 'destructive',
       });
     },
-    onSettled: () => {
+    // The guard ends here: options of one `mutate` call are only honoured for the latest call.
+    onSettled: (_data, _error, variables) => {
+      remove(`update:${variables.id}`);
       invalidateAddressQueries(queryClient, ownerId);
     },
   });
@@ -193,15 +195,9 @@ export function useUpdateAddressMutation(
         return;
       }
 
-      mutation.mutate(variables, {
-        ...mutateOptions,
-        onSettled: (data, error, vars, context, mutationContext) => {
-          remove(guardKey);
-          mutateOptions?.onSettled?.(data, error, vars, context, mutationContext);
-        },
-      });
+      mutation.mutate(variables, mutateOptions);
     },
-    [add, mutation, remove],
+    [add, mutation],
   );
 
   const guardedMutateAsync = useCallback<typeof mutation.mutateAsync>(
@@ -211,13 +207,9 @@ export function useUpdateAddressMutation(
         throw new Error('Update already in progress for this address');
       }
 
-      try {
-        return await mutation.mutateAsync(variables, mutateOptions);
-      } finally {
-        remove(guardKey);
-      }
+      return mutation.mutateAsync(variables, mutateOptions);
     },
-    [add, mutation, remove],
+    [add, mutation],
   );
 
   return useMemo(

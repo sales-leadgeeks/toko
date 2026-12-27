@@ -89,7 +89,16 @@ function useGuardedMutation<TData, TError, TVariables, TContext>(
   options: Parameters<typeof useMutation<TData, TError, TVariables, TContext>>[0],
 ): MutationWithGuard<TData, TError, TVariables, TContext> {
   const { add, remove, has } = useInFlightRegistry();
-  const mutation = useMutation<TData, TError, TVariables, TContext>(options);
+  const mutation = useMutation<TData, TError, TVariables, TContext>({
+    ...options,
+    // Not in the options of one `mutate` call: those are only honoured for the latest call, so
+    // another item changed meanwhile would keep this one blocked.
+    onSettled: (data, error, variables, context, mutationContext) => {
+      const guardKey = guardKeyFactory(variables);
+      if (guardKey) remove(guardKey);
+      return options.onSettled?.(data, error, variables, context, mutationContext);
+    },
+  });
 
   const mutate = useCallback<MutationWithGuard<TData, TError, TVariables, TContext>['mutate']>(
     (variables, mutateOptions) => {
@@ -98,17 +107,9 @@ function useGuardedMutation<TData, TError, TVariables, TContext>(
         return;
       }
 
-      mutation.mutate(variables, {
-        ...mutateOptions,
-        onSettled: (data, error, vars, context, mutationContext) => {
-          if (guardKey) {
-            remove(guardKey);
-          }
-          mutateOptions?.onSettled?.(data, error, vars, context, mutationContext);
-        },
-      });
+      mutation.mutate(variables, mutateOptions);
     },
-    [add, guardKeyFactory, mutation, remove],
+    [add, guardKeyFactory, mutation],
   );
 
   const mutateAsync = useCallback<
@@ -120,15 +121,9 @@ function useGuardedMutation<TData, TError, TVariables, TContext>(
         return undefined as Awaited<ReturnType<typeof mutation.mutateAsync>>;
       }
 
-      try {
-        return await mutation.mutateAsync(variables, mutateOptions);
-      } finally {
-        if (guardKey) {
-          remove(guardKey);
-        }
-      }
+      return mutation.mutateAsync(variables, mutateOptions);
     },
-    [add, guardKeyFactory, mutation, remove],
+    [add, guardKeyFactory, mutation],
   );
 
   const isGuardActive = useCallback((key: string) => has(key), [has]);

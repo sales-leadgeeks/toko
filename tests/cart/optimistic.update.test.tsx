@@ -108,4 +108,29 @@ describe('cart optimistic update mutation', () => {
     expect(finalItem?.quantity).toBe(initialQuantity + 2);
     expect(updateResult.current.isItemInFlight(targetItem.id)).toBe(false);
   });
+
+  it('releases every item when two are changed at the same time', async () => {
+    const queryClient = createQueryClient();
+    const Wrapper = withQueryClient(queryClient);
+    const waiting = new Map<string, () => void>();
+    server.use(
+      http.patch(apiPath('/carts/:cartId/items/:itemId'), async ({ params }) => {
+        await new Promise<void>((resolve) => waiting.set(String(params.itemId), resolve));
+        return HttpResponse.json({
+          data: { id: 'cart-1', items: [], pricing: { subtotal: 0 }, currency: 'IDR' },
+        });
+      }),
+    );
+    const { result } = renderHook(() => useUpdateCartItemMutation(), { wrapper: Wrapper });
+
+    act(() => {
+      result.current.mutate({ itemId: 'first', quantity: 2, cartId: 'cart-1' });
+      result.current.mutate({ itemId: 'second', quantity: 2, cartId: 'cart-1' });
+    });
+    await waitFor(() => expect(waiting.size).toBe(2));
+    act(() => waiting.forEach((answer) => answer()));
+
+    await waitFor(() => expect(result.current.isItemInFlight('second')).toBe(false));
+    expect(result.current.isItemInFlight('first')).toBe(false);
+  });
 });

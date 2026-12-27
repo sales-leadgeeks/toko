@@ -122,7 +122,9 @@ export function useDeleteAddressMutation(
         variant: 'destructive',
       });
     },
-    onSettled: () => {
+    // The guard ends here: options of one `mutate` call are only honoured for the latest call.
+    onSettled: (_data, _error, id) => {
+      remove(`delete:${id}`);
       invalidateAddressQueries(queryClient, ownerId);
     },
   });
@@ -134,15 +136,9 @@ export function useDeleteAddressMutation(
         return;
       }
 
-      mutation.mutate(id, {
-        ...mutateOptions,
-        onSettled: (data, error, vars, context, mutationContext) => {
-          remove(guardKey);
-          mutateOptions?.onSettled?.(data, error, vars, context, mutationContext);
-        },
-      });
+      mutation.mutate(id, mutateOptions);
     },
-    [add, mutation, remove],
+    [add, mutation],
   );
 
   const guardedMutateAsync = useCallback<typeof mutation.mutateAsync>(
@@ -152,13 +148,9 @@ export function useDeleteAddressMutation(
         throw new Error('Delete already in progress for this address');
       }
 
-      try {
-        return await mutation.mutateAsync(id, mutateOptions);
-      } finally {
-        remove(guardKey);
-      }
+      return mutation.mutateAsync(id, mutateOptions);
     },
-    [add, mutation, remove],
+    [add, mutation],
   );
 
   return useMemo(
