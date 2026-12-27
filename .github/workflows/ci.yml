@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -104,6 +107,14 @@ jobs:
 
       - name: Run E2E tests
         run: pnpm e2e
+
+      - name: Run production-build E2E
+        # Service worker and Content Security Policy: both are different in development. Builds and
+        # starts its own server; `mock` must come from build:mock, not from this job's variables.
+        env:
+          PORT: '3001'
+          NEXT_PUBLIC_API_MOCKING: 'false'
+        run: pnpm e2e:prod
 
       - name: Upload Playwright report
         if: failure()
