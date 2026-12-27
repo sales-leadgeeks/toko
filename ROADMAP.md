@@ -13,7 +13,7 @@
 - Product catalog with search, filters, and pagination
 - Product detail with image gallery, reviews, Q&A
 - Cart and multi-step checkout flow
-- Authentication (login, register, social login, forgot/reset password, email verification)
+- Authentication (login, register, forgot/reset password, email verification)
 - Order lifecycle (confirmation, tracking with Leaflet map, history, cancellation, returns)
 
 ### ✅ M2 — Admin Dashboard (Done)

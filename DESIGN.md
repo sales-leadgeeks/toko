@@ -68,13 +68,13 @@ This is the **most-connected function** in the codebase (244 edges). It enables 
 ### Navigation
 
 - **Navbar** (`navbar.tsx`) — responsive top navigation with search, cart icon, notification bell, user menu
-- **Category Quick Nav** (`category-quick-nav.tsx`) — horizontal scrollable category chips
 - **Keyboard Shortcuts** (`keyboard-shortcuts.tsx`) — global hotkeys (search focus, navigation)
 
 ### Product Display
 
-- **Products Catalog** (`products-catalog.tsx`) — grid layout with filter sidebar, pagination, pull-to-refresh on mobile
-- **Product Detail** (`product-detail.tsx`) — image gallery with swipe gestures, variant selector, add-to-cart, tabs for description/reviews/Q&A
+- **Product Card** (`product-card.tsx`) — two per row on phones. It opens the variant picker when a product has several variants, and shows stars only when there are reviews
+- **Catalog results** (`AdvancedSearchResults`) — grid with filters, sorting and pagination; the empty state offers suggestions and popular products
+- **Product Detail** (`product-detail.tsx`) — image gallery with swipe gestures, variant selector, add-to-cart, specifications, reviews and Q&A
 - **Product Image Gallery** (`product-image-gallery.tsx`) — thumbnail strip, main image, touch swipe navigation
 - **Advanced Filter Sidebar** (`AdvancedFilterSidebar.tsx`) — collapsible filter groups with checkboxes, price range slider
 
@@ -88,6 +88,7 @@ This is the **most-connected function** in the codebase (244 edges). It enables 
 
 ### Notifications & Feedback
 
+- **Dialog** (`ui/dialog.tsx`) — a sheet at the bottom of a phone, a centered window from `sm`; long content scrolls inside. Toasts appear above it
 - **Toast** (`src/shared/ui/toast/`) — `useToast()` hook (114 edges), the second most-connected abstraction. Non-intrusive notifications for success, error, and info states
 - **Notification Bell** (`notification-bell.tsx`) — badge with unread count, dropdown list, polling
 - **Error Boundary** (`ErrorBoundary.tsx`) — graceful error recovery with retry option
@@ -130,7 +131,7 @@ Checkout       → lazy: ShippingOptions, PaymentMethodSelector, OrderSummary
 Image Gallery  → lazy: inner gallery component
 ```
 
-All lazy wrappers are centralized in `lazy-components.tsx` with `usePreloadComponent()` for hover-triggered preloading.
+All lazy wrappers are centralized in `lazy-components.tsx`.
 
 ## Styling Guidelines
 

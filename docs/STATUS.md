@@ -57,10 +57,11 @@
   frequently-bought-together and customers-also-viewed. Server-rendered with hydration; a 404 from
   the API renders the storefront not-found page.
 - Homepage sections: categories, brands, featured products, personalized recommendations
-  (signed-in users), category quick navigation.
+  (signed-in users), the latest order. Shown values come from the API; nothing is invented.
 - Search autocomplete with recent searches (persisted, max 8) and a search history page
   (`/account/searches`).
-- Product comparison (up to 3 products, `/compare`), product quick view, favorites.
+- Product comparison (up to 3 products, `/compare`), product quick view with a variant picker. Favorites are stored in the account, or on
+  the device for guests, and move into the account at sign-in.
 - Vouchers (`/vouchers`) and flash sales (`/flash-sales`) read live campaigns from the API.
 
 ### Cart and checkout
@@ -76,10 +77,12 @@
 - Dashboard, orders (history with pull-to-refresh, detail, cancellation), order tracking with a
   Leaflet map (`/order/tracking/[orderId]`, geocoding via `/api/geocode/search`), profile,
   addresses, in-app notifications (navbar bell + `/account/notifications`), push notification
-  settings (`/account/push-settings`), privacy (preferences, data export, account deletion),
+  settings (`/account/push-settings`), privacy (data export, account deletion; the preference switches wait for the API,
+  `privacyPreferences` in `src/shared/config/api-capabilities.ts`),
   support tickets, loyalty, saved searches.
+- Information pages: `/faq`, `/about`, `/contact`, `/terms`, `/privacy`, `/shipping` (`info-page.tsx`).
 - Returns (`/returns`) and support workflows, with admin counterparts.
-- Auth: login, register (confirm password, strength meter, terms checkbox), social login, forgot
+- Auth: login, register (confirm password, strength meter, terms checkbox), forgot
   and reset password, email verification, idle-timeout warning.
 
 ### UX, accessibility and resilience

@@ -22,13 +22,13 @@ Small-to-medium merchants need a performant, mobile-first storefront that works 
 
 - **Product catalog** — filterable, searchable product listing with category navigation, advanced filters, and autocomplete with search history
 - **Product detail** — image gallery with swipe gestures, variant selection, Q&A, reviews with star ratings, and related product recommendations
-- **Cart & checkout** — multi-step checkout (address → shipping → payment → review), guest cart bootstrap, save-for-later, voucher/promo application
-- **Order lifecycle** — order confirmation, real-time tracking with interactive Leaflet map, order history, cancellation with reason selection, returns workflow
-- **Authentication** — login, registration (with social login), email verification, forgot/reset password flows
-- **Account management** — profile editing, address book with geocoding, loyalty points, notification preferences (in-app and push), privacy controls (data export/deletion), search history
+- **Cart & checkout** — multi-step checkout (address → shipping → payment → review), guest cart (sign-in is needed only to check out), save-for-later, voucher/promo application
+- **Order lifecycle** — order confirmation, real-time tracking with interactive Leaflet map, order history, cancellation before payment, returns workflow
+- **Authentication** — login, registration, email verification, forgot/reset password flows
+- **Account management** — profile editing, address book with geocoding, loyalty points, notification preferences (in-app and push), privacy controls (data export/deletion; preferences wait for the API), search history
 - **Promotions** — voucher discovery page, flash sales with countdown timers, featured products
 - **Product comparison** — side-by-side comparison matrix for up to 3 products
-- **Favorites/wishlist** — persistent favorites list
+- **Favorites/wishlist** — kept in the account, or on the device for guests
 
 ### 4.2 Admin Dashboard
 
