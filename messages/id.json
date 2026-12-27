@@ -3037,7 +3037,8 @@
         "product": "Produk",
         "unitsSold": "Unit Terjual",
         "revenue": "Pendapatan"
-      }
+      },
+      "ordersByStatusNote": "Pesanan yang sedang dikemas tidak dihitung di sini, jadi jumlahnya bisa lebih kecil dari total pesanan. Dikirim mencakup yang sedang diantar."
     },
     "reports": {
       "title": "Laporan",
@@ -3807,7 +3808,9 @@
           "NEGATIVE_RESULT": "Stok akan menjadi kurang dari 0.",
           "OUT_OF_RANGE": "Nilainya terlalu besar.",
           "NOT_ALLOWED": "Perubahan ini tidak diizinkan untuk item ini."
-        }
+        },
+        "unknownOutcome": "Jawaban server tidak diterima, jadi stok mungkin sudah berubah. Lihat stok terbaru dulu, dan ulangi hanya jika belum berubah.",
+        "checkStock": "Periksa stok"
       },
       "export": {
         "button": "Ekspor CSV",
@@ -3890,7 +3893,8 @@
           "MISSING_HEADER": "Kolom wajib \"{header}\" tidak ada.",
           "PAYLOAD_TOO_LARGE": "File lebih besar dari 5 MB.",
           "CONFLICT": "Katalog sedang diproses oleh perubahan lain. Tidak ada yang diimpor; coba lagi sebentar lagi.",
-          "generic": "File tidak dapat diperiksa."
+          "generic": "File tidak dapat diperiksa.",
+          "mayBeSaved": "Jawaban server tidak diterima. Impor ini mungkin sudah tersimpan. Lihat dulu beberapa baris di daftar produk, dan impor lagi hanya jika belum berubah."
         },
         "rowErrors": {
           "MISSING": "sku, variant_id, atau product_id wajib diisi.",
@@ -3921,7 +3925,7 @@
         }
       },
       "saveErrors": {
-        "slugTaken": "Slug ini sudah dipakai produk lain. Pilih slug yang berbeda.",
+        "slugTaken": "Slug ini sudah dipakai. Pilih slug yang berbeda.",
         "skuTaken": "Salah satu SKU varian sudah dipakai produk lain, jadi varian itu belum tersimpan. Ubah SKU-nya, lalu simpan lagi.",
         "nameTaken": "Nama atau slug ini sudah dipakai.",
         "inUse": "Produk ini ada di pesanan sehingga tidak bisa dihapus. Ubah statusnya menjadi Diarsipkan.",

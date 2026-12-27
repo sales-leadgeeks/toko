@@ -27,6 +27,8 @@ export interface AdminAnalyticsOverview {
   shippedOrders: number;
   deliveredOrders: number;
   cancelledOrders: number;
+  /** Not paid in time (absent on older backends). */
+  expiredOrders?: number;
   /** Products whose stockStatus is low (absent on older backends). */
   lowStockProducts?: number;
   /** Products whose stockStatus is out (absent on older backends). */

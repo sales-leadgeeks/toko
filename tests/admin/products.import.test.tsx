@@ -14,7 +14,7 @@ import { renderWithIntl } from '../utils/renderWithIntl';
 import ProductImportPage from '@/app/(admin)/admin/products/import/page';
 import { adminApi } from '@/entities/admin/api';
 import type { ImportResult, ImportType } from '@/entities/admin/types';
-import { ApiClientError } from '@/lib/api/apiClient';
+import { ApiClientError, NetworkError } from '@/lib/api/apiClient';
 import { MOCK_ADMIN_TOKEN, adminProducts } from '@/mocks/fixtures';
 import { resetMockState } from '@/mocks/resolvers/session';
 import { handleMockRequest } from '@/mocks/route';
@@ -63,7 +63,7 @@ function renderPage() {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  return renderWithIntl(<ProductImportPage />, { locale: 'en', wrapper });
+  return { ...renderWithIntl(<ProductImportPage />, { locale: 'en', wrapper }), client };
 }
 
 const product = adminProducts[0];
@@ -162,5 +162,36 @@ describe('admin product CSV import', () => {
         'The catalog is busy with another change.',
       ),
     );
+  });
+
+  it('explains a check without a connection in the language of the page', async () => {
+    importSpy.mockRejectedValueOnce(new NetworkError());
+    renderPage();
+    await userEvent.upload(screen.getByLabelText('CSV file'), csv(`sku,stock\r\n${sku},1\r\n`));
+    await userEvent.click(screen.getByRole('button', { name: 'Check file' }));
+
+    const problem = await screen.findByTestId('import-problem');
+    expect(problem).toHaveTextContent('We could not reach the server.');
+    expect(problem).not.toHaveTextContent('The network request failed');
+  });
+
+  it('says that an import without an answer may be saved, and has the catalog read again', async () => {
+    const { client } = renderPage();
+    const refresh = vi.spyOn(client, 'invalidateQueries');
+    await userEvent.click(screen.getByRole('radio', { name: 'Stock only' }));
+    await userEvent.upload(screen.getByLabelText('CSV file'), csv(`sku,stock\r\n${sku},42\r\n`));
+    await userEvent.click(screen.getByRole('button', { name: 'Check file' }));
+    await screen.findByTestId('import-dry-run');
+    expect(refresh).not.toHaveBeenCalled();
+
+    importSpy.mockRejectedValueOnce(new NetworkError());
+    await userEvent.click(screen.getByTestId('import-confirm'));
+
+    expect(await screen.findByTestId('import-problem')).toHaveTextContent(
+      'The import may already be saved',
+    );
+    // The preview is out of date; importing again starts with a new check.
+    expect(screen.queryByTestId('import-confirm')).toBeNull();
+    expect(refresh).toHaveBeenCalledWith({ queryKey: ['admin', 'products'] });
   });
 });

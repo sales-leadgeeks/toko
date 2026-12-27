@@ -3,7 +3,8 @@
 /**
  * Bulk price / stock / status for the selected products: edit, review, then
  * apply as one all-or-nothing request. A 422 marks the offending products (via
- * `onRowErrors`); a 409 CONFLICT is a lock race and can simply be retried.
+ * `onRowErrors`); a 409 CONFLICT is a lock race and can simply be retried. A stock adjustment without
+ * an answer cannot: it may be stored, and a second one would be added to it.
  */
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -26,6 +27,7 @@ import {
   bulkRowErrors,
   groupRowErrorsByProduct,
   isRetryableConflict,
+  mayBeSaved,
 } from '@/entities/admin/catalog-errors';
 import {
   useAdminInventory,
@@ -143,6 +145,7 @@ export function BulkActionDialog({
   const [failure, setFailure] = useState<
     | { type: 'rejected'; lines: string[] }
     | { type: 'conflict' }
+    | { type: 'unknown' }
     | { type: 'error'; message: string }
     | null
   >(null);
@@ -280,6 +283,8 @@ export function BulkActionDialog({
         setFailure({ type: 'rejected', lines });
       } else if (isRetryableConflict(error)) {
         setFailure({ type: 'conflict' });
+      } else if (kind === 'stock' && stockMode === 'adjust' && mayBeSaved(error)) {
+        setFailure({ type: 'unknown' });
       } else {
         setFailure({
           type: 'error',
@@ -496,7 +501,9 @@ export function BulkActionDialog({
                       ? t('rejected')
                       : failure.type === 'conflict'
                         ? t('conflict')
-                        : t('failed')}
+                        : failure.type === 'unknown'
+                          ? t('unknownOutcome')
+                          : t('failed')}
                   </p>
                   {failure.type === 'rejected' ? (
                     <ul
@@ -531,18 +538,24 @@ export function BulkActionDialog({
             </>
           ) : (
             <>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setFailure(null);
-                  setStep('edit');
-                }}
-                disabled={pending}
-              >
-                {t('back')}
-              </Button>
-              {failure?.type === 'rejected' ? (
+              {failure?.type === 'unknown' ? null : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setFailure(null);
+                    setStep('edit');
+                  }}
+                  disabled={pending}
+                >
+                  {t('back')}
+                </Button>
+              )}
+              {failure?.type === 'unknown' ? (
+                <Button type="button" onClick={close}>
+                  {t('checkStock')}
+                </Button>
+              ) : failure?.type === 'rejected' ? (
                 <Button type="button" onClick={close}>
                   {tCommon('cancel')}
                 </Button>

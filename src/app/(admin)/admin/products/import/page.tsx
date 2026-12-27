@@ -5,13 +5,14 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';
 
+import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
 import { AdminPageHeader } from '@/components/admin/admin-ui';
 import { ImportPreview, importChangeCount } from '@/components/admin/catalog/import-preview';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { IMPORT_MAX_BYTES } from '@/entities/admin/api/catalog-ops';
-import { apiErrorInfo, isRetryableConflict } from '@/entities/admin/catalog-errors';
+import { apiErrorInfo, isRetryableConflict, mayBeSaved } from '@/entities/admin/catalog-errors';
 import { useImportProductsCsv } from '@/entities/admin/hooks';
 import type { ImportResult, ImportType } from '@/entities/admin/types';
 import { useToast } from '@/shared/ui/toast';
@@ -39,6 +40,7 @@ export default function ProductImportPage() {
   const t = useTranslations('admin.catalog.import');
   const tCommon = useTranslations('admin.common');
   const { toast } = useToast();
+  const adminErrorMessage = useAdminErrorMessage();
   const ids = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const importCsv = useImportProductsCsv();
@@ -69,7 +71,7 @@ export default function ProductImportPage() {
         max: Number(info.details.max ?? 5000),
       });
     }
-    return error instanceof Error ? `${t('errors.generic')} ${error.message}` : t('errors.generic');
+    return adminErrorMessage(error, t('errors.generic'));
   };
 
   const run = async (dryRun: boolean) => {
@@ -90,6 +92,12 @@ export default function ProductImportPage() {
         toast({ title: t('confirmed'), variant: 'success' });
       }
     } catch (error) {
+      if (!dryRun && mayBeSaved(error)) {
+        // The preview compares with the catalog of before; importing again starts with a new one.
+        setResult(null);
+        setProblem(t('errors.mayBeSaved'));
+        return;
+      }
       setProblem(describeError(error));
     }
   };

@@ -34,10 +34,16 @@ import { useAdminFormat } from '@/entities/admin/use-admin-format';
 
 const RANGE_OPTIONS: AdminAnalyticsRange[] = ['7d', '30d', '90d', 'all'];
 
-/** Statuses the overview endpoint counts, in fulfilment order. */
+/** Statuses the overview endpoint counts, in fulfilment order. It has no count of packed orders. */
 const FUNNEL: {
   status: AdminOrderStatus;
-  key: 'pendingOrders' | 'paidOrders' | 'shippedOrders' | 'deliveredOrders' | 'cancelledOrders';
+  key:
+    | 'pendingOrders'
+    | 'paidOrders'
+    | 'shippedOrders'
+    | 'deliveredOrders'
+    | 'cancelledOrders'
+    | 'expiredOrders';
   className: string;
 }[] = [
   { status: 'PENDING_PAYMENT', key: 'pendingOrders', className: 'bg-primary' },
@@ -45,6 +51,7 @@ const FUNNEL: {
   { status: 'SHIPPED', key: 'shippedOrders', className: 'bg-primary' },
   { status: 'DELIVERED', key: 'deliveredOrders', className: 'bg-primary' },
   { status: 'CANCELLED', key: 'cancelledOrders', className: 'bg-danger' },
+  { status: 'EXPIRED', key: 'expiredOrders', className: 'bg-danger' },
 ];
 
 export default function AnalyticsPage() {
@@ -74,7 +81,7 @@ export default function AnalyticsPage() {
   ];
 
   // Scale bars against the busiest status so small buckets stay visible.
-  const funnelMax = data ? Math.max(1, ...FUNNEL.map((entry) => data[entry.key])) : 1;
+  const funnelMax = data ? Math.max(1, ...FUNNEL.map((entry) => data[entry.key] ?? 0)) : 1;
   const topRevenueMax = data
     ? Math.max(1, ...data.topProducts.map((product) => product.revenue))
     : 1;
@@ -119,7 +126,7 @@ export default function AnalyticsPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {FUNNEL.map((entry) => {
-                  const count = data[entry.key];
+                  const count = data[entry.key] ?? 0;
                   return (
                     <div key={entry.status} className="space-y-1">
                       <div className="flex items-center justify-between text-sm">
@@ -135,6 +142,7 @@ export default function AnalyticsPage() {
                     </div>
                   );
                 })}
+                <p className="text-xs text-muted-foreground">{t('ordersByStatusNote')}</p>
               </CardContent>
             </Card>
 

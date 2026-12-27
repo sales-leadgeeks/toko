@@ -50,18 +50,20 @@ export function OrderStatusControl({
   const [asking, setAsking] = useState<{
     kind: StatusConfirmation;
     target: AdminOrderStatus;
+    /** The status the question is about; the row can change while it is open. */
+    from: AdminOrderStatus;
   } | null>(null);
   const targets = allowedTargets(order.status);
 
   if (!useAdminAccess().can('orders:write') || targets.length === 0) return null;
 
-  const change = async (status: AdminOrderStatus) => {
+  const change = async (status: AdminOrderStatus, from: AdminOrderStatus) => {
     try {
       await updateStatus.mutateAsync({
         id: order.id,
         status,
         // The API also cancels an order that was paid since, which needs another decision.
-        ...(status === 'CANCELLED' && { from: order.status }),
+        ...(status === 'CANCELLED' && { from }),
       });
       toast({
         title: t('toast.statusUpdated'),
@@ -90,8 +92,8 @@ export function OrderStatusControl({
         onValueChange={(value) => {
           const target = value as AdminOrderStatus;
           const kind = confirmationFor(order, target);
-          if (kind) setAsking({ kind, target });
-          else void change(target);
+          if (kind) setAsking({ kind, target, from: order.status });
+          else void change(target, order.status);
         }}
         disabled={updateStatus.isPending}
       >
@@ -119,7 +121,7 @@ export function OrderStatusControl({
           order={order}
           kind={asking.kind}
           pending={updateStatus.isPending}
-          onConfirm={() => void change(asking.target)}
+          onConfirm={() => void change(asking.target, asking.from)}
           onClose={() => setAsking(null)}
         />
       ) : null}

@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TEST_MESSAGES } from '../utils/next-intl-mock';
 import { renderWithIntl } from '../utils/renderWithIntl';
 
+import AnalyticsPage from '@/app/(admin)/admin/analytics/page';
 import OrdersPage from '@/app/(admin)/admin/orders/page';
 import AdminDashboard from '@/app/(admin)/admin/page';
 import ProductsPage from '@/app/(admin)/admin/products/page';
@@ -87,6 +88,7 @@ vi.mock('@/entities/admin/hooks', () => ({
       shippedOrders: 0,
       deliveredOrders: 0,
       cancelledOrders: 0,
+      expiredOrders: 4,
       topProducts: [
         { productId: 'p1', title: 'Kemeja Linen', slug: 'kemeja', unitsSold: 3, revenue: 750000 },
       ],
@@ -139,6 +141,13 @@ describe('admin UI in English', () => {
     expect(screen.getAllByText(money('IDR 1,500,000')).length).toBeGreaterThan(0);
     expect(screen.getByTestId('order-status-badge')).toHaveTextContent('Paid');
     expect(screen.queryByText('Dasbor')).not.toBeInTheDocument();
+  });
+
+  it('counts expired orders by status and says that packed ones are not in the list', () => {
+    renderWithIntl(<AnalyticsPage />, { locale: 'en' });
+
+    expect(screen.getByText('Expired').parentElement).toHaveTextContent('Expired4');
+    expect(screen.getByText(/^Packed orders are not counted here/)).toBeInTheDocument();
   });
 
   it('renders the products table with English labels', () => {

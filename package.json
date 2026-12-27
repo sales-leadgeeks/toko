@@ -29,7 +29,7 @@
     "e2e:prod": "playwright test -c playwright.prod.config.ts --reporter=line",
     "e2e:visual": "playwright test -c playwright.visual.config.ts",
     "e2e:real-api": "playwright test -c playwright.real-api.config.ts --project=chromium-real-api --reporter=line",
-    "e2e:visual:real-api": "playwright test -c playwright.real-api.config.ts --project=chromium-real-api --reporter=line",
+    "e2e:visual:real-api": "playwright test visual-real-api -c playwright.real-api.config.ts --project=chromium-real-api --reporter=line",
     "e2e:visual:real-api:run": "bash scripts/run-visual-real-api-tests.sh",
     "analyze": "next experimental-analyze --output",
     "format": "prettier --write .",

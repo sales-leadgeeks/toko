@@ -3037,7 +3037,8 @@
         "product": "Product",
         "unitsSold": "Units Sold",
         "revenue": "Revenue"
-      }
+      },
+      "ordersByStatusNote": "Packed orders are not counted here, so the numbers can add up to less than all orders. Shipped includes orders out for delivery."
     },
     "reports": {
       "title": "Reports",
@@ -3807,7 +3808,9 @@
           "NEGATIVE_RESULT": "Stock would drop below 0.",
           "OUT_OF_RANGE": "The value is too large.",
           "NOT_ALLOWED": "This change is not allowed for this item."
-        }
+        },
+        "unknownOutcome": "The server's answer did not arrive. The stock may already have changed. Look at the current stock first, and repeat this only if it has not.",
+        "checkStock": "Check the stock"
       },
       "export": {
         "button": "Export CSV",
@@ -3890,7 +3893,8 @@
           "MISSING_HEADER": "The required column \"{header}\" is missing.",
           "PAYLOAD_TOO_LARGE": "The file is larger than 5 MB.",
           "CONFLICT": "The catalog is busy with another change. Nothing was imported; try again in a moment.",
-          "generic": "The file could not be checked."
+          "generic": "The file could not be checked.",
+          "mayBeSaved": "The server's answer did not arrive. The import may already be saved. Look at a few rows in the product list first, and import again only if they have not changed."
         },
         "rowErrors": {
           "MISSING": "sku, variant_id or product_id is required.",
@@ -3921,7 +3925,7 @@
         }
       },
       "saveErrors": {
-        "slugTaken": "Another product already uses this slug. Choose a different one.",
+        "slugTaken": "This slug is already in use. Choose a different one.",
         "skuTaken": "Another product already uses one of the variant SKUs, so that variant was not saved. Change the SKU and save again.",
         "nameTaken": "This name or slug is already in use.",
         "inUse": "This product appears in orders and cannot be deleted. Change its status to Archived.",

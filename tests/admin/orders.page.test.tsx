@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -293,6 +293,29 @@ describe('admin orders page', () => {
     renderPage();
     await chooseStatus(user, 'CANCELLED');
     order = { ...order, status: 'PAID', paymentStatus: 'PAID' };
+    await user.click(screen.getByTestId('order-status-confirm'));
+
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({ description: expect.stringMatching(/sudah berubah/) }),
+      ),
+    );
+    expect(sent('PATCH')).toHaveLength(0);
+  });
+
+  it('refuses the cancellation when the row turned paid behind the open question', async () => {
+    const user = userEvent.setup();
+    order = { ...order, status: 'PENDING_PAYMENT', paymentStatus: 'PENDING' };
+    let client!: QueryClient;
+    renderPage((created) => (client = created));
+    await chooseStatus(user, 'CANCELLED');
+    const question = screen.getByRole('dialog');
+    expect(question).toHaveTextContent('Pesanan belum dibayar');
+
+    // The list reloads on its own, for example when it was opened from an old answer.
+    order = { ...order, status: 'PAID', paymentStatus: 'PAID' };
+    await act(() => client.invalidateQueries({ queryKey: ['admin', 'orders'] }));
+    expect(await screen.findByText('Lunas')).toBeInTheDocument();
     await user.click(screen.getByTestId('order-status-confirm'));
 
     await waitFor(() =>

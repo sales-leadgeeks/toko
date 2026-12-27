@@ -53,6 +53,14 @@ export function isRetryableConflict(error: unknown): boolean {
   return error instanceof ApiClientError && error.status === 409 && error.code === 'CONFLICT';
 }
 
+/**
+ * Whether the change may be saved although the request failed: no answer arrived, it could not be
+ * read, or a gateway gave up waiting. Repeating a relative change would then count twice.
+ */
+export function mayBeSaved(error: unknown): boolean {
+  return !(error instanceof ApiClientError) || error.status >= 502;
+}
+
 /** The API error code and details, when the error came from the API. */
 export function apiErrorInfo(
   error: unknown,

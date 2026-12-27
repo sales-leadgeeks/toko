@@ -329,6 +329,79 @@ describe('admin products: bulk actions', { timeout: 15_000 }, () => {
   });
 });
 
+describe('admin products: a lost answer', { timeout: 15_000 }, () => {
+  async function applyStock(mode: 'adjust' | 'set') {
+    await rows();
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: `Select ${adminProducts[0].title}` }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Adjust stock' }));
+    const dialog = await screen.findByRole('dialog');
+    if (mode === 'set') {
+      await userEvent.click(within(dialog).getByRole('radio', { name: 'Set stock to' }));
+    }
+    await userEvent.type(within(dialog).getByLabelText('Quantity'), '10');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Review changes' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Apply changes' }));
+    return dialog;
+  }
+
+  it.each([
+    ['the connection drops', () => HttpResponse.error()],
+    ['a gateway gives up', () => new HttpResponse(null, { status: 504 })],
+  ])('does not offer to add the stock again when %s', async (_case, answer) => {
+    let lists = 0;
+    server.events.on('request:start', ({ request }) => {
+      if (new URL(request.url).pathname.endsWith('/admin/products')) lists += 1;
+    });
+    server.use(http.post('*/admin/products/bulk/stock', answer));
+    renderPage();
+    await rows();
+    const before = lists;
+    const dialog = await applyStock('adjust');
+
+    const failure = await within(dialog).findByTestId('bulk-failure');
+    expect(failure).toHaveTextContent('The stock may already have changed');
+    expect(within(dialog).queryByTestId('bulk-apply')).toBeNull();
+    expect(within(dialog).queryByRole('button', { name: 'Back' })).toBeNull();
+    // Staff look at the current stock first, with the same products still selected.
+    await waitFor(() => expect(lists).toBeGreaterThan(before));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Check the stock' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByRole('toolbar', { name: 'Bulk actions' })).toHaveTextContent('1 product');
+    server.events.removeAllListeners();
+  });
+
+  it('may set a fixed stock again, which cannot add up', async () => {
+    server.use(http.post('*/admin/products/bulk/stock', () => HttpResponse.error()));
+    renderPage();
+    const dialog = await applyStock('set');
+    await within(dialog).findByTestId('bulk-failure');
+    expect(within(dialog).getByTestId('bulk-apply')).toBeEnabled();
+  });
+});
+
+describe('admin products: delete', () => {
+  it('takes the product out of the selection', async () => {
+    renderPage();
+    await rows();
+    const [first, second] = adminProducts;
+    server.use(
+      http.delete(`*/admin/products/${first.id}`, () => new HttpResponse(null, { status: 204 })),
+    );
+    await userEvent.click(screen.getByRole('checkbox', { name: `Select ${first.title}` }));
+    await userEvent.click(screen.getByRole('checkbox', { name: `Select ${second.title}` }));
+    await userEvent.click(within(rowFor(first.title)).getByTestId('admin-product-delete'));
+    await userEvent.click(screen.getByTestId('admin-product-delete-confirm'));
+
+    await waitFor(() =>
+      expect(screen.getByRole('toolbar', { name: 'Bulk actions' })).toHaveTextContent(
+        '1 product selected',
+      ),
+    );
+  });
+});
+
 describe('admin products: CSV export', () => {
   it('downloads the export for the current filters with the server filename', async () => {
     let query = '';
@@ -405,5 +478,28 @@ describe('admin products: quick stock', () => {
     await user.click(button);
 
     expect(await screen.findByLabelText('Stock quantity')).toHaveValue(3);
+  });
+
+  it('stays closed when another dialog was opened while the stock was read', async () => {
+    const user = userEvent.setup();
+    let answer: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    const product = adminProducts[0];
+    server.use(
+      http.get(`*/admin/products/${product.id}`, async () => {
+        await held;
+        return HttpResponse.json({ data: product });
+      }),
+    );
+    renderPage();
+    await rows();
+    const button = within(rowFor(product.title)).getByRole('button', { name: /^Update stock for/ });
+    await user.click(button);
+    await user.click(within(rowFor(product.title)).getByTestId('admin-product-delete'));
+    answer();
+
+    await waitFor(() => expect(button).toHaveAttribute('aria-busy', 'false'));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Delete Product');
+    expect(screen.queryByLabelText('Stock quantity')).toBeNull();
   });
 });
