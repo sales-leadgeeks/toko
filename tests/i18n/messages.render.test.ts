@@ -3011,6 +3011,9 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.catalog.bulk.rowErrors.NEGATIVE_RESULT': 'Stok akan menjadi kurang dari 0.',
     'admin.catalog.bulk.rowErrors.OUT_OF_RANGE': 'Nilainya terlalu besar.',
     'admin.catalog.bulk.rowErrors.NOT_ALLOWED': 'Perubahan ini tidak diizinkan untuk item ini.',
+    'admin.catalog.bulk.unknownOutcome':
+      'Jawaban server tidak diterima, jadi stok mungkin sudah berubah. Lihat stok terbaru dulu, dan ulangi hanya jika belum berubah.',
+    'admin.catalog.bulk.checkStock': 'Periksa stok',
     'admin.catalog.export.button': 'Ekspor CSV',
     'admin.catalog.export.exporting': 'Mengekspor…',
     'admin.catalog.export.success': ['products.csv diunduh', { filename: 'products.csv' }],
@@ -3110,6 +3113,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.catalog.import.errors.CONFLICT':
       'Katalog sedang diproses oleh perubahan lain. Tidak ada yang diimpor; coba lagi sebentar lagi.',
     'admin.catalog.import.errors.generic': 'File tidak dapat diperiksa.',
+    'admin.catalog.import.errors.mayBeSaved':
+      'Jawaban server tidak diterima. Impor ini mungkin sudah tersimpan. Lihat dulu beberapa baris di daftar produk, dan impor lagi hanya jika belum berubah.',
     'admin.catalog.import.rowErrors.MISSING': 'sku, variant_id, atau product_id wajib diisi.',
     'admin.catalog.import.rowErrors.INVALID_ROW': 'Jumlah kolom pada baris ini tidak sesuai.',
     'admin.catalog.import.rowErrors.INVALID_NUMBER': [
@@ -3157,14 +3162,13 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
       'Stok berubah sejak ekspor (ada penjualan atau perubahan lain). Ekspor ulang lalu ulangi baris ini.',
     'admin.catalog.import.rowErrors.STOCK_BASELINE_REQUIRED':
       'Sertakan kolom stock_baseline dari hasil ekspor untuk mengubah stok varian yang sudah ada.',
-    'admin.catalog.saveErrors.slugTaken':
-      'Slug ini sudah dipakai produk lain. Pilih slug yang berbeda.',
     'admin.catalog.saveErrors.skuTaken':
       'Salah satu SKU varian sudah dipakai produk lain, jadi varian itu belum tersimpan. Ubah SKU-nya, lalu simpan lagi.',
     'admin.catalog.saveErrors.nameTaken': 'Nama atau slug ini sudah dipakai.',
     'admin.catalog.saveErrors.inUse':
       'Produk ini ada di pesanan sehingga tidak bisa dihapus. Ubah statusnya menjadi Diarsipkan.',
     'admin.catalog.saveErrors.notFound': 'Data ini sudah tidak ada. Muat ulang halaman.',
+    'admin.catalog.saveErrors.slugTaken': 'Slug ini sudah dipakai. Pilih slug yang berbeda.',
     'account.profile.security.expiredHint':
       'Sesi yang sudah kedaluwarsa masih dapat tercantum sampai dibersihkan.',
     'account.profile.security.confirmTitle': 'Keluar dari semua perangkat?',
@@ -6477,6 +6481,9 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.catalog.bulk.rowErrors.NEGATIVE_RESULT': 'Stock would drop below 0.',
     'admin.catalog.bulk.rowErrors.OUT_OF_RANGE': 'The value is too large.',
     'admin.catalog.bulk.rowErrors.NOT_ALLOWED': 'This change is not allowed for this item.',
+    'admin.catalog.bulk.unknownOutcome':
+      "The server's answer did not arrive. The stock may already have changed. Look at the current stock first, and repeat this only if it has not.",
+    'admin.catalog.bulk.checkStock': 'Check the stock',
     'admin.catalog.export.button': 'Export CSV',
     'admin.catalog.export.exporting': 'Exporting…',
     'admin.catalog.export.success': ['Downloaded products.csv', { filename: 'products.csv' }],
@@ -6577,6 +6584,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.catalog.import.errors.CONFLICT':
       'The catalog is busy with another change. Nothing was imported; try again in a moment.',
     'admin.catalog.import.errors.generic': 'The file could not be checked.',
+    'admin.catalog.import.errors.mayBeSaved':
+      "The server's answer did not arrive. The import may already be saved. Look at a few rows in the product list first, and import again only if they have not changed.",
     'admin.catalog.import.rowErrors.MISSING': 'sku, variant_id or product_id is required.',
     'admin.catalog.import.rowErrors.INVALID_ROW': 'The row has the wrong number of columns.',
     'admin.catalog.import.rowErrors.INVALID_NUMBER': [
@@ -6621,14 +6630,13 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
       'Stock changed since the export (sales or another edit). Export again and redo this row.',
     'admin.catalog.import.rowErrors.STOCK_BASELINE_REQUIRED':
       'Add the stock_baseline column from an export to change the stock of an existing variant.',
-    'admin.catalog.saveErrors.slugTaken':
-      'Another product already uses this slug. Choose a different one.',
     'admin.catalog.saveErrors.skuTaken':
       'Another product already uses one of the variant SKUs, so that variant was not saved. Change the SKU and save again.',
     'admin.catalog.saveErrors.nameTaken': 'This name or slug is already in use.',
     'admin.catalog.saveErrors.inUse':
       'This product appears in orders and cannot be deleted. Change its status to Archived.',
     'admin.catalog.saveErrors.notFound': 'This no longer exists. Reload the page.',
+    'admin.catalog.saveErrors.slugTaken': 'This slug is already in use. Choose a different one.',
     'account.profile.security.expiredHint':
       'Sessions that have already expired can still be listed until they are cleaned up.',
     'account.profile.security.confirmTitle': 'Log out of all devices?',

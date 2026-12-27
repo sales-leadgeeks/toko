@@ -33,11 +33,12 @@ export function invalidateCatalog(queryClient: QueryClient) {
   }
 }
 
+/** Bulk changes refresh after a failure too: without an answer the change may be stored. */
 export function useBulkUpdatePrice() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (items: BulkPriceItem[]) => adminApi.bulkUpdatePrice(items),
-    onSuccess: () => invalidateCatalog(queryClient),
+    onSettled: () => invalidateCatalog(queryClient),
   });
 }
 
@@ -45,7 +46,7 @@ export function useBulkUpdateStock() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (items: BulkStockItem[]) => adminApi.bulkUpdateStock(items),
-    onSuccess: () => invalidateCatalog(queryClient),
+    onSettled: () => invalidateCatalog(queryClient),
   });
 }
 
@@ -53,7 +54,7 @@ export function useBulkUpdateStatus() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (items: BulkStatusItem[]) => adminApi.bulkUpdateStatus(items),
-    onSuccess: () => invalidateCatalog(queryClient),
+    onSettled: () => invalidateCatalog(queryClient),
   });
 }
 
@@ -69,14 +70,14 @@ export function useExportOrdersCsv() {
   });
 }
 
-/** Dry runs write nothing; only a successful commit refreshes the catalog. */
+/** Dry runs write nothing. A failed import refreshes the catalog too, because it may be stored. */
 export function useImportProductsCsv() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ file, type, dryRun }: { file: File; type: ImportType; dryRun: boolean }) =>
       adminApi.importProductsCsv(file, type, dryRun),
-    onSuccess: (result) => {
-      if (!result.dryRun && result.summary.rejected === 0) invalidateCatalog(queryClient);
+    onSettled: (_result, _error, { dryRun }) => {
+      if (!dryRun) invalidateCatalog(queryClient);
     },
   });
 }

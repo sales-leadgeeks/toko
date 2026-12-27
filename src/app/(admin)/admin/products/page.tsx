@@ -4,7 +4,7 @@ import { Boxes, Edit, Plus, Search, Trash2, Upload, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 
 import { useAdminErrorMessage } from '@/components/admin/admin-access-ui';
 import {
@@ -100,6 +100,10 @@ function stockStatusOf(product: AdminProduct): AdminStockStatus {
   return product.stockStatus ?? (product.stock > 0 || product.inStock ? 'in' : 'out');
 }
 
+function withoutKey<T>(map: ReadonlyMap<string, T>, key: string): Map<string, T> {
+  return new Map([...map].filter(([id]) => id !== key));
+}
+
 export default function ProductsPage() {
   return (
     <Suspense fallback={<AdminLoading />}>
@@ -146,7 +150,7 @@ function ProductsPageContent() {
   });
   const openStock = async (product: AdminProduct) => {
     const current = await fresh.read(product);
-    if (!current || deleteTarget) return;
+    if (!current || isAsking.current) return;
     setStockTarget(current);
     setQuickStock(current.stock);
   };
@@ -155,6 +159,11 @@ function ProductsPageContent() {
   const [selected, setSelected] = useState<Map<string, AdminProduct>>(new Map());
   const [bulkKind, setBulkKind] = useState<BulkKind | null>(null);
   const [rowErrors, setRowErrors] = useState<Map<string, string[]>>(new Map());
+  /** Another dialog is open. A ref, because `openStock` looks after it waited for an answer. */
+  const isAsking = useRef(false);
+  useEffect(() => {
+    isAsking.current = deleteTarget !== null || bulkKind !== null;
+  }, [deleteTarget, bulkKind]);
 
   const replaceUrl = (patch: Partial<ProductListUrlState>) => {
     const query = productListSearch({ ...urlState, ...patch });
@@ -246,7 +255,11 @@ function ProductsPageContent() {
   const handleDelete = async () => {
     if (!deleteTarget) return;
     try {
-      await deleteProduct.mutateAsync(deleteTarget.id);
+      const { id } = deleteTarget;
+      await deleteProduct.mutateAsync(id);
+      // Its row is gone, so it could not be unticked, and it would block every bulk action.
+      setSelected((current) => withoutKey(current, id));
+      setRowErrors((current) => withoutKey(current, id));
       toast({ title: t('toast.deleted'), description: deleteTarget.title, variant: 'success' });
     } catch (error) {
       const refused = catalogSaveError(error);
