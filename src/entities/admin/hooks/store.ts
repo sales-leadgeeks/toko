@@ -28,6 +28,7 @@ export function useStoreSettings() {
     staleTime: 30_000,
     // Fills the settings form, which sends everything back: it must not start from an old answer.
     refetchOnMount: 'always',
+    gcTime: 0,
   });
 }
 

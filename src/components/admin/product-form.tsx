@@ -254,7 +254,7 @@ export function rebaseFormValues(
   const known = new Set(baseline.variants.map(({ id }) => id));
   const added = current.variants.filter(({ id }) => !known.has(id));
   const identity = ({ sku, attributes, price }: VariantRow) =>
-    sku.trim() || `${attributes.trim()}|${price}`;
+    sku.trim() || `${attributes.replace(/\s/g, '')}|${price}`;
 
   const variants = values.variants.map((variant) => {
     if (!variant.id) {

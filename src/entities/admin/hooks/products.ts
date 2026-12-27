@@ -27,6 +27,7 @@ export function useAdminProduct(id: string | undefined) {
     staleTime: STALE_TIME,
     // Fills the edit form, which must start from the current stock and prices.
     refetchOnMount: 'always',
+    gcTime: 0,
   });
 }
 

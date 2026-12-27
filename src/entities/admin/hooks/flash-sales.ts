@@ -27,6 +27,7 @@ export function useAdminFlashSale(id: string | undefined) {
     staleTime: STALE_TIME,
     // Fills the edit form, which sends everything back: it must not start from an old answer.
     refetchOnMount: 'always',
+    gcTime: 0,
   });
 }
 
