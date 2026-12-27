@@ -41,11 +41,8 @@ Toko uses a shadcn/ui-inspired component architecture: unstyled Radix UI primiti
 | `Tabs`        | Radix Tabs      | Used in admin dashboard and product detail                        |
 | `Switch`      | Radix Switch    | Toggle for settings and preferences                               |
 | `Slider`      | Radix Slider    | Used in price range filters                                       |
-| `Popover`     | Radix Popover   | Notification bell dropdown, filter popovers                       |
 | `Checkbox`    | Radix Checkbox  | Form checkboxes with label association                            |
-| `Avatar`      | Radix Avatar    | User avatars with fallback initials                               |
-| `Tooltip`     | Radix Tooltip   | Contextual hover information                                      |
-| `Progress`    | Radix Progress  | Loading bars and completion indicators                            |
+| `Progress`    | Native          | Loading bars and completion indicators                            |
 | `Separator`   | Radix Separator | Visual dividers                                                   |
 | `Label`       | Radix Label     | Form labels with `htmlFor` association                            |
 | `Breadcrumbs` | Native          | Navigation breadcrumb trail                                       |

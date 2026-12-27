@@ -10,7 +10,7 @@ import { renderWithIntl } from '../utils/renderWithIntl';
 import { ProductCard } from '@/components/product-card';
 import { AdvancedFilterSidebar } from '@/entities/search/ui/AdvancedFilterSidebar';
 import { AdvancedSearchResults } from '@/entities/search/ui/AdvancedSearchResults';
-import type { Product } from '@/lib/api';
+import type { Product } from '@/lib/api/types';
 import { emptyCart } from '@/shared/ui/empty-presets';
 import { useCompareStore } from '@/stores/compare-store';
 

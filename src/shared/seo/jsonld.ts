@@ -1,6 +1,6 @@
 import { abs, siteUrl } from './seo';
 
-import type { Product } from '@/lib/api';
+import type { Product } from '@/lib/api/types';
 
 const SCHEMA_CONTEXT = 'https://schema.org';
 

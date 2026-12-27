@@ -10,7 +10,7 @@ import { Rating } from '@/components/rating';
 import { Button } from '@/components/ui/button';
 import { productAvailability } from '@/entities/catalog/availability';
 import { useCompareProducts } from '@/entities/compare/useCompareProducts';
-import type { Product } from '@/lib/api';
+import type { Product } from '@/lib/api/types';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { useCompareStore } from '@/stores/compare-store';
 

@@ -269,7 +269,7 @@ NEXT_PUBLIC_API_URL=https://api.toko.com/api/v1
 The API client provides comprehensive error handling:
 
 ```typescript
-import { ApiClientError } from '@/lib/api';
+import { ApiClientError } from '@/lib/api/apiClient';
 
 try {
   await cartApi.addItem(cartId, data);
@@ -298,7 +298,7 @@ Never show `error.message`: it is English and technical. `useErrorMessage()` (co
 All API responses are fully typed:
 
 ```typescript
-import type { Product, Cart, Order } from '@/lib/api';
+import type { Product, Cart, Order } from '@/lib/api/types';
 
 const product: Product = await catalogApi.getProduct('samsung-s24');
 const cart: Cart = await cartApi.getCart(cartId);

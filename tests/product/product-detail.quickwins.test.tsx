@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { renderWithIntl } from '../utils/renderWithIntl';
 
 import { ProductDetail } from '@/components/product-detail';
-import type { ProductDetail as ProductDetailData } from '@/lib/api';
+import type { ProductDetail as ProductDetailData } from '@/lib/api/types';
 
 const state = vi.hoisted(() => ({
   product: null as unknown,

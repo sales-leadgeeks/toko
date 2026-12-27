@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { useAddFromListing } from '@/entities/cart/use-add-from-listing';
 import { productAvailability } from '@/entities/catalog/availability';
 import { FavToggle } from '@/entities/favorites/ui/FavToggle';
-import { Product } from '@/lib/api';
+import type { Product } from '@/lib/api/types';
 import { cn } from '@/lib/utils';
 import { GuardedButton } from '@/shared/ui/GuardedButton';
 

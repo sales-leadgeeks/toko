@@ -6,7 +6,7 @@ import React from 'react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ProductDetail } from '@/components/product-detail';
-import type { ProductDetail as ProductDetailData } from '@/lib/api';
+import type { ProductDetail as ProductDetailData } from '@/lib/api/types';
 import { resetMockAlerts } from '@/mocks/handlers.alerts';
 import { server } from '@/mocks/server';
 

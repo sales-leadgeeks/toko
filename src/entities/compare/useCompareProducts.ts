@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 
 import { useProducts } from '@/entities/catalog/hooks';
-import type { Product } from '@/lib/api';
+import type { Product } from '@/lib/api/types';
 import { useCompareStore } from '@/stores/compare-store';
 
 export interface UseCompareProductsResult {

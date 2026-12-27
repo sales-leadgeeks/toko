@@ -90,13 +90,11 @@ echo "real-api-e2e: API :$API_PORT, web :$WEB_PORT, Redis $REDIS_URL, distDir $N
 TMP=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/real-api-e2e.XXXXXX")
 API_PID=""
 
-# Next rewrites tsconfig.json and next-env.d.ts for a custom distDir; restore them.
+# Next rewrites tsconfig.json for a custom distDir; restore it.
 cp tsconfig.json "$TMP/tsconfig.json"
-cp next-env.d.ts "$TMP/next-env.d.ts"
 
 restore_files() {
   cp "$TMP/tsconfig.json" "$WEB_DIR/tsconfig.json"
-  cp "$TMP/next-env.d.ts" "$WEB_DIR/next-env.d.ts"
 }
 
 cleanup() {
@@ -191,9 +189,9 @@ E2E_ADMIN_EMAIL="$E2E_ADMIN_EMAIL" \
   pnpm e2e:real-api "${SPECS[@]}"
 
 restore_files
-dirty=$(git status --porcelain -- tsconfig.json next-env.d.ts)
+dirty=$(git status --porcelain -- tsconfig.json)
 if [ -n "$dirty" ]; then
-  echo "real-api-e2e: tsconfig.json/next-env.d.ts changed:" >&2
+  echo "real-api-e2e: tsconfig.json changed:" >&2
   echo "$dirty" >&2
   exit 1
 fi

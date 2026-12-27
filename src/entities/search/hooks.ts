@@ -63,10 +63,6 @@ export function useSaveSearchMutation() {
   });
 }
 
-export function useSearchUrl(filters: SearchFilters, basePath = '/products') {
-  return useMemo(() => buildSearchUrl(filters, basePath), [filters, basePath]);
-}
-
 export function buildSearchUrl(filters: SearchFilters, basePath = '/products'): string {
   const params = new URLSearchParams();
 
@@ -80,12 +76,6 @@ export function buildSearchUrl(filters: SearchFilters, basePath = '/products'): 
 
   const search = params.toString();
   return search ? `${basePath}?${search}` : basePath;
-}
-
-export function useSearchStateFromUrl(searchParams: URLSearchParams): SearchFilters {
-  const searchKey = searchParams.toString();
-  // Keyed on the serialized params so a new-but-equal URLSearchParams instance is a cache hit.
-  return useMemo(() => parseSearchStateFromUrl(new URLSearchParams(searchKey)), [searchKey]);
 }
 
 export function useActiveFilterCount(filters: SearchFilters) {

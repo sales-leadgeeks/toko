@@ -292,16 +292,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Case-insensitive role check. The backend sends lowercase role slugs, but the
- * comparison is normalised so a differently cased payload still matches.
- */
-export function hasRole(user: User | null, role: string): boolean {
-  if (!user?.roles) return false;
-  const target = role.toLowerCase();
-  return user.roles.some((entry) => entry.toLowerCase() === target);
-}
-
-/**
  * Login and register responses omit the tenant `role`/`permissions`, which only
  * `GET /auth/me` returns; read them so admin access is known right after sign-in.
  * Falls back to the auth response user when `/auth/me` fails.

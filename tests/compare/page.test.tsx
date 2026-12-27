@@ -6,7 +6,7 @@ import React, { type ReactNode } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import ComparePage from '@/app/(storefront)/compare/page';
-import type { Product } from '@/lib/api';
+import type { Product } from '@/lib/api/types';
 import { server } from '@/mocks/server';
 import { apiPath } from '@/mocks/utils';
 import { useCompareStore } from '@/stores/compare-store';

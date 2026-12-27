@@ -14,13 +14,18 @@ import { ProductQASection } from '@/entities/qa/ui/ProductQASection';
 import { ReviewForm } from '@/entities/reviews/ui/ReviewForm';
 import { ReviewList } from '@/entities/reviews/ui/ReviewList';
 import { ReviewStats } from '@/entities/reviews/ui/ReviewStats';
-import type { Product, ProductDetail as ProductDetailData } from '@/lib/api';
+import type { Product, ProductDetail as ProductDetailData } from '@/lib/api/types';
 import { saveConsentChoices, setAccountConsent } from '@/shared/consent/store';
 
 const state = vi.hoisted(() => ({
   product: null as unknown,
   recommendations: [] as unknown[],
   isAuthenticated: false,
+}));
+
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  usePathname: () => '/products/kaos',
 }));
 
 const query = (data: unknown) => ({
@@ -301,11 +306,15 @@ describe('reviews', () => {
 });
 
 describe('product Q&A', () => {
+  // Both links come back to the product.
+  const SIGN_IN = `/login?redirect=${encodeURIComponent('/products/kaos')}`;
+  const REGISTER = `/register?redirect=${encodeURIComponent('/products/kaos')}`;
+
   it('translates the sign-in prompt and empty state', () => {
     renderWithIntl(<ProductQASection productId="p1" />, { locale: 'en' });
 
-    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
-    expect(screen.getByRole('link', { name: 'register' })).toHaveAttribute('href', '/register');
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', SIGN_IN);
+    expect(screen.getByRole('link', { name: 'register' })).toHaveAttribute('href', REGISTER);
     expect(screen.getByRole('heading', { name: /^Questions & Answers/ })).toBeInTheDocument();
     expect(screen.getByText('No questions for this product yet.')).toBeInTheDocument();
   });
@@ -313,8 +322,8 @@ describe('product Q&A', () => {
   it('keeps the Indonesian sign-in prompt by default', () => {
     renderWithIntl(<ProductQASection productId="p1" />);
 
-    expect(screen.getByRole('link', { name: 'Masuk' })).toHaveAttribute('href', '/login');
-    expect(screen.getByRole('link', { name: 'daftar' })).toHaveAttribute('href', '/register');
+    expect(screen.getByRole('link', { name: 'Masuk' })).toHaveAttribute('href', SIGN_IN);
+    expect(screen.getByRole('link', { name: 'daftar' })).toHaveAttribute('href', REGISTER);
   });
 
   it('translates the question form validation', async () => {
