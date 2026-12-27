@@ -16,6 +16,7 @@ import {
   OrderSelect,
   referenceForOrderId,
   useMyRecentOrders,
+  type SelectableOrder,
 } from '@/entities/orders/ui/OrderSelect';
 import {
   useCreateTicketMutation,
@@ -24,7 +25,6 @@ import {
   useTicketMessagesQuery,
 } from '@/entities/support/hooks';
 import type { SupportTicket } from '@/lib/api/services/customerOperations';
-import type { Order } from '@/lib/api/types';
 import { cn } from '@/lib/utils';
 import { humanizeStatus, ticketStatusLabel } from '@/shared/i18n/status';
 import { useFormat } from '@/shared/i18n/use-format';
@@ -65,10 +65,11 @@ function NewTicketForm() {
   const t = useTranslations('account.support');
   const formId = useId();
   const searchParams = useSearchParams();
-  const { orders } = useMyRecentOrders();
+  const requestedOrderId = searchParams?.get('orderId') ?? '';
+  const { orders, isLoading: ordersLoading, isError } = useMyRecentOrders(requestedOrderId);
   const [subject, setSubject] = useState(searchParams?.get('subject') ?? '');
   const [message, setMessage] = useState('');
-  const [orderId, setOrderId] = useState(searchParams?.get('orderId') ?? '');
+  const [orderId, setOrderId] = useState(requestedOrderId);
   const createTicket = useCreateTicketMutation();
 
   const submit = (event: FormEvent) => {
@@ -78,8 +79,12 @@ function NewTicketForm() {
       {
         subject: subject.trim(),
         message: message.trim(),
-        // Only an order of this account; the id can come from the address bar.
-        orderId: orders.some((order) => order.id === orderId) ? orderId : undefined,
+        // The id can come from the address bar, so one that is not an order of this account is left
+        // out. While that is not known, the API checks it.
+        orderId:
+          orders.some((order) => order.id === orderId) || ordersLoading || isError
+            ? orderId || undefined
+            : undefined,
       },
       {
         onSuccess: () => {
@@ -185,7 +190,7 @@ function Ticket({
   defaultOpen,
 }: {
   ticket: SupportTicket;
-  orders: Order[];
+  orders: SelectableOrder[];
   defaultOpen: boolean;
 }) {
   const t = useTranslations('account.support');

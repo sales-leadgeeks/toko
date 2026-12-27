@@ -28,6 +28,7 @@ import {
   isOrderIdempotencyEnabled,
   useIdempotencyKey,
 } from '@/shared/lib/idempotency';
+import { QueryError } from '@/shared/ui/QueryError';
 
 export default function ReturnsPage() {
   const t = useTranslations('account.returns');
@@ -67,7 +68,12 @@ function ReturnForm() {
   const formId = useId();
   const requestedOrderId = useSearchParams()?.get('orderId') ?? '';
   const queryClient = useQueryClient();
-  const { orders, isLoading: ordersLoading } = useMyRecentOrders();
+  const {
+    orders,
+    isLoading: ordersLoading,
+    error: ordersError,
+    refetch: refetchOrders,
+  } = useMyRecentOrders(requestedOrderId);
   const returnable = orders.filter((order) =>
     RETURNABLE_ORDER_STATUSES.includes(order.status.toLowerCase()),
   );
@@ -117,7 +123,13 @@ function ReturnForm() {
         <h2 className="text-lg font-semibold">{t('formTitle')}</h2>
       </CardHeader>
       <CardContent className="space-y-4">
-        {!ordersLoading && returnable.length === 0 ? (
+        {ordersError && returnable.length === 0 ? (
+          <QueryError
+            title={t('ordersFailed')}
+            error={ordersError}
+            onRetry={() => void refetchOrders()}
+          />
+        ) : !ordersLoading && returnable.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('noReturnableOrders')}</p>
         ) : (
           <form onSubmit={submit} className="grid gap-4 md:grid-cols-2">

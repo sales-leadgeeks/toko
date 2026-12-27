@@ -109,6 +109,29 @@ describe('SupportPage', () => {
     ]);
   });
 
+  it('still sends the order it was opened for when the orders cannot be loaded', async () => {
+    nav.query = `orderId=${ORDER_ID}&subject=Pengiriman pesanan`;
+    const sent: unknown[] = [];
+    const failure = () =>
+      HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 });
+    server.use(
+      http.get(apiPath('/orders'), failure),
+      http.get(apiPath('/orders/:orderId'), failure),
+      http.post(apiPath('/support/tickets'), async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json({ data: { id: 't', status: 'OPEN' } }, { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithIntl(<SupportPage />);
+
+    await user.type(screen.getByLabelText('Ceritakan kendala Anda'), 'Paket belum sampai');
+    await user.click(screen.getByRole('button', { name: 'Buat tiket' }));
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ orderId: ORDER_ID });
+  });
+
   it('keeps the reply when it could not be sent', async () => {
     server.use(
       http.post(apiPath('/support/tickets/:id/messages'), () =>

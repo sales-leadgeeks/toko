@@ -1,8 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
 
-import { useOrders } from '../api/hooks';
+import { useOrderQuery, useOrders } from '../api/hooks';
 import { orderReference } from '../reference';
 
 import type { Order } from '@/lib/api/types';
@@ -12,21 +13,40 @@ import { useFormat } from '@/shared/i18n/use-format';
 /** The most orders the API lists in one request. */
 const MAX_ORDERS = 100;
 
-const NO_ORDERS: Order[] = [];
+/** What an order needs to be picked; the list and a single order both have it. */
+export type SelectableOrder = Pick<Order, 'id' | 'orderNumber' | 'createdAt'> & {
+  status: string;
+};
 
-export function useMyRecentOrders() {
+const NO_ORDERS: SelectableOrder[] = [];
+
+/**
+ * The shopper's latest orders. `requestedId` is an order the page was opened for; it is added when
+ * it is older than those, or when the list cannot be loaded.
+ */
+export function useMyRecentOrders(requestedId = '') {
   const query = useOrders(1, MAX_ORDERS);
-  return { ...query, orders: query.data?.data ?? NO_ORDERS };
+  const recent: SelectableOrder[] = query.data?.data ?? NO_ORDERS;
+  const isMissing =
+    Boolean(requestedId) && !query.isLoading && !recent.some(({ id }) => id === requestedId);
+  const { data: requested, isLoading: isRequestedLoading } = useOrderQuery(
+    isMissing ? requestedId : '',
+  );
+  const orders = useMemo<SelectableOrder[]>(
+    () => (isMissing && requested ? [requested, ...recent] : recent),
+    [isMissing, recent, requested],
+  );
+  return { ...query, isLoading: query.isLoading || isRequestedLoading, orders };
 }
 
 /** An order's number for a record that only has its id. */
-export function referenceForOrderId(orders: Order[], orderId: string): string {
+export function referenceForOrderId(orders: SelectableOrder[], orderId: string): string {
   return orderReference(orders.find((order) => order.id === orderId) ?? { id: orderId });
 }
 
 interface OrderSelectProps {
   id: string;
-  orders: Order[];
+  orders: SelectableOrder[];
   value: string;
   onChange: (orderId: string) => void;
   /** Text of the empty first option. */
