@@ -2180,11 +2180,11 @@
   },
   "seo": {
     "site": {
-      "description": "Etalase modular modern untuk pengalaman belanja online toko.",
-      "ogImageAlt": "Gambar pratinjau default toko"
+      "description": "Belanja produk pilihan dengan pembayaran aman dan pengiriman ke seluruh Indonesia.",
+      "ogImageAlt": "Pratinjau toko"
     },
     "og": {
-      "tagline": "Komponen etalase modular modern"
+      "tagline": "Belanja produk pilihan"
     },
     "breadcrumb": {
       "home": "Beranda"
@@ -2205,6 +2205,68 @@
     "cart": {
       "title": "Keranjang Belanja",
       "description": "Tinjau produk di keranjang belanja Anda sebelum melanjutkan ke pembayaran."
+    },
+    "pages": {
+      "home": {
+        "title": "toko: belanja produk pilihan",
+        "description": "Temukan produk pilihan untuk rumah, gaya, dan hobi. Pembayaran aman dan pengiriman ke seluruh Indonesia."
+      },
+      "flashSales": {
+        "title": "Flash Sale",
+        "description": "Harga khusus dengan stok dan waktu terbatas."
+      },
+      "vouchers": {
+        "title": "Voucher dan promo",
+        "description": "Voucher yang sedang berlaku beserta syarat pemakaiannya."
+      },
+      "privacy": {
+        "title": "Kebijakan privasi",
+        "description": "Data yang kami kumpulkan, alasannya, dan pilihan Anda."
+      },
+      "terms": {
+        "title": "Syarat dan ketentuan",
+        "description": "Ketentuan penggunaan toko dan pembelian."
+      },
+      "shipping": {
+        "title": "Kebijakan pengiriman",
+        "description": "Cara pengiriman, perkiraan waktu, dan pelacakan pesanan."
+      },
+      "compare": {
+        "title": "Bandingkan produk"
+      },
+      "favorites": {
+        "title": "Favorit"
+      },
+      "account": {
+        "title": "Akun saya"
+      },
+      "checkout": {
+        "title": "Checkout"
+      },
+      "order": {
+        "title": "Pesanan"
+      },
+      "returns": {
+        "title": "Pengembalian pesanan"
+      },
+      "login": {
+        "title": "Masuk"
+      },
+      "register": {
+        "title": "Daftar"
+      },
+      "forgotPassword": {
+        "title": "Lupa password"
+      },
+      "resetPassword": {
+        "title": "Buat password baru"
+      },
+      "verifyEmail": {
+        "title": "Verifikasi email"
+      },
+      "health": {
+        "title": "Pemeriksaan kesehatan"
+      }
     }
   },
   "admin": {

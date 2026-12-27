@@ -18,6 +18,11 @@ describe('robots directive', () => {
 
     expect(config.host).toBe('https://example.com');
     expect(config.sitemap).toBe('https://example.com/sitemap.xml');
-    expect(config.rules).toEqual(expect.objectContaining({ allow: '/' }));
+    expect(config.rules).toEqual(
+      expect.objectContaining({
+        allow: '/',
+        disallow: expect.arrayContaining(['/admin', '/en/admin', '/account', '/checkout']),
+      }),
+    );
   });
 });

@@ -2180,11 +2180,11 @@
   },
   "seo": {
     "site": {
-      "description": "Modern modular storefront for the toko e-commerce experience.",
-      "ogImageAlt": "toko default preview image"
+      "description": "Shop hand-picked products with secure payment and delivery across Indonesia.",
+      "ogImageAlt": "Preview of toko"
     },
     "og": {
-      "tagline": "Modern modular storefront components"
+      "tagline": "Shop hand-picked products"
     },
     "breadcrumb": {
       "home": "Home"
@@ -2205,6 +2205,68 @@
     "cart": {
       "title": "Shopping Cart",
       "description": "Review the products in your shopping cart before proceeding to checkout."
+    },
+    "pages": {
+      "home": {
+        "title": "toko: shop hand-picked products",
+        "description": "Find hand-picked products for home, style and hobbies, with secure payment and delivery across Indonesia."
+      },
+      "flashSales": {
+        "title": "Flash Sale",
+        "description": "Special prices with limited stock and time."
+      },
+      "vouchers": {
+        "title": "Vouchers and promos",
+        "description": "Vouchers you can use now, with their conditions."
+      },
+      "privacy": {
+        "title": "Privacy policy",
+        "description": "What data we collect, why, and the choices you have."
+      },
+      "terms": {
+        "title": "Terms and conditions",
+        "description": "The terms for using the store and buying from it."
+      },
+      "shipping": {
+        "title": "Shipping policy",
+        "description": "How we ship, how long it takes and how to track an order."
+      },
+      "compare": {
+        "title": "Compare products"
+      },
+      "favorites": {
+        "title": "Favorites"
+      },
+      "account": {
+        "title": "My account"
+      },
+      "checkout": {
+        "title": "Checkout"
+      },
+      "order": {
+        "title": "Order"
+      },
+      "returns": {
+        "title": "Order returns"
+      },
+      "login": {
+        "title": "Sign in"
+      },
+      "register": {
+        "title": "Create an account"
+      },
+      "forgotPassword": {
+        "title": "Forgot password"
+      },
+      "resetPassword": {
+        "title": "Set a new password"
+      },
+      "verifyEmail": {
+        "title": "Verify your email"
+      },
+      "health": {
+        "title": "Health check"
+      }
     }
   },
   "admin": {

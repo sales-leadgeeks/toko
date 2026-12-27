@@ -22,7 +22,7 @@ export function websiteJsonLd() {
     url: siteUrl,
     potentialAction: {
       '@type': 'SearchAction',
-      target: `${siteUrl}/search?q={search_term_string}`,
+      target: `${siteUrl}/products?q={search_term_string}`,
       'query-input': 'required name=search_term_string',
     },
   } as const;
@@ -72,6 +72,8 @@ export interface ProductJsonLdInput
     | 'stock'
     | 'inStock'
     | 'categoryName'
+    | 'rating'
+    | 'reviewCount'
   > {
   brand?: string;
   brandName?: string;
@@ -111,6 +113,8 @@ export function productJsonLd(product: ProductJsonLdInput | null | undefined) {
     return null;
   }
 
+  const brandName = product.brandName ?? product.brand;
+
   return {
     '@context': SCHEMA_CONTEXT,
     '@type': 'Product',
@@ -119,11 +123,17 @@ export function productJsonLd(product: ProductJsonLdInput | null | undefined) {
     sku: product.id,
     url: productUrl,
     image: images.length ? images : undefined,
-    brand: {
-      '@type': 'Brand',
-      name: product.brandName ?? product.brand ?? 'toko',
-    },
+    brand: brandName ? { '@type': 'Brand', name: brandName } : undefined,
     category: product.categoryName,
+    // Only real reviews: search engines reject a rating without a count.
+    aggregateRating:
+      product.rating && product.reviewCount
+        ? {
+            '@type': 'AggregateRating',
+            ratingValue: product.rating,
+            reviewCount: product.reviewCount,
+          }
+        : undefined,
     offers,
   } as const;
 }

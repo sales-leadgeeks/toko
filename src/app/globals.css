@@ -7,7 +7,7 @@
   --foreground: 24 18% 12%;
 
   --muted: 36 18% 91%;
-  --muted-foreground: 24 9% 42%;
+  --muted-foreground: 24 10% 38%;
 
   --popover: 36 33% 99%;
   --popover-foreground: 24 18% 12%;
@@ -16,7 +16,8 @@
   --card-foreground: 24 18% 12%;
 
   --border: 30 15% 84%;
-  --input: 30 15% 84%;
+  /* 3:1 against the page, so form fields have a visible edge (WCAG 1.4.11). */
+  --input: 30 9% 55%;
 
   --primary: 28 24% 17%;
   --primary-foreground: 40 33% 97%;
@@ -27,8 +28,8 @@
   --accent: 41 38% 89%;
   --accent-foreground: 28 24% 17%;
 
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive: 0 72% 42%;
+  --destructive-foreground: 0 0% 100%;
 
   --ring: 35 46% 42%;
 
@@ -41,6 +42,37 @@
 }
 
 .dark {
+  color-scheme: dark;
+
+  --background: 24 14% 8%;
+  --foreground: 36 25% 92%;
+
+  --muted: 24 10% 16%;
+  --muted-foreground: 33 12% 68%;
+
+  --popover: 24 13% 12%;
+  --popover-foreground: 36 25% 92%;
+
+  --card: 24 13% 11%;
+  --card-foreground: 36 25% 92%;
+
+  --border: 26 10% 24%;
+  --input: 26 8% 44%;
+
+  --primary: 38 38% 84%;
+  --primary-foreground: 24 18% 12%;
+
+  --secondary: 24 10% 19%;
+  --secondary-foreground: 36 25% 92%;
+
+  --accent: 30 14% 21%;
+  --accent-foreground: 36 25% 92%;
+
+  --destructive: 0 80% 70%;
+  --destructive-foreground: 24 18% 8%;
+
+  --ring: 35 50% 60%;
+
   /* Same hues stepped for a dark surface. */
   --chart-1: 213 77% 56%;
   --chart-2: 17 70% 50%;
@@ -57,6 +89,14 @@
     background-image: radial-gradient(
       circle at top left,
       hsl(41 45% 92% / 0.65),
+      transparent 32rem
+    );
+  }
+
+  .dark body {
+    background-image: radial-gradient(
+      circle at top left,
+      hsl(30 24% 16% / 0.65),
       transparent 32rem
     );
   }
@@ -107,6 +147,28 @@
       --destructive: 0 100% 40%;
       --destructive-foreground: 0 0% 100%;
       --ring: 0 0% 0%;
+    }
+
+    .dark {
+      --background: 0 0% 0%;
+      --foreground: 0 0% 100%;
+      --muted: 0 0% 10%;
+      --muted-foreground: 0 0% 85%;
+      --popover: 0 0% 5%;
+      --popover-foreground: 0 0% 100%;
+      --card: 0 0% 5%;
+      --card-foreground: 0 0% 100%;
+      --border: 0 0% 80%;
+      --input: 0 0% 80%;
+      --primary: 0 0% 100%;
+      --primary-foreground: 0 0% 0%;
+      --secondary: 0 0% 15%;
+      --secondary-foreground: 0 0% 100%;
+      --accent: 0 0% 20%;
+      --accent-foreground: 0 0% 100%;
+      --destructive: 0 100% 60%;
+      --destructive-foreground: 0 0% 100%;
+      --ring: 0 0% 100%;
     }
   }
 

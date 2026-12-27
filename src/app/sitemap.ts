@@ -1,35 +1,33 @@
 import type { MetadataRoute } from 'next';
 
-import { productListSchema } from '@/lib/api/schemas';
 import { serverApiGet } from '@/lib/api/server';
+import type { ApiProductListResponse } from '@/lib/api/types';
 import { isIndexableDeployment } from '@/shared/config/env';
+import { PUBLIC_PAGES } from '@/shared/seo/pages';
 import { abs, localeAlternates, siteUrl } from '@/shared/seo/seo';
 
-async function fetchProductSlugs() {
+/** The API's page size limit. */
+const PAGE_SIZE = 100;
+/** A sitemap may list 50,000 URLs; this stays well below it. */
+const MAX_PAGES = 100;
+const REVALIDATE_SECONDS = 60 * 60;
+
+async function fetchProductSlugs(): Promise<string[]> {
+  const slugs: string[] = [];
   try {
-    // serverApiGet answers from the in-process mock in mock mode (seeded slugs).
-    const data = await serverApiGet<unknown>('/products');
-    const direct = productListSchema.safeParse(data);
-    if (direct.success) {
-      return direct.data.map((product) => product.slug);
+    for (let page = 1; page <= MAX_PAGES; page += 1) {
+      const { data, pagination } = await serverApiGet<ApiProductListResponse>(
+        `/products?limit=${PAGE_SIZE}&page=${page}`,
+        { revalidate: REVALIDATE_SECONDS },
+      );
+      slugs.push(...data.map(({ slug }) => slug));
+      if (data.length === 0 || page * pagination.perPage >= pagination.totalItems) break;
     }
-
-    // The catalog contract wraps list results in `{ data, pagination }`.
-    if (typeof data === 'object' && data !== null && 'data' in data) {
-      const wrapped = productListSchema.safeParse(data.data);
-      if (wrapped.success) {
-        return wrapped.data.map((product) => product.slug);
-      }
-    }
-
-    return [];
   } catch (error) {
-    if (process.env.NODE_ENV !== 'production') {
-      console.warn('Failed to fetch products for sitemap', error);
-    }
-
-    return [];
+    // A partial sitemap is better than none; the next request tries again.
+    console.warn('Failed to fetch products for the sitemap', error);
   }
+  return slugs;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -38,18 +36,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const slugs = await fetchProductSlugs();
-  const lastModified = new Date();
-
-  const withAlternates = (path: string, url: string) => {
-    const { id, en } = localeAlternates(path);
-    return { url, lastModified, alternates: { languages: { id, en } } };
-  };
-
-  const entries: MetadataRoute.Sitemap = [
-    withAlternates('/', siteUrl),
-    withAlternates('/products', abs('/products')),
-    ...slugs.map((slug) => withAlternates(`/products/${slug}`, abs(`/products/${slug}`))),
+  const paths = [
+    ...Object.values(PUBLIC_PAGES),
+    '/products',
+    '/featured-products',
+    ...slugs.map((slug) => `/products/${slug}`),
   ];
 
-  return entries;
+  return paths.map((path) => {
+    const { id, en } = localeAlternates(path);
+    return { url: path === '/' ? siteUrl : abs(path), alternates: { languages: { id, en } } };
+  });
 }

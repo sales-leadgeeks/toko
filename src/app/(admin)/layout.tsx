@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { AdminShell } from '@/components/admin/admin-shell';
@@ -14,6 +15,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
-  return <AdminShell>{children}</AdminShell>;
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  return (
+    // The root layout leaves the admin texts out of the storefront's pages.
+    <NextIntlClientProvider messages={await getMessages()}>
+      <AdminShell>{children}</AdminShell>
+    </NextIntlClientProvider>
+  );
 }

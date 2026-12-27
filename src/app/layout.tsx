@@ -1,6 +1,6 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { ReactNode, Suspense } from 'react';
 
 import './globals.css';
@@ -25,6 +25,13 @@ const appName = 'toko';
 const SERVICE_WORKER_ENABLED =
   process.env.NODE_ENV === 'production' || process.env.NEXT_PUBLIC_SW_DEV === 'true';
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fdfbf7' },
+    { media: '(prefers-color-scheme: dark)', color: '#1c1410' },
+  ],
+};
+
 // No `alternates` here: they would be inherited by every page that sets none, so each page
 // declares its own hreflang via `localeAlternates()`.
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,9 +47,10 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s · ${appName}`,
     },
     description,
-    // Only the SVG icons exist in public/; /favicon.ico and /apple-touch-icon.png were 404s.
     icons: {
       icon: [{ url: '/icon-192.svg', type: 'image/svg+xml' }],
+      // iOS ignores SVG icons and the manifest's.
+      apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
     },
     manifest: '/manifest.json',
     openGraph: {
@@ -73,11 +81,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // Resolved by src/i18n/request.ts from the proxy's x-toko-locale header, then the cookie
   // (ADR-010). Reading it makes every route dynamic, which is accepted.
   const locale = await getLocale();
+  // Sent with every page. The admin texts are over a third of the catalog, so only the
+  // admin layout sends them; metadata texts are used on the server only.
+  const { admin: _admin, seo: _seo, ...messages } = await getMessages();
 
   return (
     <html lang={locale} suppressHydrationWarning>
       <body className="min-h-screen bg-background font-sans antialiased">
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>
           <SkipToContent />
           <MockServiceWorkerProvider>
             <Suspense fallback={null}>

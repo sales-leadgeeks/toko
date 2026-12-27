@@ -18,6 +18,11 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
+      // Private pages also answer `noindex`; this saves crawlers the requests.
+      disallow: ['/admin', '/account', '/checkout', '/order', '/api/v1'].flatMap((path) => [
+        path,
+        `/en${path}`,
+      ]),
     },
     sitemap: abs('/sitemap.xml'),
     host: siteUrl,

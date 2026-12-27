@@ -42,8 +42,8 @@ export function registerPushHandlers(): void {
       const data = event.data.json() as PushPayload;
       const options: ExtendedNotificationOptions = {
         body: data.body,
-        icon: data.icon || '/icon-192.svg',
-        badge: data.badge || '/icon-192.svg',
+        icon: data.icon || '/icon-192.png',
+        badge: data.badge || '/icon-192.png',
         image: data.image,
         data: data.data || {},
         actions: data.actions || [],

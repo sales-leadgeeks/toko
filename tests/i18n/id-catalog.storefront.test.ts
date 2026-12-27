@@ -48,6 +48,8 @@ const SHARED_WITH_ENGLISH = [
   'product.reviews.item.ratingOutOf',
   'product.share.platforms.facebook',
   'product.share.platforms.twitter',
+  'seo.pages.checkout.title',
+  'seo.pages.flashSales.title',
 ];
 
 type Catalog = { [key: string]: string | Catalog };

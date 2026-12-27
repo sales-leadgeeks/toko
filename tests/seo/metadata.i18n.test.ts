@@ -49,17 +49,19 @@ afterEach(() => {
 });
 
 describe('storefront metadata in the default locale (id)', () => {
-  it('keeps the current titles, descriptions and URLs', async () => {
+  it('renders the titles, descriptions and URLs', async () => {
     const { layout, cart, featured, products } = await loadPages();
 
     const root = await layout.generateMetadata();
-    expect(root.description).toBe('Etalase modular modern untuk pengalaman belanja online toko.');
+    expect(root.description).toBe(
+      'Belanja produk pilihan dengan pembayaran aman dan pengiriman ke seluruh Indonesia.',
+    );
     expect(root.openGraph?.images).toEqual([
       {
         url: 'https://example.com/api/og',
         width: 1200,
         height: 630,
-        alt: 'Gambar pratinjau default toko',
+        alt: 'Pratinjau toko',
       },
     ]);
     expect(root.alternates).toBeUndefined();
@@ -92,7 +94,9 @@ describe('storefront metadata when the locale is en', () => {
     const { layout, cart, featured, products } = await loadPages();
 
     const root = await layout.generateMetadata();
-    expect(root.description).toBe('Modern modular storefront for the toko e-commerce experience.');
+    expect(root.description).toBe(
+      'Shop hand-picked products with secure payment and delivery across Indonesia.',
+    );
     expect(root.openGraph?.images).toEqual([
       expect.objectContaining({ url: 'https://example.com/api/og?locale=en' }),
     ]);
@@ -151,4 +155,28 @@ describe('storefront metadata when the locale is en', () => {
     });
     expect(productMeta.openGraph?.url).toBe('https://example.com/en/products/macbook-pro-14-m3');
   }, 15_000);
+});
+
+describe('static page metadata', () => {
+  beforeEach(() => useRequestLocale('id'));
+
+  it('gives a public page its own canonical URL and preview image', async () => {
+    const { pageMetadata } = await import('@/shared/seo/pages');
+    const metadata = await pageMetadata('vouchers')();
+
+    expect(metadata).toMatchObject({
+      title: 'Voucher dan promo',
+      alternates: { canonical: 'https://example.com/vouchers' },
+      openGraph: { url: 'https://example.com/vouchers' },
+    });
+    expect(metadata.robots).toBeUndefined();
+  });
+
+  it('keeps private pages out of search results', async () => {
+    const { pageMetadata } = await import('@/shared/seo/pages');
+    await expect(pageMetadata('checkout')()).resolves.toEqual({
+      title: 'Checkout',
+      robots: { index: false, follow: false },
+    });
+  });
 });
