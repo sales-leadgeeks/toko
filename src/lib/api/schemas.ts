@@ -89,7 +89,8 @@ export const cartViewItemSchema = z.object({
   name: z.string(),
   quantity: z.number().int().min(1),
   price: z.object({ amount: z.number(), currency: z.string() }),
-  image: z.string().url().nullable().optional(),
+  // As it was typed in the admin area. A photo that cannot load has a placeholder.
+  image: z.string().nullable().optional(),
   maxQuantity: z.number().int().min(0).optional(),
 });
 

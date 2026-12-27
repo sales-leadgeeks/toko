@@ -100,7 +100,9 @@ export async function serverApiGet<T>(path: string, options: ServerApiGetOptions
       // Next hands out an expired answer whatever its age and renews it afterwards, so the first
       // visitor in hours would see the price and stock of hours ago.
       if (isOlderThan(response, 2 * revalidate)) {
-        response = await readCurrent().catch(() => response);
+        const current = await readCurrent().catch(() => null);
+        // While the API is down or refuses for now, an old answer is better than none.
+        if (current && current.status < 500 && current.status !== 429) response = current;
       }
     } else {
       response = await readCurrent();

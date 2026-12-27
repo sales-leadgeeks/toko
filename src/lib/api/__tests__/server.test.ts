@@ -122,6 +122,23 @@ describe('serverApiGet against a real API', () => {
     expect(await serverApiGet('products', { revalidate: 30 })).toEqual({ from: expected });
   });
 
+  it.each([
+    [503, 'cached'],
+    [429, 'cached'],
+  ])('keeps an old answer when the API answers %d', async (status, expected) => {
+    const date = new Date(Date.now() - 3_600_000).toUTCString();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) =>
+        init.cache === 'no-store'
+          ? Response.json({}, { status })
+          : Response.json({ from: 'cached' }, { headers: { date } }),
+      ),
+    );
+    const { serverApiGet } = await load();
+    expect(await serverApiGet('products', { revalidate: 30 })).toEqual({ from: expected });
+  });
+
   it('keeps an old answer when the API cannot be reached', async () => {
     const date = new Date(Date.now() - 3_600_000).toUTCString();
     vi.stubGlobal(

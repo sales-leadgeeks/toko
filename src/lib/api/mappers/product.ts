@@ -20,7 +20,9 @@ export function mapApiProductToProduct(apiProduct: ApiProduct | Product): Produc
   const brand = asAny.brand && typeof asAny.brand === 'object' ? asAny.brand : undefined;
   // `inStock` is what makes a product buyable. A zero next to it means "no count available"
   // (products without variants), and the recommendation endpoints send no count at all.
-  const inStock: boolean | undefined = asAny.inStock;
+  // Checkout sells variants only, so a product whose detail lists none cannot be ordered.
+  const hasNoVariant = Array.isArray(asAny.variants) && asAny.variants.length === 0;
+  const inStock: boolean | undefined = hasNoVariant ? false : asAny.inStock;
   const stock: number | undefined =
     inStock !== false && !asAny.stock ? undefined : (asAny.stock ?? 0);
 

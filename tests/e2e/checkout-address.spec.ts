@@ -74,17 +74,12 @@ test.describe('Checkout address flow', () => {
       await navigateToCheckout(page);
 
       await openAddressDialog(page);
-      await page.waitForTimeout(500);
-
-      // Should show at least one address or empty state
-      const dialog = page.getByRole('dialog');
-      const hasAddresses = (await dialog.locator('[data-address-item]').count()) > 0;
-      const hasEmptyState = await dialog
-        .getByText(/belum ada alamat|no addresses/i)
-        .isVisible()
-        .catch(() => false);
-
-      expect(hasAddresses || hasEmptyState).toBe(true);
+      await expect(
+        page
+          .getByRole('dialog')
+          .getByRole('button', { name: /Edit|Ubah/ })
+          .first(),
+      ).toBeVisible();
     });
 
     test('user can close address manager dialog', async ({ page }) => {
@@ -127,17 +122,8 @@ test.describe('Checkout address flow', () => {
 
       await openCheckout(page);
 
-      // Proceed button should be disabled or show hint
-      const proceedButton = page.getByRole('button', { name: /Bayar sekarang/i });
-
-      // Either disabled or has a hint tooltip
-      const isDisabled = await proceedButton.isDisabled();
-      const hasHint = await page
-        .locator('[data-disabled-hint]')
-        .isVisible()
-        .catch(() => false);
-
-      expect(isDisabled || hasHint).toBe(true);
+      await expect(page.getByText('Belum ada alamat terpilih', { exact: false })).toBeVisible();
+      await expect(page.getByRole('button', { name: /Bayar sekarang/i })).toBeDisabled();
     });
 
     test('address selection enables proceed button', async ({ page }) => {

@@ -165,9 +165,11 @@ export function AddressForm({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  /** The text of the chosen suggestion, which needs no search of its own. */
+  const pickedQueryRef = useRef<string | null>(null);
   useEffect(() => {
     const trimmed = locationQuery.trim();
-    if (trimmed.length < 3) {
+    if (trimmed.length < 3 || locationQuery === pickedQueryRef.current) {
       setLocationResults([]);
       setIsLocationSearching(false);
       setLocationError(null);
@@ -223,6 +225,7 @@ export function AddressForm({
   };
 
   const handleLocationPick = (result: LocationResult) => {
+    pickedQueryRef.current = result.displayName;
     setLocationQuery(result.displayName);
     setIsLocationOpen(false);
     setLocationResults([]);
@@ -698,7 +701,8 @@ function isIndonesia(country: string | undefined) {
 function toPlace(address: GeocodingAddress): Place {
   return {
     addressLine1: address.road || address.suburb || address.neighbourhood || undefined,
-    city: address.city || address.town || address.village || address.county || undefined,
+    // In a regency the county is the kabupaten; town and village are parts of it.
+    city: address.city || address.county || address.town || address.village || undefined,
     province: address.state || undefined,
     postalCode: address.postcode ? normalizePostalCode(address.postcode) : undefined,
   };

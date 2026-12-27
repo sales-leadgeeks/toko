@@ -10,6 +10,8 @@ export interface CartRefusal {
   reason: CartRefusalReason;
   /** The product, when the API names it. */
   product?: string;
+  /** Its id, when that is all the API says. */
+  productId?: string;
 }
 
 /** Messages of `internal/checkout` and `internal/cart`, which share the `BAD_REQUEST` code. */
@@ -22,6 +24,7 @@ const BAD_REQUEST_MESSAGES: [pattern: RegExp, reason: CartRefusalReason][] = [
   [/^flash sale stock unavailable for (?<product>.+)$/, 'sale'],
   [/^flash sale (?:is no longer active|stock is unavailable)/, 'sale'],
   [/^product is not available/, 'unavailable'],
+  [/^product (?<id>\S+) has no inventory variant/, 'unavailable'],
 ];
 
 /** Which product the API no longer sells like this and why, or `null` for any other error. */
@@ -35,7 +38,7 @@ export function getCartRefusal(error: unknown): CartRefusal | null {
   if (code !== 'BAD_REQUEST') return null;
   for (const [pattern, reason] of BAD_REQUEST_MESSAGES) {
     const match = pattern.exec(message);
-    if (match) return { reason, product: match.groups?.product };
+    if (match) return { reason, product: match.groups?.product, productId: match.groups?.id };
   }
   return null;
 }

@@ -150,4 +150,34 @@ describe('checkout transitions', () => {
     main.remove();
     vi.useRealTimers();
   });
+
+  it('leads to a section that is still loading when the link names one', () => {
+    vi.useFakeTimers();
+    const main = document.createElement('main');
+    main.id = 'main-content';
+    main.scrollIntoView = vi.fn();
+    main.append(document.createElement('h1'));
+    document.body.appendChild(main);
+    navigationState.pathname = '/account/orders';
+    const { rerender, unmount } = render(<RouteFocusHandler />);
+
+    window.history.replaceState(null, '', '/products/kaos#reviews');
+    navigationState.pathname = '/products/kaos';
+    rerender(<RouteFocusHandler />);
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    const reviews = document.createElement('section');
+    reviews.id = 'reviews';
+    main.append(reviews);
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+
+    expect(reviews).toHaveFocus();
+    unmount();
+    main.remove();
+    window.history.replaceState(null, '', '/');
+    vi.useRealTimers();
+  });
 });

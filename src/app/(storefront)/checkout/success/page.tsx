@@ -92,6 +92,9 @@ function CheckoutSuccessContent() {
           }
         />
         <h1 className="text-3xl font-bold">{t(`success.${outcome}.title`)}</h1>
+        {isStopped && order.payment?.status?.toLowerCase() === 'paid' ? (
+          <p className="mx-auto max-w-xl font-medium">{t('review.payment.refundPending')}</p>
+        ) : null}
         <p className="text-muted-foreground">
           {t.rich(`success.${outcome}.description`, {
             number: orderReference(order),

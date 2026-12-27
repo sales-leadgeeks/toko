@@ -141,3 +141,30 @@ describe('the postal code check', () => {
     expect(screen.getByText(/Kode pos tidak cocok/)).toBeInTheDocument();
   });
 });
+
+describe('the address search', () => {
+  it('stays closed after a suggestion was chosen', async () => {
+    let searches = 0;
+    server.use(
+      http.post('*/api/geocode/search', () => {
+        searches += 1;
+        return HttpResponse.json([
+          {
+            place_id: 1,
+            display_name: 'Cibadak, Kabupaten Sukabumi, Jawa Barat',
+            address: { village: 'Cibadak', county: 'Kabupaten Sukabumi', state: 'Jawa Barat' },
+          },
+        ]);
+      }),
+    );
+    open();
+    await user.type(document.querySelector<HTMLInputElement>('input[id$="-location"]')!, 'cibadak');
+    await user.click(await screen.findByRole('button', { name: /Cibadak, Kabupaten/ }));
+    // The courier's destination is the kabupaten, not the village.
+    expect(field('Kota')).toHaveValue('Kabupaten Sukabumi');
+
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(searches).toBe(1);
+    expect(screen.queryByRole('button', { name: /Cibadak, Kabupaten/ })).not.toBeInTheDocument();
+  });
+});

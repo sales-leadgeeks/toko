@@ -220,7 +220,7 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
               size="lg"
               onClick={handleAddToCart}
               disabled={isOutOfStock}
-              isLoading={isProductInFlight(data.id, activeVariantId)}
+              isLoading={isProductInFlight(data.id, activeVariantId, sale?.id)}
               loadingLabel={t('adding')}
               className="w-full"
             >
@@ -264,7 +264,7 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
           }
           actionLabel={needsVariantChoice ? t('variants.label') : undefined}
           isOutOfStock={isOutOfStock}
-          isLoading={isProductInFlight(data.id, activeVariantId)}
+          isLoading={isProductInFlight(data.id, activeVariantId, sale?.id)}
           onAddToCart={needsVariantChoice ? showVariantPicker : handleAddToCart}
         />
       ) : null}

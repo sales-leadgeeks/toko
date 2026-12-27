@@ -74,11 +74,16 @@ import { buildOrderDetail } from '@/mocks/factories/order';
 import { server } from '@/mocks/server';
 import { apiPath } from '@/mocks/utils';
 
-function serveOrder(status: string) {
+function serveOrder(status: string, overrides: object = {}) {
   server.use(
     http.get(apiPath('/orders/:orderId'), ({ params }) =>
       HttpResponse.json({
-        data: { ...buildOrderDetail(String(params.orderId)), orderNumber: 'ORD-123', status },
+        data: {
+          ...buildOrderDetail(String(params.orderId)),
+          orderNumber: 'ORD-123',
+          status,
+          ...overrides,
+        },
       }),
     ),
   );
@@ -195,6 +200,19 @@ describe('CheckoutReviewPage', () => {
       { timeout: 10000 },
     );
   }, 15000);
+  it('says that the money comes back when it arrived after the order was closed', async () => {
+    serveOrder('cancelled', { payment: { status: 'paid', method: 'bank_transfer' } });
+    const queryClient = createQueryClient();
+    render(
+      <QueryClientProvider client={queryClient}>
+        <CheckoutReviewPage />
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText(/Dana akan dikembalikan/)).toBeInTheDocument();
+    expect(screen.queryByText(/sudah ditutup/)).not.toBeInTheDocument();
+  });
+
   it('shows the refund notice and stops polling when the status is REFUND_PENDING', async () => {
     let statusCalls = 0;
     server.use(

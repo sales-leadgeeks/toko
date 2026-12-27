@@ -429,7 +429,10 @@ function Checkout() {
       : voucherErrorKey
         ? tPromo(`errors.${voucherErrorKey}`)
         : checkoutMutation.error
-          ? (refusalText(checkoutMutation.error) ?? errorMessage(checkoutMutation.error))
+          ? (refusalText(
+              checkoutMutation.error,
+              cart?.items.find(({ productId }) => productId === cartRefusal?.productId)?.name,
+            ) ?? errorMessage(checkoutMutation.error))
           : undefined;
 
   /** `acceptedDraft` is kept for the review page; not when the order was priced differently. */

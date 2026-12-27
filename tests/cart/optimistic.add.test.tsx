@@ -355,4 +355,45 @@ describe('cart optimistic add mutation', () => {
 
     expect(posted).toEqual(['cart-new']);
   });
+
+  it('accepts a photo address that is not a full URL', async () => {
+    server.use(
+      http.post(apiPath('/carts/:cartId/items'), () =>
+        HttpResponse.json({
+          data: {
+            id: 'cart-1',
+            items: [
+              {
+                id: 'i1',
+                productId: 'p1',
+                title: 'Buku',
+                slug: 'buku',
+                qty: 1,
+                unitPrice: 1000,
+                subtotal: 1000,
+                imageUrl: '/images/buku.jpg',
+              },
+            ],
+            pricing: { subtotal: 1000 },
+            currency: 'IDR',
+          },
+        }),
+      ),
+    );
+    const { result } = renderHook(() => useAddToCartMutation(), {
+      wrapper: withQueryClient(createQueryClient()),
+    });
+    let cart: Awaited<ReturnType<typeof result.current.mutateAsync>> | undefined;
+    await act(async () => {
+      cart = await result.current.mutateAsync({
+        productId: 'p1',
+        variantId: null,
+        quantity: 1,
+        name: 'Buku',
+        price: { amount: 1000, currency: 'IDR' },
+        cartId: 'cart-1',
+      });
+    });
+    expect(cart?.items[0]).toMatchObject({ name: 'Buku', image: '/images/buku.jpg' });
+  });
 });

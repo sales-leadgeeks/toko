@@ -37,7 +37,8 @@ export function useAddFromListing(product: ListedProduct, campaign?: ListingCamp
     try {
       const detail = await queryClient.fetchQuery(productQuery(product.slug));
       const variants = detail.variants ?? [];
-      if (variants.length > 1) {
+      // Several to choose from, or none left to sell, which the quick view explains.
+      if (variants.length > 1 || detail.inStock === false) {
         setPickerOpen(true);
         return;
       }

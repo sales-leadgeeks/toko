@@ -108,6 +108,7 @@ export default function OrderConfirmationPage() {
 function OrderConfirmation() {
   const t = useTranslations('account.confirmation');
   const tAccount = useTranslations('account');
+  const tReview = useTranslations('checkout.review.payment');
   const fmt = useFormat();
   const params = useParams();
   const orderId = typeof params?.orderId === 'string' ? params.orderId : null;
@@ -278,6 +279,11 @@ function OrderConfirmation() {
 
       <h1 className="mb-2 text-3xl font-bold">{config.label}</h1>
       <p className="mb-6 text-xl text-muted-foreground">{config.message}</p>
+      {isStopped && order.payment?.status?.toLowerCase() === 'paid' ? (
+        <p className="mb-6 max-w-xl rounded-lg border border-warning-line bg-warning-soft p-4 text-warning">
+          {tReview('refundPending')}
+        </p>
+      ) : null}
 
       <div className="mb-8 w-full max-w-2xl space-y-4 rounded-lg border bg-card p-6 shadow-sm">
         <div>

@@ -79,7 +79,7 @@ describe('flash sales page', () => {
             inStock: true,
             stock: 4,
             images: [],
-            variants: [],
+            variants: [{ id: 'v1', sku: 'K-1', price: 250000, stock: 4, attributes: {} }],
           },
         }),
       ),

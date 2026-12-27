@@ -321,6 +321,8 @@ function CheckoutReviewContent() {
 
   // Nothing to pay for an order that is known to be past "waiting for payment".
   const isClosed = !canPay && orderStatus !== undefined;
+  const isStopped = orderStatus === 'cancelled' || orderStatus === 'expired';
+  const isRefundDue = isStopped && order?.payment?.status?.toLowerCase() === 'paid';
 
   const prefetchSuccess = () => {
     if (typeof router.prefetch === 'function') {
@@ -339,9 +341,11 @@ function CheckoutReviewContent() {
             <section className="space-y-4 rounded-lg border p-6">
               <p>
                 {t(
-                  orderStatus === 'cancelled' || orderStatus === 'expired'
-                    ? 'review.closed.unpayable'
-                    : 'review.closed.paid',
+                  isRefundDue
+                    ? 'review.payment.refundPending'
+                    : isStopped
+                      ? 'review.closed.unpayable'
+                      : 'review.closed.paid',
                 )}
               </p>
               <Button asChild>
