@@ -1,4 +1,4 @@
-Run state: in-progress
+Run state: complete
 
 # Delivery status
 
@@ -14,7 +14,7 @@ steps in [OPERATOR_TODO.md](OPERATOR_TODO.md).
 | W0-2 | Green CI and deployment on `main`                             | blocked-operator | CI runs and passes on the fork since `43182c5`; OP-02: no Vercel deployment is linked to it                                                            |
 | W0-3 | Reliable `webhooks.unsaved` test                              | done             | one change per field instead of one per key: `tests/admin/webhooks.unsaved.test.tsx`                                                                   |
 | W0-4 | Contract check for client paths, conformance for every domain | done             | `pnpm api:paths`, `tests/contract/client-paths.test.ts`, `conformance.ts`                                                                              |
-| W0-5 | Real-API E2E on pushes to `main`, drift as a warning          | done             | `real-api-e2e.yml`, green on GitHub for `43182c5`                                                                                                      |
+| W0-5 | Real-API E2E on pushes to `main`, drift as a warning          | done             | `real-api-e2e.yml`, green on GitHub since `43182c5`                                                                                                    |
 | W1-1 | Checkout idempotency key                                      | blocked-operator | built and tested behind `NEXT_PUBLIC_ORDER_IDEMPOTENCY` (`tests/checkout/hooks.int.test.tsx`); OP-09 says how to check the deployed API and turn it on |
 | W1-2 | Voucher error messages and admin percentage limits            | done             | `tests/promo/promo-field.test.tsx`, `voucher-real-api.spec.ts`, `voucher-form.test.ts`, `tests/admin/vouchers.page.test.tsx`                           |
 | W1-3 | Loyalty redemption key and pending state                      | done             | `tests/loyalty/loyalty.test.tsx`; the reward list waits for REQ-016                                                                                    |
@@ -84,3 +84,5 @@ steps in [OPERATOR_TODO.md](OPERATOR_TODO.md).
   items that wait for it are `blocked-api`. Their UI stays hidden, and every request in API_REQUESTS.md is
   open. The items continue when the API agent runs again.
 - 2026-12-27: loyalty is not linked in production, because orders earn no points yet (REQ-016).
+- 2026-12-28: eleven complete audits of the storefront and of admin, security, CI and docs were done by
+  reviewers who did not write the code. The last two found nothing of high or medium severity.
