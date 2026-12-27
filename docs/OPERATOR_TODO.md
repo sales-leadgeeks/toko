@@ -43,3 +43,11 @@ code around each step is finished and has a safe default.
   then redeploy.
 - **Verify:** open a product that uses such a photo.
 - **Roll back:** remove the host and redeploy.
+
+## OP-05 Set the store's time zone
+
+- **What:** `tenants.timezone` in the API database defaults to `UTC`.
+- **Why:** the reports then start each day at 07:00 WIB.
+- **Setting:** `UPDATE tenants SET timezone = 'Asia/Jakarta' WHERE id = '<tenant id>';`
+- **Verify:** `/admin/reports` names Asia/Jakarta next to the date range.
+- **Roll back:** set it to `UTC` again.

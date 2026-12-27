@@ -231,3 +231,28 @@ variant } } }`, evaluated per tenant and per visitor (`X-Visitor-ID`), cacheable
   `/users/me/privacy`.
 - **Until then:** the three switches are hidden in production. Analytics and personalisation stay
   visible, because the storefront itself follows them.
+
+### REQ-026 Admin lists: names, paging and filters
+
+- **State:** open
+- **Need:**
+  - `orderNumber` on `/admin/returns` and `/admin/support/tickets`, and the customer's name on tickets.
+  - `GET /admin/flash-sales`: `limit` counts campaigns, not their items, and `search` filters.
+  - variant attributes on `/admin/inventory` rows, which only have a SKU today.
+  - `page` and `limit` for customers, returns, tickets and inventory.
+- **Until then:** order numbers come from the 100 latest orders, all flash sales are read page by page,
+  and the other lists are paged in the browser.
+
+### REQ-027 Distinct conflict codes in the admin API
+
+- **State:** open
+- **Need:** a 409 says what is in the way: for vouchers `VOUCHER_CODE_TAKEN` and `VOUCHER_IN_USE`, for
+  flash sales `SLUG_TAKEN` and `ITEM_HAS_SALES`, for products `SLUG_TAKEN` and `SKU_TAKEN`.
+- **Until then:** the client tells them apart by the text of the message.
+
+### REQ-028 Time zone of the store
+
+- **State:** open
+- **Need:** `timezone` readable and writable in the store settings. Reports group days by it, and it
+  defaults to `UTC`.
+- **Until then:** an operator sets it in the database (OP-05).

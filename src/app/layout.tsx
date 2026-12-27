@@ -11,6 +11,7 @@ import { AuthProvider } from '@/components/providers/AuthProvider';
 import { QueryProvider } from '@/components/providers/query-provider';
 import { MockServiceWorkerProvider } from '@/components/providers/service-worker-provider';
 import { SerwistProvider } from '@/components/providers/serwist-provider';
+import { ThemeScript } from '@/components/theme-script';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { AccountConsentSync } from '@/shared/consent/AccountConsentSync';
 import { ErrorMessages } from '@/shared/lib/error-messages';
@@ -91,6 +92,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={locale} suppressHydrationWarning>
       <body className="min-h-screen bg-background font-sans antialiased">
+        <ThemeScript />
         <NextIntlClientProvider messages={messages}>
           <ErrorMessages />
           <SkipToContent />

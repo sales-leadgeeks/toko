@@ -88,22 +88,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, [theme, mounted]);
 
-  // Listen for system contrast preference changes
-  useEffect(() => {
-    if (!mounted) return;
-
-    const mediaQuery = window.matchMedia('(prefers-contrast: more)');
-    const handleChange = (e: MediaQueryListEvent) => {
-      if (e.matches && contrastMode === 'normal') {
-        // Optionally auto-enable high contrast when system prefers it
-        // setContrastMode('high');
-      }
-    };
-
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, [contrastMode, mounted]);
-
   const handleSetTheme = useCallback((newTheme: Theme) => {
     setTheme(newTheme);
     localStorage.setItem('theme', newTheme);
