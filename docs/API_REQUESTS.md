@@ -1,0 +1,169 @@
+# API requests
+
+Backend changes the storefront and admin need from `toko-api`. The `toko-api` agent reads this file
+on every loop. An entry is `open` until the API provides it on `main`, then `resolved`. Shapes are
+proposals: a different shape published in `toko-api/docs/WEB_HANDOFF.md` wins.
+
+Conventions assumed below: camelCase JSON, `{ "data": ... }` envelopes,
+`{ "error": { code, message, details } }` errors, `X-Tenant-ID` scoping, and
+`pagination { page, perPage, totalItems }` for lists.
+
+## Wave 2: contract corrections
+
+### REQ-001 Q&A list and vote: one documented shape
+
+- **State:** open
+- **Need:** `GET /products/{id}/questions` answers a bare array, while `openapi.yaml` documents
+  `{ data, meta }`. Please serve the documented envelope with a real `meta.total`, support
+  `sort=recent|popular|unanswered`, add `author_name` (display name, never an email) and, for a
+  signed-in caller, `my_vote: "up" | null`. `POST .../vote` reads `dir`, while the spec documents
+  `direction`; please accept `direction` and document the 200 body (`helpfulCount`, `myVote`).
+- **Why:** pagination, sorting, author names and the caller's own vote cannot be shown today.
+- **Until then:** the client accepts both list shapes, sends both vote keys, shows a neutral author
+  label, pages without a total, and offers no sort control.
+
+### REQ-002 Q&A answers: published staff permission
+
+- **State:** open
+- **Need:** `POST /products/{id}/questions/{questionId}/answer` documented as a staff action with the
+  `Permission` it needs (proposal: `support:write`), its 403 body, and `answered_by_name` in the
+  question.
+- **Why:** the storefront shows "Answer" by permission, so it must know which one applies.
+- **Until then:** answering is hidden in production.
+
+### REQ-003 Review helpful votes
+
+- **State:** open
+- **Need:** `POST /products/{id}/reviews/{reviewId}/vote` with `{ "direction": "up" | "clear" }`,
+  answering `{ "helpfulCount": 3, "myVote": "up" | null }`, for signed-in users, one vote per user.
+  In `GET /products/{id}/reviews`: `helpful_count`, `my_vote`, `author_name`,
+  `sort=recent|rating|helpful`, and a total.
+- **Why:** the review list has a "helpful" button and there is no endpoint for it.
+- **Until then:** the button and count are hidden in production.
+
+### REQ-004 Saved searches and alerts
+
+- **State:** open
+- **Need:** `GET/POST /search/saved`, `DELETE /search/saved/{id}` and `PATCH /search/saved/{id}`
+  (`{ "name"?, "alertEnabled"? }`). Item: `{ id, name, filters: { q?, category?, brand?, minPrice?,
+maxPrice?, inStock?, sort? }, alertEnabled, createdAt, lastNotifiedAt }`, with filter keys equal
+  to the `GET /products` query names.
+- **Until then:** saving a search is hidden in production; local search history still works.
+
+### REQ-005 Search suggestions and trending searches
+
+- **State:** open
+- **Need:** `GET /search/suggestions?q=&limit=` answering `{ data: [{ type:
+"query"|"product"|"category"|"brand", label, slug?, imageUrl? }] }`, and
+  `GET /search/trending?limit=` answering `{ data: [{ query }] }`.
+- **Until then:** autocomplete uses the product list and local history.
+
+## Wave 3: security and privacy
+
+### REQ-006 Staff two-factor authentication
+
+- **State:** open
+- **Need:** TOTP enrolment (`POST /auth/2fa/setup` returning `otpauthUrl` and `secret`,
+  `POST /auth/2fa/enable` returning recovery codes, `POST /auth/2fa/disable`), a login answer that
+  signals the challenge (`{ data: { twoFactorRequired: true, challengeToken } }`),
+  `POST /auth/2fa/verify`, and `twoFactorEnabled` in `GET /auth/me`.
+- **Until then:** no two-factor UI is shown.
+
+## Wave 4: product completeness
+
+### REQ-007 Product image upload
+
+- **State:** open
+- **Need:** `POST /admin/uploads/images` (multipart `file`, JPEG/PNG/WebP/AVIF, size limit in the
+  spec) answering `{ data: { url, width, height, contentType, bytes } }`, or a presigned upload with
+  the same result; `alt` and `sortOrder` on product images; and a 503 with a stable code while
+  storage is not configured.
+- **Until then:** products take image URLs, as now.
+
+### REQ-008 Typo-tolerant search
+
+- **State:** open
+- **Need:** `GET /products?q=` tolerating small typos, with `meta.correctedQuery` when the query was
+  corrected.
+- **Until then:** a search without results offers other suggestions.
+
+### REQ-009 Newsletter confirmation and unsubscribe
+
+- **State:** open
+- **Need:** `POST /newsletter/confirm` and `POST /newsletter/unsubscribe`, each with `{ token }`,
+  stable codes for an invalid or expired token, and emails that link to
+  `/newsletter/confirm?token=` and `/newsletter/unsubscribe?token=` on the storefront.
+- **Until then:** the pages are not linked.
+
+### REQ-010 Low-stock alerts
+
+- **State:** open
+- **Need:** a per-tenant threshold (it may already be in the settings) and an admin notification or
+  `GET /admin/inventory/alerts` with a count for the navigation badge.
+- **Until then:** staff use the low-stock filter on the inventory page.
+
+## Wave 5: advanced features
+
+Each needs a flag that answers a stable code while off, so the UI can hide itself.
+
+### REQ-011 Live order status
+
+- **State:** open
+- **Need:** `GET /orders/{orderId}/events` as `text/event-stream`, resumable with `Last-Event-ID`,
+  with `order.status` and `shipment.status` events and a heartbeat. `EventSource` cannot send an
+  `Authorization` header, so please allow either `fetch` streaming with the bearer token (preferred)
+  or a short-lived stream ticket.
+- **Until then:** the UI polls.
+
+### REQ-012 Live support chat
+
+- **State:** open
+- **Need:** a stream of new messages for one support ticket, for the customer and for staff, and read
+  markers. Sending stays on the existing message endpoints.
+- **Until then:** ticket threads refresh by polling.
+
+### REQ-013 Consent-aware recommendations
+
+- **State:** open
+- **Need:** `GET /recommendations/personalized` honouring the personalisation preference in
+  `/users/me/privacy` on the server, and `meta.strategy: "personalized" | "trending"`.
+- **Until then:** without consent the client asks for trending products only.
+
+### REQ-014 Feature flags and experiments
+
+- **State:** open
+- **Need:** `GET /feature-flags` answering `{ data: { flags: { [key]: boolean }, experiments: { [key]:
+variant } } }`, evaluated per tenant and per visitor (`X-Visitor-ID`), cacheable for a short time,
+  and callable from the server so the first render is stable.
+- **Until then:** features use build-time defaults.
+
+### REQ-015 Notification preferences
+
+- **State:** open
+- **Need:** `GET/PATCH /users/me/notification-preferences` with
+  `{ email|push|inApp: { abandonedCart, backInStock, priceDrop, orderUpdates, marketing } }`.
+- **Until then:** only the existing push preferences are shown.
+
+### REQ-016 Loyalty tiers and referrals
+
+- **State:** open
+- **Need:** `tier`, `nextTier`, `pointsToNextTier` and `benefits` in the loyalty profile, a zero-value
+  profile instead of a 404 for a new customer, `data: []` instead of `null` for empty transactions,
+  a rewards list, and `GET /referrals/me` (`code`, `url`, `stats`) with an optional `referralCode`
+  at registration.
+- **Until then:** a missing profile is shown as zero points.
+
+### REQ-017 Bundles and quantity pricing
+
+- **State:** open
+- **Need:** `priceTiers: [{ minQty, unitPrice }]` on variants, bundles on product detail
+  (`{ id, name, items, price, savings }`), adding a bundle to the cart, and cart lines that show the
+  applied unit price. All prices come from the server.
+- **Until then:** neither is shown.
+
+### REQ-018 Public tenant branding
+
+- **State:** open
+- **Need:** a public, cacheable `GET /storefront/settings`: `storeName`, `logoUrl`, `faviconUrl`,
+  `primaryColor`, `supportEmail`, `supportPhone`, `socialLinks`, `announcement`.
+- **Until then:** the storefront uses its built-in branding.
