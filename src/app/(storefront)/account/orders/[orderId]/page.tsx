@@ -1,7 +1,6 @@
 'use client';
 
 import type { Route } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -11,6 +10,7 @@ import { OrderItemReviewCta } from './_components/OrderItemReviewCta';
 
 import { CancelOrderModal } from '@/components/cancel-order-modal';
 import { LineItemVariant } from '@/components/line-item-variant';
+import { ProductImage } from '@/components/product-image';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Button } from '@/components/ui/button';
 import { useCancelOrderMutation, useOrderQuery } from '@/entities/orders/api/hooks';
@@ -141,7 +141,7 @@ export default function OrderDetailPage() {
               {order.items.map((item) => (
                 <li key={item.id} className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row">
                   {item.imageUrl ? (
-                    <Image
+                    <ProductImage
                       src={item.imageUrl}
                       alt={item.productTitle}
                       width={64}

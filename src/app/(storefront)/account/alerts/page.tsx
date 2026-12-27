@@ -1,11 +1,11 @@
 'use client';
 
 import { BellRing, TrendingDown } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
+import { ProductImage } from '@/components/product-image';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Button } from '@/components/ui/button';
 import {
@@ -170,7 +170,7 @@ export default function AlertsPage() {
               aria-busy={isBusy || undefined}
             >
               {alert.product.thumbnail ? (
-                <Image
+                <ProductImage
                   src={alert.product.thumbnail}
                   alt=""
                   width={64}

@@ -2,11 +2,11 @@
 
 import { Clock, Search, TrendingUp, X } from 'lucide-react';
 import type { Route } from 'next';
-import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useRef } from 'react';
 
+import { ProductImage } from '@/components/product-image';
 import { Input } from '@/components/ui/input';
 import { useProducts } from '@/entities/catalog/hooks';
 import { cn } from '@/lib/utils';
@@ -123,7 +123,7 @@ export function SearchAutocomplete({ className, placeholder }: SearchAutocomplet
                       className="flex w-full items-center gap-3 rounded-md p-2 text-left hover:bg-accent"
                     >
                       {product.imageUrl && (
-                        <Image
+                        <ProductImage
                           src={product.imageUrl}
                           alt={product.title}
                           width={40}

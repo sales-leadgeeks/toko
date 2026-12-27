@@ -2,12 +2,12 @@
 
 import { Eye, Package, ShoppingCart } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { Price } from '@/components/price';
 import { CompareToggle } from '@/components/product-compare-toggle';
+import { ProductImage } from '@/components/product-image';
 import { Rating } from '@/components/rating';
 import { Button } from '@/components/ui/button';
 import { useAddFromListing } from '@/entities/cart/use-add-from-listing';
@@ -61,12 +61,12 @@ export function ProductCard({ product, className }: ProductCardProps) {
         {/* Product Image */}
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted/70">
           {image ? (
-            <Image
+            <ProductImage
               src={image}
               alt={product.title}
               fill
               className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.045] motion-reduce:transition-none"
-              sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
+              sizes="(min-width: 1280px) 280px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
               placeholder="blur"
               blurDataURL={blurPlaceholder}
             />

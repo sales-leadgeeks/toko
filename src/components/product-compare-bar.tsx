@@ -2,10 +2,10 @@
 
 import { GitCompare, X } from 'lucide-react';
 import type { Route } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import { ProductImage } from '@/components/product-image';
 import { Button } from '@/components/ui/button';
 import { useCompareProducts } from '@/entities/compare/useCompareProducts';
 import { MAX_COMPARE_ITEMS, useCompareStore } from '@/stores/compare-store';
@@ -49,7 +49,7 @@ export function CompareBar() {
               <li key={product.id} className="relative">
                 <div className="relative h-12 w-12 overflow-hidden rounded-md border bg-muted">
                   {image ? (
-                    <Image
+                    <ProductImage
                       src={image}
                       alt={product.title}
                       fill

@@ -1,5 +1,8 @@
 'use client';
 
+import type { Route } from 'next';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -22,6 +25,8 @@ export function ProductQASection({ productId, className }: ProductQASectionProps
   const access = useAdminAccess();
   const canAnswer = hasApiCapability('questionAnswers') && access.can('support:write');
   const [showForm, setShowForm] = useState(false);
+  const pathname = usePathname();
+  const withReturn = (path: string) => `${path}?redirect=${encodeURIComponent(pathname)}` as Route;
 
   return (
     <div className={cn('space-y-8', className)} data-testid="qa-section">
@@ -80,20 +85,20 @@ export function ProductQASection({ productId, className }: ProductQASectionProps
               <p className="text-muted-foreground">
                 {t.rich('section.signInPrompt', {
                   login: (chunks) => (
-                    <a
-                      href="/login"
+                    <Link
+                      href={withReturn('/login')}
                       className="font-medium text-primary underline hover:no-underline"
                     >
                       {chunks}
-                    </a>
+                    </Link>
                   ),
                   register: (chunks) => (
-                    <a
-                      href="/register"
+                    <Link
+                      href={withReturn('/register')}
                       className="font-medium text-primary underline hover:no-underline"
                     >
                       {chunks}
-                    </a>
+                    </Link>
                   ),
                 })}
               </p>

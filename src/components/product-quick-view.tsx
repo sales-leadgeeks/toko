@@ -1,11 +1,11 @@
 'use client';
 
 import { ShoppingCart } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { ProductImage } from '@/components/product-image';
 import { ProductVariantPicker } from '@/components/product-variant-picker';
 import { QuantityPicker } from '@/components/quantity-picker';
 import { Rating } from '@/components/rating';
@@ -124,7 +124,7 @@ function QuickViewBody({
       <div className="grid gap-6 md:grid-cols-2">
         <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted md:aspect-square">
           {product.imageUrl ? (
-            <Image
+            <ProductImage
               src={product.imageUrl}
               alt={product.title}
               fill

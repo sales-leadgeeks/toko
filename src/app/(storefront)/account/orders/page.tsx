@@ -1,13 +1,13 @@
 'use client';
 
 import { ShoppingBag } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 
 import { Price } from '@/components/price';
+import { ProductImage } from '@/components/product-image';
 import { PullToRefresh } from '@/components/pull-to-refresh';
 import { Button } from '@/components/ui/button';
 import { useOrdersQuery } from '@/entities/orders/api/hooks';
@@ -168,7 +168,13 @@ function OrderCard({ order }: { order: OrderListItem }) {
       <div className="flex items-center gap-3">
         {order.thumbnailUrl ? (
           <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
-            <Image src={order.thumbnailUrl} alt="" fill className="object-cover" sizes="56px" />
+            <ProductImage
+              src={order.thumbnailUrl}
+              alt=""
+              fill
+              className="object-cover"
+              sizes="56px"
+            />
           </div>
         ) : (
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-border bg-muted">

@@ -1,12 +1,12 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { LineItemVariant } from '@/components/line-item-variant';
 import { Price } from '@/components/price';
+import { ProductImage } from '@/components/product-image';
 import { SavedForLater } from '@/components/saved-for-later';
 import { Button } from '@/components/ui/button';
 import {
@@ -87,7 +87,7 @@ export function CartView() {
                 >
                   {item.image ? (
                     <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md border bg-muted sm:row-span-2">
-                      <Image
+                      <ProductImage
                         src={item.image}
                         alt={item.name}
                         fill

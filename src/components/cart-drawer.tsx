@@ -1,13 +1,13 @@
 'use client';
 
 import { ShoppingCart, X } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { LineItemVariant } from '@/components/line-item-variant';
 import { Price } from '@/components/price';
+import { ProductImage } from '@/components/product-image';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -101,7 +101,7 @@ export function CartDrawer() {
                   <div className="flex items-start gap-3">
                     {item.image ? (
                       <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded border bg-muted">
-                        <Image
+                        <ProductImage
                           src={item.image}
                           alt={item.name}
                           fill

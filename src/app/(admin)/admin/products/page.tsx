@@ -1,7 +1,6 @@
 'use client';
 
 import { Boxes, Edit, Plus, Search, Trash2, Upload, X } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -20,6 +19,7 @@ import { CsvExportButton } from '@/components/admin/catalog/csv-export-button';
 import { SortableTableHead } from '@/components/admin/catalog/sortable-head';
 import { ProductStatusBadge, StockStatusBadge } from '@/components/admin/catalog/status-badges';
 import { UnsavedChangesDialog } from '@/components/admin/unsaved-changes-dialog';
+import { ProductImage } from '@/components/product-image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -546,7 +546,7 @@ function ProductsPageContent() {
                             <div className="flex items-center gap-3">
                               <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md bg-muted">
                                 {product.thumbnail ? (
-                                  <Image
+                                  <ProductImage
                                     src={product.thumbnail}
                                     alt=""
                                     fill

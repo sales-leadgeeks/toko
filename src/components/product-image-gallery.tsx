@@ -1,9 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
+import { ProductImage } from '@/components/product-image';
 import { cn } from '@/lib/utils';
 
 // Minimum horizontal travel (in px) before a touch drag counts as a swipe.
@@ -114,7 +114,7 @@ function ProductImageGalleryInner({ images, productName, className }: ProductIma
         }}
         aria-label={isZoomed ? t('zoomOut') : t('zoomIn')}
       >
-        <Image
+        <ProductImage
           src={currentImage}
           alt={t('imageAlt', { name: productName, index: selectedIndex + 1 })}
           fill
@@ -155,7 +155,7 @@ function ProductImageGalleryInner({ images, productName, className }: ProductIma
               aria-label={t('viewImage', { index: index + 1 })}
               aria-current={selectedIndex === index}
             >
-              <Image
+              <ProductImage
                 src={image}
                 alt={t('thumbnailAlt', { name: productName, index: index + 1 })}
                 fill

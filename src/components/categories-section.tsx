@@ -44,7 +44,7 @@ export function CategoriesSection() {
         <h2 className="text-2xl font-bold">{t('title')}</h2>
         <p className="text-sm text-muted-foreground">{t('description')}</p>
       </div>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
         {categories.map((category) => {
           const Icon = getCategoryIcon(category.slug);
           return (
@@ -52,22 +52,22 @@ export function CategoriesSection() {
               key={category.id}
               href={`/products?category=${encodeURIComponent(category.slug)}`}
               className={cn(
-                'group relative overflow-hidden rounded-lg border bg-card p-6 text-center transition-all',
+                'group flex items-center gap-3 rounded-2xl border bg-card p-3 transition-all sm:block sm:p-6 sm:text-center',
                 'hover:border-primary hover:shadow-lg',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               )}
             >
-              <div className="space-y-2">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/20">
-                  <Icon className="h-6 w-6 text-primary" aria-hidden="true" />
-                </div>
-                <h3 className="font-semibold text-foreground">{category.name}</h3>
-                {category.description && (
-                  <p className="line-clamp-2 text-xs text-muted-foreground">
-                    {category.description}
-                  </p>
-                )}
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/20 sm:mx-auto sm:mb-2 sm:h-12 sm:w-12">
+                <Icon className="h-5 w-5 text-primary" aria-hidden="true" />
               </div>
+              <h3 className="min-w-0 break-words text-sm font-semibold text-foreground sm:text-base">
+                {category.name}
+              </h3>
+              {category.description && (
+                <p className="mt-2 hidden text-xs text-muted-foreground sm:line-clamp-2">
+                  {category.description}
+                </p>
+              )}
             </Link>
           );
         })}
@@ -83,12 +83,14 @@ function CategoriesSkeleton() {
         <BaseSkeleton className="h-8 w-48" />
         <BaseSkeleton className="h-4 w-96" />
       </div>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="space-y-3 rounded-lg border bg-card p-6">
-            <BaseSkeleton className="mx-auto h-12 w-12 rounded-full" />
-            <BaseSkeleton className="mx-auto h-5 w-20" />
-            <BaseSkeleton className="mx-auto h-3 w-16" />
+          <div
+            key={i}
+            className="flex items-center gap-3 rounded-2xl border bg-card p-3 sm:block sm:space-y-3 sm:p-6"
+          >
+            <BaseSkeleton className="h-10 w-10 rounded-full sm:mx-auto sm:h-12 sm:w-12" />
+            <BaseSkeleton className="h-5 w-20 sm:mx-auto" />
           </div>
         ))}
       </div>

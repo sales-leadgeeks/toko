@@ -2,11 +2,11 @@
 
 import { ShoppingCart, Zap } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { Price } from '@/components/price';
+import { ProductImage } from '@/components/product-image';
 import { useAddFromListing } from '@/entities/cart/use-add-from-listing';
 import { FavToggle } from '@/entities/favorites/ui/FavToggle';
 import type { FlashSaleItem } from '@/lib/api/services/promotions';
@@ -51,7 +51,7 @@ export function FlashSaleCard({ item, campaignId }: FlashSaleCardProps) {
     <article className="group flex w-full flex-col overflow-hidden rounded-2xl border border-rose-200/60 bg-card transition-shadow hover:shadow-lg dark:border-rose-900/60">
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         {item.thumbnail ? (
-          <Image
+          <ProductImage
             src={item.thumbnail}
             alt={item.title}
             fill

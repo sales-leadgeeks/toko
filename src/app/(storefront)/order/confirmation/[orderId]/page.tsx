@@ -2,7 +2,6 @@
 
 import { CheckCircle2, Clock, XCircle } from 'lucide-react';
 import type { Route } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -11,6 +10,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { CancelOrderModal } from '@/components/cancel-order-modal';
 import { CustomerGuard } from '@/components/customer-guard';
 import { LineItemVariant } from '@/components/line-item-variant';
+import { ProductImage } from '@/components/product-image';
 import { Button } from '@/components/ui/button';
 import { useAddToCartMutation } from '@/entities/cart/hooks';
 import { useCancelOrderMutation, useOrderQuery } from '@/entities/orders/api/hooks';
@@ -431,7 +431,7 @@ function OrderConfirmation() {
               {order.items.map((item) => (
                 <li key={item.id} className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row">
                   {item.imageUrl ? (
-                    <Image
+                    <ProductImage
                       src={item.imageUrl}
                       alt={item.productTitle}
                       width={64}

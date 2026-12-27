@@ -1,11 +1,11 @@
 'use client';
 
 import { GitCompare, X } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { Price } from '@/components/price';
+import { ProductImage } from '@/components/product-image';
 import { Rating } from '@/components/rating';
 import { Button } from '@/components/ui/button';
 import { productAvailability } from '@/entities/catalog/availability';
@@ -144,7 +144,7 @@ export default function ComparePage() {
                     <div className="space-y-3">
                       <div className="relative mx-auto aspect-square w-full max-w-[160px] overflow-hidden rounded-lg border bg-muted">
                         {image ? (
-                          <Image
+                          <ProductImage
                             src={image}
                             alt={product.title}
                             fill
