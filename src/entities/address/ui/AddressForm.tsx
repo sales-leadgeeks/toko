@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LocationPicker } from '@/components/ui/location-picker';
 import { indonesiaRegions } from '@/entities/address/data/id-region';
-import { reverseGeocode, searchGeocoding } from '@/lib/geocoding/client';
+import { reverseGeocode, searchGeocoding, type GeocodingAddress } from '@/lib/geocoding/client';
 import { DelayedLoader } from '@/shared/ui/DelayedLoader';
 import { fieldA11y } from '@/shared/ui/forms/accessibility';
 import { GuardedButton } from '@/shared/ui/GuardedButton';
@@ -27,13 +27,13 @@ interface AddressFormProps {
   cancelLabel?: string;
 }
 
-type LocationResult = {
+/** The fields the map can fill. */
+const PLACE_FIELDS = ['addressLine1', 'city', 'province', 'postalCode'] as const;
+type Place = Partial<Record<(typeof PLACE_FIELDS)[number], string>>;
+
+type LocationResult = Place & {
   id: string;
   displayName: string;
-  city?: string;
-  province?: string;
-  postalCode?: string;
-  addressLine1?: string;
   lat?: number;
   lon?: number;
 };
@@ -181,20 +181,10 @@ export function AddressForm({
       try {
         const results = await searchGeocoding(trimmed, 6, controller.signal);
         const mapped = results.map((result, index) => {
-          const address = result?.address ?? {};
-          const city =
-            address.city || address.town || address.village || address.county || undefined;
-          const province = address.state || undefined;
-          const postalCode = address.postcode ? normalizePostalCode(address.postcode) : undefined;
-          const addressLine1 = address.road || address.suburb || address.neighbourhood || undefined;
-
           return {
+            ...toPlace(result.address ?? {}),
             id: String(result.place_id ?? index),
             displayName: result.display_name ?? trimmed,
-            city,
-            province,
-            postalCode,
-            addressLine1,
             lat: result.lat ? Number(result.lat) : undefined,
             lon: result.lon ? Number(result.lon) : undefined,
           } satisfies LocationResult;
@@ -216,27 +206,27 @@ export function AddressForm({
     };
   }, [locationQuery, t]);
 
+  /** What the map last wrote, which it may replace; anything else was typed. */
+  const placeRef = useRef<Place>({});
+  const fillFromPlace = (place: Place) => {
+    for (const name of PLACE_FIELDS) {
+      const current = form.getValues(name);
+      const next = place[name];
+      const isFromMap = !current || current === placeRef.current[name];
+      // The map knows no house numbers, so a typed street stays. What it does not know stays too,
+      // unless it belongs to the place before.
+      if (isFromMap || (next && name !== 'addressLine1')) {
+        form.setValue(name, next ?? '', { shouldValidate: Boolean(next), shouldDirty: true });
+      }
+    }
+    placeRef.current = place;
+  };
+
   const handleLocationPick = (result: LocationResult) => {
     setLocationQuery(result.displayName);
     setIsLocationOpen(false);
     setLocationResults([]);
-
-    if (result.addressLine1 && !form.getValues('addressLine1')) {
-      form.setValue('addressLine1', result.addressLine1, {
-        shouldValidate: true,
-        shouldDirty: true,
-      });
-    }
-    if (result.city) {
-      form.setValue('city', result.city, { shouldValidate: true, shouldDirty: true });
-    }
-    if (result.province) {
-      form.setValue('province', result.province, { shouldValidate: true, shouldDirty: true });
-    }
-    if (result.postalCode) {
-      form.setValue('postalCode', result.postalCode, { shouldValidate: true, shouldDirty: true });
-    }
-    form.clearErrors(['addressLine1', 'city', 'province', 'postalCode']);
+    fillFromPlace(result);
 
     if (typeof result.lat === 'number' && typeof result.lon === 'number') {
       setMapPosition([result.lat, result.lon]);
@@ -283,10 +273,11 @@ export function AddressForm({
         const resultPostal = result?.address?.postcode
           ? normalizePostalCode(result.address.postcode)
           : '';
-        const isValid = Boolean(resultPostal && resultPostal === normalizedPostal);
+        // Many places have no code on the map; only another code says that something is wrong.
+        const isMismatch = resultPostal !== '' && resultPostal !== normalizedPostal;
         const currentError = form.getFieldState('postalCode').error;
 
-        if (!isValid) {
+        if (isMismatch) {
           if (!currentError || currentError.type === 'validate') {
             form.setError('postalCode', {
               type: 'validate',
@@ -315,22 +306,7 @@ export function AddressForm({
     try {
       const { address } = await reverseGeocode(lat, lng);
 
-      // Map Nominatim fields to our schema
-      if (address) {
-        form.setValue('addressLine1', address.road || address.suburb || '');
-        form.setValue(
-          'city',
-          address.city || address.town || address.village || address.county || '',
-        );
-        form.setValue('province', address.state || '');
-        form.setValue('postalCode', address.postcode ? normalizePostalCode(address.postcode) : '');
-
-        // Helper to clear error if value exists
-        if (address.road) form.clearErrors('addressLine1');
-        if (address.city || address.town) form.clearErrors('city');
-        if (address.state) form.clearErrors('province');
-        if (address.postcode) form.clearErrors('postalCode');
-      }
+      if (address) fillFromPlace(toPlace(address));
     } catch (error) {
       console.error('Geocoding error:', error);
       pushToast({
@@ -716,6 +692,16 @@ function Field({
 function isIndonesia(country: string | undefined) {
   const value = normalizeText(country ?? '');
   return value === '' || value === 'id' || value === 'idn' || value === 'indonesia';
+}
+
+/** The form's fields in the map's words. */
+function toPlace(address: GeocodingAddress): Place {
+  return {
+    addressLine1: address.road || address.suburb || address.neighbourhood || undefined,
+    city: address.city || address.town || address.village || address.county || undefined,
+    province: address.state || undefined,
+    postalCode: address.postcode ? normalizePostalCode(address.postcode) : undefined,
+  };
 }
 
 function normalizePostalCode(value: string) {

@@ -9,6 +9,7 @@ import type { FavoriteItem, FavoriteProduct, ToggleFavoriteResponse } from './ty
 
 import { useOptionalAuth } from '@/components/providers/AuthProvider';
 import { ApiClientError } from '@/lib/api/apiClient';
+import { withBrowserLock } from '@/shared/lib/browser-lock';
 import { normalizeError } from '@/shared/lib/normalizeError';
 import { capturePosthogEvent } from '@/shared/telemetry/posthog';
 import { getSentry } from '@/shared/telemetry/sentry';
@@ -43,30 +44,37 @@ function useInFlightRegistry() {
 }
 
 /**
- * Moves the favorites kept on this device into the account. The endpoint toggles, so only
- * products the account does not have yet are sent.
+ * The account's favorites, after moving the ones kept on this device into it. The endpoint toggles,
+ * so only products the account does not have yet are sent, and one tab does it at a time: a second
+ * request for the same product would remove it again.
  */
-async function moveGuestFavoritesToAccount(accountItems: FavoriteItem[]): Promise<boolean> {
-  const guestItems = readGuestFavorites();
-  if (guestItems.length === 0) return false;
+function loadAccountFavorites(): Promise<FavoriteItem[]> {
+  if (readGuestFavorites().length === 0) return listFavorites();
+  return withBrowserLock('toko-favorites', async () => {
+    const accountItems = await listFavorites();
+    return (await moveGuestFavoritesToAccount(accountItems)) ? listFavorites() : accountItems;
+  });
+}
 
+async function moveGuestFavoritesToAccount(accountItems: FavoriteItem[]): Promise<boolean> {
   const owned = new Set(accountItems.map((item) => item.productId));
-  const failed: FavoriteItem[] = [];
   let moved = false;
-  for (const item of guestItems) {
-    if (owned.has(item.productId)) continue;
-    try {
-      await toggleFavorite(item.productId);
-      moved = true;
-    } catch (error) {
-      // Keep it for the next visit, unless the API refuses the product itself (not the session or
-      // the number of requests).
-      const refused =
-        error instanceof ApiClientError && (error.status === 400 || error.status === 404);
-      if (!refused) failed.push(item);
+  for (const item of readGuestFavorites()) {
+    if (!owned.has(item.productId)) {
+      try {
+        await toggleFavorite(item.productId);
+        moved = true;
+      } catch (error) {
+        // Keep it for the next visit, unless the API refuses the product itself (not the session or
+        // the number of requests).
+        const refused =
+          error instanceof ApiClientError && (error.status === 400 || error.status === 404);
+        if (!refused) continue;
+      }
     }
+    // At once, so a page that is closed halfway leaves only what is still to be moved.
+    writeGuestFavorites(readGuestFavorites().filter((other) => other.productId !== item.productId));
   }
-  writeGuestFavorites(failed);
   return moved;
 }
 
@@ -86,11 +94,8 @@ export function useFavoritesQuery() {
   return useQuery<FavoriteItem[]>({
     queryKey,
     enabled: !isResolving,
-    queryFn: async () => {
-      if (!isAuthenticated) return readGuestFavorites();
-      const items = await listFavorites();
-      return (await moveGuestFavoritesToAccount(items)) ? listFavorites() : items;
-    },
+    queryFn: () =>
+      isAuthenticated ? loadAccountFavorites() : Promise.resolve(readGuestFavorites()),
     staleTime: 5 * 60 * 1000,
   });
 }

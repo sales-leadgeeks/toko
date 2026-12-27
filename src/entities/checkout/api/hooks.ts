@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import * as z from 'zod';
 
+import { useCartRefusalText } from '@/entities/cart/refusal';
 import {
   AddressSchema,
   OrderDraftSchema,
@@ -307,6 +308,7 @@ export function useCheckoutMutation() {
   const t = useTranslations('checkout.toast');
   const tErrors = useTranslations('checkout.errors');
   const tPromo = useTranslations('cart.promo.errors');
+  const refusalText = useCartRefusalText();
 
   return useMutation<CheckoutResponse, ApiClientError, CheckoutPayload>({
     mutationFn: async (input) => {
@@ -345,7 +347,7 @@ export function useCheckoutMutation() {
           ? tErrors(errorKey)
           : voucherKey
             ? tPromo(voucherKey)
-            : normalizeError(error),
+            : (refusalText(error) ?? normalizeError(error)),
         variant: 'destructive',
       });
     },

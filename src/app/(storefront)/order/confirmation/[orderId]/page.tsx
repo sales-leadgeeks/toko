@@ -170,6 +170,7 @@ function OrderConfirmation() {
         const line = {
           productId: item.productId,
           variantId: item.variantId,
+          slug: item.productSlug,
           quantity: Number(item.qty) || 1,
           name: item.productTitle,
           price: {

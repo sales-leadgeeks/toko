@@ -1,11 +1,17 @@
 /**
  * The cart this browser uses. Prices and lines live on the server; this only knows the ids.
+ *
+ * All tabs share one cart through localStorage. A guest cart keeps its lines on the server after it
+ * was merged into the account, so a tab that acts on an old id would bring back what was ordered or
+ * removed since. Therefore every action reads the shared state first, and creating and merging
+ * happen in one tab at a time.
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import { ApiClientError, getAccessToken } from '../lib/api/apiClient';
 import { cartApi } from '../lib/api/services';
+import { withBrowserLock } from '../shared/lib/browser-lock';
 
 /** A cart that became an order. The API keeps its lines, so they are removed from here. */
 interface OrderedCart {
@@ -51,6 +57,33 @@ async function emptyOrderedCart({ cartId, itemIds }: OrderedCart) {
   ]);
 }
 
+const STORAGE_KEY = 'cart-storage';
+const CART_LOCK = 'toko-cart';
+
+/** Takes over what other tabs stored; `localStorage` is read synchronously. */
+function readSharedCart() {
+  // Missing where the browser denies storage: the cart then belongs to this tab alone.
+  void useCartStore.persist?.rehydrate();
+}
+
+/** Shows this tab the cart the other tabs use. Returns how to stop. */
+export function followOtherTabs(): () => void {
+  const onStorage = (event: StorageEvent) => {
+    // A removed key is a sign-out, which every tab handles itself.
+    if (event.key === STORAGE_KEY && event.newValue) readSharedCart();
+  };
+  window.addEventListener('storage', onStorage);
+  // A page restored with the back button missed the events.
+  window.addEventListener('pageshow', readSharedCart);
+  return () => {
+    window.removeEventListener('storage', onStorage);
+    window.removeEventListener('pageshow', readSharedCart);
+  };
+}
+
+const isSameOrder = (a: OrderedCart, b: OrderedCart) =>
+  a.cartId === b.cartId && a.itemIds.join() === b.itemIds.join();
+
 const isGone = (error: unknown) => error instanceof ApiClientError && error.status === 404;
 
 export const useCartStore = create<CartStore>()(
@@ -65,7 +98,10 @@ export const useCartStore = create<CartStore>()(
             } catch (error) {
               if (!isGone(error)) continue;
             }
-            set({ orderedCarts: get().orderedCarts.filter((other) => other !== ordered) });
+            readSharedCart();
+            set({
+              orderedCarts: get().orderedCarts.filter((other) => !isSameOrder(other, ordered)),
+            });
           }
         })().finally(() => {
           pendingCleanup = null;
@@ -75,8 +111,11 @@ export const useCartStore = create<CartStore>()(
 
       const resolveCart = async (goneCartId?: string): Promise<string> => {
         const startedIn = generation;
+        readSharedCart();
         const store = (cart: { cartId: string; anonId: string | null }) => {
-          if (generation === startedIn) set(cart);
+          if (generation !== startedIn) return;
+          readSharedCart();
+          set(cart);
         };
 
         let { cartId, anonId } = get();
@@ -107,7 +146,10 @@ export const useCartStore = create<CartStore>()(
         anonId: null,
         orderedCarts: [],
 
-        setCartId: (cartId) => set({ cartId, anonId: null }),
+        setCartId: (cartId) => {
+          readSharedCart();
+          set({ cartId, anonId: null });
+        },
 
         clearCart: () => {
           generation += 1;
@@ -116,6 +158,7 @@ export const useCartStore = create<CartStore>()(
         },
 
         finishOrder: (cartId, itemIds) => {
+          readSharedCart();
           const { cartId: current, orderedCarts } = get();
           set({
             orderedCarts: [...orderedCarts, { cartId, itemIds }],
@@ -125,11 +168,14 @@ export const useCartStore = create<CartStore>()(
         },
 
         ensureCart: async (goneCartId) => {
+          readSharedCart();
           const { cartId, anonId } = get();
           const isSettled = !anonId || !getAccessToken();
           if (cartId && cartId !== goneCartId && isSettled && !pendingCart) return cartId;
 
-          const request = (pendingCart ??= resolveCart(goneCartId));
+          const request = (pendingCart ??= withBrowserLock(CART_LOCK, () =>
+            resolveCart(goneCartId),
+          ));
           try {
             return await request;
           } finally {
@@ -157,7 +203,7 @@ export const useCartStore = create<CartStore>()(
       };
     },
     {
-      name: 'cart-storage',
+      name: STORAGE_KEY,
       partialize: ({ cartId, anonId, orderedCarts }) => ({ cartId, anonId, orderedCarts }),
     },
   ),

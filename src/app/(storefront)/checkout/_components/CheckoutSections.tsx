@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
@@ -125,6 +126,7 @@ export function OrderNotesSection({
 /** Error message, "Bayar Sekarang" button (or out-of-stock notice), loader and disabled hint. */
 export function CheckoutProceedActions({
   errorMessage,
+  cartHint,
   hasOutOfStockItem,
   proceedLabel,
   isProcessing,
@@ -135,6 +137,8 @@ export function CheckoutProceedActions({
   onPrefetch,
 }: {
   errorMessage?: string | null;
+  /** What to do in the cart about the error; shown with a link to it. */
+  cartHint?: string | null;
   hasOutOfStockItem: boolean;
   proceedLabel: string;
   isProcessing: boolean;
@@ -148,6 +152,14 @@ export function CheckoutProceedActions({
   return (
     <>
       {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
+      {cartHint ? (
+        <p className="mt-1 text-sm">
+          {cartHint}{' '}
+          <Link href="/cart" className="font-medium text-primary underline">
+            {t('openCart')}
+          </Link>
+        </p>
+      ) : null}
       <div className="flex justify-end">
         {hasOutOfStockItem ? (
           <div className="rounded border border-destructive/20 bg-destructive/10 p-3 text-sm font-medium text-destructive">

@@ -486,6 +486,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.proceed.processing': 'Memproses pesanan…',
     'checkout.proceed.payNow': 'Bayar Sekarang',
     'checkout.proceed.connecting': 'Menghubungkan ke gateway pembayaran…',
+    'checkout.proceed.openCart': 'Buka keranjang',
     'checkout.rules.proceed.processing': 'Sedang memproses pilihan Anda…',
     'checkout.rules.proceed.missingAddress': 'Lengkapi alamat pengiriman terlebih dahulu.',
     'checkout.rules.proceed.missingShippingOption': 'Pilih opsi pengiriman untuk melanjutkan.',
@@ -673,6 +674,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
       'Total pesanan Rp0 tidak dapat dibayar. Ubah keranjang atau voucher Anda untuk melanjutkan.',
     'checkout.errors.alreadyOrdered':
       'Pesanan ini sudah kami terima. Periksa riwayat pesanan Anda sebelum memesan lagi.',
+    'checkout.errors.cartChanged':
+      'Isi keranjang Anda berubah. Periksa total baru sebelum memesan.',
     'checkout.paymentToast.progress': 'Memproses pembayaran…',
     'checkout.paymentToast.progressDescription': 'Menghubungkan ke penyedia pembayaran.',
     'checkout.paymentToast.ready': 'Pembayaran siap dilanjutkan',
@@ -1680,6 +1683,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.totalChanged.cancelFailed': 'Pesanan belum bisa dibatalkan.',
     'checkout.totalChanged.cancelled':
       'Pesanan dibatalkan. Periksa total baru sebelum memesan lagi.',
+    'checkout.fixCart.stock': 'Kurangi jumlahnya atau hapus produk ini, lalu pesan lagi.',
+    'checkout.fixCart.sale': 'Hapus produk ini, lalu tambahkan lagi dengan harga normal.',
+    'checkout.fixCart.unavailable': 'Hapus produk ini untuk melanjutkan.',
+    'checkout.fixCart.review': 'Ingin melihat isinya?',
     'seo.site.ogImageAlt': 'Pratinjau toko',
     'seo.site.description': 'Belanja online di toko: cari produk, bayar, dan pantau pesanan Anda.',
     'seo.breadcrumb.home': 'Beranda',
@@ -3346,6 +3353,12 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'cart.view.summary.checkout': 'Lanjut ke Pembayaran',
     'cart.view.subtitle': 'Periksa barang dan jumlahnya sebelum checkout.',
     'cart.view.loadFailed': 'Keranjang belum bisa dimuat',
+    'cart.refusal.stock': ['Stok Kaos Hitam tidak mencukupi.', { product: 'Kaos Hitam' }],
+    'cart.refusal.sale': [
+      'Flash sale Kaos Hitam sudah berakhir atau stoknya habis.',
+      { product: 'Kaos Hitam' },
+    ],
+    'cart.refusal.unavailable': ['Kaos Hitam sudah tidak dijual.', { product: 'Kaos Hitam' }],
     'account.push.card.types.order_update.label': 'Pembaruan pesanan',
     'account.push.card.types.order_update.description':
       'Pembayaran, pengiriman, dan status pesanan.',
@@ -3983,6 +3996,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.proceed.processing': 'Processing order…',
     'checkout.proceed.payNow': 'Pay Now',
     'checkout.proceed.connecting': 'Connecting to the payment gateway…',
+    'checkout.proceed.openCart': 'Open the cart',
     'checkout.rules.proceed.processing': 'Processing your selection…',
     'checkout.rules.proceed.missingAddress': 'Complete the shipping address first.',
     'checkout.rules.proceed.missingShippingOption': 'Choose a shipping option to continue.',
@@ -4159,6 +4173,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
       'An order total of Rp0 cannot be paid. Change your cart or voucher to continue.',
     'checkout.errors.alreadyOrdered':
       'We already received this order. Check your orders before ordering again.',
+    'checkout.errors.cartChanged': 'Your cart has changed. Check the new total before you order.',
     'checkout.paymentToast.progress': 'Processing payment…',
     'checkout.paymentToast.progressDescription': 'Connecting to the payment provider.',
     'checkout.paymentToast.ready': 'Payment ready to continue',
@@ -5153,6 +5168,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.totalChanged.cancelFailed': 'The order could not be cancelled.',
     'checkout.totalChanged.cancelled':
       'The order was cancelled. Check the new total before you order again.',
+    'checkout.fixCart.stock': 'Reduce the quantity or remove this product, then order again.',
+    'checkout.fixCart.sale': 'Remove this product, then add it again at the regular price.',
+    'checkout.fixCart.unavailable': 'Remove this product to continue.',
+    'checkout.fixCart.review': 'Want to see what is in it?',
     'seo.site.ogImageAlt': 'Preview of toko',
     'seo.site.description': 'Shop online at toko: find products, pay, and track your orders.',
     'seo.breadcrumb.home': 'Home',
@@ -6788,6 +6807,12 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'cart.view.summary.checkout': 'Continue to Payment',
     'cart.view.subtitle': 'Check your items and quantities before checkout.',
     'cart.view.loadFailed': 'Your cart could not be loaded',
+    'cart.refusal.stock': ['There is not enough stock of Kaos Hitam.', { product: 'Kaos Hitam' }],
+    'cart.refusal.sale': [
+      'The flash sale of Kaos Hitam has ended or is sold out.',
+      { product: 'Kaos Hitam' },
+    ],
+    'cart.refusal.unavailable': ['Kaos Hitam is no longer sold.', { product: 'Kaos Hitam' }],
     'account.push.card.types.order_update.label': 'Order updates',
     'account.push.card.types.order_update.description': 'Payment, shipping and order status.',
     'account.push.card.types.promo_updates.label': 'Promos and price drops',

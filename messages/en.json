@@ -1018,6 +1018,11 @@
         "minSpend": "Your cart doesn't reach the minimum spend for this promo code."
       },
       "inactive": "Code {code} gives no discount on the current cart."
+    },
+    "refusal": {
+      "stock": "There is not enough stock of {product}.",
+      "sale": "The flash sale of {product} has ended or is sold out.",
+      "unavailable": "{product} is no longer sold."
     }
   },
   "checkout": {
@@ -1108,7 +1113,8 @@
       "outOfStock": "Some products in your cart are unavailable or out of stock.",
       "processing": "Processing order…",
       "payNow": "Pay Now",
-      "connecting": "Connecting to the payment gateway…"
+      "connecting": "Connecting to the payment gateway…",
+      "openCart": "Open the cart"
     },
     "rules": {
       "proceed": {
@@ -1450,7 +1456,8 @@
       "shippingUnavailable": "The shipping service is unavailable right now. Please try again.",
       "shippingServiceInvalid": "This shipping option is no longer available. Choose another one.",
       "totalNotPayable": "An order total of Rp0 cannot be paid. Change your cart or voucher to continue.",
-      "alreadyOrdered": "We already received this order. Check your orders before ordering again."
+      "alreadyOrdered": "We already received this order. Check your orders before ordering again.",
+      "cartChanged": "Your cart has changed. Check the new total before you order."
     },
     "paymentStatus": {
       "pending": "waiting for payment",
@@ -1471,6 +1478,12 @@
       "cancelling": "Cancelling...",
       "cancelFailed": "The order could not be cancelled.",
       "cancelled": "The order was cancelled. Check the new total before you order again."
+    },
+    "fixCart": {
+      "stock": "Reduce the quantity or remove this product, then order again.",
+      "sale": "Remove this product, then add it again at the regular price.",
+      "unavailable": "Remove this product to continue.",
+      "review": "Want to see what is in it?"
     }
   },
   "auth": {

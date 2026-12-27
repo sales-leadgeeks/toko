@@ -177,4 +177,44 @@ describe('favorites of a guest', () => {
     );
     expect(readGuestFavorites()).toEqual([]);
   });
+
+  it('keeps them all when two tabs notice the sign-in together', async () => {
+    let last: Promise<unknown> = Promise.resolve();
+    Object.defineProperty(navigator, 'locks', {
+      configurable: true,
+      value: {
+        request: (_name: string, task: () => Promise<unknown>) => {
+          const run = last.then(task);
+          last = run.catch(() => undefined);
+          return run;
+        },
+      },
+    });
+    const products = ['a', 'b', 'c'].map((id) => ({ ...chair, productId: id, productSlug: id }));
+    const createdAt = '2026-10-01T00:00:00Z';
+    writeGuestFavorites(products.map((product) => ({ ...product, createdAt })));
+    // Like the API: a second request for the same product takes it off the list again.
+    server.use(
+      http.post(apiPath('/favorites'), async ({ request }) => {
+        const { productId } = (await request.json()) as { productId: string };
+        await delay(5);
+        const index = mockFavorites.findIndex((item) => item.productId === productId);
+        if (index >= 0) mockFavorites.splice(index, 1);
+        else mockFavorites.push({ ...products.find((p) => p.productId === productId)!, createdAt });
+        return HttpResponse.json({ favorited: index < 0 });
+      }),
+    );
+    auth.value = SIGNED_IN;
+
+    const [tabA, tabB] = [setup(), setup()];
+
+    for (const tab of [tabA, tabB]) {
+      await waitFor(() =>
+        expect(ids(tab.result.current.query.data)?.sort()).toEqual(['a', 'b', 'c']),
+      );
+    }
+    expect(ids(mockFavorites)?.sort()).toEqual(['a', 'b', 'c']);
+    expect(readGuestFavorites()).toEqual([]);
+    delete (navigator as { locks?: unknown }).locks;
+  });
 });

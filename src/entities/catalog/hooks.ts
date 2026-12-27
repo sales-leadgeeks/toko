@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { catalogKeys } from './keys';
 
@@ -30,13 +30,15 @@ export function useProducts(filters?: ProductFilters, options?: { enabled?: bool
   });
 }
 
-export function useProduct(slug: string, options?: { enabled?: boolean }) {
-  return useQuery({
+export const productQuery = (slug: string) =>
+  queryOptions({
     queryKey: catalogKeys.product(slug),
     queryFn: () => catalogApi.getProduct(slug),
     staleTime: 60 * 1000, // 1 minute
-    ...options,
   });
+
+export function useProduct(slug: string, options?: { enabled?: boolean }) {
+  return useQuery({ ...productQuery(slug), ...options });
 }
 
 export function useRelatedProducts(slug: string) {

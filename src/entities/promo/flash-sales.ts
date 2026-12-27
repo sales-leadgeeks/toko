@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
 import { promoKeys } from './keys';
@@ -6,12 +6,15 @@ import { promoKeys } from './keys';
 import type { ListingCampaign } from '@/entities/cart/use-add-from-listing';
 import { promotionsApi, type FlashSaleCampaign } from '@/lib/api/services/promotions';
 
+/** Shared by everything that shows or applies a sale price, so a page asks for it once. */
+export const flashSalesQuery = queryOptions({
+  queryKey: promoKeys.flashSales,
+  queryFn: () => promotionsApi.listFlashSales(),
+  staleTime: 60 * 1000,
+});
+
 export function useFlashSalesQuery() {
-  return useQuery({
-    queryKey: promoKeys.flashSales,
-    queryFn: () => promotionsApi.listFlashSales(),
-    staleTime: 60 * 1000,
-  });
+  return useQuery(flashSalesQuery);
 }
 
 /** The current time, updated every second. */
@@ -49,19 +52,35 @@ function useCampaignClock(campaigns: FlashSaleCampaign[] | undefined): number {
   return now;
 }
 
-/** The running flash sale that sells this product cheapest, for pages that start from the product. */
-export function useProductFlashSale(
+interface SaleConditions {
+  /** A sale counts only below this price. */
+  regularPrice?: number;
+  /** A sale counts only when this many units are left in it; the API refuses the whole line. */
+  quantity?: number;
+}
+
+/** The sale that a product is sold in at `now`: the cheapest one that beats the regular price. */
+export function runningSale(
+  campaigns: FlashSaleCampaign[] | undefined,
   productId: string | undefined,
+  now: number,
+  { regularPrice = Infinity, quantity = 1 }: SaleConditions = {},
 ): (ListingCampaign & { endsAt: string }) | undefined {
-  const { data: campaigns } = useFlashSalesQuery();
-  const now = useCampaignClock(campaigns);
   return activeFlashSales(campaigns, now)
     .flatMap(({ id, endsAt, items }) =>
       items
-        .filter((item) => item.productId === productId && item.stock > 0)
+        .filter((item) => item.productId === productId && item.stock >= quantity)
         .map((item) => ({ id, endsAt, price: item.salePrice, stock: item.stock })),
     )
+    .filter(({ price }) => price < regularPrice)
     .sort((a, b) => a.price - b.price)[0];
+}
+
+/** `runningSale` of the moment, for pages that start from the product. */
+export function useProductFlashSale(productId: string | undefined, conditions?: SaleConditions) {
+  const { data: campaigns } = useFlashSalesQuery();
+  const now = useCampaignClock(campaigns);
+  return runningSale(campaigns, productId, now, conditions);
 }
 
 /** The campaign that starts soonest after `now`. */

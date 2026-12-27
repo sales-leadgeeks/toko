@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { useAddFromListing } from '@/entities/cart/use-add-from-listing';
 import { productAvailability } from '@/entities/catalog/availability';
 import { FavToggle } from '@/entities/favorites/ui/FavToggle';
+import { useProductFlashSale } from '@/entities/promo/flash-sales';
 import type { Product } from '@/lib/api/types';
 import { cn } from '@/lib/utils';
 import { GuardedButton } from '@/shared/ui/GuardedButton';
@@ -33,14 +34,14 @@ interface ProductCardProps {
 export function ProductCard({ product, className }: ProductCardProps) {
   const image = product.imageUrl || (product.images && product.images[0]) || '';
   const availability = productAvailability(product);
-  const hasDiscount =
-    (product.discountPercent && product.discountPercent > 0) ||
-    (product.originalPrice && product.originalPrice > product.price);
+  // One query for the whole page; the API applies the same price when the product is added.
+  const sale = useProductFlashSale(product.id, { regularPrice: product.price });
+  const price = sale?.price ?? product.price;
+  const priceBefore = sale ? product.price : product.originalPrice;
+  const isReduced = priceBefore !== undefined && priceBefore > price;
   const discountPct =
-    product.discountPercent ??
-    (product.originalPrice && product.originalPrice > product.price
-      ? Math.round((1 - product.price / product.originalPrice) * 100)
-      : null);
+    (sale ? undefined : product.discountPercent) ??
+    (isReduced ? Math.round((1 - price / priceBefore) * 100) : 0);
 
   const { add, isAdding, isPickerOpen, openPicker, closePicker } = useAddFromListing({
     ...product,
@@ -77,7 +78,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
           )}
 
           {/* Discount Badge */}
-          {hasDiscount && discountPct ? (
+          {discountPct > 0 ? (
             <span className="shadow-xs absolute left-2 top-2 rounded-md bg-rose-600 px-2 py-0.5 text-xs font-bold text-white">
               -{discountPct}%
             </span>
@@ -128,18 +129,18 @@ export function ProductCard({ product, className }: ProductCardProps) {
           {/* Price + CTA */}
           <div className="flex flex-col gap-2 border-t border-border/50 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div>
-              {product.originalPrice && product.originalPrice > product.price ? (
+              {isReduced ? (
                 <s className="block text-xs text-muted-foreground">
                   <span className="sr-only">{tDetail('originalPrice')} </span>
                   <Price
-                    amount={product.originalPrice}
+                    amount={priceBefore}
                     currency={product.currency || 'IDR'}
                     className="text-xs font-normal text-muted-foreground line-through"
                   />
                 </s>
               ) : null}
               <Price
-                amount={product.price}
+                amount={price}
                 currency={product.currency || 'IDR'}
                 className="text-base font-extrabold tracking-tight text-foreground"
               />

@@ -3,12 +3,14 @@
 import { useEffect, useRef } from 'react';
 
 import { getAccessToken } from '@/lib/api/apiClient';
-import { useCartStore } from '@/stores/cart-store';
+import { followOtherTabs, useCartStore } from '@/stores/cart-store';
 
 export function AppInitializer() {
   const hasInitializedGuestCart = useRef(false);
   const anonId = useCartStore((state) => state.anonId);
   const initGuestCart = useCartStore((state) => state.initGuestCart);
+
+  useEffect(() => followOtherTabs(), []);
 
   useEffect(() => {
     if (hasInitializedGuestCart.current) {
