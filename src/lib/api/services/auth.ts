@@ -1,13 +1,13 @@
 /**
  * Authentication API Service
  */
-import { ApiClientError, apiClient, setAccessToken } from '../apiClient';
+import { ApiClientError, apiClient, getAccessToken, setAccessToken } from '../apiClient';
+import { refreshAccessToken } from '../session';
 import type {
   ApiResponse,
   RegisterRequest,
   LoginRequest,
   AuthResponse,
-  RefreshTokenResponse,
   User,
   ForgotPasswordRequest,
   ResetPasswordRequest,
@@ -58,26 +58,20 @@ export const authApi = {
     return response.data;
   },
 
-  /**
-   * Refresh access token using refresh token cookie
-   */
-  async refresh(): Promise<RefreshTokenResponse> {
-    const response = await apiClient<ApiResponse<RefreshTokenResponse>>('/auth/refresh', {
-      method: 'POST',
-    });
-    setAccessToken(response.data.accessToken);
-    return response.data;
+  /** Renews the access token ahead of its expiry; shares any refresh already under way. */
+  async refresh(): Promise<string | null> {
+    return refreshAccessToken(getAccessToken());
   },
 
   /**
-   * Logout current user
+   * Revokes this browser's refresh token (the local session is ended by `endSession`)
    */
   async logout(): Promise<void> {
     await apiClient('/auth/logout', {
       method: 'POST',
       requiresAuth: true,
+      timeoutMs: 8_000,
     });
-    setAccessToken(null);
   },
 
   /**

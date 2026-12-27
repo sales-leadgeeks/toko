@@ -25,6 +25,7 @@ import { STOCK_STATUSES } from '@/entities/admin/product-list-params';
 import type { AdminInventoryItem, AdminStockStatus } from '@/entities/admin/types';
 import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 import { cn } from '@/lib/utils';
+import { useAdminErrorText } from '@/shared/lib/error-messages';
 import { useToast } from '@/shared/ui/toast';
 
 const MAX_THRESHOLD = 1_000_000;
@@ -54,6 +55,7 @@ export default function InventoryPage() {
 
 function ThresholdCard() {
   const t = useTranslations('admin.inventory.threshold');
+  const errorText = useAdminErrorText();
   const settings = useStoreSettings();
   const update = useUpdateLowStockThreshold();
   const { toast } = useToast();
@@ -79,7 +81,7 @@ function ThresholdCard() {
     } catch (error) {
       toast({
         title: t('failed'),
-        description: error instanceof Error ? error.message : undefined,
+        description: errorText(error),
         variant: 'destructive',
       });
     }

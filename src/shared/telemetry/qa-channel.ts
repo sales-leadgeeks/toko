@@ -50,13 +50,18 @@ function trim(list: Array<unknown>, maxEntries = 120) {
   }
 }
 
+/** The channel is a test aid; a production page keeps no log of what the visitor did. */
+const isRecording = process.env.NODE_ENV !== 'production';
+
 export function recordTelemetryEvent(event: string, properties?: Record<string, unknown>) {
+  if (!isRecording) return;
   const channel = ensureChannel();
   channel.telemetry.push({ event, properties, timestamp: Date.now() });
   trim(channel.telemetry);
 }
 
 export function recordBreadcrumb(entry: Omit<BreadcrumbEntry, 'timestamp'>) {
+  if (!isRecording) return;
   const channel = ensureChannel();
   channel.breadcrumbs.push({ ...entry, timestamp: Date.now() });
   trim(channel.breadcrumbs);

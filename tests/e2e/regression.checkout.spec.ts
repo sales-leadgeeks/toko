@@ -78,7 +78,9 @@ test.describe('Checkout regressions', () => {
     );
 
     await proceedButton.click();
-    await expect(page.locator('#main-content').getByText('draft failed')).toBeVisible();
+    await expect(
+      page.locator('#main-content').getByText('Terjadi gangguan di server kami'),
+    ).toBeVisible();
     await expect(proceedButton).toBeEnabled();
 
     const draftSettled = waitForMatchingResponse(page, '/api/v1/checkout', 'POST');

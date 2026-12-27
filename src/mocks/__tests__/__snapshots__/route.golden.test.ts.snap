@@ -405,9 +405,7 @@ exports[`mock API route golden responses > auth > auth routes 15`] = `
 exports[`mock API route golden responses > auth > auth routes 16`] = `
 {
   "body": {
-    "data": {
-      "accessToken": "mock-access-token",
-    },
+    "accessToken": "mock-access-token",
   },
   "cacheControl": "private, no-store, max-age=0, must-revalidate",
   "setCookie": [],

@@ -2,8 +2,12 @@
 
 import { useEffect } from 'react';
 
-import { reportWebVital } from './transport';
+import { reportWebVital, resolveDestinations } from './transport';
 import { subscribeToWebVitals } from './vitals';
+
+import { consentStatus, subscribeToConsent } from '@/shared/consent/store';
+import { initPosthog } from '@/shared/telemetry/posthog';
+import { initSentry } from '@/shared/telemetry/sentry';
 
 const GLOBAL_FLAG = '__TOKO_RUM_INITIALISED__';
 
@@ -13,24 +17,39 @@ declare global {
   }
 }
 
+/**
+ * Starts monitoring and measuring once the visitor allows it. In development the measuring starts
+ * right away, for the local overlay; nothing is sent.
+ */
 export const useReportWebVitals = () => {
   useEffect(() => {
-    if (typeof window === 'undefined') {
+    if (window[GLOBAL_FLAG]) {
       return undefined;
     }
-
-    const alreadyInitialised = Boolean(window[GLOBAL_FLAG]);
-
-    if (alreadyInitialised) {
-      return undefined;
-    }
-
     window[GLOBAL_FLAG] = true;
 
-    const unsubscribe = subscribeToWebVitals(reportWebVital);
+    initSentry();
+    initPosthog();
+
+    const isDevelopment = process.env.NODE_ENV === 'development';
+    let stop: (() => void) | undefined;
+    const sync = () => {
+      const isWanted =
+        isDevelopment ||
+        (consentStatus('analytics') === 'granted' && resolveDestinations().size > 0);
+      if (isWanted) {
+        stop ??= subscribeToWebVitals(reportWebVital);
+      } else {
+        stop?.();
+        stop = undefined;
+      }
+    };
+    const unsubscribe = subscribeToConsent(sync);
+    sync();
 
     return () => {
       unsubscribe();
+      stop?.();
       window[GLOBAL_FLAG] = false;
     };
   }, []);

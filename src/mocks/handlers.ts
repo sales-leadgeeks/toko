@@ -203,21 +203,6 @@ export const handlers = [
       ],
     }),
   ),
-  http.get(apiPath('/users/me/privacy'), () =>
-    HttpResponse.json({
-      data: {
-        marketingEmails: true,
-        orderUpdates: true,
-        securityAlerts: true,
-        profileVisibility: 'private',
-        dataProcessing: true,
-        analyticsTracking: true,
-      },
-    }),
-  ),
-  http.put(apiPath('/users/me/privacy'), async ({ request }) =>
-    HttpResponse.json({ data: await request.json() }),
-  ),
   http.get(apiPath('/cart'), () => HttpResponse.json(cart)),
   http.get(apiPath('/carts'), () => HttpResponse.json({ data: mapCartToApiCart() })),
   http.get(apiPath('/carts/:cartId'), ({ params }) =>

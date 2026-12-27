@@ -27,8 +27,11 @@ describe('geocoding client', () => {
     const results = await searchGeocoding('Jl. Sudirman', 1);
 
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/geocode/search?q=Jl.+Sudirman&limit=1',
-      expect.objectContaining({ headers: { Accept: 'application/json' } }),
+      '/api/geocode/search',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ q: 'Jl. Sudirman', limit: 1 }),
+      }),
     );
     expect(results[0]).toMatchObject({
       place_id: 42,

@@ -218,7 +218,7 @@ describe('RegisterPage', () => {
     await user.click(screen.getByRole('button', { name: 'Daftar' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Email ini sudah terdaftar. Silakan login atau gunakan email lain.',
+      'Email ini sudah terdaftar. Silakan masuk atau gunakan email lain.',
     );
   });
 });

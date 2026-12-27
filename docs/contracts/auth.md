@@ -91,11 +91,15 @@ Cookie: refresh_token=...
 
 ```json
 {
-  "data": {
-    "accessToken": "eyJhbGc..."
-  }
+  "accessToken": "eyJhbGc..."
 }
 ```
+
+Unlike the other endpoints, this answer has no `data` envelope. The refresh token is rotated and the
+previous one is refused at once, so the client shares one refresh between requests and tabs
+([ADR-011](../adr/011-access-token-storage-and-refresh.md)).
+
+**Errors:** `401 UNAUTHORIZED`: the session has ended.
 
 ---
 

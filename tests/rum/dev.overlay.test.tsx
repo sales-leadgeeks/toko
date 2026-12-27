@@ -6,12 +6,22 @@ const capturePosthogEvent = vi.fn();
 
 vi.mock('@/shared/telemetry/posthog', () => ({
   capturePosthogEvent,
-  getPosthog: vi.fn(() => ({ get_distinct_id: () => undefined })),
+  getPosthog: vi.fn(() => null),
+  initPosthog: vi.fn(),
 }));
 
 vi.mock('@/shared/telemetry/sentry', () => ({
   captureSentryMessage: vi.fn(),
-  getSentryUser: vi.fn(() => undefined),
+  initSentry: vi.fn(),
+}));
+
+// Loaded on demand; the real one would finish after the test environment is gone.
+vi.mock('web-vitals', () => ({
+  onCLS: vi.fn(),
+  onFCP: vi.fn(),
+  onINP: vi.fn(),
+  onLCP: vi.fn(),
+  onTTFB: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({

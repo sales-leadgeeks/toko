@@ -1,8 +1,9 @@
 import type { WebVitalMetric } from './vitals';
 export type { WebVitalMetric };
 
+import { consentStatus } from '@/shared/consent/store';
 import { capturePosthogEvent, getPosthog } from '@/shared/telemetry/posthog';
-import { captureSentryMessage, getSentryUser } from '@/shared/telemetry/sentry';
+import { captureSentryMessage } from '@/shared/telemetry/sentry';
 
 type MetricRating = WebVitalMetric['rating'];
 
@@ -142,36 +143,8 @@ const readSessionId = (): string | undefined => {
   }
 };
 
-const readUserId = (): string | undefined => {
-  if (!isBrowser()) {
-    return undefined;
-  }
-
-  try {
-    const posthog = getPosthog();
-
-    if (posthog && typeof posthog.get_distinct_id === 'function') {
-      const distinct = posthog.get_distinct_id();
-
-      if (distinct) {
-        return distinct;
-      }
-    }
-  } catch (error) {
-    if (process.env.NODE_ENV === 'development') {
-      console.warn('[RUM] Failed to read PostHog distinct id', error);
-    }
-  }
-
-  const sentryUser = getSentryUser();
-  const identifier = sentryUser?.id ?? sentryUser?.username ?? sentryUser?.email;
-
-  if (identifier) {
-    return identifier;
-  }
-
-  return undefined;
-};
+/** PostHog's anonymous visitor id; keeps the sampling decision stable across visits. */
+const readVisitorId = (): string | undefined => getPosthog()?.get_distinct_id?.() || undefined;
 
 const computeSamplingDecision = (sampleRate: number, sessionId?: string, userId?: string) => {
   if (sampleRate >= 1) {
@@ -294,7 +267,7 @@ const hasDoNotTrack = () => {
   return dnt === '1' || dnt === 'yes';
 };
 
-const resolveDestinations = (): Set<Destination> => {
+export const resolveDestinations = (): Set<Destination> => {
   const destinations = new Set<Destination>();
 
   const raw = (process.env.NEXT_PUBLIC_RUM_DEST ?? '').toLowerCase();
@@ -362,7 +335,8 @@ const buildPayload = (
   delta: metric.delta,
   rating: metric.rating,
   navigationType: metric.navigationType,
-  url: isBrowser() ? window.location.href : '',
+  // Without the query string, which can hold tokens and search terms.
+  url: isBrowser() ? `${window.location.origin}${window.location.pathname}` : '',
   pathname: isBrowser() ? window.location.pathname : '',
   viewport: readViewport(),
   deviceHints: readDeviceHints(),
@@ -420,22 +394,21 @@ export const subscribeToRumMetrics = (subscriber: RumSubscriber): (() => void) =
 };
 
 export const reportWebVital = (metric: WebVitalMetric) => {
-  const sessionId = readSessionId();
-  const userId = readUserId();
-  const sampleRate = readSampleRate();
+  // The ids below live in browser storage, so they too need the visitor's consent.
+  const isAllowed = consentStatus('analytics') === 'granted';
+  const sessionId = isAllowed ? readSessionId() : undefined;
+  const userId = isAllowed ? readVisitorId() : undefined;
   const payload = buildPayload(metric, sessionId, userId);
 
   notifySubscribers(payload);
 
   const destinations = resolveDestinations();
 
-  if (!shouldAttemptTransport(destinations)) {
+  if (!isAllowed || !shouldAttemptTransport(destinations)) {
     return;
   }
 
-  const shouldSend = computeSamplingDecision(sampleRate, sessionId, userId);
-
-  if (!shouldSend) {
+  if (!computeSamplingDecision(readSampleRate(), sessionId, userId)) {
     return;
   }
 

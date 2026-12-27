@@ -3,7 +3,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   apiClient,
   getCsrfTokenFromCookie,
-  setCsrfToken,
   ensureCsrfToken,
   setAccessToken,
   CSRF_COOKIE_NAME,
@@ -12,18 +11,19 @@ import {
   AuthError,
 } from '../apiClient';
 
+const clearCsrfCookie = () => {
+  document.cookie = `${CSRF_COOKIE_NAME}=; Path=/; Max-Age=0`;
+};
+
 describe('apiClient CSRF double-submit cookie contract', () => {
   beforeEach(() => {
     setAccessToken(null);
-    setCsrfToken(null);
-    if (typeof document !== 'undefined') {
-      document.cookie = '';
-    }
+    clearCsrfCookie();
   });
 
   afterEach(() => {
     setAccessToken(null);
-    setCsrfToken(null);
+    clearCsrfCookie();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -33,10 +33,10 @@ describe('apiClient CSRF double-submit cookie contract', () => {
     document.cookie = `${CSRF_COOKIE_NAME}=test-token-value; Path=/`;
     expect(getCsrfTokenFromCookie()).toBe('test-token-value');
 
-    setCsrfToken('updated-token-value');
+    document.cookie = `${CSRF_COOKIE_NAME}=updated-token-value; Path=/`;
     expect(getCsrfTokenFromCookie()).toBe('updated-token-value');
 
-    setCsrfToken(null);
+    clearCsrfCookie();
     expect(getCsrfTokenFromCookie()).toBeNull();
   });
 

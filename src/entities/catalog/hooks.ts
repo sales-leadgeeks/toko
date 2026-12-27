@@ -63,6 +63,7 @@ export function useCustomersAlsoViewed(productId: string) {
   });
 }
 
+/** Only with `personalization` consent (`useCanPersonalize`); without it ask for trending products. */
 export function usePersonalizedRecommendations(
   limit: number = 10,
   options?: { enabled?: boolean },

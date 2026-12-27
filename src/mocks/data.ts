@@ -87,67 +87,57 @@ export const SEED_CATEGORIES = [
   },
 ];
 
-// API Contract: Brands have id, name, slug, logoUrl
+// API contract: brands have id, name and slug (no logo)
 export const SEED_BRANDS = [
   {
     id: 'brand-apple',
     name: 'Apple',
     slug: 'apple',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg',
   },
   {
     id: 'brand-samsung',
     name: 'Samsung',
     slug: 'samsung',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/2/24/Samsung_Logo.svg',
   },
   {
     id: 'brand-nike',
     name: 'Nike',
     slug: 'nike',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_NIKE.svg',
   },
   {
     id: 'brand-adidas',
     name: 'Adidas',
     slug: 'adidas',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/2/20/Adidas_Logo.svg',
   },
   {
     id: 'brand-ikea',
     name: 'Ikea',
     slug: 'ikea',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/c/c5/Ikea_logo.svg',
   },
   {
     id: 'brand-dyson',
     name: 'Dyson',
     slug: 'dyson',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/78/Dyson_logo.svg',
   },
   {
     id: 'brand-lego',
     name: 'Lego',
     slug: 'lego',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/2/24/LEGO_logo.svg',
   },
   {
     id: 'brand-sony',
     name: 'Sony',
     slug: 'sony',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/c/ca/Sony_logo.svg',
   },
   {
     id: 'brand-dell',
     name: 'Dell',
     slug: 'dell',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/1/18/Dell_logo_2016.svg',
   },
   {
     id: 'brand-canon',
     name: 'Canon',
     slug: 'canon',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/0a/Canon_wordmark.svg',
   },
 ];
 

@@ -8,7 +8,7 @@
  *
  * @example
  * ```typescript
- * import { authApi, getErrorMessage } from '@/lib/api';
+ * import { authApi } from '@/lib/api';
  *
  * // Use service directly
  * const user = await authApi.getCurrentUser();
@@ -23,8 +23,6 @@ export {
   apiClient,
   setAccessToken,
   getAccessToken,
-  setCsrfToken,
-  getCsrfToken,
   getCsrfTokenFromCookie,
   ensureCsrfToken,
   CSRF_COOKIE_NAME,
@@ -44,30 +42,6 @@ export {
   privacyApi,
   paymentApi,
 } from './services';
-
-// Utilities
-export {
-  getErrorMessage,
-  calculateDiscountPercent,
-  buildQueryString,
-  debounce,
-  generateUUID,
-  isValidPhoneNumber,
-  formatPhoneNumber,
-  truncateText,
-  getInitials,
-} from './utils';
-
-// Constants
-export {
-  ORDER_STATUS_LABELS,
-  SHIPMENT_STATUS_LABELS,
-  PAYMENT_METHOD_LABELS,
-  COURIER_NAMES,
-  PRODUCT_SORT_OPTIONS,
-  PAGINATION_DEFAULTS,
-  PRICE_RANGES,
-} from './constants';
 
 // Types (excluding Address - use from @/entities/address/types)
 export type * from './types';

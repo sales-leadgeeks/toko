@@ -106,7 +106,7 @@ describe('account sessions', () => {
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Log out everywhere' }),
     );
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Offline');
+    expect(await screen.findByRole('alert')).toHaveTextContent('We could not reach the server.');
     expect(nav.replace).not.toHaveBeenCalled();
   });
 });

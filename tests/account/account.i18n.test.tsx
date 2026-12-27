@@ -14,8 +14,7 @@ import TermsPage from '@/app/(storefront)/terms/page';
 import { CancelOrderModal } from '@/components/cancel-order-modal';
 import { LandingHero } from '@/components/landing/landing-hero';
 import { TierProgressCard } from '@/entities/loyalty/ui/TierProgressCard';
-import { ApiClientError } from '@/lib/api/apiClient';
-import { getErrorMessage } from '@/lib/api/utils';
+import { setAccessToken } from '@/lib/api/apiClient';
 import { humanizeStatus, orderStatusLabel, shipmentStatusLabel } from '@/shared/i18n/status';
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 import { useCompareStore } from '@/stores/compare-store';
@@ -55,10 +54,11 @@ const PROFILE = {
 
 describe('account and storefront pages in English', () => {
   it('renders the privacy settings page in English', async () => {
+    setAccessToken('mock-access-token');
     renderWithIntl(<PrivacyPage />, { locale: 'en', wrapper: Providers });
 
     expect(await screen.findByRole('heading', { name: 'Privacy Settings' })).toBeInTheDocument();
-    expect(screen.getByText('Communication Preferences')).toBeInTheDocument();
+    expect(await screen.findByText('Communication Preferences')).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Marketing emails' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save Changes' })).toBeInTheDocument();
     expect(screen.queryByText('Pengaturan Privasi')).not.toBeInTheDocument();
@@ -166,21 +166,5 @@ describe('status and error helpers', () => {
     expect(orderStatusLabel(tEn, 'refunded')).toBeUndefined();
     expect(orderStatusLabel(tEn, 'all')).toBeUndefined();
     expect(humanizeStatus('partially_refunded')).toBe('Partially Refunded');
-  });
-
-  it('localizes API error codes when given the errors translator', () => {
-    const tErrorsEn = createTranslator({
-      locale: 'en',
-      messages: TEST_MESSAGES.en,
-      namespace: 'errors',
-    });
-    const error = new ApiClientError('raw', 'OUT_OF_STOCK', 409);
-
-    expect(getErrorMessage(error)).toBe('Maaf, produk tidak tersedia atau stok tidak mencukupi.');
-    expect(getErrorMessage(error, tErrorsEn)).toBe(
-      'Sorry, the product is unavailable or out of stock.',
-    );
-    expect(getErrorMessage(null, tErrorsEn)).toBe('An unknown error occurred');
-    expect(getErrorMessage(new ApiClientError('raw', 'TEAPOT', 418), tErrorsEn)).toBe('raw');
   });
 });

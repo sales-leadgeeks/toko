@@ -1,287 +1,162 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import React from 'react';
+import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import PrivacyPage from '@/app/(storefront)/account/privacy/page';
+import { setAccessToken } from '@/lib/api/apiClient';
+import { server } from '@/mocks/server';
+import { apiPath } from '@/mocks/utils';
+import { consentStatus, saveConsentChoices, setAccountConsent } from '@/shared/consent/store';
 
-vi.mock('next/navigation', async () => {
-  const actual = await vi.importActual<typeof import('next/navigation')>('next/navigation');
-  return {
-    ...actual,
-    useRouter: () => ({
-      push: vi.fn(),
-    }),
-  };
-});
+const { toast, replace, endSession, saveBlob } = vi.hoisted(() => ({
+  toast: vi.fn(),
+  replace: vi.fn(),
+  endSession: vi.fn(),
+  saveBlob: vi.fn(),
+}));
 
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ replace }),
+}));
 vi.mock('@/components/providers/AuthProvider', () => ({
   useAuth: () => ({
     isAuthenticated: true,
     isLoading: false,
-    user: {
-      id: 'user-1',
-      email: 'test@example.com',
-      name: 'Test User',
-      emailVerified: true,
-    },
+    user: { id: 'user-1', email: 'jane@shop.id', name: 'Jane' },
   }),
 }));
-
-vi.mock('@/shared/ui/toast', () => ({
-  useToast: () => ({
-    toast: vi.fn(),
-  }),
+vi.mock('@/shared/ui/toast', () => ({ useToast: () => ({ toast }) }));
+vi.mock('@/shared/lib/download', () => ({ saveBlob }));
+vi.mock('@/lib/api/session', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api/session')>()),
+  endSession,
 }));
 
-function createQueryClient() {
-  return new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-      },
-    },
-  });
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <PrivacyPage />
+    </QueryClientProvider>,
+  );
+  return userEvent.setup();
 }
 
-describe('PrivacyPage', () => {
-  let queryClient: QueryClient;
-
+describe('account privacy page', () => {
   beforeEach(() => {
-    queryClient = createQueryClient();
+    vi.clearAllMocks();
+    setAccessToken('mock-access-token');
+    document.cookie = `mockSessionId=${crypto.randomUUID()}; Path=/`;
   });
 
-  function Wrapper({ children }: { children: React.ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
-  }
-
-  it('renders privacy page header', async () => {
-    render(<PrivacyPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        expect(screen.getByRole('heading', { name: /pengaturan privasi/i })).toBeInTheDocument();
-      },
-      { timeout: 10000 },
+  it('saves only what was changed and applies it to consent at once', async () => {
+    saveConsentChoices({ analytics: true, personalization: true });
+    setAccountConsent({ analytics: true, personalization: true });
+    const saved = vi.fn();
+    server.use(
+      http.put(apiPath('/users/me/privacy'), async ({ request }) => {
+        const body = await request.json();
+        saved(body);
+        return HttpResponse.json({ data: body });
+      }),
     );
+    const user = renderPage();
 
-    expect(screen.getByText(/kelola data dan preferensi privasi/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /kembali ke akun/i })).toBeInTheDocument();
+    await user.click(await screen.findByRole('switch', { name: 'Analitik' }));
+    await user.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
+
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ variant: 'success' })),
+    );
+    expect(saved).toHaveBeenCalledWith({
+      marketingEmails: true,
+      orderUpdates: true,
+      securityAlerts: true,
+      profileVisibility: 'private',
+      dataProcessing: true,
+      analyticsTracking: false,
+    });
+    expect(consentStatus('analytics')).toBe('refused');
+    expect(consentStatus('personalization')).toBe('granted');
   });
 
-  it('renders communication preferences section', async () => {
-    render(<PrivacyPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        expect(screen.getByText(/preferensi komunikasi/i)).toBeInTheDocument();
-      },
-      { timeout: 10000 },
+  it('keeps the changes when saving fails', async () => {
+    server.use(
+      http.put(apiPath('/users/me/privacy'), () => HttpResponse.json({}, { status: 500 })),
     );
+    const user = renderPage();
 
-    expect(screen.getByText(/Email Pemasaran & Promo/i)).toBeInTheDocument();
-    expect(screen.getByText(/Dapatkan info diskon/i)).toBeInTheDocument();
-    expect(screen.getByText(/Pembaruan Pesanan & Pengiriman/i)).toBeInTheDocument();
-    expect(screen.getByText(/Notifikasi status pesanan/i)).toBeInTheDocument();
-    expect(screen.getByText(/Peringatan Keamanan/i)).toBeInTheDocument();
-    expect(screen.getByText(/Notifikasi login mencurigakan/i)).toBeInTheDocument();
+    const marketing = await screen.findByRole('switch', { name: 'Email pemasaran' });
+    await user.click(marketing);
+    await user.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
+
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          variant: 'destructive',
+          description: 'Terjadi gangguan di server kami. Silakan coba lagi nanti.',
+        }),
+      ),
+    );
+    expect(marketing).not.toBeChecked();
   });
 
-  it('toggles marketing emails switch', { timeout: 10000 }, async () => {
-    render(<PrivacyPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        const marketingSwitch = screen.getByRole('switch', { name: /email pemasaran/i });
-        expect(marketingSwitch).toBeChecked();
-
-        fireEvent.click(marketingSwitch);
-        expect(marketingSwitch).not.toBeChecked();
-
-        fireEvent.click(marketingSwitch);
-        expect(marketingSwitch).toBeChecked();
-      },
-      { timeout: 10000 },
+  it('shows no switches it could not load, and offers a retry', async () => {
+    server.use(
+      http.get(apiPath('/users/me/privacy'), () => HttpResponse.json({}, { status: 503 }), {
+        once: true,
+      }),
     );
+    const user = renderPage();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Gagal memuat preferensi privasi');
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Coba lagi' }));
+    expect(await screen.findByRole('switch', { name: 'Email pemasaran' })).toBeChecked();
   });
 
-  it('toggles order updates switch', { timeout: 10000 }, async () => {
-    render(<PrivacyPage />, { wrapper: Wrapper });
+  it('downloads the data export as a JSON file', async () => {
+    const user = renderPage();
+    await user.click(screen.getByRole('button', { name: /Unduh Data Saya/ }));
 
-    await waitFor(
-      () => {
-        const orderSwitch = screen.getByRole('switch', { name: /pembaruan pesanan/i });
-        expect(orderSwitch).toBeChecked();
-
-        fireEvent.click(orderSwitch);
-        expect(orderSwitch).not.toBeChecked();
-      },
-      { timeout: 10000 },
-    );
+    await waitFor(() => expect(saveBlob).toHaveBeenCalled());
+    const [blob, name] = saveBlob.mock.calls[0] as [Blob, string];
+    expect(blob.type).toBe('application/json');
+    expect(name).toMatch(/^toko-data-export-\d{4}-\d{2}-\d{2}\.json$/);
   });
 
-  it('toggles security alerts switch', { timeout: 10000 }, async () => {
-    render(<PrivacyPage />, { wrapper: Wrapper });
+  it('deletes the account only after the email is typed, then signs out', async () => {
+    const user = renderPage();
+    await user.click(screen.getByRole('button', { name: /Hapus Akun/ }));
 
-    await waitFor(
-      () => {
-        const securitySwitch = screen.getByRole('switch', { name: /peringatan keamanan/i });
-        expect(securitySwitch).toBeChecked();
-
-        fireEvent.click(securitySwitch);
-        expect(securitySwitch).not.toBeChecked();
-      },
-      { timeout: 10000 },
+    expect(screen.getByRole('dialog', { name: 'Hapus akun secara permanen?' })).toHaveTextContent(
+      'tidak dapat dibatalkan',
     );
+    const confirm = screen.getByRole('button', { name: 'Hapus Akun Saya' });
+    expect(confirm).toBeDisabled();
+    await user.type(
+      screen.getByLabelText('Ketik jane@shop.id untuk mengonfirmasi'),
+      'jane@shop.id',
+    );
+    await user.click(confirm);
+
+    await waitFor(() => expect(endSession).toHaveBeenCalledWith('signed-out'));
+    expect(replace).toHaveBeenCalledWith('/');
   });
 
-  it('renders profile visibility section with radio buttons', async () => {
-    render(<PrivacyPage />, { wrapper: Wrapper });
+  it('keeps the account and the session when deleting fails', async () => {
+    server.use(http.delete(apiPath('/users/me'), () => HttpResponse.json({}, { status: 500 })));
+    const user = renderPage();
+    await user.click(screen.getByRole('button', { name: /Hapus Akun/ }));
+    const input = screen.getByLabelText('Ketik jane@shop.id untuk mengonfirmasi');
+    await user.type(input, 'jane@shop.id');
+    await user.click(screen.getByRole('button', { name: 'Hapus Akun Saya' }));
 
-    await waitFor(
-      () => {
-        expect(screen.getByText(/visibilitas profil/i)).toBeInTheDocument();
-        expect(screen.getByText(/siapa yang bisa melihat profil anda/i)).toBeInTheDocument();
-        expect(screen.getByRole('radio', { name: /publik/i })).toBeInTheDocument();
-        expect(screen.getByRole('radio', { name: /hanya teman/i })).toBeInTheDocument();
-        expect(screen.getByRole('radio', { name: /pribadi/i })).toBeInTheDocument();
-      },
-      { timeout: 10000 },
-    );
-  });
-
-  it('selects profile visibility option', { timeout: 10000 }, async () => {
-    render(<PrivacyPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        const privateRadio = screen.getByRole('radio', { name: /pribadi/i });
-        expect(privateRadio).toBeChecked();
-
-        const publicRadio = screen.getByRole('radio', { name: /publik/i });
-        fireEvent.click(publicRadio);
-        expect(publicRadio).toBeChecked();
-
-        const friendsRadio = screen.getByRole('radio', { name: /hanya teman/i });
-        fireEvent.click(friendsRadio);
-        expect(friendsRadio).toBeChecked();
-      },
-      { timeout: 10000 },
-    );
-  });
-
-  it('renders data processing section', async () => {
-    render(<PrivacyPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        expect(screen.getByText(/pengolahan data/i)).toBeInTheDocument();
-        expect(screen.getByText(/Pemrosesan Data Esensial/i)).toBeInTheDocument();
-        expect(screen.getByText(/Diperlukan untuk menyediakan layanan inti/i)).toBeInTheDocument();
-        expect(screen.getByText(/Analitik & Peningkatan Layanan/i)).toBeInTheDocument();
-        expect(screen.getByText(/Personalisasi & Rekomendasi/i)).toBeInTheDocument();
-      },
-      { timeout: 10000 },
-    );
-  });
-
-  it('toggles analytics tracking switch', { timeout: 10000 }, async () => {
-    render(<PrivacyPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        const analyticsSwitch = screen.getByRole('switch', { name: /analitik/i });
-        expect(analyticsSwitch).toBeChecked();
-
-        fireEvent.click(analyticsSwitch);
-        expect(analyticsSwitch).not.toBeChecked();
-      },
-      { timeout: 10000 },
-    );
-  });
-
-  it('renders data rights section', async () => {
-    render(<PrivacyPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        expect(screen.getByText(/Hak Data Anda/i)).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /Unduh Data Saya/i })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /Hapus Akun/i })).toBeInTheDocument();
-        expect(screen.getByText(/Akses data pribadi yang kami simpan/i)).toBeInTheDocument();
-        expect(screen.getByText(/Minta koreksi data yang tidak akurat/i)).toBeInTheDocument();
-        expect(screen.getByText(/Minta penghapusan data/i)).toBeInTheDocument();
-      },
-      { timeout: 10000 },
-    );
-  });
-
-  it('renders cookie management section', async () => {
-    render(<PrivacyPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        expect(screen.getByText(/Cookie & Pelacakan/i)).toBeInTheDocument();
-        expect(screen.getByText(/Cookie Esensial/i)).toBeInTheDocument();
-        expect(screen.getByText(/Cookie Fungsional/i)).toBeInTheDocument();
-        expect(screen.getByText(/Cookie Analitik/i)).toBeInTheDocument();
-        expect(screen.getByText(/Cookie Pemasaran/i)).toBeInTheDocument();
-      },
-      { timeout: 10000 },
-    );
-  });
-
-  it('shows delete account confirmation dialog', async () => {
-    const user = userEvent.setup();
-    render(<PrivacyPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        const deleteBtn = screen.getByRole('button', { name: /Hapus Akun/i });
-        user.click(deleteBtn);
-      },
-      { timeout: 10000 },
-    );
-
-    await waitFor(
-      () => {
-        expect(screen.getByRole('heading', { name: /Hapus Akun Permanen/i })).toBeInTheDocument();
-        expect(screen.getByText(/tidak dapat dibatalkan/i)).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /Batal/i })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /Hapus Akun Saya/i })).toBeInTheDocument();
-      },
-      { timeout: 10000 },
-    );
-  });
-
-  it('closes delete account dialog on cancel', async () => {
-    const user = userEvent.setup();
-    render(<PrivacyPage />, { wrapper: Wrapper });
-
-    await waitFor(
-      () => {
-        const deleteBtn = screen.getByRole('button', { name: /Hapus Akun/i });
-        user.click(deleteBtn);
-      },
-      { timeout: 10000 },
-    );
-
-    await waitFor(
-      () => {
-        const cancelBtn = screen.getByRole('button', { name: /Batal/i });
-        user.click(cancelBtn);
-      },
-      { timeout: 10000 },
-    );
-
-    await waitFor(
-      () => {
-        expect(
-          screen.queryByRole('heading', { name: /Hapus Akun Permanen/i }),
-        ).not.toBeInTheDocument();
-      },
-      { timeout: 10000 },
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Gagal menghapus akun.');
+    expect(input).toHaveValue('jane@shop.id');
+    expect(endSession).not.toHaveBeenCalled();
   });
 });

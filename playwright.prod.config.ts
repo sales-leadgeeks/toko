@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Production-mode E2E for the service worker (ADR-009), run via `pnpm e2e:prod`.
+// Production-mode E2E for the service worker (ADR-009) and the Content Security
+// Policy (ADR-012), run via `pnpm e2e:prod`.
 // The default `pnpm e2e` runs against `pnpm dev`, where the service worker is
 // not registered, so it never exercises /serwist/sw.js. This config builds and
 // serves the mock production pair instead (build:mock + start:mock) and lets
@@ -10,7 +11,7 @@ const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  testMatch: '**/pwa.spec.ts',
+  testMatch: ['**/pwa.spec.ts', '**/csp.spec.ts'],
   timeout: 120_000,
   expect: {
     timeout: 15_000,

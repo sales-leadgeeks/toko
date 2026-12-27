@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { safeHttpUrl } from '@/shared/lib/safe-url';
+
 export const AddressSchema = z.object({
   receiverName: z.string().min(1, 'Receiver name is required'),
   phone: z.string().min(1, 'Phone number is required'),
@@ -95,7 +97,7 @@ export const CheckoutResponseSchema = z.preprocess(
     orderNumber: z.string(),
     status: z.string(),
     total: z.number(),
-    paymentUrl: z.string().optional(),
+    paymentUrl: z.string().optional().transform(safeHttpUrl),
     paymentExpiry: z.string().optional(),
   }),
 );

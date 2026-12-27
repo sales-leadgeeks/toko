@@ -117,10 +117,6 @@ export interface AuthResponse {
   accessToken: string;
 }
 
-export interface RefreshTokenResponse {
-  accessToken: string;
-}
-
 export interface ForgotPasswordRequest {
   email: string;
 }
@@ -604,23 +600,3 @@ export interface Shipment {
   shippedAt: string;
   tracking: TrackingEvent[];
 }
-
-// ============================================================================
-// Error Code Types
-// ============================================================================
-
-export type ApiErrorCode =
-  | 'UNAUTHORIZED'
-  | 'FORBIDDEN'
-  | 'NOT_FOUND'
-  | 'BAD_REQUEST'
-  | 'VALIDATION_ERROR'
-  | 'INTERNAL'
-  | 'UNAVAILABLE'
-  | 'CART_EXPIRED'
-  | 'OUT_OF_STOCK'
-  | 'VOUCHER_INVALID'
-  | 'VOUCHER_MIN_SPEND'
-  | 'VOUCHER_ALREADY_USED'
-  | 'RATE_LIMIT_EXCEEDED'
-  | 'EMAIL_ALREADY_USED';

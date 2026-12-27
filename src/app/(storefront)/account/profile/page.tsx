@@ -20,8 +20,9 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { authApi } from '@/lib/api/services';
-import { getErrorMessage, isValidPhoneNumber } from '@/lib/api/utils';
+import { isValidPhoneNumber } from '@/lib/api/utils';
 import { useFormat } from '@/shared/i18n/use-format';
+import { errorMessage } from '@/shared/lib/error-messages';
 import { fieldA11y } from '@/shared/ui/forms/accessibility';
 import { BaseSkeleton } from '@/shared/ui/skeletons/BaseSkeleton';
 import { useToast } from '@/shared/ui/toast';
@@ -74,7 +75,7 @@ export default function ProfilePage() {
       });
       toast({ variant: 'success', description: t('updated') });
     } catch (error) {
-      const message = getErrorMessage(error, tErrors);
+      const message = errorMessage(error, tErrors);
       form.setError('root', { message });
     } finally {
       setIsSubmitting(false);
@@ -92,7 +93,7 @@ export default function ProfilePage() {
       const response = await authApi.resendVerification({ email: user.email });
       setResendSuccess(response.message ?? t('verificationSent'));
     } catch (error) {
-      setResendError(getErrorMessage(error, tErrors));
+      setResendError(errorMessage(error, tErrors));
     } finally {
       setIsSubmitting(false);
     }
@@ -126,7 +127,7 @@ export default function ProfilePage() {
       router.replace('/login');
     } catch (error) {
       setConfirmLogoutAll(false);
-      setSecurityError(getErrorMessage(error, tErrors));
+      setSecurityError(errorMessage(error, tErrors));
     } finally {
       setIsLoggingOutAll(false);
     }

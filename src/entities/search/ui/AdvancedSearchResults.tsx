@@ -43,6 +43,7 @@ import {
 import type { ProductFacets } from '@/lib/api/types';
 import { cn } from '@/lib/utils';
 import { useFormat } from '@/shared/i18n/use-format';
+import { useErrorMessage } from '@/shared/lib/error-messages';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { ProductCardSkeleton } from '@/shared/ui/skeletons/ProductCardSkeleton';
 
@@ -52,6 +53,7 @@ export function AdvancedSearchResults() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations('catalog');
+  const errorMessage = useErrorMessage();
   const fmt = useFormat();
 
   // Parse initial filters from URL - compute directly from searchParams to avoid useEffect setState
@@ -229,7 +231,7 @@ export function AdvancedSearchResults() {
     return (
       <div className="py-12 text-center text-destructive">
         <p>{t('results.loadError')}</p>
-        <p className="text-sm">{error.message}</p>
+        <p className="text-sm">{errorMessage(error)}</p>
         <Button onClick={() => refetch()} variant="outline" className="mt-4">
           {t('results.retry')}
         </Button>

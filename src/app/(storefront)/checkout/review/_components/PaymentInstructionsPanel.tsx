@@ -6,9 +6,10 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState, type ChangeEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { ApiClientError } from '@/lib/api/apiClient';
+import { ApiClientError, NetworkError } from '@/lib/api/apiClient';
 import { paymentApi } from '@/lib/api/services/payment';
 import type { PaymentInstructions } from '@/lib/api/services/payment';
+import { useErrorMessage } from '@/shared/lib/error-messages';
 import { ACCEPTED_IMAGE_TYPES, validateFile } from '@/shared/lib/fileValidation';
 
 /**
@@ -56,11 +57,9 @@ type ProofErrorKey =
   | 'proofErrorRejected'
   | 'uploadFailed';
 
-/**
- * Maps an upload failure to a localized message key. The API's messages are English only
- * (`internal/payment/handlers.go`), so its text is shown only for codes not listed here (`null`).
- */
+/** Maps an upload failure to a localized message key; null leaves it to the shared error texts. */
 export function paymentProofErrorKey(error: unknown): ProofErrorKey | null {
+  if (error instanceof NetworkError) return null;
   if (!(error instanceof ApiClientError)) return 'uploadFailed';
   // 413 comes from the API's global body limit, which can be lower than the 5 MB handler limit:
   // say the file is too large without naming a size.
@@ -88,8 +87,7 @@ export function paymentProofErrorKey(error: unknown): ProofErrorKey | null {
     default:
       if (error.status === 401) return 'proofErrorUnauthorized';
       if (error.status === 404) return 'proofErrorNotFound';
-      if (error.status >= 500) return 'uploadFailed';
-      return error.message.trim() ? null : 'uploadFailed';
+      return error.status >= 500 ? 'uploadFailed' : null;
   }
 }
 
@@ -101,6 +99,7 @@ export function PaymentInstructionsPanel({
   instructions: PaymentInstructions;
 }) {
   const t = useTranslations('checkout.review.instructions');
+  const errorMessage = useErrorMessage();
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploaded, setUploaded] = useState(false);
@@ -165,12 +164,10 @@ export function PaymentInstructionsPanel({
       await paymentApi.uploadProof(orderId, file);
       setUploaded(true);
     } catch (uploadError) {
-      // Known API failures get a localized reason; the server's own (English) text is the last
-      // resort for codes we do not recognise.
       const key = paymentProofErrorKey(uploadError);
       if (key === 'proofTooLarge') setError(t(key, { max: PAYMENT_PROOF_MAX_SIZE_MB }));
       else if (key) setError(t(key));
-      else setError((uploadError as ApiClientError).message.trim());
+      else setError(errorMessage(uploadError));
     } finally {
       setUploading(false);
     }

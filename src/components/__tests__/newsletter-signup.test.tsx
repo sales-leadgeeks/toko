@@ -6,10 +6,10 @@ import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import idMessages from '../../../messages/id.json';
 import { NewsletterSignup } from '../newsletter-signup';
 
 import { mockNewsletterSubscribers, resetMockNewsletter } from '@/mocks/handlers.newsletter';
-import { NEWSLETTER_SUCCESS_MESSAGE } from '@/mocks/resolvers/newsletter';
 import { server } from '@/mocks/server';
 import { apiPath } from '@/mocks/utils';
 
@@ -79,10 +79,12 @@ describe('NewsletterSignup', () => {
       await user.click(screen.getByRole('button'));
     }
 
-    it('shows the confirmation the API returns and records the subscriber', async () => {
+    it('confirms and records the subscriber', async () => {
       await subscribe('Rina.Subscriber@Example.com');
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(NEWSLETTER_SUCCESS_MESSAGE);
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        idMessages.footer.newsletter.success,
+      );
       expect(screen.getByRole('textbox')).toHaveValue('');
       expect([...mockNewsletterSubscribers]).toEqual(['rina.subscriber@example.com']);
     });
@@ -92,12 +94,14 @@ describe('NewsletterSignup', () => {
 
       await subscribe('rina@example.com');
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(NEWSLETTER_SUCCESS_MESSAGE);
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        idMessages.footer.newsletter.success,
+      );
       expect(capturePosthogEvent).toHaveBeenCalledWith('newsletter_subscribed', { success: true });
       expect(mockNewsletterSubscribers.size).toBe(1);
     });
 
-    it('shows the API validation error for an address the server rejects', async () => {
+    it("explains, in the user's language, that the server rejects an address", async () => {
       const user = userEvent.setup();
       render(<NewsletterSignup />);
       // Passes the component's own check (has "@" and "."), fails the server's. Native
@@ -106,7 +110,7 @@ describe('NewsletterSignup', () => {
       await user.type(screen.getByRole('textbox'), 'rina@@example.com');
       fireEvent.submit(screen.getByRole('button').closest('form')!);
 
-      expect(await screen.findByRole('alert')).toHaveTextContent('invalid email address');
+      expect(await screen.findByRole('alert')).toHaveTextContent('Ada data yang belum benar.');
       expect(screen.getByRole('textbox')).toHaveValue('rina@@example.com');
       expect(capturePosthogEvent).not.toHaveBeenCalled();
       expect(mockNewsletterSubscribers.size).toBe(0);

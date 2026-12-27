@@ -10,6 +10,7 @@ import { ReviewItem } from './ReviewItem';
 
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { QueryError } from '@/shared/ui/QueryError';
 import { BaseSkeleton } from '@/shared/ui/skeletons/BaseSkeleton';
 
 export interface ReviewListProps {
@@ -21,7 +22,10 @@ export interface ReviewListProps {
 export function ReviewList({ productId, pageSize = 5, className }: ReviewListProps) {
   const t = useTranslations('product.reviews.list');
   const [page, setPage] = useState(1);
-  const { data, isLoading, isFetching, error } = useReviewListQuery(productId, { page, pageSize });
+  const { data, isLoading, isFetching, error, refetch } = useReviewListQuery(productId, {
+    page,
+    pageSize,
+  });
   // The list has no total of its own; the stats count the same reviews.
   const { data: stats } = useReviewStatsQuery(productId);
 
@@ -49,9 +53,7 @@ export function ReviewList({ productId, pageSize = 5, className }: ReviewListPro
       {isLoading ? (
         <ReviewListSkeleton count={pageSize} />
       ) : error ? (
-        <p className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {t('loadError', { message: (error as Error).message })}
-        </p>
+        <QueryError title={t('loadError')} error={error} onRetry={() => void refetch()} />
       ) : data && data.data.length > 0 ? (
         <div className="space-y-3" aria-busy={isFetching ? 'true' : undefined}>
           {data.data.map((review) => (

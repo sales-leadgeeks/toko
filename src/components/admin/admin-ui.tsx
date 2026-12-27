@@ -15,6 +15,7 @@ import { forbiddenInfo } from '@/entities/admin/access';
 import { orderStatusLabel } from '@/entities/admin/format';
 import type { AdminOrderStatus } from '@/entities/admin/types';
 import { cn } from '@/lib/utils';
+import { useAdminErrorText } from '@/shared/lib/error-messages';
 
 export function AdminPageHeader({
   title,
@@ -66,7 +67,7 @@ export function AdminError({ error, onRetry }: { error: unknown; onRetry?: () =>
 
 function AdminLoadError({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const t = useTranslations('admin.ui');
-  const message = error instanceof Error ? error.message : t('errorFallback');
+  const message = useAdminErrorText()(error, t('errorFallback'));
   return (
     <div
       className="flex flex-col items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-6 py-12 text-center"

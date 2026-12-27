@@ -28,11 +28,13 @@ export function isLocale(value: unknown): value is Locale {
   return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 }
 
-/** Removes a supported or legacy locale prefix: `/en/products` -> `/products`, `/en` -> `/`. */
+/**
+ * Removes a supported or legacy locale prefix: `/en/products` -> `/products`, `/en` -> `/`.
+ * Always returns one leading slash: `//host` (from `/en//host`) would navigate to another site.
+ */
 export function stripLocalePrefix(pathname: string): string {
   const match = pathname.match(LOCALE_PATH_RE) ?? pathname.match(LEGACY_LOCALE_PATH_RE);
-  if (!match) return pathname || '/';
-  return pathname.slice(match[0].length) || '/';
+  return pathname.slice(match?.[0].length ?? 0).replace(/^\/*/, '/');
 }
 
 /** Builds the public path for a locale: `id` is unprefixed, `en` -> `/en...` (`/` -> `/en`). */

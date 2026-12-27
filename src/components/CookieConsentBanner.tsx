@@ -1,343 +1,199 @@
 'use client';
 
-import { Cookie, X, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Cookie } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
+import {
+  registerConsentDialog,
+  saveConsentChoices,
+  useConsentState,
+  type ConsentCategory,
+  type ConsentChoices,
+} from '@/shared/consent/store';
 
-interface CookiePreferences {
-  necessary: boolean; // Always true
-  analytics: boolean;
-  marketing: boolean;
-  preferences: boolean;
-}
+const CATEGORIES: ConsentCategory[] = ['analytics', 'personalization'];
 
-const DEFAULT_PREFERENCES: CookiePreferences = {
-  necessary: true,
-  analytics: false,
-  marketing: false,
-  preferences: false,
-};
+const ALL: ConsentChoices = { analytics: true, personalization: true };
+const NONE: ConsentChoices = { analytics: false, personalization: false };
 
-const STORAGE_KEY = 'toko-cookie-preferences';
-const CONSENT_KEY = 'toko-cookie-consent';
-
+/** Asks once per browser, and lets the visitor change the answer at any time. */
 export function CookieConsentBanner() {
   const t = useTranslations('common.cookieConsent');
+  const { decided, choices } = useConsentState();
   const [isOpen, setIsOpen] = useState(false);
-  const [preferences, setPreferences] = useState<CookiePreferences>(DEFAULT_PREFERENCES);
-  const [hasConsented, setHasConsented] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
 
-  // Load preferences from localStorage on mount
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    const consented = localStorage.getItem(CONSENT_KEY);
-
-    if (stored) {
-      try {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after hydration
-        setPreferences(JSON.parse(stored));
-      } catch {
-        setPreferences(DEFAULT_PREFERENCES);
-      }
-    }
-
-    setHasConsented(!!consented);
-    setIsLoading(false);
+    registerConsentDialog(() => setIsOpen(true));
+    return () => registerConsentDialog(null);
   }, []);
 
-  // Save preferences to localStorage
-  const savePreferences = useCallback((newPreferences: CookiePreferences) => {
-    setPreferences(newPreferences);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(newPreferences));
-
-    // Apply analytics opt-out immediately
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem('analytics-opt-out', (!newPreferences.analytics).toString());
-    }
-  }, []);
-
-  const handleAcceptAll = () => {
-    const newPrefs: CookiePreferences = {
-      necessary: true,
-      analytics: true,
-      marketing: true,
-      preferences: true,
-    };
-    savePreferences(newPrefs);
-    localStorage.setItem(CONSENT_KEY, 'true');
-    setHasConsented(true);
+  const save = (next: ConsentChoices) => {
+    saveConsentChoices(next);
     setIsOpen(false);
   };
-
-  const handleRejectAll = () => {
-    const newPrefs: CookiePreferences = {
-      necessary: true,
-      analytics: false,
-      marketing: false,
-      preferences: false,
-    };
-    savePreferences(newPrefs);
-    localStorage.setItem(CONSENT_KEY, 'true');
-    setHasConsented(true);
-    setIsOpen(false);
-  };
-
-  const handleSavePreferences = () => {
-    savePreferences(preferences);
-    localStorage.setItem(CONSENT_KEY, 'true');
-    setHasConsented(true);
-    setIsOpen(false);
-  };
-
-  const togglePreference = (key: keyof Omit<CookiePreferences, 'necessary'>) => {
-    setPreferences((prev) => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
-  };
-
-  const openPreferences = () => {
-    setIsOpen(true);
-  };
-
-  // Don't render if loading
-  if (isLoading) return null;
 
   return (
     <>
-      {/* Floating cookie icon to reopen preferences when consented */}
-      {hasConsented && (
+      {decided ? (
         <Button
           variant="ghost"
           size="icon"
-          className="fixed bottom-4 right-4 z-40 rounded-full bg-primary/90 text-primary-foreground shadow-lg hover:bg-primary"
-          onClick={openPreferences}
+          className="fixed bottom-20 right-4 z-40 rounded-full bg-primary/90 text-primary-foreground shadow-lg hover:bg-primary md:bottom-4"
+          onClick={() => setIsOpen(true)}
           aria-label={t('openPreferences')}
         >
-          <Cookie className="h-5 w-5" />
+          <Cookie className="h-5 w-5" aria-hidden="true" />
         </Button>
-      )}
-
-      {/* Non-modal bottom banner on first visit */}
-      {!hasConsented && (
+      ) : null}
+      {decided === false ? (
         <div
           role="dialog"
           aria-label={t('bannerTitle')}
-          className="fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-lg rounded-xl border bg-background/95 p-4 shadow-xl backdrop-blur-md transition-all sm:left-auto sm:right-6"
+          className="fixed bottom-20 left-4 right-4 z-40 mx-auto max-w-lg rounded-xl border bg-background/95 p-4 shadow-xl backdrop-blur-md sm:left-auto sm:right-6 md:bottom-4"
         >
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10">
               <Cookie className="h-5 w-5 text-primary" aria-hidden="true" />
             </div>
             <div className="flex-1 text-sm">
-              <h3 className="font-semibold text-foreground">{t('bannerTitle')}</h3>
+              <h2 className="font-semibold text-foreground">{t('bannerTitle')}</h2>
               <p className="mt-1 text-xs text-muted-foreground">
                 {t('bannerDescription')}{' '}
-                <a href="/privacy" className="underline hover:text-foreground">
+                <Link href="/privacy" className="underline hover:text-foreground">
                   {t('privacyPolicy')}
-                </a>
+                </Link>
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <Button size="sm" onClick={handleAcceptAll} className="h-8 text-xs">
-                  <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+                {/* Refusing is as easy, and as visible, as accepting. */}
+                <Button size="sm" onClick={() => save(ALL)}>
                   {t('acceptAll')}
                 </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={handleRejectAll}
-                  className="h-8 text-xs"
-                >
-                  <X className="mr-1.5 h-3.5 w-3.5" />
+                <Button size="sm" onClick={() => save(NONE)}>
                   {t('rejectAll')}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={openPreferences} className="h-8 text-xs">
+                <Button size="sm" variant="ghost" onClick={() => setIsOpen(true)}>
                   {t('customize')}
                 </Button>
               </div>
             </div>
           </div>
         </div>
-      )}
+      ) : null}
 
-      {/* Preferences modal dialog */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="max-w-md sm:max-w-lg">
-          <DialogHeader>
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                <Cookie className="h-5 w-5 text-primary" aria-hidden="true" />
-              </div>
-              <div>
-                <DialogTitle className="text-lg font-semibold">{t('dialogTitle')}</DialogTitle>
-                <DialogDescription className="text-sm">{t('dialogDescription')}</DialogDescription>
-              </div>
-            </div>
-          </DialogHeader>
-
-          <div className="my-4 max-h-[400px] overflow-y-auto pr-2">
-            <div className="space-y-4">
-              {/* Necessary cookies - always enabled */}
-              <div className="space-y-2 rounded-lg border bg-muted/50 p-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100">
-                      <CheckCircle2 className="h-5 w-5 text-green-600" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <Label className="font-medium">{t('necessary.label')}</Label>
-                      <p className="text-xs text-muted-foreground">{t('necessary.description')}</p>
-                    </div>
-                  </div>
-                  <Switch checked={true} disabled aria-label={t('necessary.switchLabel')} />
-                </div>
-              </div>
-
-              <Separator />
-
-              {/* Analytics cookies */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100">
-                      <AlertCircle className="h-5 w-5 text-blue-600" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <Label className="font-medium">{t('analytics.label')}</Label>
-                      <p className="text-xs text-muted-foreground">{t('analytics.description')}</p>
-                    </div>
-                  </div>
-                  <Switch
-                    checked={preferences.analytics}
-                    onCheckedChange={() => togglePreference('analytics')}
-                    aria-label={t('analytics.label')}
-                  />
-                </div>
-              </div>
-
-              {/* Marketing cookies */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-100">
-                      <AlertCircle className="h-5 w-5 text-purple-600" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <Label className="font-medium">{t('marketing.label')}</Label>
-                      <p className="text-xs text-muted-foreground">{t('marketing.description')}</p>
-                    </div>
-                  </div>
-                  <Switch
-                    checked={preferences.marketing}
-                    onCheckedChange={() => togglePreference('marketing')}
-                    aria-label={t('marketing.label')}
-                  />
-                </div>
-              </div>
-
-              {/* Preferences cookies */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100">
-                      <AlertCircle className="h-5 w-5 text-amber-600" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <Label className="font-medium">{t('preferences.label')}</Label>
-                      <p className="text-xs text-muted-foreground">
-                        {t('preferences.description')}
-                      </p>
-                    </div>
-                  </div>
-                  <Switch
-                    checked={preferences.preferences}
-                    onCheckedChange={() => togglePreference('preferences')}
-                    aria-label={t('preferences.label')}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <DialogFooter className="flex flex-col gap-2 sm:flex-row">
-            <Button variant="outline" className="flex-1" onClick={handleRejectAll}>
-              <X className="mr-2 h-4 w-4" />
-              {t('rejectAll')}
-            </Button>
-            <Button variant="secondary" className="flex-1" onClick={handleSavePreferences}>
-              {t('savePreferences')}
-            </Button>
-            <Button className="flex-1" onClick={handleAcceptAll}>
-              <CheckCircle2 className="mr-2 h-4 w-4" />
-              {t('acceptAll')}
-            </Button>
-          </DialogFooter>
-
-          <p className="mt-2 text-center text-xs text-muted-foreground">
-            {t('footnote')}
-            <br />
-            <a href="/privacy" className="underline hover:text-foreground">
-              {t('privacyPolicy')}
-            </a>
-            &nbsp;|&nbsp;
-            <a href="/terms" className="underline hover:text-foreground">
-              {t('termsOfService')}
-            </a>
-          </p>
+          {/* Mounted per opening, so a cancelled change does not linger. */}
+          <ConsentForm initial={choices} onSave={save} />
         </DialogContent>
       </Dialog>
     </>
   );
 }
 
-// Hook for easy integration
-export function useCookieConsent() {
-  return <CookieConsentBanner />;
+function ConsentForm({
+  initial,
+  onSave,
+}: {
+  initial: ConsentChoices;
+  onSave: (choices: ConsentChoices) => void;
+}) {
+  const t = useTranslations('common.cookieConsent');
+  const { account } = useConsentState();
+  const [draft, setDraft] = useState(initial);
+
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>{t('dialogTitle')}</DialogTitle>
+        <DialogDescription>{t('dialogDescription')}</DialogDescription>
+      </DialogHeader>
+
+      <div className="max-h-[50vh] space-y-3 overflow-y-auto">
+        <ConsentRow
+          label={t('necessary.label')}
+          description={t('necessary.description')}
+          checked
+          disabled
+        />
+        {CATEGORIES.map((category) => (
+          <ConsentRow
+            key={category}
+            label={t(`${category}.label`)}
+            description={t(`${category}.description`)}
+            checked={draft[category]}
+            onCheckedChange={(checked) => setDraft({ ...draft, [category]: checked })}
+            note={
+              account && !account[category]
+                ? t.rich('accountRefuses', {
+                    link: (chunks) => (
+                      <Link href="/account/privacy" className="underline">
+                        {chunks}
+                      </Link>
+                    ),
+                  })
+                : undefined
+            }
+          />
+        ))}
+      </div>
+
+      <DialogFooter className="gap-2 sm:space-x-0">
+        <Button variant="outline" onClick={() => onSave(NONE)}>
+          {t('rejectAll')}
+        </Button>
+        <Button variant="outline" onClick={() => onSave(ALL)}>
+          {t('acceptAll')}
+        </Button>
+        <Button onClick={() => onSave(draft)}>{t('savePreferences')}</Button>
+      </DialogFooter>
+
+      <p className="text-xs text-muted-foreground">
+        {t('footnote')}{' '}
+        <Link href="/privacy" className="underline hover:text-foreground">
+          {t('privacyPolicy')}
+        </Link>
+      </p>
+    </>
+  );
 }
 
-// Utility to check if analytics is allowed
-export function isAnalyticsAllowed(): boolean {
-  if (typeof window === 'undefined') return true;
-  const optOut = localStorage.getItem('analytics-opt-out');
-  return optOut !== 'true';
-}
-
-// Utility to check if marketing is allowed
-export function isMarketingAllowed(): boolean {
-  if (typeof window === 'undefined') return true;
-  const prefs = localStorage.getItem(STORAGE_KEY);
-  if (!prefs) return false;
-  try {
-    const parsed = JSON.parse(prefs);
-    return parsed.marketing === true;
-  } catch {
-    return false;
-  }
-}
-
-// Utility to check if preferences are allowed
-export function isPreferencesAllowed(): boolean {
-  if (typeof window === 'undefined') return true;
-  const prefs = localStorage.getItem(STORAGE_KEY);
-  if (!prefs) return false;
-  try {
-    const parsed = JSON.parse(prefs);
-    return parsed.preferences === true;
-  } catch {
-    return false;
-  }
+function ConsentRow({
+  label,
+  description,
+  note,
+  ...switchProps
+}: {
+  label: string;
+  description: string;
+  note?: React.ReactNode;
+  checked: boolean;
+  disabled?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex items-start justify-between gap-4 rounded-lg border p-3">
+      <div className="space-y-1">
+        <Label htmlFor={id}>{label}</Label>
+        <p id={`${id}-description`} className="text-xs text-muted-foreground">
+          {description}
+        </p>
+        {note ? <p className="text-xs font-medium text-foreground">{note}</p> : null}
+      </div>
+      <Switch id={id} aria-describedby={`${id}-description`} {...switchProps} />
+    </div>
+  );
 }

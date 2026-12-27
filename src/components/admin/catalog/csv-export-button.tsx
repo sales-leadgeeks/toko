@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { useAdminErrorText } from '@/shared/lib/error-messages';
 import { useToast } from '@/shared/ui/toast';
 
 /**
@@ -27,6 +28,7 @@ export function CsvExportButton({
 }) {
   const t = useTranslations('admin.catalog.export');
   const tCommon = useTranslations('admin.common');
+  const errorText = useAdminErrorText();
   const { toast } = useToast();
   const [pending, setPending] = useState(false);
   const descriptionId = useId();
@@ -39,7 +41,7 @@ export function CsvExportButton({
     } catch (error) {
       toast({
         title: t('failed'),
-        description: error instanceof Error ? error.message : tCommon('unknownError'),
+        description: errorText(error, tCommon('unknownError')),
         variant: 'destructive',
       });
     } finally {

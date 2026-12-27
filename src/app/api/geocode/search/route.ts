@@ -1,54 +1,22 @@
-import { NextResponse } from 'next/server';
+import { z } from 'zod';
 
-/**
- * Transitional proxy only. The backend OpenAPI contract does not yet expose
- * geocoding, so the frontend keeps this same-origin boundary until the
- * backend publishes an authenticated `/geocode/search` contract. Do not add a
- * guessed upstream API path here; update `src/lib/geocoding/client.ts` and
- * remove this route as part of that contract change.
- */
-const NOMINATIM_ENDPOINT = 'https://nominatim.openstreetmap.org/search';
-const NO_STORE_HEADERS = { 'Cache-Control': 'private, no-store' };
+import { geocodeRoute, pickAddress } from '../_lib/proxy';
 
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const query = searchParams.get('q') ?? searchParams.get('query');
-  const limit = searchParams.get('limit') ?? '5';
+const schema = z.object({
+  q: z.string().trim().min(3).max(200),
+  limit: z.number().int().min(1).max(10).default(5),
+});
 
-  if (!query) {
-    return NextResponse.json(
-      { error: 'Missing query' },
-      { status: 400, headers: NO_STORE_HEADERS },
-    );
-  }
-
-  const url = new URL(NOMINATIM_ENDPOINT);
-  url.searchParams.set('format', 'json');
-  url.searchParams.set('q', query);
-  url.searchParams.set('limit', limit);
-
-  try {
-    const response = await fetch(url.toString(), {
-      headers: {
-        'User-Agent': 'toko/1.0 (forward-geocode)',
-        'Accept-Language': 'id-ID',
-      },
-      cache: 'no-store',
-    });
-
-    if (!response.ok) {
-      return NextResponse.json(
-        { error: 'Geocoding failed' },
-        { status: 502, headers: NO_STORE_HEADERS },
-      );
-    }
-
-    const data = await response.json();
-    return NextResponse.json(data, { status: 200, headers: NO_STORE_HEADERS });
-  } catch (error) {
-    return NextResponse.json(
-      { error: 'Geocoding failed' },
-      { status: 502, headers: NO_STORE_HEADERS },
-    );
-  }
-}
+export const POST = geocodeRoute({
+  schema,
+  path: 'search',
+  toParams: ({ q, limit }) => ({ q, limit: String(limit), addressdetails: '1' }),
+  toResult: (data) =>
+    (Array.isArray(data) ? (data as Record<string, unknown>[]) : []).map((item) => ({
+      place_id: item.place_id,
+      display_name: item.display_name,
+      lat: item.lat,
+      lon: item.lon,
+      address: pickAddress(item.address),
+    })),
+});
