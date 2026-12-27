@@ -14,6 +14,7 @@ import { useRoleLabel } from '@/components/admin/admin-access-ui';
 import { AdminGuard, AdminRouteGate } from '@/components/admin/admin-guard';
 import { AdminNav } from '@/components/admin/admin-nav';
 import { AdminPermissionSync } from '@/components/admin/admin-permission-sync';
+import { useAdminNavBadges } from '@/components/admin/use-admin-nav-badges';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -79,44 +80,52 @@ function SidebarFooter() {
 }
 
 export function AdminShell({ children }: { children: ReactNode }) {
-  const t = useTranslations('admin.shell');
-  const [mobileOpen, setMobileOpen] = useState(false);
-
   return (
     <AdminGuard>
       <AdminPermissionSync />
-      <div className="flex min-h-screen bg-muted/20">
-        <aside className="hidden w-64 shrink-0 flex-col border-r bg-background lg:flex">
-          <SidebarBrand />
-          <AdminNav />
-          <SidebarFooter />
-        </aside>
-
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex items-center gap-3 border-b bg-background px-4 py-3 lg:hidden">
-            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="icon" aria-label={t('openMenu')}>
-                  <Menu className="h-4 w-4" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-64 p-0">
-                <SheetTitle className="sr-only">{t('navigation')}</SheetTitle>
-                <div className="flex h-full flex-col">
-                  <SidebarBrand />
-                  <AdminNav onNavigate={() => setMobileOpen(false)} />
-                  <SidebarFooter />
-                </div>
-              </SheetContent>
-            </Sheet>
-            <span className="text-sm font-semibold">{t('brand')}</span>
-          </header>
-
-          <main className="min-w-0 flex-1 p-4 lg:p-8">
-            <AdminRouteGate>{children}</AdminRouteGate>
-          </main>
-        </div>
-      </div>
+      <AdminFrame>{children}</AdminFrame>
     </AdminGuard>
+  );
+}
+
+/** Inside the guard, so the badge counts are only requested for staff. */
+function AdminFrame({ children }: { children: ReactNode }) {
+  const t = useTranslations('admin.shell');
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const badges = useAdminNavBadges();
+
+  return (
+    <div className="flex min-h-screen bg-muted/20">
+      <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto border-r bg-background lg:sticky lg:top-0 lg:flex lg:h-screen">
+        <SidebarBrand />
+        <AdminNav badges={badges} />
+        <SidebarFooter />
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center gap-3 border-b bg-background px-4 py-3 lg:hidden">
+          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="icon" aria-label={t('openMenu')}>
+                <Menu className="h-4 w-4" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-64 p-0">
+              <SheetTitle className="sr-only">{t('navigation')}</SheetTitle>
+              <div className="flex h-full flex-col overflow-y-auto">
+                <SidebarBrand />
+                <AdminNav onNavigate={() => setMobileOpen(false)} badges={badges} />
+                <SidebarFooter />
+              </div>
+            </SheetContent>
+          </Sheet>
+          <span className="text-sm font-semibold">{t('brand')}</span>
+        </header>
+
+        <main tabIndex={-1} className="min-w-0 flex-1 p-4 outline-none lg:p-8">
+          <AdminRouteGate>{children}</AdminRouteGate>
+        </main>
+      </div>
+    </div>
   );
 }

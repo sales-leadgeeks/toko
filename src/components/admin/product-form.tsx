@@ -27,6 +27,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useAdminBrands, useAdminCategories } from '@/entities/admin/hooks';
+import { slugify } from '@/entities/admin/slug';
 import type {
   AdminProductDetail,
   AdminProductInput,
@@ -34,15 +35,6 @@ import type {
   AdminProductVariantInput,
 } from '@/entities/admin/types';
 import { isFormDirty, useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
-
-/** Mirrors the backend `slugify` closely enough for a form default. */
-export function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
 
 /** Sentinel for "no category/brand", since Radix Select cannot hold an empty value. */
 const NONE = '__none__';

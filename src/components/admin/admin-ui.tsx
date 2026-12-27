@@ -8,7 +8,7 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import { AdminForbidden } from '@/components/admin/admin-access-ui';
+import { AdminForbidden, sharedErrorKey } from '@/components/admin/admin-access-ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { forbiddenInfo } from '@/entities/admin/access';
@@ -66,7 +66,13 @@ export function AdminError({ error, onRetry }: { error: unknown; onRetry?: () =>
 
 function AdminLoadError({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const t = useTranslations('admin.ui');
-  const message = error instanceof Error ? error.message : t('errorFallback');
+  const tErrors = useTranslations('errors.api');
+  const shared = sharedErrorKey(error);
+  const message = shared
+    ? tErrors(shared)
+    : error instanceof Error && error.message
+      ? error.message
+      : t('errorFallback');
   return (
     <div
       className="flex flex-col items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-6 py-12 text-center"
@@ -96,6 +102,53 @@ export function AdminEmpty({ message, action }: { message: string; action?: Reac
       <p className="text-sm text-muted-foreground">{message}</p>
       {action}
     </div>
+  );
+}
+
+/** "Page X of Y" with previous/next buttons; renders nothing for a single page. */
+export function AdminPagination({
+  page,
+  totalPages,
+  onPageChange,
+  disabled = false,
+  className,
+}: {
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  /** While the next page loads. */
+  disabled?: boolean;
+  className?: string;
+}) {
+  const t = useTranslations('admin.common');
+  if (totalPages <= 1) return null;
+  return (
+    <nav
+      aria-label={t('pagination')}
+      className={cn('mt-4 flex items-center justify-between gap-3', className)}
+    >
+      <p className="text-sm text-muted-foreground" aria-live="polite">
+        {t('pageOf', { page, total: totalPages })}
+      </p>
+      <div className="flex gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={disabled || page <= 1}
+          onClick={() => onPageChange(Math.max(1, page - 1))}
+        >
+          {t('previous')}
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={disabled || page >= totalPages}
+          onClick={() => onPageChange(Math.min(totalPages, page + 1))}
+        >
+          {t('next')}
+        </Button>
+      </div>
+    </nav>
   );
 }
 

@@ -3,18 +3,18 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { adminApi } from '../api';
 import { adminKeys } from '../keys';
 import type {
+  AdminFlashSale,
   AdminFlashSaleInput,
-  AdminFlashSaleListParams,
   AdminFlashSaleStatus,
   AdminFlashSaleUpdateInput,
 } from '../types';
 
 import { ADMIN_STALE_TIME as STALE_TIME } from './shared';
 
-export function useAdminFlashSales(params: AdminFlashSaleListParams = {}) {
+export function useAdminFlashSales() {
   return useQuery({
-    queryKey: adminKeys.flashSales(params),
-    queryFn: () => adminApi.getFlashSales(params),
+    queryKey: adminKeys.flashSales(),
+    queryFn: () => adminApi.getFlashSales(),
     staleTime: STALE_TIME,
   });
 }
@@ -55,8 +55,12 @@ export function useUpdateAdminFlashSaleStatus() {
   return useMutation({
     mutationFn: ({ id, status }: { id: string; status: AdminFlashSaleStatus }) =>
       adminApi.updateFlashSaleStatus(id, status),
-    onSuccess: () => {
+    onSuccess: (result, { id }) => {
+      queryClient.setQueryData<AdminFlashSale>(adminKeys.flashSale(id), (sale) =>
+        sale ? { ...sale, status: result.status } : sale,
+      );
       void queryClient.invalidateQueries({ queryKey: ['admin', 'flash-sales'] });
+      void queryClient.invalidateQueries({ queryKey: adminKeys.flashSale(id) });
     },
   });
 }

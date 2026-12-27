@@ -24,18 +24,10 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { slugify } from '@/entities/admin/slug';
 import type { AdminTaxonomy, AdminTaxonomyInput } from '@/entities/admin/types';
 import { isFormDirty, useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 import { useToast } from '@/shared/ui/toast';
-
-/** Mirrors the backend `slugify` closely enough for a form default. */
-function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
 
 interface TaxonomyQuery {
   data?: AdminTaxonomy[];

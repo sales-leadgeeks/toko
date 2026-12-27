@@ -7,10 +7,14 @@ import type { AdminProductInput, AdminProductListParams } from '../types';
 import { invalidateCatalog } from './catalog-ops';
 import { ADMIN_STALE_TIME as STALE_TIME } from './shared';
 
-export function useAdminProducts(params: AdminProductListParams = {}) {
+export function useAdminProducts(
+  params: AdminProductListParams = {},
+  options: { enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: adminKeys.products(params),
     queryFn: () => adminApi.getProducts(params),
+    enabled: options.enabled ?? true,
     staleTime: STALE_TIME,
   });
 }

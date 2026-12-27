@@ -38,30 +38,67 @@ function DialogCloseLabel() {
   return <span className="sr-only">{t('close')}</span>;
 }
 
+/**
+ * Radix gives focus back to a `DialogTrigger` only, so a dialog opened from state would drop it on
+ * `<body>`. Remember what had focus when the dialog opened and return there; when that control is
+ * gone (its row was deleted), move to a focusable `<main>` instead.
+ */
+function useReturnFocus() {
+  const opener = React.useRef<HTMLElement | null>(null);
+
+  const rememberOpener = () => {
+    const active = document.activeElement;
+    opener.current = active instanceof HTMLElement && active !== document.body ? active : null;
+  };
+
+  const returnFocus = (event: Event) => {
+    if (event.defaultPrevented || !opener.current) return;
+    event.preventDefault();
+    if (opener.current.isConnected) opener.current.focus();
+    // Another dialog that closed at the same time may already have placed the focus.
+    if (document.activeElement === document.body) {
+      document.querySelector<HTMLElement>('main[tabindex]')?.focus({ preventScroll: true });
+    }
+  };
+
+  return { rememberOpener, returnFocus };
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
-  <DialogPortal>
-    <DialogOverlay />
-    <DialogPrimitive.Content
-      ref={ref}
-      className={cn(
-        'fixed z-50 grid w-full gap-4 rounded-b-lg border bg-background p-6 shadow-lg duration-200 sm:max-w-lg sm:rounded-lg',
-        className,
-      )}
-      tabIndex={-1}
-      aria-modal="true"
-      {...props}
-    >
-      {children}
-      <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-        <X className="h-4 w-4" />
-        <DialogCloseLabel />
-      </DialogPrimitive.Close>
-    </DialogPrimitive.Content>
-  </DialogPortal>
-));
+>(({ className, children, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
+  const { rememberOpener, returnFocus } = useReturnFocus();
+  return (
+    <DialogPortal>
+      <DialogOverlay />
+      <DialogPrimitive.Content
+        ref={ref}
+        className={cn(
+          'fixed z-50 grid w-full gap-4 rounded-b-lg border bg-background p-6 shadow-lg duration-200 sm:max-w-lg sm:rounded-lg',
+          className,
+        )}
+        tabIndex={-1}
+        aria-modal="true"
+        onOpenAutoFocus={(event) => {
+          rememberOpener();
+          onOpenAutoFocus?.(event);
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          returnFocus(event);
+        }}
+        {...props}
+      >
+        {children}
+        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+          <X className="h-4 w-4" />
+          <DialogCloseLabel />
+        </DialogPrimitive.Close>
+      </DialogPrimitive.Content>
+    </DialogPortal>
+  );
+});
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (

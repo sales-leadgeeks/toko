@@ -1,7 +1,6 @@
 import type {
   AdminFlashSale,
   AdminFlashSaleInput,
-  AdminFlashSaleListParams,
   AdminFlashSaleStatus,
   AdminFlashSaleStatusUpdate,
   AdminFlashSaleUpdateInput,
@@ -12,13 +11,40 @@ import { buildQuery } from './query';
 import { apiClient } from '@/lib/api/apiClient';
 import type { ApiResponse, PaginatedResponse } from '@/lib/api/types';
 
+/** Rows per request, the most the endpoint allows. */
+const PAGE_ROWS = 100;
+/** Stops a runaway loop; 20 pages is 2,000 campaign items. */
+const MAX_PAGES = 20;
+
 export const adminFlashSalesApi = {
-  async getFlashSales(
-    params: AdminFlashSaleListParams = {},
-  ): Promise<PaginatedResponse<AdminFlashSale>> {
-    return apiClient<PaginatedResponse<AdminFlashSale>>(`/admin/flash-sales${buildQuery(params)}`, {
-      requiresAuth: true,
-    });
+  /**
+   * Every campaign, newest first. The endpoint applies `limit` to campaign items rather than to
+   * campaigns, so one page can cut a campaign short or leave others out, while `totalItems` counts
+   * campaigns. Reading on until a page is not full, and joining the parts, gives the whole list.
+   */
+  async getFlashSales(): Promise<AdminFlashSale[]> {
+    const campaigns = new Map<string, AdminFlashSale>();
+    for (let page = 1; page <= MAX_PAGES; page += 1) {
+      const { data } = await apiClient<PaginatedResponse<AdminFlashSale>>(
+        `/admin/flash-sales${buildQuery({ page, limit: PAGE_ROWS })}`,
+        { requiresAuth: true },
+      );
+      let rows = 0;
+      for (const campaign of data ?? []) {
+        rows += Math.max(1, campaign.items.length);
+        const known = campaigns.get(campaign.id);
+        const knownItems = new Set(known?.items.map((item) => item.id));
+        campaigns.set(campaign.id, {
+          ...campaign,
+          items: [
+            ...(known?.items ?? []),
+            ...campaign.items.filter((item) => !knownItems.has(item.id)),
+          ],
+        });
+      }
+      if (rows < PAGE_ROWS) break;
+    }
+    return [...campaigns.values()];
   },
 
   async getFlashSale(id: string): Promise<AdminFlashSale> {
