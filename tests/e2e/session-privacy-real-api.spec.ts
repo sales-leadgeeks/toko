@@ -72,6 +72,104 @@ test('an ended session asks for the password and keeps the form', async ({ page,
   await expect(page.getByText('Profil berhasil diperbarui').first()).toBeVisible();
 });
 
+test('a failing API is not a sign-out: the page waits for a retry', async ({ page }) => {
+  await registerThrowaway(page, 'unknown');
+  let isDown = true;
+  await page.route('**/api/v1/auth/me', (route) =>
+    isDown ? route.fulfill({ status: 503, json: { error: { code: 'X' } } }) : route.fallback(),
+  );
+
+  await page.goto('/account/orders?page=1');
+  await expect(page.getByText('Akun Anda belum bisa dimuat')).toBeVisible();
+  await expect(page).toHaveURL(/\/account\/orders\?page=1$/);
+
+  isDown = false;
+  await page.getByRole('button', { name: 'Coba lagi' }).click();
+  await expect(page.getByText('Belum ada pesanan')).toBeVisible();
+});
+
+test('a lost connection during start-up repairs itself', async ({ page }) => {
+  await registerThrowaway(page, 'offline');
+  await page.route('**/api/v1/auth/me', (route) => route.abort());
+  await page.goto('/account/orders');
+  await expect(page.getByText('Akun Anda belum bisa dimuat')).toBeVisible();
+
+  await page.unroute('**/api/v1/auth/me');
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(page.getByText('Belum ada pesanan')).toBeVisible();
+});
+
+test('an expired tab belongs to whoever signs in next, and shows nothing of the first user', async ({
+  page,
+  context,
+  browser,
+}) => {
+  const other = await browser.newPage();
+  const otherEmail = await registerThrowaway(other, 'second');
+  await other.close();
+
+  await registerThrowaway(page, 'first');
+  await page.goto('/account/profile');
+  const name = page.locator('input[name="name"]');
+  await expect(name).toHaveValue('E2E first');
+  await context.clearCookies();
+  await spoilAccessToken(page);
+  await page.getByRole('button', { name: 'Simpan perubahan' }).dispatchEvent('click');
+  await expect(page.getByRole('dialog', { name: 'Sesi Anda telah berakhir' })).toBeVisible();
+
+  const second = await context.newPage();
+  await second.goto('/login');
+  await second.fill('input[name="email"]', otherEmail);
+  await second.fill('input[name="password"]', PASSWORD);
+  await second.getByTestId('login-submit').click();
+  await second.waitForURL('/');
+
+  await expect(name).toHaveValue('E2E second');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('signing out everywhere removes the notifications of every device', async ({ page }) => {
+  await registerThrowaway(page, 'everywhere');
+  await page.goto('/account/profile');
+  const calls: string[] = [];
+  page.on('response', (response) => {
+    const { pathname, search } = new URL(response.url());
+    if (
+      /logout\/all|push\/subscription/.test(pathname) &&
+      response.request().method() !== 'OPTIONS'
+    )
+      calls.push(`${response.request().method()} ${pathname}${search} ${response.status()}`);
+  });
+  const signOut = { name: 'Keluar dari semua perangkat' };
+  await page.getByRole('button', signOut).click();
+  await page.getByRole('dialog').getByRole('button', signOut).click();
+
+  await page.waitForURL('/login');
+  expect(calls).toEqual([
+    'POST /api/v1/auth/logout/all 204',
+    'DELETE /api/v1/push/subscription 200',
+  ]);
+});
+
+test('an account preference counts in every open tab', async ({ page, context }) => {
+  await registerThrowaway(page, 'tabs');
+  await page.goto('/account/privacy');
+  const second = await context.newPage();
+  await second.goto('/');
+  await second.evaluate(() => {
+    (window as { changes?: string[] }).changes = [];
+    addEventListener('storage', ({ key, newValue }) => {
+      if (key === 'toko:account-consent' && newValue)
+        (window as { changes?: string[] }).changes!.push(newValue);
+    });
+  });
+  await page.getByRole('switch', { name: 'Analitik' }).click();
+  await page.getByRole('button', { name: 'Simpan perubahan' }).click();
+  await expect
+    .poll(() => second.evaluate(() => (window as { changes?: string[] }).changes))
+    .toEqual(['{"analytics":false,"personalization":true}']);
+});
+
 test('a customer sets preferences, downloads their data and deletes the account', async ({
   page,
 }) => {
