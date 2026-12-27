@@ -5,7 +5,7 @@ import { CheckCircle2, MailCheck, MailWarning } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { useAuth } from '@/components/providers/AuthProvider';
@@ -31,6 +31,8 @@ function VerifyEmailContent() {
   const emailParam = useMemo(() => searchParams.get('email') ?? '', [searchParams]);
   const [status, setStatus] = useState<VerificationStatus>('idle');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  // A token works once, so it must never be sent a second time.
+  const sentToken = useRef<string | null>(null);
   const [isResending, setIsResending] = useState(false);
   const [resendMessage, setResendMessage] = useState<string | null>(null);
 
@@ -48,39 +50,33 @@ function VerifyEmailContent() {
   }, [emailParam, reset, user?.email]);
 
   useEffect(() => {
-    if (!token) {
-      return;
-    }
-
-    let active = true;
+    if (!token || sentToken.current === token) return;
+    sentToken.current = token;
     setStatus('verifying');
     authApi
       .verifyEmail({ token })
-      .then((response) => {
-        if (!active) return;
-        setStatus('success');
-        // `null` renders the localized `auth.verify.verified` fallback.
-        setStatusMessage(response.message ?? null);
-        if (isAuthenticated) {
-          void refreshUser();
-        }
-      })
-      .catch((error) => {
-        if (!active) return;
+      .then(() => setStatus('success'))
+      .catch((error: unknown) => {
         setStatus('error');
         setStatusMessage(errorMessage(error, tErrors));
       });
+  }, [token, tErrors]);
 
-    return () => {
-      active = false;
-    };
-  }, [isAuthenticated, token, refreshUser, tErrors]);
+  // The session may still be loading when the answer arrives, so this waits for both.
+  const isVerified = status === 'success';
+  const refreshUserRef = useRef(refreshUser);
+  useEffect(() => {
+    refreshUserRef.current = refreshUser;
+  });
+  useEffect(() => {
+    if (isVerified && isAuthenticated) void refreshUserRef.current();
+  }, [isVerified, isAuthenticated]);
 
   const onResend = async (values: ResendVerificationInput) => {
     setIsResending(true);
     try {
-      const response = await authApi.resendVerification(values);
-      setResendMessage(response.message ?? t('resendSuccess'));
+      await authApi.resendVerification(values);
+      setResendMessage(t('resendSuccess'));
     } catch (error) {
       setError('root', { message: errorMessage(error, tErrors) });
     } finally {

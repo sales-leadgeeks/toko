@@ -30,7 +30,7 @@ export function RewardsCatalog({ userPoints }: { userPoints: number }) {
             <Skeleton key={key} className="h-36 w-full rounded-xl" />
           ))}
         </div>
-      ) : isError ? (
+      ) : isError && !rewards ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
           <p className="text-destructive">{t('loadFailed')}</p>
           <Button variant="outline" size="sm" onClick={() => void refetch()}>

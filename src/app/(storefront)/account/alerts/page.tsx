@@ -117,7 +117,7 @@ export default function AlertsPage() {
     );
   }
 
-  if (error) {
+  if (error && !data) {
     return (
       <div className="space-y-6">
         {header}

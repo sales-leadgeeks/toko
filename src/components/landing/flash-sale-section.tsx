@@ -7,16 +7,16 @@ import { useTranslations } from 'next-intl';
 import { FlashSaleCard } from '@/components/flash-sale/flash-sale-card';
 import { FlashSaleCountdown } from '@/components/flash-sale/flash-sale-countdown';
 import { PRODUCT_GRID_CLASS } from '@/components/product-rail';
-import { activeFlashSale, useFlashSalesQuery, useNow } from '@/entities/promo/flash-sales';
+import { activeFlashSales, useFlashSalesQuery, useNow } from '@/entities/promo/flash-sales';
 
 /** The running flash sale. Renders nothing without one, so the home page never shows an empty sale. */
 export function FlashSaleSection() {
   const t = useTranslations('catalog.flashSale');
   const { data: campaigns } = useFlashSalesQuery();
   const now = useNow();
-  const active = activeFlashSale(campaigns, now);
+  const active = activeFlashSales(campaigns, now).find(({ items }) => items.length > 0);
 
-  if (!active || active.items.length === 0) {
+  if (!active) {
     return null;
   }
 

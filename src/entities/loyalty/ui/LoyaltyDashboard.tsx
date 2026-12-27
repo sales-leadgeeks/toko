@@ -15,7 +15,7 @@ export function LoyaltyDashboard() {
   const t = useTranslations('account.loyalty');
   const { data: profile, isError, refetch } = useLoyaltyProfileQuery();
 
-  if (isError) {
+  if (isError && !profile) {
     return (
       <div
         role="alert"

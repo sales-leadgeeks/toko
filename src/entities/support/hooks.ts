@@ -8,10 +8,14 @@ const supportKeys = {
   messages: (ticketId: string) => ['support', 'tickets', ticketId, 'messages'] as const,
 };
 
+/** Replies from the store arrive while the page is open (live chat waits for REQ-012). */
+const REFRESH_MS = 60_000;
+
 export function useMyTicketsQuery(options: { enabled: boolean }) {
   return useQuery({
     queryKey: supportKeys.tickets,
     queryFn: () => customerOperationsApi.listTickets(),
+    refetchInterval: REFRESH_MS,
     ...options,
   });
 }
@@ -20,6 +24,7 @@ export function useTicketMessagesQuery(ticketId: string, options: { enabled: boo
   return useQuery({
     queryKey: supportKeys.messages(ticketId),
     queryFn: () => customerOperationsApi.listTicketMessages(ticketId),
+    refetchInterval: REFRESH_MS,
     ...options,
   });
 }

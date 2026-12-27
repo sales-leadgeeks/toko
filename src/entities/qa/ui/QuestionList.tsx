@@ -52,7 +52,7 @@ export function QuestionList({ productId, canAnswer = false, className }: Questi
     );
   }
 
-  if (error) {
+  if (error && !data) {
     return (
       <div
         className={cn(

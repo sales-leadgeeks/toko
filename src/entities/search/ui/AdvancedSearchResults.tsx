@@ -291,7 +291,7 @@ export function AdvancedSearchResults() {
           {/* Results Grid */}
           {showLoadingState ? (
             <ProductCardSkeleton count={6} />
-          ) : error ? (
+          ) : error && products.length === 0 ? (
             <div role="alert" className="rounded-2xl border border-dashed px-6 py-16 text-center">
               <p className="font-medium">{t('results.loadError')}</p>
               <p className="mt-1 text-sm text-muted-foreground">{errorMessage(error)}</p>

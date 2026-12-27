@@ -59,7 +59,7 @@ export default function OrderDetailPage() {
     return <OrderTrackingSkeleton />;
   }
 
-  if (error || !order) {
+  if (!order) {
     return (
       <EmptyState
         title={t('orderDetail.unavailableTitle')}

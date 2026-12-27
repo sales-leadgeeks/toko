@@ -19,13 +19,13 @@ interface RecentOrdersProps {
 export function RecentOrders({ limit = 5, className }: RecentOrdersProps) {
   const t = useTranslations('account');
   const fmt = useFormat();
-  const { data, isLoading, error } = useOrders(1, limit);
+  const { data, isLoading } = useOrders(1, limit);
 
   if (isLoading) {
     return <RecentOrdersSkeleton />;
   }
 
-  if (error || !data) {
+  if (!data) {
     return null;
   }
 

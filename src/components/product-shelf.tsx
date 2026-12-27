@@ -37,7 +37,7 @@ export function ProductShelf({
   const { data, isLoading, isError, refetch } = useProducts(filters);
   const products = (select ? data?.data.filter(select) : data?.data)?.slice(0, limit);
 
-  if (isError) {
+  if (isError && !data) {
     return (
       <div role="alert" className="rounded-2xl border border-dashed p-8 text-center text-sm">
         <p className="text-muted-foreground">{t('loadFailed')}</p>

@@ -234,7 +234,10 @@ describe('reviews', () => {
       ),
     );
     const { unmount } = renderUi(<ReviewForm productId={PRODUCT_ID} />);
-    expect(screen.getByRole('link', { name: 'Masuk' })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: 'Masuk' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/login/),
+    );
     unmount();
 
     auth.user = customer;

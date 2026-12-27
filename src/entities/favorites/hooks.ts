@@ -59,8 +59,10 @@ async function moveGuestFavoritesToAccount(accountItems: FavoriteItem[]): Promis
       await toggleFavorite(item.productId);
       moved = true;
     } catch (error) {
-      // Keep it for the next visit, unless the API refuses the product itself.
-      const refused = error instanceof ApiClientError && error.status >= 400 && error.status < 500;
+      // Keep it for the next visit, unless the API refuses the product itself (not the session or
+      // the number of requests).
+      const refused =
+        error instanceof ApiClientError && (error.status === 400 || error.status === 404);
       if (!refused) failed.push(item);
     }
   }

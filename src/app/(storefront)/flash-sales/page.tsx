@@ -10,7 +10,7 @@ import { PRODUCT_GRID_CLASS } from '@/components/product-rail';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
-  activeFlashSale,
+  activeFlashSales,
   nextFlashSale,
   useFlashSalesQuery,
   useNow,
@@ -25,9 +25,8 @@ export default function FlashSalesPage() {
   const fmt = useFormat();
   const { data: campaigns, isLoading, isError, refetch } = useFlashSalesQuery();
   const now = useNow();
-  const active = activeFlashSale(campaigns, now);
+  const active = activeFlashSales(campaigns, now).filter(({ items }) => items.length > 0);
   const next = nextFlashSale(campaigns, now);
-  const maxDiscount = Math.max(0, ...(active?.items ?? []).map((item) => item.discountBps));
 
   return (
     <div className="space-y-6">
@@ -47,7 +46,7 @@ export default function FlashSalesPage() {
             <Card key={i} className="h-72 animate-pulse bg-muted" />
           ))}
         </div>
-      ) : isError ? (
+      ) : isError && !campaigns ? (
         <div className="space-y-4 py-12 text-center" role="alert">
           <p className="text-destructive">{t('loadFailed')}</p>
           <Button variant="outline" onClick={() => void refetch()}>
@@ -56,27 +55,10 @@ export default function FlashSalesPage() {
         </div>
       ) : (
         <>
-          {active ? (
-            <SaleTimer
-              campaign={active}
-              target={active.endsAt}
-              now={now}
-              caption={
-                maxDiscount > 0
-                  ? t('endsInUpTo', { percent: String(Math.round(maxDiscount / 100)) })
-                  : t('endsIn')
-              }
-              tone="rose"
-            />
-          ) : null}
-          {active && active.items.length > 0 ? (
-            <ul className={PRODUCT_GRID_CLASS} role="list">
-              {active.items.map((item) => (
-                <li key={item.id} className="flex">
-                  <FlashSaleCard item={item} campaignId={active.id} />
-                </li>
-              ))}
-            </ul>
+          {active.length > 0 ? (
+            active.map((campaign) => (
+              <RunningSale key={campaign.id} campaign={campaign} now={now} />
+            ))
           ) : (
             <EmptyState
               icon={<Flame aria-hidden="true" />}
@@ -102,7 +84,7 @@ export default function FlashSalesPage() {
         </>
       )}
 
-      {active ? (
+      {active.length > 0 ? (
         <div className="border-t pt-4 text-center">
           <Link
             href="/products"
@@ -113,6 +95,33 @@ export default function FlashSalesPage() {
         </div>
       ) : null}
     </div>
+  );
+}
+
+function RunningSale({ campaign, now }: { campaign: FlashSaleCampaign; now: number }) {
+  const t = useTranslations('catalog.flashSale');
+  const maxDiscount = Math.max(0, ...campaign.items.map((item) => item.discountBps));
+  return (
+    <section aria-label={campaign.name} className="space-y-6">
+      <SaleTimer
+        campaign={campaign}
+        target={campaign.endsAt}
+        now={now}
+        caption={
+          maxDiscount > 0
+            ? t('endsInUpTo', { percent: String(Math.round(maxDiscount / 100)) })
+            : t('endsIn')
+        }
+        tone="rose"
+      />
+      <ul className={PRODUCT_GRID_CLASS} role="list">
+        {campaign.items.map((item) => (
+          <li key={item.id} className="flex">
+            <FlashSaleCard item={item} campaignId={campaign.id} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

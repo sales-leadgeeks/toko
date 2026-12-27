@@ -1,7 +1,9 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import type { Route } from 'next';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Controller, useForm } from 'react-hook-form';
 
@@ -12,6 +14,7 @@ import { Stars } from './Stars';
 
 import { useAuth } from '@/components/providers/AuthProvider';
 import { cn } from '@/lib/utils';
+import { withRedirectParam } from '@/shared/lib/use-redirect-param';
 import { GuardedButton } from '@/shared/ui/GuardedButton';
 
 export interface ReviewFormProps {
@@ -23,6 +26,7 @@ export interface ReviewFormProps {
 export function ReviewForm({ productId, className }: ReviewFormProps) {
   const t = useTranslations('product.reviews.form');
   const { user, isAuthenticated, isLoading } = useAuth();
+  const pathname = usePathname();
   const { hasReviewed } = useHasReviewedProduct(productId, user?.id);
 
   if (isAuthenticated && !hasReviewed) {
@@ -40,7 +44,7 @@ export function ReviewForm({ productId, className }: ReviewFormProps) {
             : t.rich('signInPrompt', {
                 login: (chunks) => (
                   <Link
-                    href="/login"
+                    href={withRedirectParam('/login', pathname) as Route}
                     className="font-medium text-primary underline hover:no-underline"
                   >
                     {chunks}
@@ -48,7 +52,7 @@ export function ReviewForm({ productId, className }: ReviewFormProps) {
                 ),
                 register: (chunks) => (
                   <Link
-                    href="/register"
+                    href={withRedirectParam('/register', pathname) as Route}
                     className="font-medium text-primary underline hover:no-underline"
                   >
                     {chunks}

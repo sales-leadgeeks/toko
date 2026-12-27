@@ -76,7 +76,7 @@ function NotificationList() {
     );
   }
 
-  if (error) {
+  if (error && !data) {
     return (
       <div className="space-y-4">
         <h1 className="text-2xl font-bold">{t('title')}</h1>

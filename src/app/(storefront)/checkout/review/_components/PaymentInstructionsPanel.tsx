@@ -182,8 +182,10 @@ export function PaymentInstructionsPanel({
         {method ? <p className="text-sm text-muted-foreground">{method}</p> : null}
       </div>
       <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
-        {instructions.steps.map((step) => (
-          <li key={step}>{step}</li>
+        {(['first', 'second', 'third'] as const).map((step) => (
+          <li key={step}>
+            {t(`steps.${instructions.channel === 'snap' ? 'gateway' : 'manual'}.${step}`)}
+          </li>
         ))}
       </ol>
       {bankNumber ? (

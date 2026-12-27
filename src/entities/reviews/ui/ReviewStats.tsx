@@ -30,7 +30,7 @@ export function ReviewStats({ productId, className }: ReviewStatsProps) {
     );
   }
 
-  if (error) {
+  if (error && !data) {
     return (
       <QueryError
         className={className}

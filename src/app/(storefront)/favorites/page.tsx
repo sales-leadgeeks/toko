@@ -74,7 +74,7 @@ export default function FavoritesPage() {
 
       {isPending ? (
         <FavoritesGridSkeleton />
-      ) : isError ? (
+      ) : isError && !favorites ? (
         <div role="alert" className="space-y-4 py-12 text-center">
           <HeartCrack className="mx-auto h-12 w-12 text-muted-foreground" aria-hidden="true" />
           <p className="font-medium">{t('loadFailed')}</p>

@@ -52,7 +52,7 @@ export function ReviewList({ productId, pageSize = 5, className }: ReviewListPro
       </span>
       {isLoading ? (
         <ReviewListSkeleton count={pageSize} />
-      ) : error ? (
+      ) : error && !data ? (
         <QueryError title={t('loadError')} error={error} onRetry={() => void refetch()} />
       ) : data && data.data.length > 0 ? (
         <div className="space-y-3" aria-busy={isFetching ? 'true' : undefined}>

@@ -16,6 +16,7 @@ const refreshUserMock = vi.fn();
 let mockToken = '';
 let mockEmailParam = '';
 let mockIsAuthenticated = false;
+let unstableRefresh = false;
 
 vi.mock('next/navigation', async () => {
   const actual = await vi.importActual<typeof import('next/navigation')>('next/navigation');
@@ -40,7 +41,7 @@ vi.mock('@/components/providers/AuthProvider', () => {
     useAuth: () => ({
       user: mockIsAuthenticated ? { email: 'user@example.com', name: 'User' } : null,
       isAuthenticated: mockIsAuthenticated,
-      refreshUser: refreshUserMock,
+      refreshUser: unstableRefresh ? () => refreshUserMock() : refreshUserMock,
     }),
   };
 });
@@ -53,6 +54,7 @@ beforeEach(() => {
   mockToken = '';
   mockEmailParam = '';
   mockIsAuthenticated = false;
+  unstableRefresh = false;
 });
 
 function createQueryClient() {
@@ -101,7 +103,8 @@ describe('VerifyEmailPage', () => {
     await waitFor(() => {
       expect(verifyCalled).toBe(true);
       expect(screen.getByRole('heading', { name: /Email terverifikasi/i })).toBeInTheDocument();
-      expect(screen.getByText(/Email verified successfully/i)).toBeInTheDocument();
+      // Our own text: the API answers in English only.
+      expect(screen.getByText('Email berhasil diverifikasi.')).toBeInTheDocument();
     });
 
     const redirectButton = screen.getByRole('link', { name: /Kembali ke login/i });
@@ -127,6 +130,34 @@ describe('VerifyEmailPage', () => {
 
     const redirectButton = screen.getByRole('link', { name: /Pergi ke akun/i });
     expect(redirectButton).toHaveAttribute('href', '/account');
+  });
+
+  it('sends a token once, also when the page renders again after the account is refreshed', async () => {
+    mockToken = 'one-time-token';
+    mockIsAuthenticated = true;
+    // As in the real provider before its functions were memoised: a new function on every render.
+    unstableRefresh = true;
+    const sent: string[] = [];
+    server.use(
+      http.post(apiPath('/auth/email/verify'), async ({ request }) => {
+        const { token } = (await request.json()) as { token: string };
+        sent.push(token);
+        return sent.length === 1
+          ? HttpResponse.json({ data: { message: 'email verified' } })
+          : HttpResponse.json({ error: { code: 'INVALID_TOKEN' } }, { status: 400 });
+      }),
+    );
+
+    const { rerender } = renderWithClient(<VerifyEmailPage />);
+    expect(await screen.findByRole('heading', { name: 'Email terverifikasi' })).toBeInTheDocument();
+    rerender(
+      <QueryClientProvider client={createQueryClient()}>
+        <VerifyEmailPage />
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(refreshUserMock).toHaveBeenCalledTimes(1));
+    expect(sent).toEqual(['one-time-token']);
+    expect(screen.getByRole('heading', { name: 'Email terverifikasi' })).toBeInTheDocument();
   });
 
   it('shows error message and resend form if verification fails', async () => {
@@ -179,7 +210,7 @@ describe('VerifyEmailPage', () => {
 
     await waitFor(() => {
       expect(resendCalled).toBe(true);
-      expect(screen.getByText(/Verification email sent successfully/i)).toBeInTheDocument();
+      expect(screen.getByText('Email verifikasi berhasil dikirim.')).toBeInTheDocument();
     });
   });
 });

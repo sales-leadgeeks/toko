@@ -57,8 +57,8 @@ describe('search autocomplete history', () => {
     await user.click(screen.getByLabelText('Cari produk'));
 
     expect(screen.queryByText('Pencarian Terakhir')).not.toBeInTheDocument();
-    // Popular searches remain as the fallback suggestion list.
-    expect(screen.getByText('Pencarian Populer')).toBeInTheDocument();
+    // Trending searches wait for the API (REQ-005); nothing is made up in the meantime.
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
   });
 
   it('re-runs a stored search when clicked', async () => {

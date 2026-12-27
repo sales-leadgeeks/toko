@@ -33,7 +33,7 @@ export function NotificationBell() {
   const router = useRouter();
 
   const { data: unread } = useUnreadNotificationCount({ enabled: isAuthenticated });
-  const { data, isLoading } = useNotifications(1, 8, { enabled: isAuthenticated });
+  const { data, isLoading, refetch } = useNotifications(1, 8, { enabled: isAuthenticated });
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
 
@@ -53,7 +53,8 @@ export function NotificationBell() {
   };
 
   return (
-    <DropdownMenu>
+    // The badge is polled; the list is brought up to date when it is looked at.
+    <DropdownMenu onOpenChange={(open) => open && void refetch()}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"

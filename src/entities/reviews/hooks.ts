@@ -151,7 +151,9 @@ export function useCreateReviewMutation(productId: string) {
 
       const previousLists = snapshotLists(queryClient, productId);
       for (const [key, list] of previousLists) {
-        if (!list || list.meta.page > 1) continue;
+        // The longer list only answers "has this customer reviewed it"; adding the row there would
+        // replace the form, and what was typed, before the API accepts the review.
+        if (!list || list.meta.page > 1 || list.meta.pageSize === HAS_REVIEWED_PAGE_SIZE) continue;
         queryClient.setQueryData<ReviewListResponse>(key, {
           ...list,
           data: [optimisticReview, ...list.data].slice(0, list.meta.pageSize),

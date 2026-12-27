@@ -32,7 +32,7 @@ const TYPE_ICONS: Record<PushPreferenceType, typeof Bell> = {
 export function PushPreferencesCard({ className }: PushPreferencesCardProps) {
   const t = useTranslations('account.push');
   const push = usePushSubscription();
-  const { data: preferences, isLoading, isError, refetch } = usePushPreferencesQuery();
+  const { data: preferences, isLoading, refetch } = usePushPreferencesQuery();
   const update = useUpdatePushPreferencesMutation();
   const sendTest = useSendTestPushMutation();
   const isSubscribed = push.status === 'subscribed';
@@ -71,7 +71,7 @@ export function PushPreferencesCard({ className }: PushPreferencesCardProps) {
           </p>
         ) : push.status === 'denied' ? (
           <p className="text-sm text-muted-foreground">{t('card.denied')}</p>
-        ) : isError || !preferences ? (
+        ) : !preferences ? (
           <div className="flex flex-wrap items-center gap-3 text-sm" role="alert">
             <p className="text-destructive">{t('card.loadError')}</p>
             <Button variant="outline" size="sm" onClick={() => void refetch()}>

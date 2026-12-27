@@ -111,7 +111,7 @@ export function TransactionHistory({ className }: TransactionHistoryProps) {
     );
   }
 
-  if (error) {
+  if (error && !data) {
     return (
       <div
         className={cn(

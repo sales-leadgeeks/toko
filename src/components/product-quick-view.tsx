@@ -16,6 +16,7 @@ import { useAddToCartMutation } from '@/entities/cart/hooks';
 import type { ListingCampaign } from '@/entities/cart/use-add-from-listing';
 import { useProduct } from '@/entities/catalog/hooks';
 import { FavToggle } from '@/entities/favorites/ui/FavToggle';
+import { useProductFlashSale } from '@/entities/promo/flash-sales';
 import type { ProductDetail } from '@/lib/api/types';
 import { useFormat } from '@/shared/i18n/use-format';
 import { useCartStore } from '@/stores/cart-store';
@@ -67,7 +68,7 @@ export function ProductQuickView({ slug, isOpen, onClose, campaign }: ProductQui
 
 function QuickViewBody({
   product,
-  campaign,
+  campaign: givenCampaign,
   onClose,
 }: {
   product: ProductDetail;
@@ -83,10 +84,15 @@ function QuickViewBody({
   const cartId = useCartStore((state) => state.cartId);
   const addToCart = useAddToCartMutation();
 
+  const flashSale = useProductFlashSale(product.id);
+
   // One variant needs no choice; with several the shopper has to pick.
   const variantId = pickedId ?? (variants.length === 1 ? variants[0].id : null);
   const variant = variants.find((candidate) => candidate.id === variantId);
   const mustPick = variants.length > 1 && !variant;
+  const plainPrice = variant?.price ?? product.price;
+  const running = givenCampaign ?? flashSale;
+  const campaign = running && running.price < plainPrice ? running : undefined;
   const price = campaign?.price ?? variant?.price ?? product.price;
   const regularPrice = campaign ? (variant?.price ?? product.price) : product.originalPrice;
   const currency = product.currency || 'IDR';

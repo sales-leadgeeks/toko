@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, Search, TrendingUp, X } from 'lucide-react';
+import { Clock, Search, X } from 'lucide-react';
 import type { Route } from 'next';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -28,12 +28,17 @@ export function SearchAutocomplete({ className, placeholder }: SearchAutocomplet
   const [isOpen, setIsOpen] = useState(false);
   const [debouncedValue, setDebouncedValue] = useState(value);
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const recentSearches = useSearchStore((state) => state.recentSearches);
   const addRecentSearch = useSearchStore((state) => state.addRecentSearch);
   const removeRecentSearch = useSearchStore((state) => state.removeRecentSearch);
   const clearRecentSearches = useSearchStore((state) => state.clearRecentSearches);
 
-  const { data: searchResults } = useProducts(
+  const {
+    data: searchResults,
+    isLoading,
+    isError,
+  } = useProducts(
     {
       q: debouncedValue,
       limit: 5,
@@ -83,13 +88,32 @@ export function SearchAutocomplete({ className, placeholder }: SearchAutocomplet
     setValue('');
   };
 
-  const popularSearches = ['Laptop', 'Smartphone', 'Headphones', 'Camera'];
+  const isSearching = value.trim().length >= 2;
+  const isWaiting = isLoading || debouncedValue !== value;
+  const hasPanel = isSearching || recentSearches.length > 0;
 
   return (
-    <div ref={containerRef} className={cn('relative w-full max-w-lg', className)} role="search">
+    <div
+      ref={containerRef}
+      className={cn('relative w-full max-w-lg', className)}
+      role="search"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !isOpen) return;
+        event.stopPropagation();
+        setIsOpen(false);
+        inputRef.current?.focus();
+      }}
+      onBlur={(event) => {
+        // Focus moved on to something outside, by keyboard or by pointer.
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          setIsOpen(false);
+        }
+      }}
+    >
       <div className="relative flex items-center">
         <Search aria-hidden="true" className="absolute left-3 h-4 w-4 text-muted-foreground" />
         <Input
+          ref={inputRef}
           aria-label={t('label')}
           data-search-input=""
           className="pl-10"
@@ -100,6 +124,7 @@ export function SearchAutocomplete({ className, placeholder }: SearchAutocomplet
             setIsOpen(true);
           }}
           onFocus={() => setIsOpen(true)}
+          onClick={() => setIsOpen(true)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               handleSearch(value);
@@ -108,9 +133,9 @@ export function SearchAutocomplete({ className, placeholder }: SearchAutocomplet
         />
       </div>
 
-      {isOpen && (
+      {isOpen && hasPanel ? (
         <div className="absolute z-50 mt-2 w-full rounded-lg border bg-popover shadow-lg">
-          {debouncedValue.length >= 2 && searchResults?.data && searchResults.data.length > 0 ? (
+          {isSearching && !isWaiting && searchResults && searchResults.data.length > 0 ? (
             <div className="p-2">
               <p className="px-3 py-2 text-xs font-semibold text-muted-foreground">
                 {t('products')}
@@ -119,6 +144,7 @@ export function SearchAutocomplete({ className, placeholder }: SearchAutocomplet
                 {searchResults.data.map((product) => (
                   <li key={product.id}>
                     <button
+                      type="button"
                       onClick={() => handleProductClick(product.slug)}
                       className="flex w-full items-center gap-3 rounded-md p-2 text-left hover:bg-accent"
                     >
@@ -144,6 +170,7 @@ export function SearchAutocomplete({ className, placeholder }: SearchAutocomplet
               </ul>
               {searchResults.pagination.totalItems > 5 && (
                 <button
+                  type="button"
                   onClick={() => handleSearch(debouncedValue)}
                   className="mt-2 w-full rounded-md border-t py-2 text-center text-sm text-primary hover:bg-accent"
                 >
@@ -151,8 +178,10 @@ export function SearchAutocomplete({ className, placeholder }: SearchAutocomplet
                 </button>
               )}
             </div>
-          ) : debouncedValue.length >= 2 ? (
-            <div className="p-4 text-center text-sm text-muted-foreground">{t('noResults')}</div>
+          ) : isSearching ? (
+            <div className="p-4 text-center text-sm text-muted-foreground">
+              <p role="status">{t(isWaiting ? 'searching' : isError ? 'failed' : 'noResults')}</p>
+            </div>
           ) : (
             <div className="p-2">
               {recentSearches.length > 0 && (
@@ -163,6 +192,7 @@ export function SearchAutocomplete({ className, placeholder }: SearchAutocomplet
                       {t('recent')}
                     </p>
                     <button
+                      type="button"
                       onClick={clearRecentSearches}
                       className="text-xs text-muted-foreground hover:text-foreground"
                     >
@@ -176,6 +206,7 @@ export function SearchAutocomplete({ className, placeholder }: SearchAutocomplet
                         className="group flex items-center rounded-md hover:bg-accent"
                       >
                         <button
+                          type="button"
                           onClick={() => {
                             setValue(search);
                             handleSearch(search);
@@ -185,6 +216,7 @@ export function SearchAutocomplete({ className, placeholder }: SearchAutocomplet
                           {search}
                         </button>
                         <button
+                          type="button"
                           aria-label={t('removeRecent', { term: search })}
                           onClick={() => removeRecentSearch(search)}
                           className="mr-2 rounded p-1 text-muted-foreground hover:text-foreground"
@@ -196,29 +228,10 @@ export function SearchAutocomplete({ className, placeholder }: SearchAutocomplet
                   </ul>
                 </div>
               )}
-              <p className="px-3 py-2 text-xs font-semibold text-muted-foreground">
-                <TrendingUp className="mr-1 inline h-3 w-3" />
-                {t('popular')}
-              </p>
-              <ul>
-                {popularSearches.map((search) => (
-                  <li key={search}>
-                    <button
-                      onClick={() => {
-                        setValue(search);
-                        handleSearch(search);
-                      }}
-                      className="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-accent"
-                    >
-                      {search}
-                    </button>
-                  </li>
-                ))}
-              </ul>
             </div>
           )}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

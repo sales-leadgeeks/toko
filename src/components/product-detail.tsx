@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
+import { FlashSaleCountdown } from '@/components/flash-sale/flash-sale-countdown';
 import { Price } from '@/components/price';
 import { galleryImages, ProductImageGallery } from '@/components/product-image-gallery';
 import { ProductStickyAddToCart } from '@/components/product-sticky-add-to-cart';
@@ -15,6 +16,7 @@ import { useAddToCartMutation } from '@/entities/cart/hooks';
 import { variantLabel } from '@/entities/catalog/availability';
 import { useProduct } from '@/entities/catalog/hooks';
 import { FavToggle } from '@/entities/favorites/ui/FavToggle';
+import { useNow, useProductFlashSale } from '@/entities/promo/flash-sales';
 import { useReviewStatsQuery } from '@/entities/reviews/hooks';
 import { useIsOffScreen } from '@/hooks/use-is-off-screen';
 import { useFormat } from '@/shared/i18n/use-format';
@@ -36,6 +38,7 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
   const fmt = useFormat();
   // The detail payload carries no rating, so it comes from the review statistics.
   const { data: reviewStats } = useReviewStatsQuery(data?.id);
+  const flashSale = useProductFlashSale(data?.id);
   const { mutate, isProductInFlight } = useAddToCartMutation();
   const cartId = useCartStore((state) => state.cartId);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
@@ -59,7 +62,8 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
     return <ProductDetailSkeleton />;
   }
 
-  if (error) {
+  // A failed refresh keeps the product that is already there.
+  if (error && !data) {
     throw error;
   }
 
@@ -73,8 +77,13 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
       ? selectedVariantId
       : (variants.find((variant) => variant.stock > 0)?.id ?? variants[0]?.id ?? null);
   const selectedVariant = variants.find((variant) => variant.id === activeVariantId);
-  const availableStock = selectedVariant?.stock ?? data.stock;
-  const displayPrice = selectedVariant?.price ?? data.price;
+  const regularPrice = selectedVariant?.price ?? data.price;
+  // The API applies the same price to the cart line, because the campaign goes along with it.
+  const sale = flashSale && flashSale.price < regularPrice ? flashSale : undefined;
+  const displayPrice = sale?.price ?? regularPrice;
+  const originalPrice = sale ? regularPrice : data.originalPrice;
+  const variantStock = selectedVariant?.stock ?? data.stock;
+  const availableStock = sale ? Math.min(variantStock ?? sale.stock, sale.stock) : variantStock;
   // Same rule as the cart and the alerts API: a variant is sellable when its
   // stock is above zero, a product without variants when it is in stock.
   const isSellable = isTargetSellable({ inStock: data.inStock ?? true }, selectedVariant);
@@ -85,9 +94,10 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
     selectedVariantId === null && variants.filter((variant) => variant.stock > 0).length > 1;
   // Until a variant is picked, the bar must not show the default variant's price as if chosen:
   // when buyable variants differ in price it shows the lowest one as "From ...".
-  const buyablePrices = needsVariantChoice
-    ? variants.filter((variant) => variant.stock > 0).map((variant) => variant.price)
-    : [];
+  const buyablePrices =
+    needsVariantChoice && !sale
+      ? variants.filter((variant) => variant.stock > 0).map((variant) => variant.price)
+      : [];
   const stickyFromPrice =
     buyablePrices.length > 0 && Math.min(...buyablePrices) !== Math.max(...buyablePrices)
       ? Math.min(...buyablePrices)
@@ -113,6 +123,7 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
     mutate({
       productId: data.id,
       variantId: activeVariantId,
+      campaignId: sale?.id ?? null,
       quantity: 1,
       name: data.title,
       price: { amount: displayPrice, currency: data.currency || 'IDR' },
@@ -175,13 +186,14 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
               currency={data.currency || 'IDR'}
               className="text-3xl font-extrabold"
             />
-            {data.originalPrice && data.originalPrice > displayPrice ? (
+            {originalPrice && originalPrice > displayPrice ? (
               <s className="text-base text-muted-foreground">
                 <span className="sr-only">{t('originalPrice')} </span>
-                {fmt.currency(data.originalPrice, data.currency || 'IDR')}
+                {fmt.currency(originalPrice, data.currency || 'IDR')}
               </s>
             ) : null}
           </div>
+          {sale ? <FlashSaleNote endsAt={sale.endsAt} stock={sale.stock} /> : null}
           {data.description ? (
             <p className="whitespace-pre-line leading-7 text-muted-foreground">
               {data.description}
@@ -256,6 +268,21 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
         />
       ) : null}
     </>
+  );
+}
+
+/** Its own component, so only the countdown renders every second. */
+function FlashSaleNote({ endsAt, stock }: { endsAt: string; stock: number }) {
+  const t = useTranslations('catalog.flashSale');
+  const now = useNow();
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200/60 bg-rose-50 p-3 text-sm text-rose-900 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-100">
+      <p>
+        <span className="block font-semibold">{t('title')}</span>
+        {t('stockLeft', { count: stock })} · {t('endsIn')}
+      </p>
+      <FlashSaleCountdown target={endsAt} now={now} />
+    </div>
   );
 }
 
