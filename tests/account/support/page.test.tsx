@@ -167,4 +167,21 @@ describe('SupportPage', () => {
 
     expect(screen.getByLabelText('Tulis balasan')).toHaveValue('Terima kasih');
   });
+
+  it('keeps the reply when the ticket is folded and opened again', async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<SupportPage />);
+    await user.type(await screen.findByLabelText('Tulis balasan'), 'Sebentar');
+    const ticket = screen.getByTestId('support-ticket') as HTMLDetailsElement;
+    const toggle = (open: boolean) =>
+      act(async () => {
+        ticket.open = open;
+        ticket.dispatchEvent(new Event('toggle'));
+      });
+
+    await toggle(false);
+    await waitFor(() => expect(screen.queryByLabelText('Tulis balasan')).not.toBeInTheDocument());
+    await toggle(true);
+    expect(await screen.findByLabelText('Tulis balasan')).toHaveValue('Sebentar');
+  });
 });

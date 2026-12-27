@@ -133,7 +133,15 @@ describe('telemetry SDKs', () => {
         cookies: { a: 'b' },
       },
       extra: { orderId: 'o1', address: 'Jl. Mawar 1' },
-      exception: { values: [{ type: 'Error', value: 'No account for jane@shop.id' }] },
+      exception: {
+        values: [
+          {
+            type: 'Error',
+            value: 'No account for jane@shop.id',
+            stacktrace: { frames: [{ filename: 'https://shop.id/verify-email?token=abc' }] },
+          },
+        ],
+      },
       breadcrumbs: [{ category: 'fetch', data: { url: '/api/geocode/search?q=Jl.+Mawar' } }],
     });
     expect(JSON.stringify(event)).not.toMatch(/jane|abc|Mawar|Cookie/);

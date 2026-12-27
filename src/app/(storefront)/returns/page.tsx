@@ -152,6 +152,7 @@ function ReturnForm() {
                 required
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
+                readOnly={createReturn.isPending}
                 placeholder={t('reasonPlaceholder')}
               />
             </div>
@@ -161,6 +162,7 @@ function ReturnForm() {
                 id={`${formId}-notes`}
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
+                readOnly={createReturn.isPending}
                 rows={3}
               />
             </div>

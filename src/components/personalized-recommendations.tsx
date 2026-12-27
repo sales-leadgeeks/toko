@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { ProductRail } from '@/components/product-rail';
+import { ShelfError } from '@/components/product-shelf';
 import { useOptionalAuth } from '@/components/providers/AuthProvider';
 import { usePersonalizedRecommendations, useTrendingProducts } from '@/entities/catalog/hooks';
 import { useCanPersonalize } from '@/entities/catalog/use-can-personalize';
@@ -22,9 +23,10 @@ export function PersonalizedRecommendations({
   const canPersonalize = useCanPersonalize();
   const personalized = usePersonalizedRecommendations(limit, { enabled: canPersonalize });
   const trending = useTrendingProducts(limit, { enabled: isAuthenticated && !canPersonalize });
-  const { data, isLoading } = canPersonalize ? personalized : trending;
+  const { data, isLoading, isError, refetch } = canPersonalize ? personalized : trending;
 
   if (!isAuthenticated) return null;
+  if (isError && !data) return <ShelfError onRetry={() => void refetch()} />;
 
   return (
     <ProductRail

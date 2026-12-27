@@ -835,7 +835,8 @@
         "deleted": {
           "title": "Ulasan dihapus",
           "description": "Ulasan Anda telah dihapus."
-        }
+        },
+        "createFailedHint": "Mungkin Anda sudah pernah mengulas produk ini. Hapus ulasan itu jika ingin menulis yang baru."
       },
       "ratingLabel": "Rating {rating} dari 5"
     },
@@ -3702,7 +3703,8 @@
         "salePriceTooHigh": "Harga promo harus lebih rendah dari harga normal produk.",
         "productMissing": "Salah satu produk sudah tidak ada. Hapus produk itu, lalu simpan lagi.",
         "notFound": "Flash sale ini sudah tidak ada.",
-        "invalid": "Server menolak data flash sale ini. Periksa kembali isian Anda."
+        "invalid": "Server menolak data flash sale ini. Periksa kembali isian Anda.",
+        "itemsChanged": "Orang lain baru saja mengubah produk di flash sale ini. Catat perubahan Anda, muat ulang halaman, lalu ulangi."
       }
     },
     "catalog": {

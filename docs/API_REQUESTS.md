@@ -377,3 +377,11 @@ variant } } }`, evaluated per tenant and per visitor (`X-Visitor-ID`), cacheable
   - Creating a shipment, `PACKED` and `SHIPPED` are refused when the payment is `REFUNDED`.
 - **Until then:** the refusal explains the case, cancelling a partly refunded order says that the rest is not
   listed anywhere, and the shop offers no shipment for a refunded order.
+
+### REQ-042 One review per customer
+
+- **State:** open
+- **Need:** a second review of a product answers `409 ALREADY_REVIEWED` instead of `500 CREATE_FAILED`; and
+  a way to ask for the customer's own review, for example `GET /products/{id}/reviews?mine=true`.
+- **Until then:** the client looks through the 50 newest reviews, and hints at an earlier review when the API
+  refuses a new one.

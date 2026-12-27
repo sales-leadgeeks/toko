@@ -23,8 +23,6 @@ import { normalizeError } from '@/shared/lib/normalizeError';
 import { useToast } from '@/shared/ui/toast';
 import { useCartStore } from '@/stores/cart-store';
 
-const DEFAULT_MAX_QUANTITY = 99;
-
 type AddCartItemVariables = {
   productId: string;
   variantId?: string | null;
@@ -161,8 +159,7 @@ async function isCartGone(error: unknown, cartId: string): Promise<boolean> {
 }
 
 function clampQuantity(quantity: number, maxQuantity?: number) {
-  const upperBound =
-    typeof maxQuantity === 'number' ? Math.max(1, maxQuantity) : DEFAULT_MAX_QUANTITY;
+  const upperBound = typeof maxQuantity === 'number' ? Math.max(1, maxQuantity) : Infinity;
   return Math.min(Math.max(quantity, 1), upperBound);
 }
 

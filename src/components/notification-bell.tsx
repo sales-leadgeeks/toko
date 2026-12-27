@@ -33,7 +33,9 @@ export function NotificationBell() {
   const router = useRouter();
 
   const { data: unread } = useUnreadNotificationCount({ enabled: isAuthenticated });
-  const { data, isLoading, refetch } = useNotifications(1, 8, { enabled: isAuthenticated });
+  const { data, isLoading, isError, refetch } = useNotifications(1, 8, {
+    enabled: isAuthenticated,
+  });
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
 
@@ -92,6 +94,10 @@ export function NotificationBell() {
         {isLoading ? (
           <div className="px-2 py-6 text-center text-sm text-muted-foreground">
             {t('bell.loading')}
+          </div>
+        ) : isError && !data ? (
+          <div className="px-2 py-6 text-center text-sm text-muted-foreground">
+            {t('loadFailed')}
           </div>
         ) : notifications.length === 0 ? (
           <div className="px-2 py-6 text-center text-sm text-muted-foreground">

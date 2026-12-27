@@ -38,14 +38,7 @@ export function ProductShelf({
   const products = (select ? data?.data.filter(select) : data?.data)?.slice(0, limit);
 
   if (isError && !data) {
-    return (
-      <div role="alert" className="rounded-2xl border border-dashed p-8 text-center text-sm">
-        <p className="text-muted-foreground">{t('loadFailed')}</p>
-        <Button variant="outline" size="sm" className="mt-3" onClick={() => void refetch()}>
-          {t('retry')}
-        </Button>
-      </div>
-    );
+    return <ShelfError onRetry={() => void refetch()} />;
   }
 
   if (!isLoading && products?.length === 0) {
@@ -74,6 +67,19 @@ export function ProductShelf({
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       ) : null}
+    </div>
+  );
+}
+
+/** The products of a shelf could not be loaded. */
+export function ShelfError({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations('catalog.shelf');
+  return (
+    <div role="alert" className="rounded-2xl border border-dashed p-8 text-center text-sm">
+      <p className="text-muted-foreground">{t('loadFailed')}</p>
+      <Button variant="outline" size="sm" className="mt-3" onClick={onRetry}>
+        {t('retry')}
+      </Button>
     </div>
   );
 }

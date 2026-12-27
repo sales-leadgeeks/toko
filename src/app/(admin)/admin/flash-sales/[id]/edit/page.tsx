@@ -10,7 +10,12 @@ import { AdminError, AdminLoading, AdminPageHeader } from '@/components/admin/ad
 import { FLASH_SALE_STATUSES, FlashSaleForm } from '@/components/admin/flash-sales/flash-sale-form';
 import { FlashSaleStateBadge } from '@/components/admin/flash-sales/flash-sale-state-badge';
 import { Button } from '@/components/ui/button';
-import { flashSaleApiError, flashSaleToForm } from '@/entities/admin/flash-sale-form';
+import { adminApi } from '@/entities/admin/api';
+import {
+  flashSaleApiError,
+  flashSaleToForm,
+  haveItemsChanged,
+} from '@/entities/admin/flash-sale-form';
 import {
   useAdminFlashSale,
   useUpdateAdminFlashSale,
@@ -84,6 +89,8 @@ export default function FlashSaleEditPage() {
   const sale = query.data;
   /** Counts this page's own saves: only then the form starts again from the stored sale. */
   const [saves, setSaves] = useState(0);
+  /** Until the form starts again, so that nothing is typed into the old one. */
+  const [isSaving, setIsSaving] = useState(false);
 
   if (query.error instanceof ApiClientError && query.error.status === 404) notFound();
 
@@ -109,17 +116,29 @@ export default function FlashSaleEditPage() {
           initial={flashSaleToForm(sale)}
           status={sale.status}
           statusControl={<StatusControl sale={sale} />}
-          saving={updateFlashSale.isPending}
+          saving={isSaving}
           submitLabel={t('edit.submit')}
           submittingLabel={tCommon('saving')}
           failedMessage={t('toast.updateFailed')}
-          onSubmit={async (input, changes) => {
-            if (Object.keys(changes).length > 0) {
-              await updateFlashSale.mutateAsync({ id: sale.id, data: changes });
-              const { isSuccess } = await query.refetch();
-              if (isSuccess) setSaves((count) => count + 1);
+          onSubmit={async (input, changes, loaded) => {
+            setIsSaving(true);
+            try {
+              if (changes.items) {
+                // The API replaces the whole set, which would undo a colleague's change.
+                const current = flashSaleToForm(await adminApi.getFlashSale(sale.id));
+                if (haveItemsChanged(current, loaded)) {
+                  throw new ApiClientError('items changed', 'ITEMS_CHANGED', 409);
+                }
+              }
+              if (Object.keys(changes).length > 0) {
+                await updateFlashSale.mutateAsync({ id: sale.id, data: changes });
+                const { isSuccess } = await query.refetch();
+                if (isSuccess) setSaves((count) => count + 1);
+              }
+              toast({ title: t('toast.updated'), description: input.name, variant: 'success' });
+            } finally {
+              setIsSaving(false);
             }
-            toast({ title: t('toast.updated'), description: input.name, variant: 'success' });
           }}
           onCancel={() => router.push('/admin/flash-sales')}
         />

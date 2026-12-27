@@ -22,6 +22,7 @@ import type {
 
 import { useOptionalAuth } from '@/components/providers/AuthProvider';
 import { useSingleFlight } from '@/hooks/use-single-flight';
+import { ApiClientError } from '@/lib/api/apiClient';
 import { normalizeError } from '@/shared/lib/normalizeError';
 import { capturePosthogEvent } from '@/shared/telemetry/posthog';
 import { captureSentryException, getSentry } from '@/shared/telemetry/sentry';
@@ -188,7 +189,11 @@ export function useCreateReviewMutation(productId: string) {
       toast({
         id: `review-create-${productId}-error`,
         title: t('createFailed'),
-        description: normalizeError(error),
+        // The API answers so when the customer has reviewed the product before (REQ-042).
+        description:
+          error instanceof ApiClientError && error.code === 'CREATE_FAILED'
+            ? t('createFailedHint')
+            : normalizeError(error),
         variant: 'destructive',
       });
     },

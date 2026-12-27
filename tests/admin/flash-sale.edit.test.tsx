@@ -251,4 +251,27 @@ describe('admin flash-sale edit page', () => {
       expect(blocksTabClose()).toBe(true);
     });
   });
+
+  it('does not replace products that a colleague changed meanwhile', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const stockLimit = await screen.findByLabelText('Batas Stok (opsional)');
+    fireEvent.change(stockLimit, { target: { value: '5' } });
+    const answer = apiClient.getMockImplementation()!;
+    apiClient.mockImplementation(async (path: string, init: { method?: string } = {}) =>
+      path === '/admin/flash-sales/fs-1' && (init.method ?? 'GET') === 'GET'
+        ? {
+            data: {
+              ...FLASH_SALE,
+              items: [...FLASH_SALE.items, { ...FLASH_SALE.items[0], id: 'new', productId: 'p2' }],
+            },
+          }
+        : answer(path, init),
+    );
+    await user.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
+
+    expect(await screen.findByText(/Orang lain baru saja mengubah/)).toBeInTheDocument();
+    expect(apiClient.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(false);
+    expect(stockLimit).toHaveValue(5);
+  });
 });

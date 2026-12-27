@@ -16,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCartQuery } from '@/entities/cart/hooks';
 import { useFavoritesQuery } from '@/entities/favorites/hooks';
 import { useOrders } from '@/entities/orders/api/hooks';
+import { orderReference } from '@/entities/orders/reference';
 import { humanizeStatus, orderStatusLabel } from '@/shared/i18n/status';
 import { useFormat } from '@/shared/i18n/use-format';
 import { useCartStore } from '@/stores/cart-store';
@@ -132,7 +133,7 @@ function LatestOrder() {
       <div className="min-w-0">
         <p className="text-muted-foreground">{t('lastOrder')}</p>
         <p className="font-semibold text-foreground">
-          {order.orderNumber} · {status}
+          {orderReference(order)} · {status}
         </p>
         <p className="text-muted-foreground">
           {fmt.date(order.createdAt)} · {fmt.currency(order.total)}

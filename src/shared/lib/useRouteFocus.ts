@@ -8,6 +8,15 @@ type FocusTarget = HTMLElement | null;
 /** How long a linked section such as `#reviews` may take to appear. */
 const HASH_TARGET_MS = 5_000;
 
+function readHash(): string {
+  const hash = window.location.hash.slice(1);
+  try {
+    return decodeURIComponent(hash);
+  } catch {
+    return hash;
+  }
+}
+
 function focusElement(element: FocusTarget, preventScroll = false) {
   if (!element) {
     return;
@@ -58,7 +67,7 @@ export function useRouteFocus() {
     const isHistoryMove = isHistoryMoveRef.current;
     isHistoryMoveRef.current = false;
 
-    const target = decodeURIComponent(window.location.hash.slice(1));
+    const target = readHash();
     let search: number | undefined;
     const timeout = window.setTimeout(() => {
       if (target && !isHistoryMove) {

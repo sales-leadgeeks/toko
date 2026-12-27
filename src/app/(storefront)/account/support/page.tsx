@@ -110,6 +110,7 @@ function NewTicketForm() {
               required
               value={subject}
               onChange={(event) => setSubject(event.target.value)}
+              readOnly={createTicket.isPending}
             />
           </div>
           {orders.length > 0 ? (
@@ -132,6 +133,7 @@ function NewTicketForm() {
               rows={4}
               value={message}
               onChange={(event) => setMessage(event.target.value)}
+              readOnly={createTicket.isPending}
             />
           </div>
           <Button type="submit" disabled={createTicket.isPending}>
@@ -197,6 +199,8 @@ function Ticket({
   const tAccount = useTranslations('account');
   const fmt = useFormat();
   const [isOpen, setOpen] = useState(defaultOpen);
+  // Kept here, so that folding the ticket does not lose it.
+  const [reply, setReply] = useState('');
 
   return (
     <details
@@ -217,17 +221,24 @@ function Ticket({
           ) : null}
         </span>
       </summary>
-      {isOpen ? <Conversation ticket={ticket} /> : null}
+      {isOpen ? <Conversation ticket={ticket} reply={reply} onReplyChange={setReply} /> : null}
     </details>
   );
 }
 
-function Conversation({ ticket }: { ticket: SupportTicket }) {
+function Conversation({
+  ticket,
+  reply,
+  onReplyChange,
+}: {
+  ticket: SupportTicket;
+  reply: string;
+  onReplyChange: (reply: string) => void;
+}) {
   const t = useTranslations('account.support');
   const tCommon = useTranslations('common');
   const fmt = useFormat();
   const replyId = useId();
-  const [reply, setReply] = useState('');
   const {
     data: messages,
     isLoading,
@@ -242,7 +253,7 @@ function Conversation({ ticket }: { ticket: SupportTicket }) {
     event.preventDefault();
     const text = reply.trim();
     if (!text || sendReply.isPending) return;
-    sendReply.mutate(text, { onSuccess: () => setReply('') });
+    sendReply.mutate(text, { onSuccess: () => onReplyChange('') });
   };
 
   return (
@@ -284,7 +295,8 @@ function Conversation({ ticket }: { ticket: SupportTicket }) {
           <Input
             id={replyId}
             value={reply}
-            onChange={(event) => setReply(event.target.value)}
+            onChange={(event) => onReplyChange(event.target.value)}
+            readOnly={sendReply.isPending}
             className="flex-1"
           />
           <Button type="submit" variant="outline" disabled={sendReply.isPending || !reply.trim()}>

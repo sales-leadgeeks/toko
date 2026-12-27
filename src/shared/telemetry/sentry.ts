@@ -24,6 +24,15 @@ function scrubEvent(event: SentryBrowser.ErrorEvent): SentryBrowser.ErrorEvent {
       values: event.exception.values?.map((value) => ({
         ...value,
         value: value.value && scrubText(value.value),
+        // An error without a script reports the page's address as its file.
+        stacktrace: value.stacktrace && {
+          ...value.stacktrace,
+          frames: value.stacktrace.frames?.map((frame) => ({
+            ...frame,
+            filename: frame.filename && scrubText(frame.filename),
+            abs_path: frame.abs_path && scrubText(frame.abs_path),
+          })),
+        },
       })),
     },
   };

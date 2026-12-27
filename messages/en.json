@@ -835,7 +835,8 @@
         "deleted": {
           "title": "Review deleted",
           "description": "Your review has been deleted."
-        }
+        },
+        "createFailedHint": "You may have reviewed this product before. Delete that review if you want to write a new one."
       },
       "ratingLabel": "Rated {rating} out of 5"
     },
@@ -3702,7 +3703,8 @@
         "salePriceTooHigh": "Each sale price must be lower than the regular price.",
         "productMissing": "One of the products no longer exists. Remove it and save again.",
         "notFound": "This flash sale no longer exists.",
-        "invalid": "The server refused this flash sale. Check what you entered."
+        "invalid": "The server refused this flash sale. Check what you entered.",
+        "itemsChanged": "Somebody else just changed the products of this flash sale. Note your changes, reload the page, then make them again."
       }
     },
     "catalog": {

@@ -67,6 +67,8 @@ export function FlashSaleForm({
   onSubmit: (
     input: ReturnType<typeof flashSaleFormToInput>,
     changes: AdminFlashSaleUpdateInput,
+    /** What the changes were made to. */
+    loaded: FormValues,
   ) => Promise<void>;
   onCancel: () => void;
 }) {
@@ -123,7 +125,7 @@ export function FlashSaleForm({
     }
     const submitted = form;
     try {
-      await onSubmit(flashSaleFormToInput(values), flashSaleChanges(values, baseline));
+      await onSubmit(flashSaleFormToInput(values), flashSaleChanges(values, baseline), baseline);
       setBaseline(submitted);
     } catch (error) {
       const refused = flashSaleApiError(error);

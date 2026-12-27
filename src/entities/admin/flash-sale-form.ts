@@ -178,6 +178,15 @@ export function flashSaleChanges(
   );
 }
 
+/** Whether somebody else changed the products of a sale since `loaded`; units sold do not count. */
+export function haveItemsChanged(current: FlashSaleForm, loaded: FlashSaleForm): boolean {
+  const itemsOf = (form: FlashSaleForm) =>
+    JSON.stringify(
+      flashSaleFormToInput(form).items.sort((a, b) => a.productId.localeCompare(b.productId)),
+    );
+  return itemsOf(current) !== itemsOf(loaded);
+}
+
 export type FlashSaleState = 'draft' | 'upcoming' | 'live' | 'ended';
 
 /**
@@ -195,6 +204,7 @@ export function flashSaleState(
 
 /** Message keys under `admin.flashSales.apiErrors`. */
 export type FlashSaleApiError =
+  | 'itemsChanged'
   | 'slugTaken'
   | 'itemHasSales'
   | 'busy'
@@ -212,6 +222,7 @@ export function flashSaleApiError(error: unknown): FlashSaleApiError | null {
   if (!(error instanceof ApiClientError)) return null;
   if (error.status === 404) return 'notFound';
   if (error.status === 409) {
+    if (error.code === 'ITEMS_CHANGED') return 'itemsChanged';
     if (/slug/i.test(error.message)) return 'slugTaken';
     return /sales|reservation/i.test(error.message) ? 'itemHasSales' : 'busy';
   }

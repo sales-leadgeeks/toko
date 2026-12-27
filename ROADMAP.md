@@ -72,7 +72,7 @@
 
 ### 🔲 M7 — Testing & Observability
 
-- [x] Vitest coverage of at least 80% (83.6% of statements on 2026-12-27)
+- [x] Vitest coverage of at least 80% (the measured level is in the README)
 - [x] Vitest coverage thresholds (ratchet): enforced in CI via `pnpm test:ci --coverage`; rules in README "Testing & Quality Gates"
 - [x] E2E coverage for all critical user flows (checkout, auth, account, privacy, admin)
   - [x] Admin CRUD on mocks: products, orders, categories, brands, vouchers, flash sales, inventory, returns, support (`tests/e2e/admin-products.spec.ts`, `tests/e2e/admin-orders.spec.ts`, `tests/e2e/admin-crud.spec.ts`)

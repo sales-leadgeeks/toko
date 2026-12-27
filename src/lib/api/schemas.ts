@@ -119,11 +119,12 @@ export const addToCartInputSchema = z.object({
   // Null or left out for a product without variants, or outside a flash sale.
   variantId: z.string().nullish(),
   campaignId: z.string().nullish(),
-  qty: z.number().int().min(1).max(99).default(1),
+  // No upper limit: the API checks the stock.
+  qty: z.number().int().min(1).default(1),
 });
 
 export const updateCartItemInputSchema = z.object({
-  qty: z.number().int().min(1).max(99),
+  qty: z.number().int().min(1),
 });
 
 export type Product = z.infer<typeof productSchema>;

@@ -65,6 +65,8 @@ export function DeliveriesCard({ endpoints }: { endpoints: AdminWebhookEndpoint[
   const replay = useReplayAdminWebhookDelivery();
   const deliveries = query.data?.data ?? [];
   const totalPages = Math.max(1, Math.ceil((query.data?.total ?? 0) / PAGE_SIZE));
+  // Replaying the last failed delivery of a page can empty it.
+  if (query.data && !query.isFetching && page > totalPages) setPage(totalPages);
   const endpointName = (id: string) =>
     endpoints.find((endpoint) => endpoint.id === id)?.name ?? t('deletedEndpoint');
 

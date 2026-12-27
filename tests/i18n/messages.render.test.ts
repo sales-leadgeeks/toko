@@ -2694,6 +2694,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.flashSales.apiErrors.notFound': 'Flash sale ini sudah tidak ada.',
     'admin.flashSales.apiErrors.invalid':
       'Server menolak data flash sale ini. Periksa kembali isian Anda.',
+    'admin.flashSales.apiErrors.itemsChanged':
+      'Orang lain baru saja mengubah produk di flash sale ini. Catat perubahan Anda, muat ulang halaman, lalu ulangi.',
     'admin.flashSales.form.startsAt': 'Mulai (WIB)',
     'admin.flashSales.form.endsAt': 'Selesai (WIB)',
     'admin.flashSales.form.wibHint': 'Waktu Indonesia Barat (Asia/Jakarta).',
@@ -3365,6 +3367,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'product.reviews.item.voteLogin': 'Masuk untuk memberi tanda bermanfaat',
     'product.reviews.form.publicNote': 'Ulasan Anda langsung tampil untuk semua pembeli.',
     'product.reviews.toast.created.description': 'Ulasan Anda sudah tampil di halaman ini.',
+    'product.reviews.toast.createFailedHint':
+      'Mungkin Anda sudah pernah mengulas produk ini. Hapus ulasan itu jika ingin menulis yang baru.',
     'product.reviews.form.signInPrompt': 'Masuk atau daftar untuk menulis ulasan.',
     'product.reviews.form.alreadyReviewed':
       'Anda sudah mengulas produk ini. Hapus ulasan Anda jika ingin menulis yang baru.',
@@ -6196,6 +6200,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.flashSales.apiErrors.notFound': 'This flash sale no longer exists.',
     'admin.flashSales.apiErrors.invalid':
       'The server refused this flash sale. Check what you entered.',
+    'admin.flashSales.apiErrors.itemsChanged':
+      'Somebody else just changed the products of this flash sale. Note your changes, reload the page, then make them again.',
     'admin.flashSales.form.startsAt': 'Starts (WIB)',
     'admin.flashSales.form.endsAt': 'Ends (WIB)',
     'admin.flashSales.form.wibHint': 'Western Indonesia Time (Asia/Jakarta).',
@@ -6850,6 +6856,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'product.reviews.item.voteLogin': 'Sign in to mark this as helpful',
     'product.reviews.form.publicNote': 'Your review is shown to all shoppers right away.',
     'product.reviews.toast.created.description': 'Your review is now shown on this page.',
+    'product.reviews.toast.createFailedHint':
+      'You may have reviewed this product before. Delete that review if you want to write a new one.',
     'product.reviews.form.signInPrompt': 'Sign in or register to write a review.',
     'product.reviews.form.alreadyReviewed':
       'You already reviewed this product. Delete your review to write a new one.',
