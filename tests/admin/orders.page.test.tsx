@@ -286,4 +286,20 @@ describe('admin orders page', () => {
     await waitFor(() => expect(listSearches().at(-1)).toBe('budi@example.com'));
     expect(nav.replace).not.toHaveBeenCalled();
   });
+
+  it('does not cancel an order that was paid after the list was loaded', async () => {
+    const user = userEvent.setup();
+    order = { ...order, status: 'PENDING_PAYMENT', paymentStatus: 'PENDING' };
+    renderPage();
+    await chooseStatus(user, 'CANCELLED');
+    order = { ...order, status: 'PAID', paymentStatus: 'PAID' };
+    await user.click(screen.getByTestId('order-status-confirm'));
+
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({ description: expect.stringMatching(/sudah berubah/) }),
+      ),
+    );
+    expect(sent('PATCH')).toHaveLength(0);
+  });
 });

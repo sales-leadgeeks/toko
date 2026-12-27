@@ -83,7 +83,20 @@ describe('admin returns page states', () => {
     await userEvent.click(screen.getByTestId('admin-return-status-APPROVED'));
 
     await waitFor(() => expect(api.updateReturn).toHaveBeenCalledWith('ret-1', 'APPROVED'));
-    await waitFor(() => expect(api.listReturns).toHaveBeenCalledTimes(2));
+    // For the page, just before the change, and to show its result.
+    await waitFor(() => expect(api.listReturns).toHaveBeenCalledTimes(3));
+  });
+
+  it("does not undo a colleague's later step", async () => {
+    api.listReturns.mockResolvedValue([sampleReturn]);
+    renderPage();
+    await screen.findByText(sampleReturn.reason);
+    api.listReturns.mockResolvedValue([{ ...sampleReturn, status: 'RECEIVED' }]);
+    await userEvent.click(screen.getByTestId('admin-return-status-REJECTED'));
+    await userEvent.click(screen.getByTestId('admin-return-confirm'));
+
+    await waitFor(() => expect(api.listReturns).toHaveBeenCalledTimes(3));
+    expect(api.updateReturn).not.toHaveBeenCalled();
   });
 
   const refund = (patch: Partial<NonNullable<AdminReturn['refund']>>) => ({

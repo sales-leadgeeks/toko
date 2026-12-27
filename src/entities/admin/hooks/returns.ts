@@ -6,6 +6,8 @@ import type { ReturnStatus } from '../types';
 
 import { ADMIN_STALE_TIME as STALE_TIME } from './shared';
 
+import { ApiClientError } from '@/lib/api/apiClient';
+
 export function useAdminReturns() {
   return useQuery({
     queryKey: adminKeys.returns(),
@@ -26,8 +28,15 @@ function useReturnMutation<TVariables, TData>(
 }
 
 export function useUpdateAdminReturn() {
-  return useReturnMutation(({ id, status }: { id: string; status: ReturnStatus }) =>
-    adminOperationsApi.updateReturn(id, status),
+  return useReturnMutation(
+    /** `from` is the status staff saw; the change is refused when the return has moved on. */
+    async ({ id, status, from }: { id: string; status: ReturnStatus; from: ReturnStatus }) => {
+      const current = (await adminOperationsApi.listReturns()).find((item) => item.id === id);
+      if (current && current.status !== from) {
+        throw new ApiClientError('return status changed', 'RETURN_STATUS_CHANGED', 409);
+      }
+      return adminOperationsApi.updateReturn(id, status);
+    },
   );
 }
 

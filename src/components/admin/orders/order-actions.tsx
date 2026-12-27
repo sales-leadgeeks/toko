@@ -57,7 +57,12 @@ export function OrderStatusControl({
 
   const change = async (status: AdminOrderStatus) => {
     try {
-      await updateStatus.mutateAsync({ id: order.id, status });
+      await updateStatus.mutateAsync({
+        id: order.id,
+        status,
+        // The API also cancels an order that was paid since, which needs another decision.
+        ...(status === 'CANCELLED' && { from: order.status }),
+      });
       toast({
         title: t('toast.statusUpdated'),
         description: t('toast.statusChange', {

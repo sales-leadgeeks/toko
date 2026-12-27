@@ -76,7 +76,9 @@ export default function NewProductPage() {
         description: refused ? tErrors(refused) : adminErrorMessage(error, tCommon('unknownError')),
         variant: 'destructive',
       });
-      return createdId ? continueWith(createdId) : false;
+      if (!createdId) return false;
+      // Without an answer the form stays as it is, with everything that was typed.
+      return adminApi.getProduct(createdId).then(productToFormValues, () => false);
     }
   };
 

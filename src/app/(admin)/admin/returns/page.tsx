@@ -114,7 +114,7 @@ export default function AdminReturnsPage() {
 
   const update = async (item: AdminReturn, status: ReturnStatus) => {
     try {
-      await updateReturn.mutateAsync({ id: item.id, status });
+      await updateReturn.mutateAsync({ id: item.id, status, from: item.status });
       toast({ title: t('updated', { status: t(`status.${status}`) }), variant: 'success' });
     } catch (error) {
       const refused = returnApiError(error);

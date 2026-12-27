@@ -146,7 +146,7 @@ function ProductsPageContent() {
   });
   const openStock = async (product: AdminProduct) => {
     const current = await fresh.read(product);
-    if (!current) return;
+    if (!current || deleteTarget) return;
     setStockTarget(current);
     setQuickStock(current.stock);
   };

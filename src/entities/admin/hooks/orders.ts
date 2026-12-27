@@ -8,6 +8,8 @@ import type { AdminOrderListParams, AdminOrderStatus, ShipmentData } from '../ty
 import { invalidateCatalog } from './catalog-ops';
 import { ADMIN_STALE_TIME as STALE_TIME } from './shared';
 
+import { ApiClientError } from '@/lib/api/apiClient';
+
 export function useAdminOrders(
   params: AdminOrderListParams = {},
   options: { enabled?: boolean } = {},
@@ -63,8 +65,25 @@ function useOrderMutation<TVariables, TData>(
 }
 
 export function useUpdateAdminOrderStatus() {
-  return useOrderMutation(({ id, status }: { id: string; status: AdminOrderStatus }) =>
-    adminApi.updateOrderStatus(id, status),
+  return useOrderMutation(
+    async ({
+      id,
+      status,
+      from,
+    }: {
+      id: string;
+      status: AdminOrderStatus;
+      /** The status staff saw. Given, the change is refused when the order has moved on. */
+      from?: AdminOrderStatus;
+    }) => {
+      if (from) {
+        const current = await adminApi.getOrder(id);
+        if (current.status !== from) {
+          throw new ApiClientError('order status changed', 'ORDER_STATUS_CHANGED', 409);
+        }
+      }
+      return adminApi.updateOrderStatus(id, status);
+    },
   );
 }
 

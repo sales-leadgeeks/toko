@@ -42,6 +42,7 @@ export function canRefundReturn(item: AdminReturn): boolean {
 
 /** Message keys under `admin.returns.apiErrors`. */
 export type ReturnApiError =
+  | 'statusChanged'
   | 'inProgress'
   | 'alreadyRefunded'
   | 'notAllowed'
@@ -62,6 +63,7 @@ const BY_CODE: Record<string, ReturnApiError> = {
   REFUND_UNSUPPORTED: 'unsupported',
   REFUND_EXCEEDS_REFUNDABLE: 'exceeds',
   REFUND_RECORD_FAILED: 'recordFailed',
+  RETURN_STATUS_CHANGED: 'statusChanged',
 };
 
 export function returnApiError(error: unknown): ReturnApiError | null {
