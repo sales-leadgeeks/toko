@@ -548,6 +548,135 @@ describe('CheckoutPage', () => {
       });
     });
 
+    describe('when the cart is not what it was', () => {
+      const totals = {
+        subtotal: 300000,
+        discount: 0,
+        tax: 33000,
+        shipping: 15000,
+        total: 348000,
+      };
+      const line = (id: string) => ({
+        id,
+        productId: `product-${id}`,
+        variantId: null,
+        title: `Produk ${id}`,
+        slug: id,
+        qty: 1,
+        unitPrice: 150000,
+        subtotal: 150000,
+      });
+
+      /** A cart the test changes, and how many orders were sent. */
+      function serveCart() {
+        const state = { lines: [line('a')], orders: 0, removed: [] as string[] };
+        useCartStore.setState({ cartId: 'cart-mine', anonId: null });
+        server.use(
+          quoteHandler(),
+          http.get(apiPath('/carts/:cartId'), () =>
+            HttpResponse.json({
+              data: {
+                id: 'cart-mine',
+                items: state.lines,
+                currency: 'IDR',
+                pricing: { subtotal: 150000 * state.lines.length, discount: 0, tax: 0 },
+              },
+            }),
+          ),
+          http.post(apiPath('/checkout/draft'), async ({ request }) =>
+            draftResponse((await request.json()) as never, totals),
+          ),
+          http.delete(apiPath('/carts/:cartId/items/:itemId'), ({ params }) => {
+            state.removed.push(String(params.itemId));
+            return HttpResponse.json({ data: { id: params.cartId, items: [] } });
+          }),
+        );
+        return state;
+      }
+      const answerCheckout = (state: { orders: number }, answer: () => Response) =>
+        server.use(
+          http.post(apiPath('/checkout'), () => {
+            state.orders += 1;
+            return answer() as never;
+          }),
+        );
+      const placed = (total: number) =>
+        HttpResponse.json(
+          {
+            data: { orderId: 'order-1', orderNumber: 'ORD-1', status: 'pending_payment', total },
+          },
+          { status: 201 },
+        );
+      const refuse = (code: string, status: number, message: string) => () =>
+        HttpResponse.json({ error: { code, message } }, { status });
+
+      it('orders nothing the customer has not seen, and shows the new cart first', async () => {
+        const cart = serveCart();
+        answerCheckout(cart, () => placed(totals.total));
+        const user = renderPage();
+        await waitFor(() => expect(proceedButton()).toBeEnabled(), { timeout: 8000 });
+
+        // Added from another tab or device.
+        cart.lines = [line('a'), line('b')];
+        await user.click(proceedButton());
+
+        expect(await screen.findByText(/Isi keranjang Anda berubah/)).toBeInTheDocument();
+        expect(cart.orders).toBe(0);
+
+        await waitFor(() => expect(proceedButton()).toBeEnabled());
+        await user.click(proceedButton());
+        await waitFor(() => expect(replaceMock).toHaveBeenCalled());
+        expect(cart.orders).toBe(1);
+        await waitFor(() => expect(cart.removed.sort()).toEqual(['a', 'b']));
+      });
+
+      it('leaves nothing of a dearer order in the cart', async () => {
+        const cart = serveCart();
+        answerCheckout(cart, () => {
+          // Added in the moment between the check and the order.
+          cart.lines = [line('a'), line('b')];
+          return placed(498000);
+        });
+        const user = renderPage();
+        await waitFor(() => expect(proceedButton()).toBeEnabled(), { timeout: 8000 });
+        await user.click(proceedButton());
+        await user.click(await screen.findByRole('button', { name: /^Bayar Rp/ }));
+
+        await waitFor(() => expect(cart.removed.sort()).toEqual(['a', 'b']));
+      });
+
+      it.each([
+        [
+          'stock',
+          refuse('BAD_REQUEST', 400, 'insufficient stock for Kaos Hitam'),
+          'Stok Kaos Hitam tidak mencukupi.',
+        ],
+        [
+          'the flash sale',
+          refuse('BAD_REQUEST', 400, 'flash sale stock unavailable for Kaos Hitam'),
+          'Flash sale Kaos Hitam sudah berakhir atau stoknya habis.',
+        ],
+        [
+          'the product',
+          refuse('PRODUCT_UNAVAILABLE', 409, 'Kaos Hitam is no longer available'),
+          'Kaos Hitam sudah tidak dijual.',
+        ],
+      ])('names the product when %s is gone and leads to the cart', async (_what, answer, text) => {
+        const cart = serveCart();
+        answerCheckout(cart, answer);
+        const user = renderPage();
+        await waitFor(() => expect(proceedButton()).toBeEnabled(), { timeout: 8000 });
+        await user.click(proceedButton());
+
+        expect((await screen.findAllByText(new RegExp(text)))[0]).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Buka keranjang' })).toHaveAttribute(
+          'href',
+          '/cart',
+        );
+        expect(cart.removed).toEqual([]);
+      });
+    });
+
     it('never sends the customer to the cart once the order is placed', async () => {
       server.use(
         http.get(apiPath('/carts'), () =>

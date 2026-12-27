@@ -10,7 +10,11 @@ import { createQueryClient, createTestCart, seedCart } from '../promo/utils';
 import { TEST_MESSAGES } from '../utils/next-intl-mock';
 import { renderWithIntl } from '../utils/renderWithIntl';
 
-import { useRemoveCartItemMutation, useUpdateCartItemMutation } from '@/entities/cart/hooks';
+import {
+  useAddToCartMutation,
+  useRemoveCartItemMutation,
+  useUpdateCartItemMutation,
+} from '@/entities/cart/hooks';
 import { PromoField } from '@/entities/promo/ui/PromoField';
 import { FORMATS, TIME_ZONE } from '@/i18n/formats';
 import type { CartView } from '@/lib/api/schemas';
@@ -111,6 +115,61 @@ describe('cart mutation toasts in English', () => {
         expect.objectContaining({ title: 'Failed to update quantity' }),
       ),
     );
+  });
+});
+
+describe('a product the API refuses', () => {
+  // `internal/cart` answers all of these with BAD_REQUEST and ends them with its error's name.
+  it.each([
+    ['requested quantity exceeds available stock: invalid input', 'There is not enough stock'],
+    ['variant out of stock: invalid input', 'There is not enough stock'],
+    ['product out of stock: invalid input', 'There is not enough stock'],
+    ['flash sale is no longer active: invalid input', 'The flash sale of'],
+    ['flash sale stock is unavailable: invalid input', 'The flash sale of'],
+    ['product is not available: invalid input', 'Oak Chair is no longer sold'],
+  ])('says why: %s', async (message, text) => {
+    const refusal = () =>
+      HttpResponse.json({ error: { code: 'BAD_REQUEST', message } }, { status: 400 });
+    server.use(
+      http.post(apiPath('/carts/:cartId/items'), refusal),
+      http.patch(apiPath('/carts/:cartId/items/:itemId'), refusal),
+    );
+    const client = createQueryClient();
+    const cart = cartWithItem();
+    seedCart(client, cart);
+    const { result } = renderHook(
+      () => ({ add: useAddToCartMutation(), update: useUpdateCartItemMutation() }),
+      { wrapper: englishWrapper(client) },
+    );
+    const reported = () =>
+      toast.mock.calls.map(([options]) => (options as { description?: string }).description);
+
+    await act(() =>
+      result.current.add
+        .mutateAsync({
+          productId: 'p1',
+          quantity: 1,
+          name: 'Oak Chair',
+          price: { amount: 100000, currency: 'IDR' },
+          cartId: cart.id,
+        })
+        .then(
+          () => undefined,
+          () => undefined,
+        ),
+    );
+    await act(() =>
+      result.current.update.mutateAsync({ itemId: 'item-1', quantity: 9, cartId: cart.id }).then(
+        () => undefined,
+        () => undefined,
+      ),
+    );
+
+    expect(reported()).toHaveLength(2);
+    for (const description of reported()) {
+      expect(description).toContain(text);
+      expect(description).toContain('Oak Chair');
+    }
   });
 });
 

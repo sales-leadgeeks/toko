@@ -29,6 +29,7 @@ import { mapAddressToCheckout, trackCheckoutAddressSelect } from './_lib/address
 import {
   findShippingOption,
   getCartSignature,
+  getCartVersion,
   getFallbackShippingId,
   getProceedRule,
   getProceedRuleMessageKey,
@@ -52,6 +53,7 @@ import { useAddressListQuery } from '@/entities/address/hooks';
 import { getGuestAddressOwnerId } from '@/entities/address/storage';
 import type { Address as SavedAddress } from '@/entities/address/types';
 import { useCartQuery } from '@/entities/cart/hooks';
+import { getCartRefusal, useCartRefusalText } from '@/entities/cart/refusal';
 import {
   getCheckoutErrorKey,
   useCheckoutDraftQuery,
@@ -64,6 +66,7 @@ import { saveOrderDraft } from '@/entities/checkout/utils/draftStorage';
 import { getVoucherErrorKey } from '@/entities/promo/errors';
 import { PromoField } from '@/entities/promo/ui/PromoField';
 import { queryKeys } from '@/lib/api/queryKeys';
+import type { CartView } from '@/lib/api/schemas';
 import type { PaymentMethod } from '@/lib/api/types';
 import { useFormat } from '@/shared/i18n/use-format';
 import { useErrorMessage } from '@/shared/lib/error-messages';
@@ -101,6 +104,7 @@ function Checkout() {
   const tEmpty = useTranslations('common.empty');
   const t = useTranslations('checkout');
   const errorMessage = useErrorMessage();
+  const refusalText = useCartRefusalText();
   const tPromo = useTranslations('cart.promo');
   const queryClient = useQueryClient();
   const fmt = useFormat();
@@ -127,7 +131,11 @@ function Checkout() {
   const [changedOrder, setChangedOrder] = useState<{
     order: CheckoutResponse;
     expectedTotal: number;
+    cart: CartView;
   } | null>(null);
+  /** From the click until its outcome is on screen, so nothing is ordered twice in between. */
+  const [isOrdering, setIsOrdering] = useState(false);
+  const [hasCartChanged, setHasCartChanged] = useState(false);
   /** The order this page is leaving for: its cart is gone, which must not lead back to /cart. */
   const [leavingOrderId, setLeavingOrderId] = useState<string | null>(null);
 
@@ -365,13 +373,8 @@ function Checkout() {
     [selectedShippingId, shippingOptions],
   );
 
-  // Any change to the cart's lines, subtotal or voucher asks the server for a new draft.
-  const cartVersion = [
-    cartSignature,
-    cart?.subtotal?.amount ?? '',
-    cart?.totals?.discount ?? '',
-    cart?.promoInfo?.code ?? '',
-  ].join('|');
+  // Any change to the cart asks the server for a new draft.
+  const cartVersion = getCartVersion(cart);
   const draftQuery = useCheckoutDraftQuery({
     // The API refuses to price an empty cart; the page is about to go back to /cart.
     cartId: hasCartItems ? activeCartId : null,
@@ -394,7 +397,7 @@ function Checkout() {
     [fmt, lastQuoteUpdatedAt],
   );
 
-  const isProcessing = checkoutMutation.isPending || changedOrder !== null;
+  const isProcessing = isOrdering || changedOrder !== null;
   const proceedLabel = isProcessing ? t('proceed.processing') : t('proceed.payNow');
   const proceedRule = getProceedRule({
     hasAddress: Boolean(selectedAddress),
@@ -409,21 +412,28 @@ function Checkout() {
 
   const checkoutErrorKey = getCheckoutErrorKey(checkoutMutation.error);
   const voucherErrorKey = getVoucherErrorKey(checkoutMutation.error);
-  const checkoutErrorMessage = checkoutErrorKey
-    ? t(`errors.${checkoutErrorKey}`)
-    : voucherErrorKey
-      ? tPromo(`errors.${voucherErrorKey}`)
-      : checkoutMutation.error
-        ? errorMessage(checkoutMutation.error)
-        : undefined;
+  const cartRefusal = getCartRefusal(checkoutMutation.error);
+  const checkoutErrorMessage = hasCartChanged
+    ? t('errors.cartChanged')
+    : checkoutErrorKey
+      ? t(`errors.${checkoutErrorKey}`)
+      : voucherErrorKey
+        ? tPromo(`errors.${voucherErrorKey}`)
+        : checkoutMutation.error
+          ? (refusalText(checkoutMutation.error) ?? errorMessage(checkoutMutation.error))
+          : undefined;
 
   /** `acceptedDraft` is kept for the review page; not when the order was priced differently. */
-  const leaveForPayment = (order: CheckoutResponse, acceptedDraft: OrderDraft | null) => {
+  const leaveForPayment = (
+    order: CheckoutResponse,
+    orderedCart: CartView,
+    acceptedDraft: OrderDraft | null,
+  ) => {
     setLeavingOrderId(order.orderId);
     setChangedOrder(null);
     if (acceptedDraft) saveOrderDraft(order.orderId, acceptedDraft);
     clearCheckoutStepDraft(checkoutDraftKey);
-    if (cart) finishOrder(order, cart);
+    finishOrder(order, orderedCart);
     goToPayment(router, order);
   };
 
@@ -436,8 +446,17 @@ function Checkout() {
     void draftQuery.refetch();
   };
 
-  const handleCheckout = async () => {
-    if (!selectedAddress || !selectedPaymentMethod || !draft || !hasCurrentDraft) {
+  const placeOrder = async () => {
+    if (!cart || !selectedAddress || !selectedPaymentMethod || !draft || !hasCurrentDraft) {
+      return;
+    }
+
+    // The API orders whatever is in the cart by now, also what another tab or device added.
+    setHasCartChanged(false);
+    const { data: currentCart = cart } = await refetchCart();
+    if (getCartVersion(currentCart) !== cartVersion) {
+      checkoutMutation.reset();
+      setHasCartChanged(true);
       return;
     }
 
@@ -453,9 +472,18 @@ function Checkout() {
 
     if (result.order) {
       if (result.order.total === draft.totals.total) {
-        leaveForPayment(result.order, { ...draft, paymentMethod: selectedPaymentMethod });
+        leaveForPayment(result.order, currentCart, {
+          ...draft,
+          paymentMethod: selectedPaymentMethod,
+        });
       } else {
-        setChangedOrder({ order: result.order, expectedTotal: draft.totals.total });
+        // Something changed in the last moment; the lines still in the cart are the ones ordered.
+        const { data: orderedCart = currentCart } = await refetchCart();
+        setChangedOrder({
+          order: result.order,
+          expectedTotal: draft.totals.total,
+          cart: orderedCart,
+        });
       }
       return;
     }
@@ -474,6 +502,15 @@ function Checkout() {
       // inactive, with the button that removes it, and re-prices the draft.
       void queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
       void draftQuery.refetch();
+    }
+  };
+
+  const handleCheckout = async () => {
+    setIsOrdering(true);
+    try {
+      await placeOrder();
+    } finally {
+      setIsOrdering(false);
     }
   };
 
@@ -616,6 +653,13 @@ function Checkout() {
         <div>
           <CheckoutProceedActions
             errorMessage={checkoutErrorMessage}
+            cartHint={
+              cartRefusal
+                ? t(`fixCart.${cartRefusal.reason}`)
+                : hasCartChanged
+                  ? t('fixCart.review')
+                  : null
+            }
             hasOutOfStockItem={hasOutOfStockItem}
             proceedLabel={proceedLabel}
             isProcessing={isProcessing}
@@ -640,8 +684,9 @@ function Checkout() {
       />
       {changedOrder ? (
         <TotalChangedDialog
-          {...changedOrder}
-          onAccept={() => leaveForPayment(changedOrder.order, null)}
+          order={changedOrder.order}
+          expectedTotal={changedOrder.expectedTotal}
+          onAccept={() => leaveForPayment(changedOrder.order, changedOrder.cart, null)}
           onCancelled={handleChangedOrderCancelled}
         />
       ) : null}

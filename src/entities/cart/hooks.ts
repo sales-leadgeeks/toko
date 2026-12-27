@@ -4,7 +4,9 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useReducer, useRef } from 'react';
 
 import { getCartQueryKey, patchCartItems, readCartCache, writeCartCache } from './cache';
+import { getCartRefusal, useCartRefusalText } from './refusal';
 
+import { promoKeys } from '@/entities/promo/keys';
 import { apiClient, ApiClientError } from '@/lib/api/apiClient';
 import { mapApiCartToCart } from '@/lib/api/mappers/cart';
 import { queryKeys } from '@/lib/api/queryKeys';
@@ -219,6 +221,7 @@ export function useAddToCartMutation() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const t = useTranslations('cart.toast');
+  const refusalText = useCartRefusalText();
 
   const mutation = useGuardedMutation<CartView, Error, AddCartItemVariables, MutationContext>(
     (variables) =>
@@ -303,10 +306,13 @@ export function useAddToCartMutation() {
       },
       onError: (error, variables, context) => {
         writeCartCache(queryClient, variables.cartId, context?.previousCart);
+        if (getCartRefusal(error)?.reason === 'sale') {
+          void queryClient.invalidateQueries({ queryKey: promoKeys.flashSales });
+        }
         toast({
           id: `cart-${variables.productId}-${variables.variantId ?? 'base'}-add-error`,
           title: t('addFailed'),
-          description: normalizeError(error),
+          description: refusalText(error, variables.name) ?? normalizeError(error),
           variant: 'destructive',
         });
       },
@@ -336,6 +342,7 @@ export function useUpdateCartItemMutation() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const t = useTranslations('cart.toast');
+  const refusalText = useCartRefusalText();
 
   const mutation = useGuardedMutation<CartView, Error, UpdateCartItemVariables, MutationContext>(
     (variables) => `update:${variables.itemId}`,
@@ -392,10 +399,11 @@ export function useUpdateCartItemMutation() {
       },
       onError: (error, variables, context) => {
         writeCartCache(queryClient, variables.cartId, context?.previousCart);
+        const item = context?.previousCart?.items.find(({ id }) => id === variables.itemId);
         toast({
           id: `cart-${variables.itemId}-update-error`,
           title: t('updateFailed'),
-          description: normalizeError(error),
+          description: refusalText(error, item?.name) ?? normalizeError(error),
           variant: 'destructive',
         });
       },

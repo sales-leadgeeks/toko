@@ -1022,6 +1022,11 @@
         "minSpend": "Total belanja belum mencapai minimum untuk kode promo ini."
       },
       "inactive": "Kode {code} tidak memberi potongan untuk isi keranjang saat ini."
+    },
+    "refusal": {
+      "stock": "Stok {product} tidak mencukupi.",
+      "sale": "Flash sale {product} sudah berakhir atau stoknya habis.",
+      "unavailable": "{product} sudah tidak dijual."
     }
   },
   "checkout": {
@@ -1112,7 +1117,8 @@
       "outOfStock": "Beberapa produk di keranjang Anda tidak tersedia atau stok habis.",
       "processing": "Memproses pesanan…",
       "payNow": "Bayar Sekarang",
-      "connecting": "Menghubungkan ke gateway pembayaran…"
+      "connecting": "Menghubungkan ke gateway pembayaran…",
+      "openCart": "Buka keranjang"
     },
     "rules": {
       "proceed": {
@@ -1453,7 +1459,8 @@
       "shippingCostChanged": "Ongkos kirim telah diperbarui. Periksa total baru sebelum melanjutkan.",
       "shippingUnavailable": "Layanan pengiriman sedang tidak tersedia. Silakan coba lagi.",
       "shippingServiceInvalid": "Opsi pengiriman ini tidak lagi tersedia. Pilih opsi lain.",
-      "totalNotPayable": "Total pesanan Rp0 tidak dapat dibayar. Ubah keranjang atau voucher Anda untuk melanjutkan."
+      "totalNotPayable": "Total pesanan Rp0 tidak dapat dibayar. Ubah keranjang atau voucher Anda untuk melanjutkan.",
+      "cartChanged": "Isi keranjang Anda berubah. Periksa total baru sebelum memesan."
     },
     "paymentStatus": {
       "pending": "menunggu pembayaran",
@@ -1473,6 +1480,12 @@
       "cancelling": "Membatalkan...",
       "cancelFailed": "Pesanan belum bisa dibatalkan.",
       "cancelled": "Pesanan dibatalkan. Periksa total baru sebelum memesan lagi."
+    },
+    "fixCart": {
+      "stock": "Kurangi jumlahnya atau hapus produk ini, lalu pesan lagi.",
+      "sale": "Hapus produk ini, lalu tambahkan lagi dengan harga normal.",
+      "unavailable": "Hapus produk ini untuk melanjutkan.",
+      "review": "Ingin melihat isinya?"
     }
   },
   "auth": {

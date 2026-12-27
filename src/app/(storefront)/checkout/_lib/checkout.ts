@@ -1,4 +1,5 @@
 import type { ShippingOption } from '@/entities/checkout/api/hooks';
+import type { CartView } from '@/lib/api/schemas';
 import type { PaymentMethod } from '@/lib/api/types';
 import {
   type DisabledReasonCode,
@@ -30,6 +31,16 @@ export function getCartSignature(items: ReadonlyArray<CartLineLike> | undefined)
     .map((item) => `${item.productId}:${item.quantity}`)
     .sort()
     .join('|');
+}
+
+/** Changes with the cart's lines, prices and voucher: what the customer sees before ordering. */
+export function getCartVersion(cart: CartView | undefined): string {
+  return [
+    ...(cart?.items ?? []).map(({ id, quantity }) => `${id}:${quantity}`).sort(),
+    cart?.subtotal.amount ?? '',
+    cart?.totals?.discount ?? '',
+    cart?.promoInfo?.code ?? '',
+  ].join('|');
 }
 
 export function hasOutOfStockItem(items: ReadonlyArray<CartLineLike> | undefined): boolean {
