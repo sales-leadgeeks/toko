@@ -42,11 +42,11 @@ Payloads are in `openapi.yaml` and `Cart` in `src/lib/api/types.ts`.
 
 ## Errors
 
-| Answer                | When                                                                               | Client                                                  |
-| --------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `404 NOT_FOUND`       | The cart is unknown or has expired                                                 | Shown as empty; replaced when an item is added          |
-| `400 BAD_REQUEST`     | Too little stock, a product that is not for sale, or invalid input                 | General message                                         |
-| `400 VOUCHER_INVALID` | Unknown voucher code                                                               | `src/entities/promo/errors.ts`                          |
-| `400 BAD_REQUEST`     | Voucher expired, not yet active, used up, below the minimum, or for other products | Told apart by the message (REQ-022), in the same file   |
-| `500`                 | Adding to an unknown cart (REQ-021)                                                | The cart is read once; if it is gone, a new one is made |
-| `502 SHIPPING_ERROR`  | The shipping provider failed                                                       | "Shipping is unavailable" with a retry                  |
+| Answer                | When                                                                               | Client                                                                                 |
+| --------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `404 NOT_FOUND`       | The cart is unknown or has expired                                                 | Shown as empty and not used again, because adding to it would bring its old lines back |
+| `400 BAD_REQUEST`     | Too little stock, a product that is not for sale, or invalid input                 | General message                                                                        |
+| `400 VOUCHER_INVALID` | Unknown voucher code                                                               | `src/entities/promo/errors.ts`                                                         |
+| `400 BAD_REQUEST`     | Voucher expired, not yet active, used up, below the minimum, or for other products | Told apart by the message (REQ-022), in the same file                                  |
+| `500`                 | Adding to an unknown cart (REQ-021)                                                | The cart is read once; if it is gone, a new one is made                                |
+| `502 SHIPPING_ERROR`  | The shipping provider failed                                                       | "Shipping is unavailable" with a retry                                                 |

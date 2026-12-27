@@ -28,11 +28,8 @@ const DEFAULT_MAX_QUANTITY = 99;
 type AddCartItemVariables = {
   productId: string;
   variantId?: string | null;
-  /**
-   * The flash sale the page shows, or null when it found none. Left out, the running sale is
-   * looked up, which needs the `slug`.
-   */
-  campaignId?: string | null;
+  /** The flash sale the page shows. Left out, the running sale is looked up by the `slug`. */
+  campaignId?: string;
   slug?: string;
   quantity: number;
   name: string;
@@ -208,8 +205,11 @@ export function useCartQuery(cartId?: string, anonId?: string) {
           });
           return mapApiCartToCart(response.data);
         } catch (error) {
-          // An expired cart holds nothing any more; any other failure is not an empty cart.
+          // An expired cart holds nothing any more; any other failure is not an empty cart. The API
+          // would still add to it and bring its old lines back at their old prices, so it is not
+          // used again.
           if (error instanceof ApiClientError && error.status === 404) {
+            useCartStore.getState().forgetCart(cartId);
             return createFallbackCart(cartId, 'IDR');
           }
           throw error;
@@ -235,7 +235,7 @@ export function useAddToCartMutation() {
     {
       mutationFn: async ({ productId, variantId, campaignId, slug, quantity, cartId }) => {
         const sale =
-          campaignId === undefined && slug
+          !campaignId && slug
             ? await findRunningSale(queryClient, { productId, variantId, slug, quantity })
             : undefined;
         const body = JSON.stringify(

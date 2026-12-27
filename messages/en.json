@@ -1052,7 +1052,8 @@
       "inUse": "In use",
       "primary": "Primary address",
       "loadingShipping": "Loading shipping options…",
-      "announcement": "Address for {name} selected"
+      "announcement": "Address for {name} selected",
+      "loadFailed": "Your addresses could not be loaded"
     },
     "addressManager": {
       "title": "Manage addresses",
@@ -1177,8 +1178,8 @@
         "remaining": "Time left to pay: <strong>{countdown}</strong>",
         "deadlineHint": "Make sure you complete the payment before the deadline.",
         "contactSupport": "Contact the Help Center",
-        "backToCart": "Back to cart",
-        "refundPending": "We have received your payment, but this order can no longer be processed. The funds will be refunded."
+        "refundPending": "We have received your payment, but this order can no longer be processed. The funds will be refunded.",
+        "openOrder": "Open order"
       },
       "statusError": {
         "retry": "Try Again",
@@ -1238,7 +1239,9 @@
             "second": "Keep the proof of payment once the transaction succeeds.",
             "third": "Upload the proof on this page so our team can check it."
           }
-        }
+        },
+        "copied": "Account number copied.",
+        "copyFailed": "The account number could not be copied. Copy it by hand."
       },
       "orderNumber": "Order {number}",
       "closed": {
@@ -1448,7 +1451,7 @@
       }
     },
     "paymentConflict": {
-      "reservationExpired": "The stock for this order is no longer reserved. Please order again from your cart.",
+      "reservationExpired": "The stock for this order is no longer reserved. You can buy it again from the order page.",
       "orderNotPayable": "This order can no longer be paid."
     },
     "errors": {
@@ -2147,7 +2150,7 @@
     "tracking": {
       "mapLoading": "Loading map...",
       "mapResolving": "Loading the tracking map and location coordinates...",
-      "mapEmpty": "Delivery location data is not available yet or could not be geocoded.",
+      "mapEmpty": "The delivery location cannot be shown on the map yet.",
       "notFoundTitle": "Order not found",
       "notFoundDescription": "Check the link, or open your list of orders.",
       "backToOrder": "Back to order",
@@ -2523,7 +2526,9 @@
       "status": "Status",
       "guest": "Guest",
       "pagination": "Page navigation",
-      "back": "Back"
+      "back": "Back",
+      "openFailed": "Could not load the current data",
+      "rowGone": "This no longer exists. Reload the page."
     },
     "unsavedChanges": {
       "title": "Discard unsaved changes?",

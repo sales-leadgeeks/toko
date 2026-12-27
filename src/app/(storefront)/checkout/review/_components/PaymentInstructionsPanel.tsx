@@ -12,6 +12,7 @@ import type { PaymentInstructions } from '@/lib/api/services/payment';
 import { paymentMethodLabel } from '@/shared/i18n/status';
 import { useErrorMessage } from '@/shared/lib/error-messages';
 import { ACCEPTED_IMAGE_TYPES, validateFile } from '@/shared/lib/fileValidation';
+import { useToast } from '@/shared/ui/toast';
 
 /**
  * The proof handler's own limit for `POST /payments/{orderId}/proof` (5 MB; it accepts any type).
@@ -103,6 +104,7 @@ export function PaymentInstructionsPanel({
   const errorMessage = useErrorMessage();
   const tAccount = useTranslations('account');
   const method = paymentMethodLabel(tAccount, instructions.channel ?? '');
+  const { toast } = useToast();
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploaded, setUploaded] = useState(false);
@@ -116,7 +118,12 @@ export function PaymentInstructionsPanel({
   const qrUrl = isTransfer ? instructions.qrUrl : undefined;
   const steps = bankNumber || qrUrl ? 'manual' : 'gateway';
   const copyBank = async () => {
-    if (bankNumber) await navigator.clipboard.writeText(bankNumber);
+    try {
+      await navigator.clipboard.writeText(bankNumber ?? '');
+      toast({ variant: 'success', title: t('copied') });
+    } catch {
+      toast({ variant: 'destructive', title: t('copyFailed') });
+    }
   };
 
   // Object URL for the image preview; revoked when the file changes or the panel unmounts.

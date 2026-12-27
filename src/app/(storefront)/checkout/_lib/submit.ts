@@ -2,6 +2,8 @@ import type { Route } from 'next';
 import type { useRouter } from 'next/navigation';
 
 import type { CheckoutPayload, CheckoutResponse, OrderDraft } from '@/entities/checkout/api/hooks';
+import { CheckoutResponseSchema } from '@/entities/checkout/schemas';
+import { ordersApi } from '@/lib/api/services/orders';
 import type { PaymentMethod } from '@/lib/api/types';
 
 type CheckoutRouter = Pick<ReturnType<typeof useRouter>, 'push' | 'replace'>;
@@ -54,6 +56,26 @@ export async function submitCheckout({
       router.push('/login?redirect=/checkout');
     }
     return { order: null, error };
+  }
+}
+
+const RECENT_MS = 15 * 60_000;
+
+/**
+ * The order an earlier attempt created without its answer arriving: the newest one, when it is
+ * unpaid, recent and has the total that was shown. The API does not name it yet (REQ-035).
+ */
+export async function findPlacedOrder(total: number): Promise<CheckoutResponse | null> {
+  try {
+    const { data } = await ordersApi.getOrders(1, 1);
+    const order = data?.[0];
+    if (!order || order.total !== total || order.status.toLowerCase() !== 'pending_payment') {
+      return null;
+    }
+    const isRecent = Math.abs(Date.now() - Date.parse(order.createdAt)) < RECENT_MS;
+    return isRecent ? CheckoutResponseSchema.parse({ ...order, orderId: order.id }) : null;
+  } catch {
+    return null;
   }
 }
 

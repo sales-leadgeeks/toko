@@ -15,7 +15,7 @@ import { ReviewForm } from '@/entities/reviews/ui/ReviewForm';
 import { ReviewList } from '@/entities/reviews/ui/ReviewList';
 import { ReviewStats } from '@/entities/reviews/ui/ReviewStats';
 import { ApiClientError } from '@/lib/api/apiClient';
-import { serverCatalogApi } from '@/lib/api/server-catalog';
+import { hydrateFlashSales, serverCatalogApi } from '@/lib/api/server-catalog';
 import type { ProductDetail as ProductDetailData } from '@/lib/api/types';
 import { getQueryClient } from '@/lib/query/get-query-client';
 import { JsonLd } from '@/shared/seo/JsonLd';
@@ -178,10 +178,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
   if (product) {
     queryClient.setQueryData(catalogKeys.product(slug), product);
   }
-  await queryClient.prefetchQuery({
-    queryKey: catalogKeys.relatedProducts(slug),
-    queryFn: () => serverCatalogApi.getRelatedProducts(slug),
-  });
+  await Promise.all([
+    queryClient.prefetchQuery({
+      queryKey: catalogKeys.relatedProducts(slug),
+      queryFn: () => serverCatalogApi.getRelatedProducts(slug),
+    }),
+    hydrateFlashSales(queryClient),
+  ]);
 
   const structuredData = productJsonLd(product ?? null);
   const resolvedProductId = product?.id ?? slug;

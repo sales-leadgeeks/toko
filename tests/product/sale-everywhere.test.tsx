@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '../utils/renderWithIntl';
 
 import { ProductCard } from '@/components/product-card';
+import { ProductDetail } from '@/components/product-detail';
 import { SavedForLater } from '@/components/saved-for-later';
 import { useAddToCartMutation } from '@/entities/cart/hooks';
 import { mapApiProductToProduct } from '@/lib/api/mappers/product';
@@ -179,7 +180,7 @@ describe('a product saved for later', () => {
 });
 
 describe('any other way into the cart, such as ordering again', () => {
-  function Again({ campaignId }: { campaignId?: null }) {
+  function Again() {
     const { mutate } = useAddToCartMutation();
     return (
       <button
@@ -188,7 +189,6 @@ describe('any other way into the cart, such as ordering again', () => {
             productId: 'p1',
             variantId: 'v1',
             slug: 'p1',
-            campaignId,
             quantity: 1,
             name: 'Kaos p1',
             price: { amount: 300_000, currency: 'IDR' },
@@ -207,11 +207,20 @@ describe('any other way into the cart, such as ordering again', () => {
     await waitFor(() => expect(added).toMatchObject([{ campaignId: 'sale-1' }]));
   });
 
-  it('keeps the choice of a page that already decided', async () => {
+  it('applies on the product page before the sale is on screen', async () => {
     const { added } = serve();
-    renderWithIntl(<Again campaignId={null} />);
-    await userEvent.click(screen.getByRole('button', { name: 'lagi' }));
-    await waitFor(() => expect(added).toHaveLength(1));
-    expect(added[0].campaignId ?? null).toBeNull();
+    let answer = () => {};
+    const isAnswered = new Promise<void>((resolve) => (answer = resolve));
+    server.use(
+      http.get(apiPath('/flash-sales'), async () => {
+        await isAnswered;
+      }),
+    );
+    renderWithIntl(<ProductDetail slug="p1" />);
+    await userEvent.click(await screen.findByTestId('add-to-cart'));
+    expect(added).toEqual([]);
+    answer();
+
+    await waitFor(() => expect(added).toMatchObject([{ campaignId: 'sale-1' }]));
   });
 });

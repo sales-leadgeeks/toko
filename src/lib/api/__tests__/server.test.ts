@@ -106,6 +106,35 @@ describe('serverApiGet against a real API', () => {
     expect(init.cache).toBeUndefined();
   });
 
+  it.each([
+    ['a recent answer from the cache as it is', 50, 'cached'],
+    ['the current answer when the cached one is old', 61, 'current'],
+  ])('gives %s', async (_case, seconds, expected) => {
+    const date = new Date(Date.now() - seconds * 1000).toUTCString();
+    const fetchSpy = vi.fn(async (_url: string, init: RequestInit) =>
+      init.cache === 'no-store'
+        ? Response.json({ from: 'current' })
+        : Response.json({ from: 'cached' }, { headers: { date } }),
+    );
+    vi.stubGlobal('fetch', fetchSpy);
+    const { serverApiGet } = await load();
+
+    expect(await serverApiGet('products', { revalidate: 30 })).toEqual({ from: expected });
+  });
+
+  it('keeps an old answer when the API cannot be reached', async () => {
+    const date = new Date(Date.now() - 3_600_000).toUTCString();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) => {
+        if (init.cache === 'no-store') throw new TypeError('fetch failed');
+        return Response.json({ from: 'cached' }, { headers: { date } });
+      }),
+    );
+    const { serverApiGet } = await load();
+    expect(await serverApiGet('products', { revalidate: 30 })).toEqual({ from: 'cached' });
+  });
+
   it('throws ApiClientError with the response status and error body', async () => {
     vi.stubGlobal(
       'fetch',

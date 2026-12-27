@@ -106,6 +106,8 @@ describe('checkout step in English', () => {
           selectedAddress={address}
           selectedAddressId={address.id}
           isAddressLoading={false}
+          loadError={null}
+          onRetry={() => {}}
           isQuotePending={false}
           announcement=""
           onManage={() => {}}

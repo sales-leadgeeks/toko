@@ -107,7 +107,8 @@ function QuickViewBody({
       await addToCart.mutateAsync({
         productId: product.id,
         variantId,
-        campaignId: campaign?.id ?? null,
+        campaignId: campaign?.id,
+        slug: product.slug,
         quantity,
         name: product.title,
         price: { amount: price, currency },

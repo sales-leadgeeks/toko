@@ -55,7 +55,8 @@ function CheckoutSuccessContent() {
 
   const orderHref = `/order/confirmation/${encodeURIComponent(orderId)}` as Route;
 
-  if (isError || !order) {
+  // A failed refresh in the background keeps the order that is on screen.
+  if (!order) {
     return (
       <div role="alert" className="space-y-4 py-16 text-center">
         <h1 className="text-2xl font-bold">{t('success.unavailable.title')}</h1>

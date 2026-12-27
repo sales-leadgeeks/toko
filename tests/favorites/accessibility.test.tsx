@@ -1,21 +1,22 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { HttpResponse, http } from 'msw';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+const auth = vi.hoisted(() => ({
+  value: { isAuthenticated: false, isLoading: false, user: null as { id: string } | null },
+}));
 vi.mock('@/components/providers/AuthProvider', () => ({
-  useAuth: () => ({
-    isAuthenticated: false,
-    user: null,
-  }),
-  useOptionalAuth: () => ({
-    isAuthenticated: false,
-    user: null,
-  }),
+  useAuth: () => auth.value,
+  useOptionalAuth: () => auth.value,
 }));
 
 import { FavToggle } from '@/entities/favorites/ui/FavToggle';
+import { setAccessToken } from '@/lib/api/apiClient';
+import { server } from '@/mocks/server';
+import { apiPath } from '@/mocks/utils';
 
 function createQueryClient() {
   return new QueryClient({
@@ -97,17 +98,25 @@ describe('favorites accessibility', () => {
     expect(button).toBeInTheDocument();
   });
 
-  it('disables interaction when in-flight', async () => {
+  it('is disabled until the server has answered', async () => {
     const user = userEvent.setup();
+    auth.value = { isAuthenticated: true, isLoading: false, user: { id: 'user-1' } };
+    setAccessToken('mock-access-token');
+    let answer = () => {};
+    const isAnswered = new Promise<void>((resolve) => (answer = resolve));
+    server.use(
+      http.get(apiPath('/favorites'), () => HttpResponse.json({ data: [] })),
+      http.post(apiPath('/favorites'), async () => {
+        await isAnswered;
+        return HttpResponse.json({ data: { favorited: true } });
+      }),
+    );
     renderWithClient(<FavToggle product={product('test-disabled')} />);
-
     const button = screen.getByRole('button');
 
     await user.click(button);
-
-    const disabledCheck = button.hasAttribute('disabled');
-    if (disabledCheck) {
-      expect(button).toBeDisabled();
-    }
+    await waitFor(() => expect(button).toBeDisabled());
+    answer();
+    await waitFor(() => expect(button).toBeEnabled());
   });
 });

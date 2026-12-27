@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { productAvailability } from '@/entities/catalog/availability';
 import { useCategories } from '@/entities/catalog/hooks';
 import { useCompareProducts } from '@/entities/compare/useCompareProducts';
+import { useProductFlashSale } from '@/entities/promo/flash-sales';
 import { useReviewStatsQuery } from '@/entities/reviews/hooks';
 import type { Product } from '@/lib/api/types';
 import { EmptyState } from '@/shared/ui/EmptyState';
@@ -26,13 +27,7 @@ interface CompareRow {
 const rows: CompareRow[] = [
   {
     labelKey: 'price',
-    render: (product) => (
-      <Price
-        amount={product.price}
-        currency={product.currency || 'IDR'}
-        className="text-base font-semibold text-foreground"
-      />
-    ),
+    render: (product) => <CurrentPrice product={product} />,
   },
   {
     labelKey: 'rating',
@@ -63,6 +58,17 @@ const rows: CompareRow[] = [
     },
   },
 ];
+
+function CurrentPrice({ product }: { product: Product }) {
+  const sale = useProductFlashSale(product.id, { regularPrice: product.price });
+  return (
+    <Price
+      amount={sale?.price ?? product.price}
+      currency={product.currency || 'IDR'}
+      className="text-base font-semibold text-foreground"
+    />
+  );
+}
 
 function NoValue() {
   return <span className="text-muted-foreground">—</span>;

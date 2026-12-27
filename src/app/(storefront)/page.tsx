@@ -5,8 +5,7 @@ import { HomeContent } from '@/components/home-content';
 import { LATEST_PRODUCTS_FILTERS } from '@/components/landing/latest-products-filters';
 import { LandingPage } from '@/components/landing-page';
 import { catalogKeys } from '@/entities/catalog/keys';
-import { promoKeys } from '@/entities/promo/keys';
-import { serverCatalogApi, serverFlashSales } from '@/lib/api/server-catalog';
+import { serverCatalogApi, hydrateFlashSales } from '@/lib/api/server-catalog';
 import { SIGNED_IN_COOKIE } from '@/lib/api/session-cookie';
 import { getQueryClient } from '@/lib/query/get-query-client';
 import { JsonLd } from '@/shared/seo/JsonLd';
@@ -22,10 +21,7 @@ export default async function HomePage() {
   // throws: a section whose data is missing here fetches it in the browser.
   if (!expectUser) {
     await Promise.all([
-      queryClient.prefetchQuery({
-        queryKey: promoKeys.flashSales,
-        queryFn: serverFlashSales,
-      }),
+      hydrateFlashSales(queryClient),
       queryClient.prefetchQuery({
         queryKey: catalogKeys.categories,
         queryFn: () => serverCatalogApi.getCategories(),

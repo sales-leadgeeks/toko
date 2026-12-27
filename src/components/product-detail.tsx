@@ -123,7 +123,8 @@ function ProductDetailContent({ slug }: ProductDetailProps) {
     mutate({
       productId: data.id,
       variantId: activeVariantId,
-      campaignId: sale?.id ?? null,
+      campaignId: sale?.id,
+      slug: data.slug,
       quantity: 1,
       name: data.title,
       price: { amount: displayPrice, currency: data.currency || 'IDR' },

@@ -30,7 +30,7 @@ export function clearPersonalStorage() {
       if (!DEVICE_KEYS.has(key)) local.removeItem(key);
     }
   }
-  storageOf('sessionStorage')?.clear();
+  clearTabStorage();
 }
 
 const LAST_USER_KEY = 'toko:last-user';
@@ -63,3 +63,8 @@ export const pendingLogout = {
   },
   clear: () => storageOf('localStorage')?.removeItem(LOGOUT_PENDING_KEY),
 };
+
+/** Forgets what only this tab stored, such as checkout drafts with a name and an address. */
+export function clearTabStorage() {
+  storageOf('sessionStorage')?.clear();
+}

@@ -9,6 +9,8 @@ import { useEffect, useState, useRef } from 'react';
 import { ProductImage } from '@/components/product-image';
 import { Input } from '@/components/ui/input';
 import { useProducts } from '@/entities/catalog/hooks';
+import { useProductFlashSale } from '@/entities/promo/flash-sales';
+import type { Product } from '@/lib/api/types';
 import { cn } from '@/lib/utils';
 import { useFormat } from '@/shared/i18n/use-format';
 import { useSearchStore } from '@/stores/search-store';
@@ -20,7 +22,6 @@ interface SearchAutocompleteProps {
 
 export function SearchAutocomplete({ className, placeholder }: SearchAutocompleteProps) {
   const t = useTranslations('nav.search');
-  const fmt = useFormat();
   const router = useRouter();
   const params = useSearchParams();
   const paramsString = params.toString();
@@ -162,7 +163,7 @@ export function SearchAutocomplete({ className, placeholder }: SearchAutocomplet
                       <div className="flex-1 overflow-hidden">
                         <p className="truncate text-sm font-medium">{product.title}</p>
                         <p className="text-xs text-muted-foreground">
-                          {fmt.currency(product.price)}
+                          <CurrentPrice product={product} />
                         </p>
                       </div>
                     </button>
@@ -235,4 +236,10 @@ export function SearchAutocomplete({ className, placeholder }: SearchAutocomplet
       ) : null}
     </div>
   );
+}
+
+function CurrentPrice({ product }: { product: Product }) {
+  const fmt = useFormat();
+  const sale = useProductFlashSale(product.id, { regularPrice: product.price });
+  return <>{fmt.currency(sale?.price ?? product.price)}</>;
 }

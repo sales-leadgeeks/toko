@@ -13,7 +13,10 @@ export const SERVER_API_TIMEOUT_MS = 10_000;
 
 export interface ServerApiGetOptions {
   searchParams?: URLSearchParams | Record<string, string | number | boolean | undefined>;
-  /** Seconds for Next's data cache; `false`/omitted means `cache: 'no-store'`. */
+  /**
+   * Seconds for Next's data cache; an answer is never more than twice as old. `false`/omitted
+   * means `cache: 'no-store'`.
+   */
   revalidate?: number | false;
 }
 
@@ -50,6 +53,12 @@ function unwrapMockResult<T>(result: MockResult | null, pathname: string): T {
   return JSON.parse(JSON.stringify(body)) as T;
 }
 
+/** Whether the API sent this answer longer ago than `seconds`; Next's cache keeps its `Date`. */
+function isOlderThan(response: Response, seconds: number): boolean {
+  const sentAt = Date.parse(response.headers.get('date') ?? '');
+  return Date.now() - sentAt > seconds * 1000;
+}
+
 /**
  * GET from the API inside Server Components, route handlers and metadata.
  *
@@ -83,12 +92,19 @@ export async function serverApiGet<T>(path: string, options: ServerApiGetOptions
 
   try {
     const signal = AbortSignal.timeout(SERVER_API_TIMEOUT_MS);
-    const response = await fetch(
-      url,
-      typeof options.revalidate === 'number'
-        ? { headers, next: { revalidate: options.revalidate }, signal }
-        : { headers, cache: 'no-store', signal },
-    );
+    const { revalidate } = options;
+    const readCurrent = () => fetch(url, { headers, cache: 'no-store', signal });
+    let response: Response;
+    if (typeof revalidate === 'number') {
+      response = await fetch(url, { headers, next: { revalidate }, signal });
+      // Next hands out an expired answer whatever its age and renews it afterwards, so the first
+      // visitor in hours would see the price and stock of hours ago.
+      if (isOlderThan(response, 2 * revalidate)) {
+        response = await readCurrent().catch(() => response);
+      }
+    } else {
+      response = await readCurrent();
+    }
 
     if (!response.ok) {
       let message = response.statusText || 'Request failed';

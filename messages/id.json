@@ -1052,7 +1052,8 @@
       "inUse": "Dipakai",
       "primary": "Alamat utama",
       "loadingShipping": "Memuat opsi pengiriman…",
-      "announcement": "Alamat {name} dipilih"
+      "announcement": "Alamat {name} dipilih",
+      "loadFailed": "Alamat Anda belum bisa dimuat"
     },
     "addressManager": {
       "title": "Kelola alamat",
@@ -1177,8 +1178,8 @@
         "remaining": "Sisa waktu pembayaran: <strong>{countdown}</strong>",
         "deadlineHint": "Pastikan Anda menyelesaikan pembayaran sebelum batas waktu.",
         "contactSupport": "Hubungi Pusat Bantuan",
-        "backToCart": "Kembali ke keranjang",
-        "refundPending": "Pembayaran Anda sudah kami terima, tetapi pesanan ini tidak dapat diproses lagi. Dana akan dikembalikan."
+        "refundPending": "Pembayaran Anda sudah kami terima, tetapi pesanan ini tidak dapat diproses lagi. Dana akan dikembalikan.",
+        "openOrder": "Buka pesanan"
       },
       "statusError": {
         "retry": "Coba Lagi",
@@ -1238,7 +1239,9 @@
             "second": "Simpan bukti pembayaran setelah transaksi berhasil.",
             "third": "Unggah bukti pembayaran di halaman ini agar tim kami dapat memeriksanya."
           }
-        }
+        },
+        "copied": "Nomor rekening disalin.",
+        "copyFailed": "Nomor rekening tidak bisa disalin. Salin secara manual."
       },
       "orderNumber": "Pesanan {number}",
       "closed": {
@@ -1448,7 +1451,7 @@
       }
     },
     "paymentConflict": {
-      "reservationExpired": "Stok untuk pesanan ini sudah tidak dipesan. Silakan pesan ulang dari keranjang.",
+      "reservationExpired": "Stok untuk pesanan ini tidak lagi dicadangkan. Anda bisa membelinya lagi dari halaman pesanan.",
       "orderNotPayable": "Pesanan ini tidak dapat dibayar lagi."
     },
     "errors": {
@@ -2147,7 +2150,7 @@
     "tracking": {
       "mapLoading": "Memuat peta...",
       "mapResolving": "Memuat peta pelacakan dan koordinat lokasi...",
-      "mapEmpty": "Data lokasi pengiriman belum tersedia atau tidak dapat ter-geocode.",
+      "mapEmpty": "Lokasi pengiriman belum bisa ditampilkan di peta.",
       "notFoundTitle": "Pesanan tidak ditemukan",
       "notFoundDescription": "Periksa kembali tautannya, atau buka daftar pesanan Anda.",
       "backToOrder": "Kembali ke pesanan",
@@ -2523,7 +2526,9 @@
       "status": "Status",
       "guest": "Tamu",
       "pagination": "Navigasi halaman",
-      "back": "Kembali"
+      "back": "Kembali",
+      "openFailed": "Data terbaru gagal dimuat",
+      "rowGone": "Data ini sudah tidak ada. Muat ulang halaman."
     },
     "unsavedChanges": {
       "title": "Buang perubahan yang belum disimpan?",

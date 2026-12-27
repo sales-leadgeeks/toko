@@ -34,19 +34,10 @@ test.describe('Checkout address flow', () => {
       const firstRadio = page.locator('[data-address-item][role="radio"]').first();
       await expect(firstRadio).toHaveAttribute('aria-checked', 'true');
 
-      // Check if there are multiple addresses
-      const radios = page.locator('[data-address-item][role="radio"]');
-      const count = await radios.count();
-
-      if (count > 1) {
-        // Select second address
-        await selectAddress(page, 1);
-        const secondRadio = radios.nth(1);
-        await expect(secondRadio).toHaveAttribute('aria-checked', 'true');
-
-        // First should no longer be selected
-        await expect(firstRadio).toHaveAttribute('aria-checked', 'false');
-      }
+      await selectAddress(page, 1);
+      const secondRadio = page.locator('[data-address-item][role="radio"]').nth(1);
+      await expect(secondRadio).toHaveAttribute('aria-checked', 'true');
+      await expect(firstRadio).toHaveAttribute('aria-checked', 'false');
     });
 
     test('selected address triggers shipping options update', async ({ page }) => {
@@ -183,15 +174,10 @@ test.describe('Checkout address flow', () => {
       await seedCartFromHome(page);
       await navigateToCheckout(page);
 
-      // Check that radios have accessible labels
       const radios = page.locator('[data-address-item][role="radio"]');
-      const count = await radios.count();
-
-      for (let i = 0; i < Math.min(count, 3); i++) {
-        const radio = radios.nth(i);
-        // Each radio should have text content in its label
-        const labelText = await radio.locator('xpath=parent::*').textContent();
-        expect(labelText?.trim().length).toBeGreaterThan(0);
+      await expect(radios.first()).toBeVisible();
+      for (const radio of await radios.all()) {
+        await expect(radio).toHaveAccessibleName(/Jl\.|\d{5}/);
       }
     });
   });
@@ -201,30 +187,13 @@ test.describe('Checkout address flow', () => {
       await seedCartFromHome(page);
       await navigateToCheckout(page);
 
-      // Select first address
       await selectAddress(page, 0);
+      await expect(page.locator('input[name="shipping-option"]').first()).toBeAttached();
 
-      // Wait for shipping options
-      await page.waitForSelector('input[name="shipping-option"]');
-
-      // Get initial shipping options count
-      const initialOptions = await page.locator('input[name="shipping-option"]').count();
-
-      // Check if there are multiple addresses to switch
-      const radios = page.locator('[data-address-item][role="radio"]');
-      const addressCount = await radios.count();
-
-      if (addressCount > 1) {
-        // Switch to second address - this should trigger shipping refresh
-        await selectAddress(page, 1);
-
-        // Wait a moment for API call
-        await page.waitForTimeout(500);
-
-        // Shipping section should still be present
-        const shippingSection = page.getByRole('heading', { name: 'Opsi Pengiriman' });
-        await expect(shippingSection).toBeVisible();
-      }
+      const quote = page.waitForRequest('**/quote/shipping');
+      await selectAddress(page, 1);
+      await quote;
+      await expect(page.locator('input[name="shipping-option"]').first()).toBeAttached();
     });
 
     test('selecting shipping after address completes checkout requirements', async ({ page }) => {

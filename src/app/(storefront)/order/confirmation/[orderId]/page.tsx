@@ -235,7 +235,8 @@ function OrderConfirmation() {
     return <OrderTrackingSkeleton />;
   }
 
-  if (error || !order) {
+  // A failed refresh in the background keeps the order that is on screen.
+  if (!order) {
     const isMissing =
       error instanceof ApiClientError && (error.status === 404 || error.status === 400);
     return (

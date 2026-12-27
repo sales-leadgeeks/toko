@@ -101,6 +101,25 @@ describe('AuthProvider initialization', () => {
     expect(localStorage.getItem('accessToken')).toBe('persisted-token');
   });
 
+  it('forgets what this tab stored when another tab signs in as somebody else', async () => {
+    // jsdom cannot reload and says so.
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const token = (sub: string) => `h.${btoa(JSON.stringify({ sub }))}.s`;
+    setAccessToken(token('u1'));
+    vi.mocked(authApi.getCurrentUser).mockResolvedValue({ id: 'u1', name: 'A' } as never);
+    renderProvider();
+    await screen.findByText('ready');
+    sessionStorage.setItem('checkout:draft', '{"receiverName":"A"}');
+
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: 'accessToken', newValue: token('u2') }),
+      );
+    });
+
+    expect(sessionStorage.getItem('checkout:draft')).toBeNull();
+  });
+
   describe('when the user cannot be loaded', () => {
     const user = { id: 'u1', name: 'Jane', email: 'jane@shop.id', createdAt: '2026-01-01' };
 

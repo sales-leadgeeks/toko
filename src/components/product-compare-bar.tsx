@@ -3,12 +3,12 @@
 import { GitCompare, X } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { ProductImage } from '@/components/product-image';
 import { Button } from '@/components/ui/button';
 import { useCompareProducts } from '@/entities/compare/useCompareProducts';
+import { useAppPathname } from '@/i18n/use-app-pathname';
 import { MAX_COMPARE_ITEMS, useCompareStore } from '@/stores/compare-store';
 
 const HIDDEN_ON =
@@ -22,14 +22,14 @@ const HIDDEN_ON =
 export function CompareBar() {
   const t = useTranslations('catalog.compareBar');
   const tPage = useTranslations('catalog.comparePage');
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const { products } = useCompareProducts();
   const slugs = useCompareStore((state) => state.slugs);
   const remove = useCompareStore((state) => state.remove);
   const clear = useCompareStore((state) => state.clear);
 
   // Only where a shopper browses: it repeats /compare and covers the order steps.
-  if (slugs.length === 0 || HIDDEN_ON.test(pathname ?? '')) {
+  if (slugs.length === 0 || HIDDEN_ON.test(pathname)) {
     return null;
   }
 

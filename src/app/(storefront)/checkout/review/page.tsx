@@ -184,6 +184,8 @@ function CheckoutReviewContent() {
         const conflictKey = paymentIntentConflictKey(apiError);
         if (conflictKey) {
           setPaymentConflict(true);
+          // What became of the order, for the page the message links to.
+          void queryClient.invalidateQueries({ queryKey: queryKeys.order(orderId) });
           setPaymentError(t(`paymentConflict.${conflictKey}`));
           return;
         }
@@ -368,7 +370,11 @@ function CheckoutReviewContent() {
               pendingTooLong={pendingTooLong}
               supportLink={supportLink}
               paymentError={paymentError}
-              paymentConflict={paymentConflict}
+              conflictOrderHref={
+                paymentConflict
+                  ? (`/order/confirmation/${encodeURIComponent(orderId)}` as Route)
+                  : undefined
+              }
               refundPending={refundPending}
             />
           )}

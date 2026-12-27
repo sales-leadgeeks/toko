@@ -445,6 +445,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.addressSelection.primary': 'Alamat utama',
     'checkout.addressSelection.loadingShipping': 'Memuat opsi pengiriman…',
     'checkout.addressSelection.announcement': ['Alamat Jane Doe dipilih', { name: 'Jane Doe' }],
+    'checkout.addressSelection.loadFailed': 'Alamat Anda belum bisa dimuat',
     'checkout.addressManager.title': 'Kelola alamat',
     'checkout.addressManager.description':
       'Pilih atau buat alamat baru, lalu gunakan untuk checkout.',
@@ -608,6 +609,9 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
       'Simpan bukti pembayaran setelah transaksi berhasil.',
     'checkout.review.instructions.steps.manual.third':
       'Unggah bukti pembayaran di halaman ini agar tim kami dapat memeriksanya.',
+    'checkout.review.instructions.copied': 'Nomor rekening disalin.',
+    'checkout.review.instructions.copyFailed':
+      'Nomor rekening tidak bisa disalin. Salin secara manual.',
     'checkout.success.missing.title': 'Pesanan tidak ditemukan',
     'checkout.success.missing.description':
       'Tautan ini tidak menyebutkan pesanan mana pun. Semua pesanan Anda ada di halaman Pesanan.',
@@ -685,20 +689,20 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.paymentToast.inProgress': 'Pembayaran sedang diproses',
     'checkout.paymentToast.inProgressDescription':
       'Pembayaran untuk pesanan ini sedang diproses. Mohon tunggu beberapa detik.',
-    'checkout.paymentConflict.reservationExpired':
-      'Stok untuk pesanan ini sudah tidak dipesan. Silakan pesan ulang dari keranjang.',
     'checkout.paymentConflict.orderNotPayable': 'Pesanan ini tidak dapat dibayar lagi.',
+    'checkout.paymentConflict.reservationExpired':
+      'Stok untuk pesanan ini tidak lagi dicadangkan. Anda bisa membelinya lagi dari halaman pesanan.',
     'checkout.review.errors.intentInProgress':
       'Pembayaran untuk pesanan ini sedang diproses. Mohon tunggu beberapa detik, lalu coba lagi.',
     'checkout.review.errors.intentFailed': 'Pembayaran belum bisa dimulai. Silakan coba lagi.',
     'checkout.review.errors.gatewayUnavailable':
       'Halaman pembayaran belum tersedia. Silakan coba lagi.',
-    'checkout.review.payment.backToCart': 'Kembali ke keranjang',
     'checkout.review.payment.refundPending':
       'Pembayaran Anda sudah kami terima, tetapi pesanan ini tidak dapat diproses lagi. Dana akan dikembalikan.',
     'checkout.review.payment.description':
       'Anda akan membayar di halaman penyedia pembayaran, lalu kembali ke sini.',
     'checkout.review.payment.contactSupport': 'Hubungi Pusat Bantuan',
+    'checkout.review.payment.openOrder': 'Buka pesanan',
     'checkout.review.supportSubject': ['Pembayaran pesanan ORD-1', { number: 'ORD-1' }],
     'checkout.review.orderNumber': ['Pesanan ORD-1', { number: 'ORD-1' }],
     'checkout.review.closed.unpayable': 'Pesanan ini sudah ditutup dan tidak bisa dibayar lagi.',
@@ -1316,8 +1320,6 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     ],
     'account.tracking.mapLoading': 'Memuat peta...',
     'account.tracking.mapResolving': 'Memuat peta pelacakan dan koordinat lokasi...',
-    'account.tracking.mapEmpty':
-      'Data lokasi pengiriman belum tersedia atau tidak dapat ter-geocode.',
     'account.tracking.backToOrder': 'Kembali ke pesanan',
     'account.tracking.title': 'Lacak Pengiriman',
     'account.tracking.courier': 'Kurir',
@@ -1346,6 +1348,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'account.tracking.noShipment.stopped': 'Pesanan ini tidak dikirim.',
     'account.tracking.askSupport': 'Tanya Pusat Bantuan',
     'account.tracking.supportSubject': ['Pengiriman pesanan ORD-1', { number: 'ORD-1' }],
+    'account.tracking.mapEmpty': 'Lokasi pengiriman belum bisa ditampilkan di peta.',
     'account.returns.title': 'Pengembalian Pesanan',
     'account.returns.formTitle': 'Ajukan pengembalian',
     'account.returns.reason': 'Alasan',
@@ -1791,6 +1794,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.common.guest': 'Tamu',
     'admin.common.pagination': 'Navigasi halaman',
     'admin.common.back': 'Kembali',
+    'admin.common.openFailed': 'Data terbaru gagal dimuat',
+    'admin.common.rowGone': 'Data ini sudah tidak ada. Muat ulang halaman.',
     'admin.unsavedChanges.title': 'Buang perubahan yang belum disimpan?',
     'admin.unsavedChanges.description':
       'Ada perubahan yang belum disimpan. Jika Anda keluar sekarang, perubahan tersebut akan hilang.',
@@ -3956,6 +3961,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
       'Address for Jane Doe selected',
       { name: 'Jane Doe' },
     ],
+    'checkout.addressSelection.loadFailed': 'Your addresses could not be loaded',
     'checkout.addressManager.title': 'Manage addresses',
     'checkout.addressManager.description':
       'Choose or create a new address, then use it for checkout.',
@@ -4110,6 +4116,9 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
       'Keep the proof of payment once the transaction succeeds.',
     'checkout.review.instructions.steps.manual.third':
       'Upload the proof on this page so our team can check it.',
+    'checkout.review.instructions.copied': 'Account number copied.',
+    'checkout.review.instructions.copyFailed':
+      'The account number could not be copied. Copy it by hand.',
     'checkout.success.missing.title': 'Order not found',
     'checkout.success.missing.description':
       'This link does not name an order. All of your orders are on the Orders page.',
@@ -4182,20 +4191,20 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.paymentToast.inProgress': 'Payment in progress',
     'checkout.paymentToast.inProgressDescription':
       'A payment for this order is already being processed. Please wait a few seconds.',
-    'checkout.paymentConflict.reservationExpired':
-      'The stock for this order is no longer reserved. Please order again from your cart.',
     'checkout.paymentConflict.orderNotPayable': 'This order can no longer be paid.',
+    'checkout.paymentConflict.reservationExpired':
+      'The stock for this order is no longer reserved. You can buy it again from the order page.',
     'checkout.review.errors.intentInProgress':
       'A payment for this order is already being processed. Please wait a few seconds, then try again.',
     'checkout.review.errors.intentFailed': 'The payment could not be started. Please try again.',
     'checkout.review.errors.gatewayUnavailable':
       'The payment page is not available. Please try again.',
-    'checkout.review.payment.backToCart': 'Back to cart',
     'checkout.review.payment.refundPending':
       'We have received your payment, but this order can no longer be processed. The funds will be refunded.',
     'checkout.review.payment.description':
       'You will pay on the payment provider’s page, then come back here.',
     'checkout.review.payment.contactSupport': 'Contact the Help Center',
+    'checkout.review.payment.openOrder': 'Open order',
     'checkout.review.supportSubject': ['Payment for order ORD-1', { number: 'ORD-1' }],
     'checkout.review.orderNumber': ['Order ORD-1', { number: 'ORD-1' }],
     'checkout.review.closed.unpayable': 'This order is closed and can no longer be paid.',
@@ -4809,8 +4818,6 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     ],
     'account.tracking.mapLoading': 'Loading map...',
     'account.tracking.mapResolving': 'Loading the tracking map and location coordinates...',
-    'account.tracking.mapEmpty':
-      'Delivery location data is not available yet or could not be geocoded.',
     'account.tracking.backToOrder': 'Back to order',
     'account.tracking.title': 'Track Shipment',
     'account.tracking.courier': 'Courier',
@@ -4839,6 +4846,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'account.tracking.noShipment.stopped': 'This order was not shipped.',
     'account.tracking.askSupport': 'Ask the Help Center',
     'account.tracking.supportSubject': ['Delivery of order ORD-1', { number: 'ORD-1' }],
+    'account.tracking.mapEmpty': 'The delivery location cannot be shown on the map yet.',
     'account.returns.title': 'Order Returns',
     'account.returns.formTitle': 'Request a return',
     'account.returns.reason': 'Reason',
@@ -5274,6 +5282,8 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'admin.common.guest': 'Guest',
     'admin.common.pagination': 'Page navigation',
     'admin.common.back': 'Back',
+    'admin.common.openFailed': 'Could not load the current data',
+    'admin.common.rowGone': 'This no longer exists. Reload the page.',
     'admin.unsavedChanges.title': 'Discard unsaved changes?',
     'admin.unsavedChanges.description':
       'You have changes that have not been saved. If you leave now, they will be lost.',

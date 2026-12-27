@@ -56,7 +56,7 @@ export function PaymentMethodPanel({
   pendingTooLong,
   supportLink,
   paymentError,
-  paymentConflict = false,
+  conflictOrderHref,
   refundPending = false,
 }: {
   isPending: boolean;
@@ -73,8 +73,8 @@ export function PaymentMethodPanel({
   pendingTooLong: boolean;
   supportLink: Route;
   paymentError: string | null;
-  /** The intent failed for good (stock released, order not payable): offer the way back to the cart. */
-  paymentConflict?: boolean;
+  /** The intent failed for good (stock released, order not payable): the order, to buy it again. */
+  conflictOrderHref?: Route;
   /** The payment arrived for an order that can no longer be fulfilled; a refund is pending. */
   refundPending?: boolean;
 }) {
@@ -166,10 +166,10 @@ export function PaymentMethodPanel({
           role="alert"
         >
           <p>{paymentError}</p>
-          {paymentConflict ? (
+          {conflictOrderHref ? (
             <p className="mt-2">
-              <Link href="/cart" className="font-medium underline">
-                {t('backToCart')}
+              <Link href={conflictOrderHref} className="font-medium underline">
+                {t('openOrder')}
               </Link>
             </p>
           ) : null}

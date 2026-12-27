@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import type { Address as SavedAddress } from '@/entities/address/types';
 import { cn } from '@/lib/utils';
 import { DelayedLoader } from '@/shared/ui/DelayedLoader';
+import { QueryError } from '@/shared/ui/QueryError';
 import { BaseSkeleton } from '@/shared/ui/skeletons/BaseSkeleton';
 
 const MAX_QUICK_PICKS = 2;
@@ -24,6 +25,8 @@ export function ShippingAddressSection({
   selectedAddress,
   selectedAddressId,
   isAddressLoading,
+  loadError,
+  onRetry,
   isQuotePending,
   announcement,
   onManage,
@@ -33,6 +36,9 @@ export function ShippingAddressSection({
   selectedAddress: SavedAddress | null;
   selectedAddressId: string | null;
   isAddressLoading: boolean;
+  /** The list could not be loaded, which is not the same as having no address. */
+  loadError: unknown;
+  onRetry: () => void;
   isQuotePending: boolean;
   announcement: string;
   onManage: () => void;
@@ -73,6 +79,8 @@ export function ShippingAddressSection({
         </>
       ) : isAddressLoading ? (
         <AddressSelectorSkeleton />
+      ) : loadError ? (
+        <QueryError title={t('loadFailed')} error={loadError} onRetry={onRetry} />
       ) : (
         <div className="rounded-lg border border-dashed border-muted-foreground/40 p-4 text-sm text-muted-foreground">
           {t('empty')}

@@ -107,7 +107,7 @@ This is the **most-connected function** in the codebase (244 edges). It enables 
 
 ### Mobile-First Patterns
 
-- **Pull to Refresh**: touch gesture on catalog and orders pages (80px threshold, 0.5 resistance)
+- **Pull to Refresh**: touch gesture on the customer's order list (80px threshold, 0.5 resistance)
 - **Swipe Gallery**: horizontal swipe on product images (50px threshold with wraparound)
 - **Floating Action Buttons**: compare bar, back-to-top button
 - **Responsive Navigation**: hamburger menu on mobile, full navbar on desktop
@@ -135,7 +135,7 @@ Checkout       → lazy: ShippingOptions, PaymentMethodSelector, OrderSummary
 Image Gallery  → lazy: inner gallery component
 ```
 
-All lazy wrappers are centralized in `lazy-components.tsx`.
+Shared lazy wrappers live in `lazy-components.tsx`; the checkout page defines its own.
 
 ## Styling Guidelines
 

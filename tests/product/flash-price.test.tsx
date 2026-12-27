@@ -100,7 +100,7 @@ describe('a product in a running flash sale', () => {
     expect(await screen.findByTestId('product-price')).toHaveTextContent('249.000');
     await userEvent.click(screen.getByTestId('add-to-cart'));
     expect(mutate).toHaveBeenCalledWith(
-      expect.objectContaining({ campaignId: null, maxQuantity: 50 }),
+      expect.objectContaining({ campaignId: undefined, maxQuantity: 50 }),
     );
   });
 });

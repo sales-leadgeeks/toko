@@ -4,14 +4,13 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { catalogKeys } from '@/entities/catalog/keys';
-import { promoKeys } from '@/entities/promo/keys';
 import {
   productApiParamsFromSearchParams,
   toUrlSearchParams,
 } from '@/entities/search/lib/apiParams';
 import { AdvancedSearchResults } from '@/entities/search/ui/AdvancedSearchResults';
 import { localizedPath } from '@/i18n/config';
-import { serverCatalogApi, serverFlashSales } from '@/lib/api/server-catalog';
+import { serverCatalogApi, hydrateFlashSales } from '@/lib/api/server-catalog';
 import { getQueryClient } from '@/lib/query/get-query-client';
 import { JsonLd } from '@/shared/seo/JsonLd';
 import { breadcrumbJsonLd } from '@/shared/seo/jsonld';
@@ -67,11 +66,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       queryKey: catalogKeys.products(apiParams),
       queryFn: () => serverCatalogApi.getProducts(apiParams),
     }),
-    // The cards show the price of a running sale. The server's answer may be from before the sale
-    // ended, so it counts as old: right for the first paint, and asked again by the browser.
-    serverFlashSales()
-      .then((sales) => queryClient.setQueryData(promoKeys.flashSales, sales, { updatedAt: 1 }))
-      .catch(() => undefined),
+    // The cards show the price of a running sale.
+    hydrateFlashSales(queryClient),
   ]);
   if (process.env.NODE_ENV !== 'production') {
     const error = queryClient.getQueryState(catalogKeys.products(apiParams))?.error;

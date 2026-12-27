@@ -3,7 +3,6 @@
 import { User, LogIn, LogOut, ShoppingCart } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
 
@@ -21,6 +20,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useAppPathname } from '@/i18n/use-app-pathname';
 import { cn } from '@/lib/utils';
 
 type NavLinkKey = 'home' | 'products' | 'featured' | 'cart' | 'orders';
@@ -34,7 +34,7 @@ const navLinks: { href: Route; labelKey: NavLinkKey; requiresAuth?: boolean }[] 
 ];
 
 export function Navbar() {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const { user, isAuthenticated, logout } = useAuth();
   const t = useTranslations('nav');
 

@@ -3,12 +3,12 @@
 import { Heart, Home, ShoppingBag, ShoppingCart, User } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { Container } from '@/components/layout/container';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useCartQuery } from '@/entities/cart/hooks';
+import { useAppPathname } from '@/i18n/use-app-pathname';
 import { cn } from '@/lib/utils';
 import { useCartStore } from '@/stores/cart-store';
 
@@ -45,7 +45,7 @@ const hiddenPrefixes = [
 ];
 
 export function MobileBottomNav() {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const t = useTranslations('nav.mobile');
   const cartId = useCartStore((state) => state.cartId);
   const { data } = useCartQuery(cartId || undefined);

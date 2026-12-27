@@ -228,39 +228,25 @@ test.describe('Checkout error handling', () => {
   });
 
   test.describe('Concurrent modification errors', () => {
-    test('price change during checkout shows updated price warning', async ({ page }) => {
+    test('a new shipping rate is shown before the order can be placed', async ({ page }) => {
       await seedCartFromHome(page);
       await navigateToCheckout(page);
-
       await selectAddress(page);
       await selectShipping(page);
 
-      // Mock draft API to return price changed error
-      await page.route(DRAFT_ROUTE, async (route) => {
-        await route.fulfill({
+      await page.route(DRAFT_ROUTE, (route) =>
+        route.fulfill({
           status: 409,
-          body: JSON.stringify({
-            error: {
-              code: 'PRICE_CHANGED',
-              message: 'Price has changed since you added items',
-            },
-          }),
-          headers: { 'content-type': 'application/json' },
-        });
-      });
-
+          json: { error: { code: 'SHIPPING_COST_CHANGED', message: 'shipping cost changed' } },
+        }),
+      );
       const proceedButton = page.getByRole('button', { name: /Bayar sekarang/i });
+      const newQuote = page.waitForRequest(SHIPPING_ROUTE);
       await proceedButton.click();
 
-      // Should show price change warning
-      const priceWarning = page.getByText(/harga berubah|price\s*(has\s*)?changed|update/i);
-      const hasPriceWarning = await priceWarning.isVisible().catch(() => false);
-
-      // Or show toast with warning
-      const warningToast = page.getByRole('status');
-      const hasWarningToast = await warningToast.isVisible().catch(() => false);
-
-      expect(hasPriceWarning || hasWarningToast).toBe(true);
+      await expectToast(page, /Ongkos kirim telah diperbarui/);
+      await newQuote;
+      await expect(page).toHaveURL(/\/checkout$/);
     });
   });
 

@@ -28,6 +28,8 @@ interface CartStore {
 
   /** Adopts a cart that belongs to the account. */
   setCartId: (cartId: string) => void;
+  /** Stops using a cart that no longer exists; the next item starts a new one. */
+  forgetCart: (cartId: string) => void;
   /** Forgets everything about carts, for the next person using this browser. */
   clearCart: () => void;
   /** The cart became an order: forgets it and empties it on the server, in the background. */
@@ -149,6 +151,11 @@ export const useCartStore = create<CartStore>()(
         setCartId: (cartId) => {
           readSharedCart();
           set({ cartId, anonId: null });
+        },
+
+        forgetCart: (cartId) => {
+          readSharedCart();
+          if (get().cartId === cartId) set({ cartId: null, anonId: null });
         },
 
         clearCart: () => {

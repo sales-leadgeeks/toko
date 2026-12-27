@@ -29,7 +29,12 @@ import { authApi, cartApi } from '../../lib/api/services';
 import { endSession, onSessionEvent } from '../../lib/api/session';
 import type { User, LoginRequest, RegisterRequest } from '../../lib/api/types';
 import { queryRetryDelay } from '../../lib/query/default-options';
-import { clearPersonalStorage, pendingLogout, rememberUser } from '../../shared/lib/personal-data';
+import {
+  clearPersonalStorage,
+  clearTabStorage,
+  pendingLogout,
+  rememberUser,
+} from '../../shared/lib/personal-data';
 import { useCartStore } from '../../stores/cart-store';
 import { useCompareStore } from '../../stores/compare-store';
 import { useSavedForLaterStore } from '../../stores/saved-for-later-store';
@@ -247,7 +252,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             clearLocalPersonalData();
             break;
           case 'switched':
-            // Everything on screen belongs to the other account.
+            // Everything on screen and in this tab's storage belongs to the other account.
+            clearTabStorage();
             window.location.reload();
             break;
           case 'renewed':

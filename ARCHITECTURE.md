@@ -63,7 +63,7 @@ Organized by business domain, each entity folder contains:
 | `admin`         | Types, API, hooks, permissions and form rules of the admin area            |
 | `alerts`        | Back-in-stock and price-drop alerts                                        |
 | `catalog`       | Product, category and recommendation hooks, availability rules             |
-| `cart`          | Hooks (useCart, useAddToCart), API integration                             |
+| `cart`          | Hooks (useCartQuery, useAddToCartMutation), API integration                |
 | `checkout`      | Multi-step checkout hooks and API                                          |
 | `compare`       | Product comparison hooks                                                   |
 | `favorites`     | Wishlist hooks                                                             |
@@ -125,7 +125,7 @@ Component → React Query Hook → apiClient.ts → fetch → toko-api (or MSW)
 
 - Query and mutation hooks live in `src/entities/<domain>/` (ADR-007)
 - All API calls go through `apiClient` which handles auth headers, tenant ID injection, token refresh, and error normalization
-- Response data is validated at runtime with Zod schemas
+- Response data is validated at runtime where a call passes a Zod schema, mainly cart, checkout and orders
 - TanStack React Query manages server-state caching, refetching, and optimistic updates
 
 ### Type Safety Pipeline

@@ -307,7 +307,6 @@ describe('cart optimistic add mutation', () => {
       await result.current.mutateAsync({
         productId: 'p1',
         variantId: null,
-        campaignId: null,
         quantity: 1,
         name: 'Buku',
         price: { amount: 1000, currency: 'IDR' },
@@ -316,5 +315,44 @@ describe('cart optimistic add mutation', () => {
     });
 
     expect(bodies).toEqual([expect.objectContaining({ productId: 'p1', qty: 1 })]);
+  });
+
+  it('does not use an expired cart again, whose old lines the API would bring back', async () => {
+    useCartStore.setState({ cartId: 'cart-old', anonId: null });
+    const posted: string[] = [];
+    server.use(
+      http.get(apiPath('/carts/cart-old'), () =>
+        HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'cart expired' } },
+          { status: 404 },
+        ),
+      ),
+      http.post(apiPath('/carts'), () =>
+        HttpResponse.json({ data: { cartId: 'cart-new', anonId: 'anon-new' } }, { status: 201 }),
+      ),
+      http.post(apiPath('/carts/:cartId/items'), ({ params }) => {
+        posted.push(String(params.cartId));
+        return HttpResponse.json({
+          data: { id: params.cartId, items: [], pricing: { subtotal: 0 }, currency: 'IDR' },
+        });
+      }),
+    );
+    const { result } = renderHook(
+      () => ({ cart: useCartQuery('cart-old'), add: useAddToCartMutation() }),
+      { wrapper: withQueryClient(createQueryClient()) },
+    );
+    await waitFor(() => expect(result.current.cart.data?.items).toEqual([]));
+
+    await act(async () => {
+      await result.current.add.mutateAsync({
+        productId: 'p1',
+        variantId: null,
+        quantity: 1,
+        name: 'Buku',
+        price: { amount: 1000, currency: 'IDR' },
+      });
+    });
+
+    expect(posted).toEqual(['cart-new']);
   });
 });

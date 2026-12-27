@@ -45,7 +45,7 @@ import {
   persistCheckoutStepDraft,
   saveCachedShippingQuote,
 } from './_lib/session';
-import { getReviewRoute, goToPayment, submitCheckout } from './_lib/submit';
+import { findPlacedOrder, getReviewRoute, goToPayment, submitCheckout } from './_lib/submit';
 
 import { CustomerGuard } from '@/components/customer-guard';
 import { useAuth } from '@/components/providers/AuthProvider';
@@ -151,8 +151,12 @@ function Checkout() {
   const [localStoredCartId, setLocalStoredCartId] = useState<string | null>(null);
   const [storageChecked, setStorageChecked] = useState(false);
   const [addressOwnerId, setAddressOwnerId] = useState<string | null>(null);
-  const { data: addresses = EMPTY_ADDRESSES, isLoading: isAddressLoading } =
-    useAddressListQuery(addressOwnerId);
+  const {
+    data: addresses = EMPTY_ADDRESSES,
+    isLoading: isAddressLoading,
+    error: addressError,
+    refetch: refetchAddresses,
+  } = useAddressListQuery(addressOwnerId);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [selectedAddress, setSelectedAddress] = useState<SavedAddress | null>(null);
   const [addressAnnouncement, setAddressAnnouncement] = useState('');
@@ -341,7 +345,11 @@ function Checkout() {
   useEffect(() => {
     // Deciding before the owner and the stored choice are known would replace that choice.
     if (!addressOwnerId || !isDraftLoaded) return;
-    const decision = resolveAddressSelection(addresses, selectedAddressId, isAddressLoading);
+    const decision = resolveAddressSelection(
+      addresses,
+      selectedAddressId,
+      isAddressLoading || addressError !== null,
+    );
     if (decision.type === 'clear') {
       setSelectedAddress(null);
       setSelectedAddressId(null);
@@ -353,6 +361,7 @@ function Checkout() {
       void handleAddressSelection(decision.address, { announce: false });
     }
   }, [
+    addressError,
     addressOwnerId,
     addresses,
     handleAddressSelection,
@@ -492,7 +501,9 @@ function Checkout() {
     const errorKey = getCheckoutErrorKey(error);
     if (errorKey === 'alreadyOrdered') {
       // An earlier attempt reached the API although its answer never arrived.
-      router.push('/account/orders');
+      const order = await findPlacedOrder(draft.totals.total);
+      if (order) leaveForPayment(order, currentCart, null);
+      else router.push('/account/orders');
     } else if (errorKey === 'shippingCostChanged') {
       // The rate moved since the draft: quote again and price a new draft, so the
       // shopper sees (and then confirms) the new total before ordering.
@@ -590,6 +601,8 @@ function Checkout() {
             selectedAddress={selectedAddress}
             selectedAddressId={selectedAddressId}
             isAddressLoading={isAddressLoading}
+            loadError={addressError}
+            onRetry={() => void refetchAddresses()}
             isQuotePending={isShippingQuotePending}
             announcement={addressAnnouncement}
             onManage={() => setAddressManagerOpen(true)}

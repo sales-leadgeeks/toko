@@ -228,7 +228,7 @@ describe('CheckoutReviewPage', () => {
     expect(statusCalls).toBe(callsAtNotice);
   }, 15000);
 
-  it('shows an inline message with a cart link when the intent answers 409 RESERVATION_EXPIRED', async () => {
+  it('shows an inline message with a link to the order when the intent answers 409 RESERVATION_EXPIRED', async () => {
     const user = userEvent.setup();
     server.use(
       http.post(apiPath('/payments/intent'), () =>
@@ -248,13 +248,11 @@ describe('CheckoutReviewPage', () => {
 
     await user.click(await screen.findByRole('button', { name: /bayar sekarang/i }));
 
-    const alert = await screen.findByText(
-      'Stok untuk pesanan ini sudah tidak dipesan. Silakan pesan ulang dari keranjang.',
-    );
+    const alert = await screen.findByText(/^Stok untuk pesanan ini tidak lagi dicadangkan/);
     expect(alert).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /kembali ke keranjang/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Buka pesanan' })).toHaveAttribute(
       'href',
-      '/cart',
+      expect.stringMatching(/^\/order\/confirmation\/.+/),
     );
     expect(
       screen.queryByRole('button', { name: /coba lagi|retry|ulangi/i }),
