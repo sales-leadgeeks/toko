@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 
 import { useOptionalAuth } from '@/components/providers/AuthProvider';
+import { SessionUnknown } from '@/components/session-unknown';
 
 interface CustomerGuardProps {
   children: ReactNode;
@@ -22,6 +23,8 @@ export function CustomerGuard({ children, fallback }: CustomerGuardProps) {
   if (!auth) {
     return <>{children}</>;
   }
+
+  if (auth.isSessionUnknown) return <SessionUnknown />;
 
   return (
     <CustomerGuardWithAuth

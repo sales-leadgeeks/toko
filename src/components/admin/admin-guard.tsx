@@ -6,7 +6,7 @@
  * platform-admin role), so a user who bypasses them still cannot read or mutate
  * admin data.
  *
- * - `AdminGuard` wraps the whole shell: signed-out users go to login, members
+ * - `AdminGuard` wraps the whole shell: signed-out users go to login (and back to the page), members
  *   without any staff role see a full-screen "admin access required" state.
  *   A user object that lacks the tenant `permissions` re-reads `/auth/me`
  *   once before that decision.
@@ -25,6 +25,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AdminForbidden } from '@/components/admin/admin-access-ui';
 import { accessibleNavItems } from '@/components/admin/admin-nav';
 import { useAuth } from '@/components/providers/AuthProvider';
+import { SessionUnknown } from '@/components/session-unknown';
 import { Button } from '@/components/ui/button';
 import { requirementForPath } from '@/entities/admin/access';
 import { useAdminAccess } from '@/entities/admin/use-admin-access';
@@ -78,19 +79,26 @@ function useTenantRoleSync(): boolean {
 
 export function AdminGuard({ children }: { children: ReactNode }) {
   const t = useTranslations('admin.guard');
-  const { isLoading, isAuthenticated } = useAuth();
+  const { isLoading, isAuthenticated, isSessionUnknown } = useAuth();
   const access = useAdminAccess();
   const router = useRouter();
+  const pathname = usePathname();
   const syncingRole = useTenantRoleSync();
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.replace('/login?redirect=/admin');
+    if (!isLoading && !isAuthenticated && !isSessionUnknown) {
+      // Read from the address bar: `useSearchParams` would force the admin area into Suspense.
+      const target = `${pathname}${window.location.search}`;
+      router.replace(`/login?redirect=${encodeURIComponent(target)}` as '/login');
     }
-  }, [isLoading, isAuthenticated, router]);
+  }, [isLoading, isAuthenticated, isSessionUnknown, pathname, router]);
 
   if (isLoading || (isAuthenticated && syncingRole)) {
     return <CheckingAccess fullScreen />;
+  }
+
+  if (isSessionUnknown) {
+    return <SessionUnknown />;
   }
 
   if (!isAuthenticated) {

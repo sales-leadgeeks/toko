@@ -23,8 +23,17 @@ const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080/api/v
 const TENANT_ID = process.env.NEXT_PUBLIC_TENANT_ID?.trim();
 
 // Test-only server key. It has to equal the MIDTRANS_SERVER_KEY the API process was
-// started with; without it the payment webhook cannot be signed and step 7 is skipped.
+// started with; without it the payment webhook cannot be signed and step 7 is skipped (not in CI).
 const WEBHOOK_KEY = process.env.PLAYWRIGHT_MIDTRANS_SERVER_KEY?.trim();
+
+/**
+ * Skips a payment step on an API without a gateway. CI starts the API with one, so there the same
+ * condition means that checkout broke, and the step fails.
+ */
+function skipLocallyIf(condition: boolean, reason: string) {
+  if (process.env.CI) expect(condition, reason).toBe(false);
+  test.skip(condition, reason);
+}
 
 const PASSWORD = 'Password123!';
 const RUN_ID = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
@@ -631,9 +640,9 @@ test.describe('Order flow (real API)', () => {
   });
 
   test('7a. the review page "Bayar Sekarang" creates a payment intent', async () => {
-    test.skip(
+    skipLocallyIf(
       !journey.placed.paymentExpiry,
-      'Needs an API with a payment gateway (PAYMENT_PROVIDER=stub) to create intents.',
+      'Checkout created no payment intent: start the API with PAYMENT_PROVIDER=stub.',
     );
     await page.goto(`/checkout/review?orderId=${journey.placed.orderId}`);
     await page.getByRole('button', { name: 'Bayar Sekarang', exact: true }).click();
@@ -643,15 +652,14 @@ test.describe('Order flow (real API)', () => {
   test('7. advances the payment with a signed webhook and shows the transition in the UI', async ({
     request,
   }) => {
-    test.skip(
+    skipLocallyIf(
       !WEBHOOK_KEY,
-      'No local way to mark an order paid without a signed gateway callback: the API has no ' +
-        'admin "confirm payment" endpoint (PATCH /admin/orders/{id}/status cannot target PAID) ' +
-        'and an uploaded transfer proof is only stored. Start the API with PAYMENT_PROVIDER=stub ' +
-        'MIDTRANS_SERVER_KEY=<key> and pass the same key as PLAYWRIGHT_MIDTRANS_SERVER_KEY.',
+      'Signing the callback of the gateway needs its key: start the API with ' +
+        'PAYMENT_PROVIDER=stub MIDTRANS_SERVER_KEY=<key> and pass the same key as ' +
+        'PLAYWRIGHT_MIDTRANS_SERVER_KEY.',
     );
     const placed = journey.placed;
-    test.skip(
+    skipLocallyIf(
       !placed.paymentExpiry,
       'The API created no payment intent at checkout (start it with PAYMENT_PROVIDER=stub), ' +
         'so the webhook has no payment row to settle.',

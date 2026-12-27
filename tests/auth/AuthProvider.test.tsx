@@ -1,5 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  type RenderOptions,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 
@@ -9,6 +16,7 @@ import { useAdminAccess } from '@/entities/admin/use-admin-access';
 import { alertsKeys } from '@/entities/alerts/keys';
 import {
   AbortError,
+  ApiClientError,
   AuthError,
   NetworkError,
   getAccessToken,
@@ -16,7 +24,16 @@ import {
 } from '@/lib/api/apiClient';
 import { authApi, cartApi } from '@/lib/api/services';
 import { endSession } from '@/lib/api/session';
+import { AccountConsentSync } from '@/shared/consent/AccountConsentSync';
+import { __resetConsentForTests, consentStatus, saveConsentChoices } from '@/shared/consent/store';
 import { useSavedForLaterStore } from '@/stores/saved-for-later-store';
+
+const { release, getPreferences } = vi.hoisted(() => ({
+  release: vi.fn(),
+  getPreferences: vi.fn(),
+}));
+vi.mock('@/entities/web-push/release', () => ({ releasePushSubscription: release }));
+vi.mock('@/lib/api/services/privacy', () => ({ privacyApi: { getPreferences } }));
 
 vi.mock('@/lib/api/services', () => ({
   authApi: {
@@ -41,11 +58,13 @@ function AuthState() {
 function renderProvider(
   children: ReactNode = <AuthState />,
   queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+  options?: RenderOptions,
 ) {
   return render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>{children}</AuthProvider>
     </QueryClientProvider>,
+    options,
   );
 }
 
@@ -80,6 +99,119 @@ describe('AuthProvider initialization', () => {
 
     await screen.findByText('ready');
     expect(localStorage.getItem('accessToken')).toBe('persisted-token');
+  });
+
+  describe('when the user cannot be loaded', () => {
+    const user = { id: 'u1', name: 'Jane', email: 'jane@shop.id', createdAt: '2026-01-01' };
+
+    function Session() {
+      const {
+        user: current,
+        isLoading,
+        isAuthenticated,
+        isSessionUnknown,
+        retrySession,
+      } = useAuth();
+      return (
+        <>
+          <p>{isLoading ? 'loading' : isSessionUnknown ? 'unknown' : (current?.name ?? 'guest')}</p>
+          <p>authenticated: {String(isAuthenticated)}</p>
+          <button type="button" onClick={retrySession}>
+            retry
+          </button>
+        </>
+      );
+    }
+
+    beforeEach(() => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    it('says so instead of calling the visitor a guest, and tries again by itself', async () => {
+      vi.useFakeTimers();
+      vi.mocked(authApi.getCurrentUser)
+        .mockRejectedValueOnce(new ApiClientError('down', 'INTERNAL', 503))
+        .mockRejectedValueOnce(new NetworkError('Offline'))
+        .mockResolvedValue(user);
+      renderProvider(<Session />);
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(screen.getByText('unknown')).toBeVisible();
+      expect(screen.getByText('authenticated: false')).toBeVisible();
+
+      await act(() => vi.advanceTimersByTimeAsync(1_000));
+      expect(authApi.getCurrentUser).toHaveBeenCalledTimes(2);
+      expect(screen.getByText('unknown')).toBeVisible();
+
+      await act(() => vi.advanceTimersByTimeAsync(2_000));
+      expect(screen.getByText('Jane')).toBeVisible();
+      await act(() => vi.advanceTimersByTimeAsync(60_000));
+      expect(authApi.getCurrentUser).toHaveBeenCalledTimes(3);
+    });
+
+    it('stops after a few attempts, and starts again when the connection is back or on demand', async () => {
+      vi.useFakeTimers();
+      vi.mocked(authApi.getCurrentUser).mockRejectedValue(new NetworkError('Offline'));
+      renderProvider(<Session />);
+      await act(() => vi.advanceTimersByTimeAsync(10 * 60_000));
+      const attempts = vi.mocked(authApi.getCurrentUser).mock.calls.length;
+      expect(attempts).toBeLessThanOrEqual(6);
+      await act(() => vi.advanceTimersByTimeAsync(10 * 60_000));
+      expect(authApi.getCurrentUser).toHaveBeenCalledTimes(attempts);
+
+      await act(async () => {
+        window.dispatchEvent(new Event('online'));
+      });
+      expect(authApi.getCurrentUser).toHaveBeenCalledTimes(attempts + 1);
+
+      vi.mocked(authApi.getCurrentUser).mockResolvedValue(user);
+      await act(async () => screen.getByRole('button', { name: 'retry' }).click());
+      expect(screen.getByText('Jane')).toBeVisible();
+    });
+
+    it('waits for the latest attempt when loading starts twice', async () => {
+      const answers: ((value: typeof user) => void)[] = [];
+      vi.mocked(authApi.getCurrentUser).mockImplementation(
+        () => new Promise((resolve) => answers.push(resolve)),
+      );
+      renderProvider(<Session />, undefined, { reactStrictMode: true });
+      await waitFor(() => expect(answers).toHaveLength(2));
+      await act(async () => answers[0](user));
+      expect(screen.getByText('loading')).toBeVisible();
+      await act(async () => answers[1](user));
+      expect(screen.getByText('Jane')).toBeVisible();
+    });
+
+    it('is a guest again after a refusal', async () => {
+      vi.mocked(authApi.getCurrentUser)
+        .mockRejectedValueOnce(new NetworkError('Offline'))
+        .mockRejectedValue(new AuthError('Unauthorized', 'UNAUTHORIZED', 401));
+      renderProvider(<Session />);
+      await screen.findByText('unknown');
+      await userEvent.click(screen.getByRole('button', { name: 'retry' }));
+      expect(await screen.findByText('guest')).toBeVisible();
+    });
+
+    it('keeps optional processing off until the account has answered', async () => {
+      __resetConsentForTests();
+      saveConsentChoices({ analytics: true, personalization: true });
+      getPreferences.mockResolvedValue({ analyticsTracking: false, dataProcessing: true });
+      vi.mocked(authApi.getCurrentUser).mockRejectedValueOnce(new NetworkError('Offline'));
+      vi.mocked(authApi.getCurrentUser).mockResolvedValue(user);
+      renderProvider(
+        <>
+          <Session />
+          <AccountConsentSync />
+        </>,
+      );
+      await screen.findByText('unknown');
+      expect(consentStatus('analytics')).toBe('pending');
+      await userEvent.click(screen.getByRole('button', { name: 'retry' }));
+      await screen.findByText('Jane');
+      await waitFor(() => expect(consentStatus('analytics')).toBe('refused'));
+      expect(consentStatus('personalization')).toBe('granted');
+    });
   });
 
   it('evicts the access token after an explicit unauthorized response', async () => {
@@ -203,14 +335,46 @@ describe('AuthProvider session actions', () => {
     expect(result.current.user).toBeNull();
   });
 
+  it('stops notifications on every device when every session is revoked', async () => {
+    vi.mocked(authApi.getCurrentUser).mockResolvedValue(loginUser);
+    vi.mocked(authApi.logoutAllSessions).mockResolvedValue(undefined);
+    const { result } = await signedIn();
+    release.mockImplementation(async () => {
+      // The API still needs to know who asks.
+      expect(getAccessToken()).toBe('fresh-token');
+    });
+
+    await act(() => result.current.logoutAll());
+    expect(release).toHaveBeenCalledExactlyOnceWith({ everyDevice: true });
+  });
+
+  it('hands out the same functions on every render', async () => {
+    vi.mocked(authApi.getCurrentUser).mockResolvedValue(loginUser);
+    const { result } = renderAuth();
+    const functionsOf = (context: object) =>
+      Object.entries(context).filter(([, value]) => typeof value === 'function');
+    const { access: _before, ...first } = result.current;
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    await act(() => result.current.login({ email: 'jane@shop.id', password: 'secret' }));
+    const { access: _after, ...last } = result.current;
+
+    expect(last.user).not.toBe(first.user);
+    expect(functionsOf(first).length).toBeGreaterThan(5);
+    functionsOf(first).forEach(([name, fn]) => {
+      expect(last[name as keyof typeof last], name).toBe(fn);
+    });
+  });
+
   it('keeps the session when revoking every session fails', async () => {
     vi.mocked(authApi.getCurrentUser).mockResolvedValue(loginUser);
     vi.mocked(authApi.logoutAllSessions).mockRejectedValue(new NetworkError('Offline'));
     const { result } = await signedIn();
+    release.mockClear();
 
     await act(async () => {
       await expect(result.current.logoutAll()).rejects.toThrow('Offline');
     });
+    expect(release).not.toHaveBeenCalled();
 
     expect(getAccessToken()).toBe('fresh-token');
     expect(result.current.user?.email).toBe('jane@shop.id');
@@ -334,6 +498,7 @@ describe('AuthProvider session actions', () => {
 
     await signedIn();
 
+    expect(release).toHaveBeenCalledExactlyOnceWith({ localOnly: true });
     expect(useSavedForLaterStore.getState().items).toEqual([]);
     expect(getAccessToken()).toBe('fresh-token');
     expect(localStorage.getItem('toko:last-user')).toBe('u1');
@@ -387,5 +552,6 @@ describe('expired session', () => {
   it('can be left by signing out', async () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Keluar' }));
     expect(await screen.findByText('guest')).toBeVisible();
+    expect(release).toHaveBeenCalledExactlyOnceWith({ localOnly: true });
   });
 });

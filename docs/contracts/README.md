@@ -2,9 +2,9 @@
 
 The storefront consumes the versioned REST API at `NEXT_PUBLIC_API_URL`. The backend contract is canonical; this index documents the frontend-facing modules and adapters. See the [backend contract index](../../../toko-api/docs/contracts/README.md) for authoritative request and response details.
 
-The synced `openapi.yaml` in this repo (a copy of `toko-api/openapi.yaml`, refreshed with `pnpm api:sync`) is authoritative; the per-module documents in this folder are informational.
+The Go handlers of `toko-api` are the truth. `openapi.yaml` in this repo is a copy of `toko-api/openapi.yaml`, refreshed with `pnpm api:sync`; it differs from the handlers in a few places (REQ-019 in [API_REQUESTS.md](../API_REQUESTS.md)). The per-module documents in this folder are informational.
 
-**Last Updated:** 2026-08-07
+**Last Updated:** 2026-12-27
 
 ## 📋 Table of Contents
 
@@ -75,7 +75,7 @@ Semua error response menggunakan format standar:
 | `FORBIDDEN`         | 403         | Tidak memiliki akses ke resource |
 | `NOT_FOUND`         | 404         | Resource tidak ditemukan         |
 | `BAD_REQUEST`       | 400         | Request payload tidak valid      |
-| `VALIDATION_ERROR`  | 422         | Validasi input gagal             |
+| `VALIDATION_ERROR`  | 400         | Validasi input gagal             |
 | `INTERNAL`          | 500         | Server error                     |
 | `UNAVAILABLE`       | 503         | Service sementara tidak tersedia |
 | `CART_EXPIRED`      | 404         | Cart sudah expired               |
@@ -139,11 +139,8 @@ GET /health/ready
 
 ```json
 {
-  "status": "ready",
-  "checks": {
-    "database": "ok",
-    "redis": "ok"
-  }
+  "db": "ok",
+  "redis": "ok"
 }
 ```
 
@@ -151,11 +148,11 @@ GET /health/ready
 
 ## Rate Limiting
 
-**Rate Limits:**
+Requests are counted per minute. The defaults of the API can be changed with its `RATE_LIMIT_*` variables:
 
-- **Public endpoints:** 100 requests per minute per IP
-- **Authenticated endpoints:** 500 requests per minute per user
-- **Admin endpoints:** 1000 requests per minute per admin
+- 1200 for the whole API
+- 240 per IP address
+- 120 per user, or per IP address for guests
 
 **Headers:**
 

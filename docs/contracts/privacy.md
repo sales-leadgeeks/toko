@@ -39,8 +39,10 @@ an unknown answer counts as "no".
 | yes          | yes                               | on                    |
 | yes          | no                                | off, and says so      |
 | yes          | not loaded yet, or failed to load | off until it is known |
+| yes          | session stored, user not loaded   | off until it is known |
 
-- The rule lives in `src/shared/consent/store.ts`. A change applies at once, in every open tab.
+- The rule lives in `src/shared/consent/store.ts`. A change of either answer applies at
+  once, in every open tab.
 - `toko-signed-in` (necessary) only says that this browser signed in before, so the home page renders
   the right version at once. It holds no identity and grants nothing.
 - The choice belongs to the browser, not to the user: it stays after a sign-out.

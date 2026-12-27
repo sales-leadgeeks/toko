@@ -153,8 +153,10 @@ test-results/
 .agents/
 .codex/
 
-# graphify knowledge graph output
+# graphify knowledge graph output, and the hooks `graphify hook install` writes for one machine
 graphify-out/
+.husky/post-checkout
+.husky/post-commit
 
 # Alternate Next dist dirs (NEXT_DIST_DIR, e.g. real-API E2E)
 .next-*/

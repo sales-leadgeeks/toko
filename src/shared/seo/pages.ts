@@ -49,7 +49,7 @@ export function pageMetadata(key: PublicPage | PrivatePage): () => Promise<Metad
     const title = t(`${key}.title`);
     const description = t(`${key}.description`);
     const canonical = localizedCanonical(locale, path);
-    const images = [ogImageUrl(locale, title)];
+    const images = [ogImageUrl(locale, { page: key })];
     return {
       // The home page is the site name itself, not "… · toko".
       title: key === 'home' ? { absolute: title } : title,

@@ -169,6 +169,29 @@ describe('session refresh', () => {
     expect(events).toEqual(['signed-out', 'expired', 'renewed', 'switched']);
   });
 
+  it('notices that somebody else signs in after this session expired here', () => {
+    setAccessToken(jwt('u1'));
+    endSession('expired');
+    const signIn = (sub: string) =>
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: 'accessToken', oldValue: null, newValue: jwt(sub) }),
+      );
+    signIn('u1');
+    expect(events).toEqual(['expired', 'renewed']);
+    endSession('expired');
+    signIn('u2');
+    expect(events).toEqual(['expired', 'renewed', 'expired', 'switched']);
+  });
+
+  it('forgets who used the tab once they sign out', () => {
+    setAccessToken(jwt('u1'));
+    endSession('signed-out');
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: 'accessToken', oldValue: null, newValue: jwt('u2') }),
+    );
+    expect(events).toEqual(['signed-out', 'renewed']);
+  });
+
   it('gives up on a silent server, also while the body is read', async () => {
     vi.useFakeTimers();
     const pending = (signal: AbortSignal) =>

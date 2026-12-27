@@ -1,5 +1,8 @@
 // @vitest-environment node
+import { readdirSync } from 'node:fs';
+
 import type { NextConfig } from 'next';
+import { getPathMatch } from 'next/dist/shared/lib/router/utils/path-match';
 import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
 import { NextRequest } from 'next/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -94,7 +97,7 @@ describe('Content Security Policy', () => {
     );
   });
 
-  it.each([
+  it.each<[string, boolean]>([
     ['/', true],
     ['/en/products/kopi-1.5kg', true],
     ['/apis', true],
@@ -102,12 +105,37 @@ describe('Content Security Policy', () => {
     ['/_next/static/chunks/a.js', false],
     ['/icon-192.svg', false],
     ['/serwist/sw.js', false],
+    ['/robots.txt', false],
+    ['/sitemap.xml', false],
+    // Every other path is answered by a page, whatever it looks like.
+    ['/products/vue.js', true],
+    ['/en/products/a.png', true],
+    ['/missing.json', true],
+    ['/serwist/missing.js', true],
+    ...readdirSync('public').map((file): [string, boolean] => [`/${file}`, false]),
   ])('covers %s: %s', (url, expected) => {
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(expected);
   });
 });
 
 describe('static security headers', () => {
+  it('cache files, never a page whose address looks like one', async () => {
+    const rules = await (untypedConfig as NextConfig).headers!();
+    const keysFor = (path: string) =>
+      rules
+        .filter(({ source }) => getPathMatch(source)(path))
+        .flatMap(({ headers }) => headers.map(({ key }) => key));
+
+    expect(keysFor('/icon-512.png')).toContain('Cache-Control');
+    expect(keysFor('/icon-192.svg')).toEqual(
+      expect.arrayContaining(['Cache-Control', 'Content-Security-Policy']),
+    );
+    for (const page of ['/products/a.png', '/en/products/a.svg']) {
+      expect(keysFor(page)).not.toContain('Cache-Control');
+      expect(keysFor(page)).not.toContain('Content-Security-Policy');
+    }
+  });
+
   it('apply to every response', async () => {
     const nextConfig = untypedConfig as NextConfig;
     const rules = await nextConfig.headers!();

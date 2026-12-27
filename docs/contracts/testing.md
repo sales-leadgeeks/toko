@@ -1,35 +1,20 @@
-# Testing & Development Info
+# Test Data
 
-## Test Credentials
+> **Last Updated:** 2026-12-27
 
-**Test User:**
+## Mock API
 
-```
-Email: test@example.com
-Password: Test123!
-```
+Used by `pnpm dev` and the tests; it checks no passwords.
 
-**Test Admin:**
+- Any email and password sign in, except `wrong@example.com` and the password `wrongpassword`.
+- Registering `taken@example.com` answers that the address is in use.
+- Vouchers: `SAVE10` (10%, from Rp 100.000), `SHIPFREE` (Rp 15.000), `EXPIRED`.
 
-```
-Email: admin@example.com
-Password: Admin123!
-```
+## Real API
 
-## Test Payment (Sandbox)
+`scripts/ci/real-api-e2e.sh` migrates a database, registers a store owner and adds the vouchers of
+`scripts/ci/real-api-seed.sql` (`E2E10`, `E2EMIN`, `E2EOLD`). The specs register their own customers. See
+[the E2E guide](../../tests/e2e/README-visual-real-api.md).
 
-**Test Card:**
-
-```
-Card Number: 4811 1111 1111 1114
-CVV: 123
-Expiry: 12/25
-```
-
-## Test Vouchers
-
-```
-DISC10 - 10% discount, min spend 50k
-DISC20 - 20% discount, min spend 100k, max 50k
-FREE50K - 50k fixed discount, min spend 200k
-```
+With `PAYMENT_PROVIDER=stub` the API creates payment intents without a gateway. Never run tests against a
+store with real customers.

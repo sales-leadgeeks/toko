@@ -5,11 +5,11 @@
  * /serwist/sw.js. Registered only in production, or in development when
  * NEXT_PUBLIC_SW_DEV=true (see src/app/layout.tsx).
  *
- * Invariant: API responses are never cached. Only the build precache, Google
- * Fonts and images use caches; documents go to the network and fall back to the
- * precached /offline page when the network fails.
+ * Invariant: API responses are never cached. Only the build precache and product
+ * photos use caches; documents go to the network and fall back to the precached
+ * /offline page when the network fails.
  */
-import { CacheFirst, ExpirationPlugin, NetworkOnly, Serwist } from 'serwist';
+import { ExpirationPlugin, NetworkOnly, Serwist, StaleWhileRevalidate } from 'serwist';
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist';
 
 import { registerPushHandlers } from './sw-push';
@@ -22,11 +22,10 @@ declare global {
 
 declare const self: ServiceWorkerGlobalScope;
 
-const YEAR_IN_SECONDS = 365 * 24 * 60 * 60;
 const MONTH_IN_SECONDS = 30 * 24 * 60 * 60;
 
-// Caches left behind by the previous Workbox-based worker (ADR-008).
-const LEGACY_CACHE_PREFIXES = ['workbox-', 'toko-push-'];
+// Caches of the previous Workbox-based worker (ADR-008), and of fonts the site does not load.
+const LEGACY_CACHE_PREFIXES = ['workbox-', 'toko-push-', 'google-fonts'];
 
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
@@ -35,24 +34,10 @@ const serwist = new Serwist({
   navigationPreload: true,
   runtimeCaching: [
     {
-      matcher: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-      handler: new CacheFirst({
-        cacheName: 'google-fonts',
-        plugins: [new ExpirationPlugin({ maxEntries: 4, maxAgeSeconds: YEAR_IN_SECONDS })],
-      }),
-    },
-    {
-      matcher: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-      handler: new CacheFirst({
-        cacheName: 'google-fonts-static',
-        plugins: [new ExpirationPlugin({ maxEntries: 4, maxAgeSeconds: YEAR_IN_SECONDS })],
-      }),
-    },
-    {
-      matcher: ({ url, sameOrigin }) =>
-        !(sameOrigin && url.pathname.startsWith('/api/')) &&
-        /\.(?:png|jpg|jpeg|svg|webp|avif|gif)$/i.test(url.pathname),
-      handler: new CacheFirst({
+      // Product photos, which all come from Next's image optimizer. The cached copy is shown at once
+      // and renewed in the background, because a photo can change behind the same address.
+      matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname === '/_next/image',
+      handler: new StaleWhileRevalidate({
         cacheName: 'images',
         plugins: [new ExpirationPlugin({ maxEntries: 100, maxAgeSeconds: MONTH_IN_SECONDS })],
       }),

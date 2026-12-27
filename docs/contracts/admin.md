@@ -2,9 +2,16 @@
 
 > **Canonical contract:** The authoritative contract lives in the [backend admin documentation](../../../toko-api/docs/contracts/admin.md).
 
-> **Last Updated:** 2026-08-07
+> **Last Updated:** 2026-12-27
 
-All admin endpoints require **admin authentication**.
+Every route needs a staff role in the current store and a permission, which `GET /auth/me` lists for the
+signed-in user. Webhooks, the queue and audit logs need the platform role `admin` instead. The routes and
+their permissions are in `cmd/api/routes_admin.go` of the API; `src/entities/admin/access.ts` mirrors them
+for the pages, and `tests/admin/role-access.test.tsx` compares both.
+
+This page describes promotions, order changes, webhooks and audit logs. For products, customers,
+inventory, returns, refunds, reports, settings and staff see the backend documentation and the adapters in
+`src/entities/admin/api/`.
 
 ## 6.1 List Flash Sale Campaigns
 
@@ -159,28 +166,14 @@ Creates a new flash sale campaign with product items.
 - `name` — required, campaign name
 - `slug` — required, unique URL-friendly identifier
 - `startsAt` / `endsAt` — required, RFC 3339 / ISO 8601 timestamps with a timezone (`Z` or offset, e.g. `2025-12-01T00:00:00Z`); timezone-less values such as `2025-12-01T00:00` are rejected
+- `status` — optional, `DRAFT` when omitted
 - `items` — required array of product items
   - `productId` — required, product UUID
-  - `salePrice` — required, sale price in IDR
+  - `salePrice` — required, sale price in IDR, lower than the product price
   - `stockLimit` — optional, per-campaign stock cap (uses product variant stock if omitted)
 
-**Response:** `201 Created`
-
-```json
-{
-  "data": {
-    "id": "campaign-uuid",
-    "name": "Summer Flash Sale",
-    "slug": "summer-flash-sale",
-    "status": "DRAFT",
-    "startsAt": "2025-12-01T00:00:00Z",
-    "endsAt": "2025-12-05T23:59:59Z",
-    "createdAt": "2025-12-01T00:00:00Z",
-    "updatedAt": "2025-12-01T00:00:00Z",
-    "items": [...]
-  }
-}
-```
+**Response:** `201 Created` with the id only: `{ "data": { "id": "campaign-uuid" } }`. Without a `status` the campaign
+is a `DRAFT`.
 
 Common error codes: `UNAUTHORIZED`, `FORBIDDEN`, `BAD_REQUEST`, `CONFLICT` (duplicate slug), `INTERNAL`.
 
@@ -194,7 +187,8 @@ Content-Type: application/json
 Authorization: Bearer <admin_token>
 ```
 
-Updates a flash sale campaign. Can update status, dates, and items.
+Changes the fields that are sent. An item with sales cannot be removed (`409 CONFLICT`), and a scheduled or
+active campaign must end in the future.
 
 **Request:**
 
@@ -285,7 +279,7 @@ Common error codes: `UNAUTHORIZED`, `FORBIDDEN`, `BAD_REQUEST`, `CONFLICT` (dupl
 
 ---
 
-## 6.2 Update Voucher
+## 6.6 Update Voucher
 
 ```http
 PUT /api/v1/admin/vouchers/{code}
@@ -293,7 +287,8 @@ Content-Type: application/json
 Authorization: Bearer <admin_token>
 ```
 
-Updates the voucher identified by its `code`. The request body uses the same shape as creation.
+Replaces the voucher identified by its `code`: a field that is left out is reset. The code itself cannot be
+changed.
 
 **Response:** `200 OK`
 
@@ -307,7 +302,7 @@ Common error codes: `UNAUTHORIZED`, `FORBIDDEN`, `BAD_REQUEST`, `NOT_FOUND`, `IN
 
 ---
 
-## 6.3 Preview Voucher
+## 6.7 Preview Voucher
 
 ```http
 POST /api/v1/admin/vouchers/preview
@@ -347,11 +342,11 @@ Dry-run evaluation of a voucher for a given cart context without persisting stat
 }
 ```
 
-Common error codes: `UNAUTHORIZED`, `FORBIDDEN`, `BAD_REQUEST`, `NOT_ELIGIBLE`, `INTERNAL`.
+Common error codes: `UNAUTHORIZED`, `FORBIDDEN`, `BAD_REQUEST`, `NOT_FOUND`, `NOT_ELIGIBLE`, `INTERNAL`.
 
 ---
 
-## 6.4 Update Order Status
+## 6.8 Update Order Status
 
 ```http
 PATCH /api/v1/admin/orders/{id}/status
@@ -369,7 +364,9 @@ Advances the order status using state-machine validation. The `{id}` path parame
 }
 ```
 
-**Valid target statuses:** `PACKED`, `SHIPPED`, `OUT_FOR_DELIVERY`, `DELIVERED`, `CANCELLED`.
+**Valid target statuses:** `PACKED`, `SHIPPED`, `OUT_FOR_DELIVERY`, `DELIVERED`, `CANCELLED`, one step at a
+time; only unpaid and paid orders can be cancelled. `PAID` is reached by
+`POST /admin/orders/{id}/confirm-payment` or the payment gateway.
 
 **Response:** `204 No Content`
 
@@ -377,7 +374,7 @@ Common error codes: `UNAUTHORIZED`, `FORBIDDEN`, `BAD_REQUEST`, `NOT_FOUND`, `IN
 
 ---
 
-## 6.5 Create Shipment
+## 6.9 Create Shipment
 
 ```http
 POST /api/v1/admin/orders/{id}/shipment
@@ -385,7 +382,7 @@ Content-Type: application/json
 Authorization: Bearer <admin_token>
 ```
 
-Registers courier and tracking data for an order.
+Registers courier and tracking data for a paid or packed order, which becomes `PACKED`.
 
 **Request:**
 
@@ -403,11 +400,11 @@ Registers courier and tracking data for an order.
   "data": {
     "id": "shipment-uuid",
     "orderId": "order-uuid",
-    "status": "pending",
+    "status": "PENDING",
     "courier": "jne",
     "trackingNumber": "JP1234567890",
-    "lastStatus": null,
-    "lastEventAt": null,
+    "lastStatus": "PENDING",
+    "lastEventAt": "2025-12-01T00:00:00Z",
     "events": []
   }
 }
@@ -417,7 +414,7 @@ Common error codes: `UNAUTHORIZED`, `FORBIDDEN`, `BAD_REQUEST`, `NOT_FOUND`, `IN
 
 ---
 
-## 6.6 Create Webhook Endpoint
+## 6.10 Create Webhook Endpoint
 
 ```http
 POST /api/v1/admin/webhooks
@@ -435,15 +432,17 @@ Registers a new webhook endpoint.
   "url": "https://partner.example.com/webhooks",
   "secret": "webhook-secret",
   "active": true,
-  "topics": ["order.paid", "order.shipped"]
+  "topics": ["order.paid", "shipment.shipped"]
 }
 ```
+
+The topics are listed in `src/entities/admin/webhook-form.ts`.
 
 **Response:** `201 Created` (endpoint object returned directly, not wrapped in `data`)
 
 ---
 
-## 6.7 Update Webhook Endpoint
+## 6.11 Update Webhook Endpoint
 
 ```http
 PUT /api/v1/admin/webhooks/{id}
@@ -451,13 +450,13 @@ Content-Type: application/json
 Authorization: Bearer <admin_token>
 ```
 
-Updates the webhook endpoint identified by `{id}`.
+Replaces the webhook endpoint identified by `{id}`; `name`, `url` and `secret` are required again.
 
 **Response:** `200 OK` (endpoint object returned directly, not wrapped in `data`)
 
 ---
 
-## 6.8 List Webhook Endpoints
+## 6.12 List Webhook Endpoints
 
 ```http
 GET /api/v1/admin/webhooks?limit=50&offset=0
@@ -476,7 +475,7 @@ Returns configured webhook endpoints.
 
 ---
 
-## 6.9 Delete Webhook Endpoint
+## 6.13 Delete Webhook Endpoint
 
 ```http
 DELETE /api/v1/admin/webhooks/{id}
@@ -489,7 +488,7 @@ Removes the webhook endpoint identified by `{id}`.
 
 ---
 
-## 6.10 List Webhook Deliveries
+## 6.14 List Webhook Deliveries
 
 ```http
 GET /api/v1/admin/webhook-deliveries?endpointId=&eventId=&status=&limit=50&offset=0
@@ -509,7 +508,7 @@ Returns webhook delivery attempts with optional filtering.
 
 ---
 
-## 6.11 Replay Webhook Delivery
+## 6.15 Replay Webhook Delivery
 
 ```http
 POST /api/v1/admin/webhook-deliveries/{id}/replay
@@ -522,7 +521,7 @@ Resets the delivery identified by `{id}` for retry.
 
 ---
 
-## 6.12 List Dead-Letter Queue (DLQ) Items
+## 6.16 List Dead-Letter Queue (DLQ) Items
 
 ```http
 GET /api/v1/admin/queue/dlq?kind=webhook&limit=50&offset=0
@@ -545,7 +544,7 @@ Note: `kind` is only included when a kind filter was applied.
 
 ---
 
-## 6.13 Replay DLQ Items
+## 6.17 Replay DLQ Items
 
 ```http
 POST /api/v1/admin/queue/dlq/replay
@@ -578,7 +577,7 @@ Re-enqueues DLQ entries either by ID list or by batch kind.
 
 ---
 
-## 6.14 Get Queue Stats
+## 6.18 Get Queue Stats
 
 ```http
 GET /api/v1/admin/queue/stats?kind=webhook
@@ -602,14 +601,15 @@ Returns queue depth, in-flight count, DLQ size, and oldest lag for a given queue
 
 ---
 
-## 6.15 List Audit Logs
+## 6.19 List Audit Logs
 
 ```http
-GET /api/v1/admin/audit-logs?limit=50&offset=0
+GET /api/v1/admin/audit-logs?page=1&limit=50&userId=&action=&resourceType=&startDate=&endDate=
 Authorization: Bearer <admin_token>
 ```
 
-Returns a paginated list of audit logs.
+Returns a paginated list of audit logs, newest first. `action` matches a part of the text; both dates are
+inclusive.
 
 **Response:** `200 OK`
 
@@ -618,20 +618,20 @@ Returns a paginated list of audit logs.
   "data": [
     {
       "id": "audit-uuid",
-      "actor_kind": "user",
-      "actor_user_id": "user-uuid",
-      "action": "UPDATE",
-      "resource_type": "order",
-      "resource_id": "order-uuid",
+      "actorKind": "user",
+      "userId": "user-uuid",
+      "action": "PATCH /api/v1/admin/orders/order-uuid/status",
+      "resourceType": "order",
+      "resourceId": "order-uuid",
       "method": "PATCH",
       "path": "/api/v1/admin/orders/order-uuid/status",
       "route": "/api/v1/admin/orders/{id}/status",
       "status": 204,
-      "ip": "127.0.0.1",
-      "user_agent": "Mozilla/5.0",
-      "request_id": "req-uuid",
+      "ipAddress": "127.0.0.1",
+      "userAgent": "Mozilla/5.0",
+      "requestId": "req-uuid",
       "metadata": {},
-      "created_at": "2025-12-01T00:00:00Z"
+      "createdAt": "2025-12-01T00:00:00Z"
     }
   ],
   "pagination": {

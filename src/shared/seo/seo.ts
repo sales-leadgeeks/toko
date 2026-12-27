@@ -1,3 +1,5 @@
+import type { OgSubject } from './og';
+
 import { DEFAULT_LOCALE, localizedPath, type Locale } from '@/i18n/config';
 import { getPublicEnv } from '@/shared/config/env';
 
@@ -57,12 +59,13 @@ export function localizedCanonical(locale: Locale, pathname: string): string {
 }
 
 /**
- * URL of the generated Open Graph image (`/api/og`). The default locale needs no parameter;
+ * URL of the generated Open Graph image (`/api/og`); without a subject it shows the shop. The default locale needs no parameter;
  * other locales pass `locale` because `/api` bypasses the proxy that forwards the locale.
  */
-export function ogImageUrl(locale: Locale, title?: string): string {
-  const params: string[] = [];
-  if (title) params.push(`title=${encodeURIComponent(title)}`);
+export function ogImageUrl(locale: Locale, subject: OgSubject | null = null): string {
+  const params = Object.entries(subject ?? {}).map(
+    ([name, value]) => `${name}=${encodeURIComponent(value)}`,
+  );
   if (locale !== DEFAULT_LOCALE) params.push(`locale=${locale}`);
   return abs(params.length ? `/api/og?${params.join('&')}` : '/api/og');
 }

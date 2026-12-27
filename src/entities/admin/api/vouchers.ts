@@ -10,6 +10,12 @@ import { buildQuery } from './query';
 import { apiClient } from '@/lib/api/apiClient';
 import type { ApiResponse, PaginatedResponse } from '@/lib/api/types';
 
+/**
+ * The code as a path segment. `encodeURIComponent` would go too far: the API's router matches
+ * characters such as `&` and `+` as they are and does not decode them.
+ */
+const codeSegment = (code: string) => encodeURI(code).replace(/[?#]/g, encodeURIComponent);
+
 export const adminVouchersApi = {
   async getVouchers(params: AdminVoucherListParams = {}): Promise<PaginatedResponse<AdminVoucher>> {
     return apiClient<PaginatedResponse<AdminVoucher>>(`/admin/vouchers${buildQuery(params)}`, {
@@ -39,7 +45,7 @@ export const adminVouchersApi = {
 
   /** The backend keys vouchers by code, not id, and uses PUT for a full replace. */
   async updateVoucher(code: string, data: AdminVoucherInput): Promise<void> {
-    await apiClient<unknown>(`/admin/vouchers/${code}`, {
+    await apiClient<unknown>(`/admin/vouchers/${codeSegment(code)}`, {
       method: 'PUT',
       body: JSON.stringify(data),
       requiresAuth: true,
@@ -47,7 +53,7 @@ export const adminVouchersApi = {
   },
 
   async deleteVoucher(code: string): Promise<void> {
-    await apiClient<void>(`/admin/vouchers/${code}`, {
+    await apiClient<void>(`/admin/vouchers/${codeSegment(code)}`, {
       method: 'DELETE',
       requiresAuth: true,
     });

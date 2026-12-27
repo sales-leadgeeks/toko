@@ -1,74 +1,32 @@
-# Frontend Implementation Guides
+# Frontend Guides
 
-## Authentication Flow
+> **Last Updated:** 2026-12-27
 
-1. **Login/Register** → Simpan `accessToken` di memory (state management)
-2. **Store** `refresh_token` automatically via HTTP-only cookie
-3. **Auto-refresh** token sebelum expired (set interval 14 menit)
-4. **Logout** → Clear token dari memory dan call logout endpoint
+How the storefront talks to the API. Reasons are in the linked decisions.
 
-## Cart Management
+## Session
 
-1. **Guest User:**
-   - Generate `anonId` di localStorage saat pertama kali
-   - Create cart dengan `anonId`
-   - Simpan `cartId` di localStorage
-2. **Setelah Login:**
-   - Call `/api/v1/carts/merge` dengan `cartId` dari localStorage
-   - Replace `cartId` dengan user cart
-   - Hapus `anonId` dari localStorage
+The access token is in `localStorage`, the refresh token in an http-only cookie
+([ADR-011](../adr/011-access-token-storage-and-refresh.md)). Use `useAuth()`; nothing else reads the token.
 
-## Error Handling
+- `isLoading`: the session is being checked.
+- `isAuthenticated` and `user`: somebody is signed in.
+- `isSessionUnknown`: a session is stored, but its user could not be loaded. Offer `retrySession()`, never
+  the login page. `CustomerGuard`, `AdminGuard` and `SignInRequired` do this.
 
-```typescript
-try {
-  const response = await api.post('/api/v1/carts/123/items', payload);
-  // handle success
-} catch (error) {
-  if (error.response?.status === 401) {
-    // Token expired, try refresh
-    await refreshToken();
-    // Retry request
-  } else if (error.response?.data?.error?.code === 'OUT_OF_STOCK') {
-    // Show out of stock message
-    showError('Product is out of stock');
-  } else {
-    // Generic error
-    showError(error.response?.data?.error?.message || 'Something went wrong');
-  }
-}
-```
+`apiClient` renews the token after a 401 and repeats the request once. A refused renewal opens the
+"session ended" dialog on the same page.
 
-## Optimistic Updates
+## Requests
 
-Untuk update quantity cart:
+- Call the API through a service in `src/lib/api/services/` or an entity's `api.ts`, with
+  `requiresAuth: true` for a signed-in user. `apiClient` adds the tenant, the token and the CSRF header.
+- Hooks live in `src/entities/<domain>/` ([ADR-007](../adr/007-entity-based-module-structure.md)).
+- Errors are `ApiClientError` (with `code` and `status`), `AuthError`, `NetworkError`, `TimeoutError` or
+  `AbortError`. Show them with `useErrorMessage()`; `QueryError` is the standard "could not load" state.
+- Writes are never repeated automatically.
 
-```typescript
-// 1. Update UI immediately
-updateCartItemQtyInState(itemId, newQty);
+## Guest cart
 
-// 2. Call API
-try {
-  await api.patch(`/api/v1/carts/${cartId}/items/${itemId}`, { qty: newQty });
-} catch (error) {
-  // 3. Rollback on error
-  revertCartItemQty(itemId);
-  showError(error);
-}
-```
-
-## Pagination
-
-```typescript
-const fetchProducts = async (page = 1, limit = 20) => {
-  const response = await api.get('/api/v1/products', {
-    params: { page, limit, category: 'electronics' },
-  });
-
-  return {
-    products: response.data.data,
-    totalPages: Math.ceil(response.data.pagination.totalItems / limit),
-    currentPage: response.data.pagination.page,
-  };
-};
-```
+A guest cart is created on the server. `cart-store.ts` keeps its id, and `POST /carts/merge` moves it to
+the account at sign-in.

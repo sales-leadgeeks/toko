@@ -17,7 +17,7 @@ The access token is readable by scripts (ADR-011), so no foreign script may run.
 - **`img-src` and `next/image` share one host list** (`src/shared/config/image-hosts.mjs`): the API, the CDN, `NEXT_PUBLIC_IMAGE_HOSTS`, and Unsplash. Map tiles come from OpenStreetMap.
 - **`connect-src`** names the API, plus PostHog and Sentry only in builds that configure them.
 - **`frame-ancestors`, `frame-src` and `object-src` are `'none'`; `base-uri` and `form-action` are `'self'`.** Payment pages are opened by navigation, which these do not restrict.
-- **Every path that can answer with a page is covered**, including unknown paths and slugs with a dot. Files are excluded by extension. SVG files get their own sandboxing policy.
+- **Every path that can answer with a page is covered**, including unknown paths and slugs that look like a file. The public files are excluded by name. SVG files get their own sandboxing policy.
 - **zod runs without `new Function`** (`src/instrumentation-client.ts`), because the policy forbids it.
 - **Development** adds `'unsafe-eval'` (React's stack traces) and `ws:` (hot reloading).
 

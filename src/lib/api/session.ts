@@ -30,6 +30,12 @@ export type SessionEvent =
 /** Fallback for browsers that deny localStorage: the session then lasts until the page unloads. */
 let memoryToken: string | null = null;
 
+/**
+ * The user this tab works for. It outlives an expired token, so that somebody else signing in from
+ * another tab is noticed, and is forgotten on a sign-out.
+ */
+let tabUser: string | undefined;
+
 function readStorage(): string | null | undefined {
   if (typeof window === 'undefined') return undefined;
   try {
@@ -41,6 +47,7 @@ function readStorage(): string | null | undefined {
 
 export function setAccessToken(token: string | null) {
   memoryToken = token;
+  tabUser = tokenSubject(token) ?? tabUser;
   if (typeof window === 'undefined') return;
   writeSignedInCookie(token !== null);
   try {
@@ -83,11 +90,16 @@ function emit(event: SessionEvent) {
 
 function onStorage(event: StorageEvent) {
   if (event.key === SESSION_END_KEY && event.newValue) {
-    emit(event.newValue.startsWith('expired') ? 'expired' : 'signed-out');
+    const reason = event.newValue.startsWith('expired') ? 'expired' : 'signed-out';
+    if (reason === 'signed-out') tabUser = undefined;
+    emit(reason);
   } else if (event.key === TOKEN_KEY && event.newValue) {
-    if (isOtherUser(memoryToken, event.newValue)) emit('switched');
-    else if (!event.oldValue) emit('renewed');
+    const user = tokenSubject(event.newValue);
+    const isSwitch = tabUser !== undefined && user !== undefined && user !== tabUser;
     memoryToken = event.newValue;
+    tabUser = user ?? tabUser;
+    if (isSwitch) emit('switched');
+    else if (!event.oldValue) emit('renewed');
   }
 }
 
@@ -95,6 +107,7 @@ function onStorage(event: StorageEvent) {
 export function onSessionEvent(listener: (event: SessionEvent) => void): () => void {
   if (listeners.size === 0) {
     memoryToken = getAccessToken();
+    tabUser = tokenSubject(memoryToken) ?? tabUser;
     window.addEventListener('storage', onStorage);
   }
   listeners.add(listener);
@@ -112,6 +125,7 @@ export function endSession(reason: 'expired' | 'signed-out') {
     // Storage denied: there are no other tabs sharing this session.
   }
   setAccessToken(null);
+  if (reason === 'signed-out') tabUser = undefined;
   emit(reason);
 }
 

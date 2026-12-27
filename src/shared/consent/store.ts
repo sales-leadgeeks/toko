@@ -16,6 +16,8 @@ export type ConsentStatus = 'granted' | 'pending' | 'refused';
 
 const CHOICES_KEY = 'toko-cookie-preferences';
 const DECIDED_KEY = 'toko-cookie-consent';
+/** Carries a changed account answer to the other tabs; it is removed again at once. */
+const ACCOUNT_CHANGE_KEY = 'toko:account-consent';
 
 const NOTHING: ConsentChoices = { analytics: false, personalization: false };
 
@@ -32,18 +34,19 @@ const SERVER_STATE: ConsentState = { decided: undefined, choices: NOTHING, accou
 let state: ConsentState | null = null;
 const listeners = new Set<() => void>();
 
+function toChoices(value: unknown): ConsentChoices {
+  const choices = (value ?? {}) as Partial<Record<ConsentCategory, unknown>>;
+  return {
+    analytics: choices.analytics === true,
+    personalization: choices.personalization === true,
+  };
+}
+
 function readChoices(): Pick<ConsentState, 'decided' | 'choices'> {
   try {
     if (!window.localStorage.getItem(DECIDED_KEY)) return { decided: false, choices: NOTHING };
     const stored: unknown = JSON.parse(window.localStorage.getItem(CHOICES_KEY) ?? '{}');
-    const choices = (stored ?? {}) as Partial<Record<ConsentCategory, unknown>>;
-    return {
-      decided: true,
-      choices: {
-        analytics: choices.analytics === true,
-        personalization: choices.personalization === true,
-      },
-    };
+    return { decided: true, choices: toChoices(stored) };
   } catch {
     return { decided: false, choices: NOTHING };
   }
@@ -64,6 +67,12 @@ function onStorage(event: StorageEvent) {
   // `key` is null when the storage was cleared. A choice made in another tab counts here at once.
   if (event.key === null || event.key === DECIDED_KEY || event.key === CHOICES_KEY) {
     update(readChoices());
+  } else if (event.key === ACCOUNT_CHANGE_KEY && event.newValue && getState().account !== null) {
+    try {
+      update({ account: toChoices(JSON.parse(event.newValue)) });
+    } catch {
+      // Not written by us.
+    }
   }
 }
 
@@ -89,6 +98,17 @@ export function saveConsentChoices(choices: ConsentChoices) {
 /** The account's answer; `null` for a signed-out visitor, `undefined` while it is unknown. */
 export function setAccountConsent(account: ConsentState['account']) {
   update({ account });
+}
+
+/** The user just changed the account's answer: it counts here and in every other open tab. */
+export function changeAccountConsent(account: ConsentChoices) {
+  update({ account });
+  try {
+    window.localStorage.setItem(ACCOUNT_CHANGE_KEY, JSON.stringify(account));
+    window.localStorage.removeItem(ACCOUNT_CHANGE_KEY);
+  } catch {
+    // Storage denied: other tabs read the answer when they are reloaded.
+  }
 }
 
 export function consentStatus(category: ConsentCategory): ConsentStatus {

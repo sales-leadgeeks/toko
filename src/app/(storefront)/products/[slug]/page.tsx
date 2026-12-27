@@ -115,7 +115,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   if (!product) {
     const fallbackTitle = humanizeSlug(slug) || t('fallbackTitle');
     const description = t('fallbackDescription');
-    const ogImage = ogImageUrl(locale, fallbackTitle);
+    const ogImage = ogImageUrl(locale, { product: slug });
 
     return {
       title: fallbackTitle,
@@ -144,7 +144,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
         url: abs(image),
         alt: t('imageAlt', { title: product.title, index: index + 1 }),
       }))
-    : [{ url: ogImageUrl(locale, product.title) }];
+    : [{ url: ogImageUrl(locale, { product: product.slug }) }];
 
   return {
     title,

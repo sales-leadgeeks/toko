@@ -8,6 +8,7 @@ import { useState, type ReactNode } from 'react';
 import { DeleteAccountDialog } from './_components/DeleteAccountDialog';
 
 import { useAuth } from '@/components/providers/AuthProvider';
+import { SignInRequired } from '@/components/sign-in-required';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -34,17 +35,7 @@ export default function PrivacyPage() {
   if (isLoading) return <PrivacySkeleton />;
 
   if (!isAuthenticated || !user) {
-    return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold">{t('title')}</h1>
-          <p className="text-sm text-muted-foreground">{t('guestDescription')}</p>
-        </div>
-        <Button asChild>
-          <Link href="/login?redirect=/account/privacy">{tAccount('login')}</Link>
-        </Button>
-      </div>
-    );
+    return <SignInRequired title={t('title')} description={t('guestDescription')} />;
   }
 
   return (

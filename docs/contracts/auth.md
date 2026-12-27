@@ -2,7 +2,7 @@
 
 > **Canonical contract:** The authoritative contract lives in the [backend auth documentation](../../../toko-api/docs/contracts/auth.md).
 
-> **Last Updated:** 2026-08-07
+> **Last Updated:** 2026-12-27
 
 ## 1.1 Register
 
@@ -111,17 +111,9 @@ Authorization: Bearer <token>
 Cookie: refresh_token=...
 ```
 
-**Response:** `200 OK`
+**Response:** `204 No Content`, and the refresh cookie is cleared.
 
-```json
-{
-  "data": {
-    "message": "Logged out successfully"
-  }
-}
-```
-
-**Set-Cookie:** `refresh_token=; Max-Age=0` (clears cookie)
+`POST /api/v1/auth/logout/all` revokes the sessions of every device and answers the same.
 
 ---
 
@@ -141,10 +133,16 @@ Authorization: Bearer <token>
     "name": "John Doe",
     "email": "john@example.com",
     "emailVerified": false,
-    "createdAt": "2025-12-07T10:00:00Z"
+    "createdAt": "2025-12-07T10:00:00Z",
+    "roles": ["customer"],
+    "role": "customer",
+    "permissions": []
   }
 }
 ```
+
+`role` and `permissions` belong to the current store and decide what the admin area shows. Only this
+endpoint sends them: login, register and `PATCH /users/me` do not.
 
 ---
 
@@ -163,15 +161,7 @@ Content-Type: application/json
 }
 ```
 
-**Response:** `200 OK`
-
-```json
-{
-  "data": {
-    "message": "Password reset email sent"
-  }
-}
-```
+**Response:** `204 No Content`, also for an unknown address.
 
 ---
 
@@ -191,15 +181,7 @@ Content-Type: application/json
 }
 ```
 
-**Response:** `200 OK`
-
-```json
-{
-  "data": {
-    "message": "Password reset successfully"
-  }
-}
-```
+**Response:** `204 No Content`. Every session of the user ends.
 
 ---
 

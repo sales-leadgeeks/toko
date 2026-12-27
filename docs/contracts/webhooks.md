@@ -114,4 +114,4 @@ Common error codes: `INTERNAL`, `BAD_REQUEST`, `REPLAY`, `NOT_FOUND`, `INVALID_S
 
 ## Admin Webhook Management
 
-Admin-facing webhook configuration (CRUD, deliveries, replay, DLQ) is documented in [`admin.md`](admin.md#66-create-webhook-endpoint).
+Admin-facing webhook configuration (CRUD, deliveries, replay, DLQ) is documented in [`admin.md`](admin.md#610-create-webhook-endpoint).

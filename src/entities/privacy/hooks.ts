@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { privacyApi } from '@/lib/api/services/privacy';
-import { setAccountConsent } from '@/shared/consent/store';
+import { changeAccountConsent } from '@/shared/consent/store';
 import { saveBlob } from '@/shared/lib/download';
 
 export const privacyKeys = {
@@ -22,8 +22,8 @@ export function useUpdatePrivacyPreferences() {
     mutationFn: privacyApi.updatePreferences,
     onSuccess: (saved) => {
       queryClient.setQueryData(privacyKeys.preferences, saved);
-      // Takes effect at once, not on the next visit.
-      setAccountConsent({
+      // Takes effect at once and in every tab, not on the next visit.
+      changeAccountConsent({
         analytics: saved.analyticsTracking,
         personalization: saved.dataProcessing,
       });
