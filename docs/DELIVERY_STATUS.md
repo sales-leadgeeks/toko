@@ -24,12 +24,12 @@ steps in [OPERATOR_TODO.md](OPERATOR_TODO.md).
 | W2-3 | Review helpful vote                                           | awaiting-api     | REQ-003                                                                                            |
 | W2-4 | Saved searches, alerts, suggestions, trending                 | awaiting-api     | REQ-004, REQ-005                                                                                   |
 | W2-5 | Other mismatches found by the contract check                  | done             | vouchers, empty lists, loyalty and push: `tests/{promo,loyalty,push}`                              |
-| W3-1 | Token, CSRF, redirect, HTML and upload review; strict CSP     | todo             |                                                                                                    |
+| W3-1 | Token, CSRF, redirect, HTML and upload review; strict CSP     | done             | `src/shared/security/csp`, `src/proxy.ts`, ADR-011, ADR-012, `tests/e2e/csp.spec.ts`               |
 | W3-2 | Admin pages and actions follow real permissions               | todo             |                                                                                                    |
 | W3-3 | Staff two-factor flow                                         | awaiting-api     | REQ-006                                                                                            |
-| W3-4 | Consent for analytics; data export; account deletion          | todo             |                                                                                                    |
-| W3-5 | Consistent network and API error handling                     | todo             |                                                                                                    |
-| W3-6 | Dependency audit and secret scanning in CI                    | todo             |                                                                                                    |
+| W3-4 | Consent for analytics; data export; account deletion          | done             | `docs/contracts/privacy.md`, `session-privacy-real-api.spec.ts`                                    |
+| W3-5 | Consistent network and API error handling                     | done             | request time limits, one shared refresh, localized errors, `QueryError`                            |
+| W3-6 | Dependency audit and secret scanning in CI                    | done             | `.github/workflows/security.yml`, Dependabot; the first run on GitHub waits for OP-01              |
 | W4-1 | Journey walk-through against the real API                     | doing            | walked as guest, customer, owner and support on a phone; findings are being fixed                  |
 | W4-2 | Product image upload                                          | awaiting-api     | REQ-007                                                                                            |
 | W4-3 | Typo-tolerant search, facets, no-result states                | awaiting-api     | REQ-008                                                                                            |
@@ -46,8 +46,8 @@ steps in [OPERATOR_TODO.md](OPERATOR_TODO.md).
 | W5-8 | Tenant branding                                               | awaiting-api     | REQ-018                                                                                            |
 | W6-1 | Design system pass                                            | todo             |                                                                                                    |
 | W6-2 | Accessibility (WCAG 2.2 AA) with automated checks             | todo             |                                                                                                    |
-| W6-3 | Performance budgets                                           | todo             |                                                                                                    |
-| W6-4 | SEO                                                           | todo             |                                                                                                    |
+| W6-3 | Performance budgets                                           | doing            | no locale or admin text in the storefront script; catalog answers reused on the server             |
+| W6-4 | SEO                                                           | done             | `src/shared/seo/pages.ts`, sitemap of the whole catalog, `tests/seo`                               |
 | W6-5 | PWA                                                           | todo             |                                                                                                    |
 | W6-6 | Coverage of 80%, critical journeys, visual regression         | todo             |                                                                                                    |
 | W6-7 | Dead code and documentation                                   | todo             |                                                                                                    |

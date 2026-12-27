@@ -23,3 +23,23 @@ code around each step is finished and has a safe default.
   [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md).
 - **Verify:** the next push shows a deployment on the commit, and `/api/health` answers 200.
 - **Roll back:** Vercel → Deployments → promote the previous deployment.
+
+## OP-03 Share the CSRF cookie between the shop and the API
+
+- **What:** when the API has its own host, the browser must be able to read its CSRF cookie from the
+  shop. That needs both hosts under one parent domain. It cannot work from a `*.vercel.app` address.
+- **Why:** without it, sign-in and other cookie-based requests are refused.
+- **Setting:** on the API, `SECURITY_CSRF_COOKIE_DOMAIN=<parent domain>`, for example `example.com` for
+  `shop.example.com` and `api.example.com`.
+- **Verify:** sign in on the live shop, reload the page, and stay signed in.
+- **Roll back:** unset the variable and restart the API.
+
+## OP-04 List extra image hosts
+
+- **What:** product photos load only from the API host, `NEXT_PUBLIC_CDN_URL`, `images.unsplash.com`
+  and the hosts in `NEXT_PUBLIC_IMAGE_HOSTS`.
+- **Why:** a photo stored anywhere else is blocked and shows the placeholder.
+- **Setting:** Vercel → Environment Variables → `NEXT_PUBLIC_IMAGE_HOSTS`, comma separated host names,
+  then redeploy.
+- **Verify:** open a product that uses such a photo.
+- **Roll back:** remove the host and redeploy.
