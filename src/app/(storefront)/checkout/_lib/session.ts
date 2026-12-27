@@ -10,8 +10,9 @@ import type { PaymentMethod } from '@/lib/api/types';
 // Client-only sessionStorage helpers for the checkout page. Every helper is a no-op (or returns
 // `null`) during SSR.
 
-export function getQuoteStorageKey(cartId: string, addressId: string) {
-  return `checkout:shipping-quote:${cartId}:${addressId}`;
+/** Shipping is priced by city, which can change while the address keeps its id. */
+export function getQuoteStorageKey(cartId: string, address: { id: string; city: string }) {
+  return `checkout:shipping-quote:${cartId}:${address.id}:${address.city}`;
 }
 
 export function getCheckoutStepDraftKey(cartId: string) {

@@ -8,13 +8,14 @@ import { CartDrawer } from '@/components/cart-drawer';
 import { CartView } from '@/components/cart-view';
 import { QuantityPicker } from '@/components/quantity-picker';
 import { SavedForLater } from '@/components/saved-for-later';
+import { TimeoutError } from '@/lib/api/apiClient';
 import type { CartView as CartData } from '@/lib/api/schemas';
 import { CartSkeleton } from '@/shared/ui/skeletons/CartSkeleton';
 import { useCartStore } from '@/stores/cart-store';
 import { useSavedForLaterStore } from '@/stores/saved-for-later-store';
 
 const { state, mutation } = vi.hoisted(() => ({
-  state: { cart: null as unknown },
+  state: { cart: null as unknown, error: null as unknown, refetch: () => {} },
   mutation: () => ({
     mutate: () => {},
     mutateAsync: async () => {},
@@ -29,7 +30,13 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/cart',
 }));
 vi.mock('@/entities/cart/hooks', () => ({
-  useCartQuery: () => ({ data: state.cart, isLoading: false, isFetching: false }),
+  useCartQuery: () => ({
+    data: state.cart,
+    error: state.error,
+    refetch: state.refetch,
+    isLoading: false,
+    isFetching: false,
+  }),
   useAddToCartMutation: mutation,
   useUpdateCartItemMutation: mutation,
   useRemoveCartItemMutation: mutation,
@@ -62,8 +69,35 @@ function buildCart(overrides: Partial<CartData> & Record<string, unknown> = {}):
 
 beforeEach(() => {
   state.cart = buildCart();
+  state.error = null;
   useCartStore.setState({ cartId: 'cart-1' });
   useSavedForLaterStore.setState({ items: [] });
+});
+
+describe('a cart that cannot be loaded', () => {
+  beforeEach(() => {
+    state.cart = undefined;
+    state.error = new TimeoutError();
+    state.refetch = vi.fn();
+  });
+
+  it('is not shown as empty on the cart page', async () => {
+    renderWithIntl(<CartView />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Keranjang belum bisa dimuat');
+    expect(screen.queryByText('Keranjang belanja kosong')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Coba lagi' }));
+    expect(state.refetch).toHaveBeenCalled();
+  });
+
+  it('is not shown as empty in the drawer', async () => {
+    renderWithIntl(<CartDrawer />);
+    await userEvent.click(screen.getByRole('button'));
+
+    const drawer = await screen.findByRole('dialog');
+    expect(within(drawer).getByRole('alert')).toHaveTextContent('Keranjang belum bisa dimuat');
+    expect(within(drawer).queryByText('Keranjang belanja kosong')).not.toBeInTheDocument();
+  });
 });
 
 describe('cart page in English', () => {

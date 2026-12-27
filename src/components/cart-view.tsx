@@ -19,6 +19,7 @@ import { DelayedLoader } from '@/shared/ui/DelayedLoader';
 import { emptyCart } from '@/shared/ui/empty-presets';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { GuardedButton } from '@/shared/ui/GuardedButton';
+import { QueryError } from '@/shared/ui/QueryError';
 import { BaseSkeleton } from '@/shared/ui/skeletons/BaseSkeleton';
 import { CartSkeleton } from '@/shared/ui/skeletons/CartSkeleton';
 import { useCartStore } from '@/stores/cart-store';
@@ -57,7 +58,7 @@ export function CartView() {
   const tSummary = useTranslations('cart.view.summary');
   const tEmpty = useTranslations('common.empty');
   const cartId = useCartStore((state) => state.cartId);
-  const { data, isLoading, isFetching } = useCartQuery(cartId || undefined);
+  const { data, isLoading, isFetching, error, refetch } = useCartQuery(cartId || undefined);
   const updateItemMutation = useUpdateCartItemMutation();
   const removeItemMutation = useRemoveCartItemMutation();
   const router = useRouter();
@@ -67,6 +68,15 @@ export function CartView() {
 
   if (isBusy) {
     return <CartViewSkeleton />;
+  }
+
+  if (error && !data) {
+    return (
+      <div className="space-y-6">
+        <CartHeading />
+        <QueryError title={t('loadFailed')} error={error} onRetry={() => void refetch()} />
+      </div>
+    );
   }
 
   if (!data || data.items.length === 0) {

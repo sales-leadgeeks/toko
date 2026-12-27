@@ -192,10 +192,18 @@ export function useCartQuery(cartId?: string, anonId?: string) {
     queryKey: getCartQueryKey(cartId),
     queryFn: async () => {
       if (cartId) {
-        const response = await apiClient<ApiResponse<ApiCart>>(`/carts/${cartId}`, {
-          requiresAuth: true,
-        });
-        return mapApiCartToCart(response.data);
+        try {
+          const response = await apiClient<ApiResponse<ApiCart>>(`/carts/${cartId}`, {
+            requiresAuth: true,
+          });
+          return mapApiCartToCart(response.data);
+        } catch (error) {
+          // An expired cart holds nothing any more; any other failure is not an empty cart.
+          if (error instanceof ApiClientError && error.status === 404) {
+            return createFallbackCart(cartId, 'IDR');
+          }
+          throw error;
+        }
       }
       const path = anonId ? `/carts?anonId=${encodeURIComponent(anonId)}` : '/carts';
       const response = await apiClient<Partial<ApiResponse<ApiCart>>>(path, { requiresAuth: true });

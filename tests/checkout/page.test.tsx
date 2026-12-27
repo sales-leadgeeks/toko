@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import React, { type ReactNode } from 'react';
@@ -34,6 +34,9 @@ beforeEach(() => {
   pushMock.mockClear();
   replaceMock.mockClear();
   prefetchMock.mockClear();
+  server.events.removeAllListeners();
+  keepSharedCart();
+  useCartStore.getState().clearCart();
   window.localStorage.clear();
   window.sessionStorage.clear();
   // Set a cartId in localStorage so CheckoutPage can find the mock cart
@@ -43,6 +46,8 @@ beforeEach(() => {
   }
 });
 
+import { checkoutAtShownTotal, keepSharedCart } from './utils';
+
 import CheckoutPage from '@/app/(storefront)/checkout/page';
 import { getAddressListKey } from '@/entities/address/keys';
 import { writeGuestAddresses } from '@/entities/address/storage';
@@ -51,6 +56,7 @@ import { loadOrderDraft } from '@/entities/checkout/utils/draftStorage';
 import { server } from '@/mocks/server';
 import { apiPath } from '@/mocks/utils';
 import { formatCurrency } from '@/shared/i18n/format';
+import { useCartStore } from '@/stores/cart-store';
 
 function createQueryClient() {
   return new QueryClient({
@@ -94,17 +100,8 @@ describe('CheckoutPage', () => {
           ],
         }),
       ),
-      http.post(apiPath('/checkout'), () =>
-        HttpResponse.json({
-          data: {
-            orderId: 'order-checkout-1',
-            orderNumber: 'ORD-0001',
-            status: 'pending_payment',
-            total: 250000,
-          },
-        }),
-      ),
     );
+    checkoutAtShownTotal('order-checkout-1');
 
     const user = userEvent.setup();
     const queryClient = createQueryClient();
@@ -455,6 +452,265 @@ describe('CheckoutPage', () => {
       renderPage();
       await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/cart'), { timeout: 5000 });
       expect(drafts).not.toHaveBeenCalled();
+    });
+
+    describe('when the order costs something else than shown', () => {
+      const shown = {
+        subtotal: 300000,
+        discount: 30000,
+        tax: 29700,
+        shipping: 15000,
+        total: 314700,
+      };
+
+      async function orderAtOtherTotal() {
+        const cancelled = vi.fn();
+        const emptied = vi.fn();
+        server.use(
+          quoteHandler(),
+          http.post(apiPath('/checkout/draft'), async ({ request }) =>
+            draftResponse((await request.json()) as never, shown),
+          ),
+          http.post(apiPath('/checkout'), () =>
+            HttpResponse.json(
+              {
+                data: {
+                  orderId: 'order-dearer',
+                  orderNumber: 'ORD-DEARER',
+                  status: 'pending_payment',
+                  total: 348000,
+                },
+              },
+              { status: 201 },
+            ),
+          ),
+          http.post(apiPath('/orders/:orderId/cancel'), ({ params }) => {
+            cancelled(params.orderId);
+            return HttpResponse.json({ data: { status: 'cancelled' } });
+          }),
+          http.delete(apiPath('/carts/:cartId/voucher'), () => {
+            emptied();
+            return HttpResponse.json({ data: { voucher: null } });
+          }),
+        );
+        const user = renderPage();
+        await waitFor(() => expect(proceedButton()).toBeEnabled(), { timeout: 8000 });
+        await user.click(proceedButton());
+        const dialog = await screen.findByRole('dialog', { name: 'Total pesanan berubah' });
+        expect(dialog).toHaveTextContent(money(314700));
+        expect(dialog).toHaveTextContent(money(348000));
+        expect(replaceMock).not.toHaveBeenCalled();
+        expect(emptied).not.toHaveBeenCalled();
+        return { user, dialog, cancelled, emptied };
+      }
+
+      it('goes on to the payment only when the customer accepts the new total', async () => {
+        const { user, dialog, cancelled, emptied } = await orderAtOtherTotal();
+
+        await user.click(within(dialog).getByRole('button', { name: /^Bayar Rp\s348\.000$/ }));
+
+        await waitFor(() =>
+          expect(replaceMock).toHaveBeenCalledWith('/checkout/review?orderId=order-dearer'),
+        );
+        expect(replaceMock).not.toHaveBeenCalledWith('/cart');
+        expect(cancelled).not.toHaveBeenCalled();
+        await waitFor(() => expect(emptied).toHaveBeenCalled());
+        // The review page must not show the total that no longer holds.
+        expect(loadOrderDraft('order-dearer')).toBeNull();
+      });
+
+      it('can cancel the order and keeps the cart', async () => {
+        const { user, dialog, cancelled, emptied } = await orderAtOtherTotal();
+
+        await user.click(within(dialog).getByRole('button', { name: 'Batalkan pesanan' }));
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(cancelled).toHaveBeenCalledWith('order-dearer');
+        expect(emptied).not.toHaveBeenCalled();
+        expect(replaceMock).not.toHaveBeenCalled();
+        await waitFor(() => expect(proceedButton()).toBeEnabled());
+      });
+
+      it('stays open when the cancellation fails', async () => {
+        const { user, dialog } = await orderAtOtherTotal();
+        server.use(
+          http.post(apiPath('/orders/:orderId/cancel'), () =>
+            HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 }),
+          ),
+        );
+
+        await user.click(within(dialog).getByRole('button', { name: 'Batalkan pesanan' }));
+
+        expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+          'Pesanan belum bisa dibatalkan.',
+        );
+        expect(dialog).toBeInTheDocument();
+      });
+    });
+
+    it('never sends the customer to the cart once the order is placed', async () => {
+      server.use(
+        http.get(apiPath('/carts'), () =>
+          HttpResponse.json({ error: { code: 'NO_CONTENT', message: 'none' } }),
+        ),
+      );
+      useCartStore.setState({ cartId: 'cart-mine', anonId: null });
+      checkoutAtShownTotal('order-placed');
+
+      const user = renderPage();
+      await waitFor(() => expect(proceedButton()).toBeEnabled(), { timeout: 8000 });
+      await user.click(proceedButton());
+
+      await waitFor(() => expect(useCartStore.getState().cartId).toBeNull());
+      // Long enough for the empty cart to be read.
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(replaceMock.mock.calls).toEqual([['/checkout/review?orderId=order-placed']]);
+    });
+
+    it('explains a failed cart request instead of going to the cart', async () => {
+      let isDown = true;
+      server.use(
+        quoteHandler(),
+        http.get(apiPath('/carts/:cartId'), () =>
+          isDown
+            ? HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 })
+            : undefined,
+        ),
+      );
+      useCartStore.setState({ cartId: 'cart-mine', anonId: null });
+      const user = renderPage();
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Keranjang belum bisa dimuat');
+      expect(replaceMock).not.toHaveBeenCalled();
+
+      isDown = false;
+      await user.click(screen.getByRole('button', { name: 'Coba lagi' }));
+      expect(await screen.findByRole('heading', { name: 'Checkout' })).toBeInTheDocument();
+    });
+
+    it('offers a retry when shipping cannot be quoted, and says when there is none', async () => {
+      let answer: 'error' | 'none' | 'rates' = 'error';
+      server.use(
+        http.post(apiPath('/carts/:cartId/quote/shipping'), () => {
+          if (answer === 'error') {
+            return HttpResponse.json(
+              { error: { code: 'SHIPPING_ERROR', message: 'failed to fetch rates' } },
+              { status: 502 },
+            );
+          }
+          return HttpResponse.json({
+            data:
+              answer === 'none'
+                ? []
+                : [{ service: 'REG', description: 'JNE Reguler', cost: 15000, etd: '2-3' }],
+          });
+        }),
+      );
+      const user = renderPage();
+      const refresh = () => screen.getByRole('button', { name: 'Perbarui ongkir' });
+
+      expect(await screen.findByRole('alert', {}, { timeout: 5000 })).toHaveTextContent(
+        'Layanan pengiriman sedang tidak tersedia. Silakan coba lagi.',
+      );
+
+      answer = 'none';
+      await user.click(refresh());
+      expect(await screen.findByText('Tidak ada opsi pengiriman yang tersedia.')).toBeVisible();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+      answer = 'rates';
+      await user.click(refresh());
+      expect(await screen.findByRole('radio', { name: /JNE REG/ })).toBeChecked();
+    });
+
+    describe('with two addresses', () => {
+      const second: Address = {
+        ...seed[0],
+        id: 'addr-second',
+        receiverName: 'Second User',
+        city: 'Bandung',
+        isDefault: false,
+      };
+
+      function renderWith(addresses: Address[]) {
+        const queryClient = createQueryClient();
+        queryClient.setQueryData(getAddressListKey('user-1'), addresses);
+        const view = render(
+          <QueryClientProvider client={queryClient}>
+            <CheckoutPage />
+          </QueryClientProvider>,
+        );
+        return { ...view, queryClient, user: userEvent.setup() };
+      }
+
+      const twoRates = () =>
+        http.post(apiPath('/carts/:cartId/quote/shipping'), () =>
+          HttpResponse.json({
+            data: [
+              { service: 'REG', description: 'Reguler', cost: 15000, etd: '2-3' },
+              { service: 'YES', description: 'Besok sampai', cost: 35000, etd: '1' },
+            ],
+          }),
+        );
+
+      it('keeps the address, shipping and payment choice when the shopper comes back', async () => {
+        server.use(twoRates());
+        const { user, unmount } = renderWith([seed[0], second]);
+        await user.click(
+          await screen.findByRole('radio', { name: /second user/i }, { timeout: 5000 }),
+        );
+        await user.click(await screen.findByRole('radio', { name: /JNE YES/ }));
+        await user.click(screen.getByRole('radio', { name: /gopay/i }));
+        await waitFor(() => expect(proceedButton()).toBeEnabled());
+        unmount();
+
+        // The addresses are still cached, as after a look at the cart.
+        renderWith([seed[0], second]);
+
+        expect(await screen.findByRole('radio', { name: /second user/i })).toBeChecked();
+        expect(screen.getByRole('radio', { name: /gopay/i })).toBeChecked();
+        await waitFor(() => expect(proceedButton()).toBeEnabled(), { timeout: 5000 });
+        expect(screen.getByRole('radio', { name: /JNE YES/ })).toBeChecked();
+        expect(screen.getByRole('radio', { name: /second user/i })).toBeChecked();
+      });
+
+      it('quotes and prices again when the address in use moves to another city', async () => {
+        const quoted: string[] = [];
+        let drafts = 0;
+        server.use(
+          http.post(apiPath('/carts/:cartId/quote/shipping'), async ({ request }) => {
+            const { destination } = (await request.json()) as { destination: string };
+            quoted.push(destination);
+            const cost = destination === 'Medan' ? 60000 : 15000;
+            return HttpResponse.json({
+              data: [{ service: 'REG', description: 'Reguler', cost, etd: '2-3' }],
+            });
+          }),
+          http.post(apiPath('/checkout/draft'), async ({ request }) => {
+            drafts += 1;
+            return draftResponse((await request.json()) as never, {
+              subtotal: 300000,
+              discount: 0,
+              tax: 33000,
+              shipping: 15000,
+              total: 348000,
+            });
+          }),
+        );
+        const { queryClient } = renderWith([seed[0]]);
+        await waitFor(() => expect(proceedButton()).toBeEnabled(), { timeout: 8000 });
+        const draftsBefore = drafts;
+
+        act(() => {
+          queryClient.setQueryData(getAddressListKey('user-1'), [
+            { ...seed[0], city: 'Medan', updatedAt: '2026-12-31T00:00:00Z' },
+          ]);
+        });
+
+        await waitFor(() => expect(quoted.at(-1)).toBe('Medan'));
+        expect(await screen.findByText(money(60000))).toBeInTheDocument();
+        expect(drafts).toBeGreaterThan(draftsBefore);
+      });
     });
   });
 });

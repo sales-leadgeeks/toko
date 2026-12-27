@@ -1293,6 +1293,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'account.confirmation.shippingNone': 'Pesanan ini tidak dikirim.',
     'account.confirmation.itemsDescription':
       'Ingin memesan barang yang sama? Masukkan lagi ke keranjang.',
+    'account.confirmation.reorderPartly': [
+      'Sebagian produk belum bisa ditambahkan: Kaos.',
+      { names: 'Kaos' },
+    ],
     'account.tracking.mapLoading': 'Memuat peta...',
     'account.tracking.mapResolving': 'Memuat peta pelacakan dan koordinat lokasi...',
     'account.tracking.mapEmpty':
@@ -1352,6 +1356,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
       'Masuk untuk mengajukan pengembalian dan melihat statusnya.',
     'account.returns.description': 'Pilih pesanan, tulis alasannya, lalu pantau statusnya di sini.',
     'account.returns.loadFailed': 'Permintaan pengembalian belum bisa dimuat.',
+    'account.returns.ordersFailed': 'Pesanan Anda belum bisa dimuat.',
     'catalog.vouchers.percentOff': ['DISKON 20%', { percent: 20 }],
     'catalog.vouchers.minSpend': ['Min. belanja Rp 10.000', { amount: 'Rp 10.000' }],
     'catalog.vouchers.remaining': ['3 kali tersisa', { count: 3 }],
@@ -1650,6 +1655,19 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.paymentStatus.expired': 'melewati batas waktu',
     'checkout.paymentStatus.refunded': 'dana dikembalikan',
     'checkout.paymentStatus.refund_pending': 'pengembalian dana diproses',
+    'checkout.totalChanged.title': 'Total pesanan berubah',
+    'checkout.totalChanged.description': [
+      'Pesanan ORD-1 sudah dibuat, tetapi totalnya berbeda dari yang Anda lihat. Biasanya karena voucher sudah tidak berlaku. Belum ada yang dibayar.',
+      { number: 'ORD-1' },
+    ],
+    'checkout.totalChanged.before': 'Total yang Anda lihat',
+    'checkout.totalChanged.now': 'Total sekarang',
+    'checkout.totalChanged.accept': ['Bayar Rp 1', { total: 'Rp 1' }],
+    'checkout.totalChanged.cancel': 'Batalkan pesanan',
+    'checkout.totalChanged.cancelling': 'Membatalkan...',
+    'checkout.totalChanged.cancelFailed': 'Pesanan belum bisa dibatalkan.',
+    'checkout.totalChanged.cancelled':
+      'Pesanan dibatalkan. Periksa total baru sebelum memesan lagi.',
     'seo.site.ogImageAlt': 'Pratinjau toko',
     'seo.site.description': 'Belanja online di toko: cari produk, bayar, dan pantau pesanan Anda.',
     'seo.breadcrumb.home': 'Beranda',
@@ -3307,6 +3325,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'cart.view.summary.totalBeforeShipping': 'Total (belum termasuk ongkir)',
     'cart.view.summary.checkout': 'Lanjut ke Pembayaran',
     'cart.view.subtitle': 'Periksa barang dan jumlahnya sebelum checkout.',
+    'cart.view.loadFailed': 'Keranjang belum bisa dimuat',
     'account.push.card.types.order_update.label': 'Pembaruan pesanan',
     'account.push.card.types.order_update.description':
       'Pembayaran, pengiriman, dan status pesanan.',
@@ -4734,6 +4753,10 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'account.confirmation.shippingNone': 'This order was not shipped.',
     'account.confirmation.itemsDescription':
       'Want the same items again? Put them back in your cart.',
+    'account.confirmation.reorderPartly': [
+      'Some products could not be added: Kaos.',
+      { names: 'Kaos' },
+    ],
     'account.tracking.mapLoading': 'Loading map...',
     'account.tracking.mapResolving': 'Loading the tracking map and location coordinates...',
     'account.tracking.mapEmpty':
@@ -4790,6 +4813,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'account.returns.guestDescription': 'Sign in to request a return and see its status.',
     'account.returns.description': 'Choose an order, tell us why, and follow the status here.',
     'account.returns.loadFailed': 'Your return requests could not be loaded.',
+    'account.returns.ordersFailed': 'Your orders could not be loaded.',
     'catalog.vouchers.percentOff': ['20% OFF', { percent: 20 }],
     'catalog.vouchers.minSpend': ['Min. spend Rp 10.000', { amount: 'Rp 10.000' }],
     'catalog.vouchers.remaining': ['3 uses left', { count: 3 }],
@@ -5083,6 +5107,19 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'checkout.paymentStatus.expired': 'deadline passed',
     'checkout.paymentStatus.refunded': 'refunded',
     'checkout.paymentStatus.refund_pending': 'refund in progress',
+    'checkout.totalChanged.title': 'The order total has changed',
+    'checkout.totalChanged.description': [
+      'Order ORD-1 was created, but its total differs from the one you saw. This usually means the voucher no longer applies. Nothing has been paid yet.',
+      { number: 'ORD-1' },
+    ],
+    'checkout.totalChanged.before': 'Total you saw',
+    'checkout.totalChanged.now': 'Total now',
+    'checkout.totalChanged.accept': ['Pay Rp 1', { total: 'Rp 1' }],
+    'checkout.totalChanged.cancel': 'Cancel the order',
+    'checkout.totalChanged.cancelling': 'Cancelling...',
+    'checkout.totalChanged.cancelFailed': 'The order could not be cancelled.',
+    'checkout.totalChanged.cancelled':
+      'The order was cancelled. Check the new total before you order again.',
     'seo.site.ogImageAlt': 'Preview of toko',
     'seo.site.description': 'Shop online at toko: find products, pay, and track your orders.',
     'seo.breadcrumb.home': 'Home',
@@ -6709,6 +6746,7 @@ const EXPECTED: Record<'id' | 'en', Record<string, Expectation>> = {
     'cart.view.summary.totalBeforeShipping': 'Total (before shipping)',
     'cart.view.summary.checkout': 'Continue to Payment',
     'cart.view.subtitle': 'Check your items and quantities before checkout.',
+    'cart.view.loadFailed': 'Your cart could not be loaded',
     'account.push.card.types.order_update.label': 'Order updates',
     'account.push.card.types.order_update.description': 'Payment, shipping and order status.',
     'account.push.card.types.promo_updates.label': 'Promos and price drops',

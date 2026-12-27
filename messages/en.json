@@ -968,7 +968,8 @@
         "tax": "Tax",
         "checkout": "Continue to Payment",
         "totalBeforeShipping": "Total (before shipping)"
-      }
+      },
+      "loadFailed": "Your cart could not be loaded"
     },
     "savedForLater": {
       "title": "Saved for later ({count})",
@@ -1448,6 +1449,17 @@
       "expired": "deadline passed",
       "refunded": "refunded",
       "refund_pending": "refund in progress"
+    },
+    "totalChanged": {
+      "title": "The order total has changed",
+      "description": "Order {number} was created, but its total differs from the one you saw. This usually means the voucher no longer applies. Nothing has been paid yet.",
+      "before": "Total you saw",
+      "now": "Total now",
+      "accept": "Pay {total}",
+      "cancel": "Cancel the order",
+      "cancelling": "Cancelling...",
+      "cancelFailed": "The order could not be cancelled.",
+      "cancelled": "The order was cancelled. Check the new total before you order again."
     }
   },
   "auth": {
@@ -2105,7 +2117,8 @@
       "loadFailedTitle": "The order could not be loaded",
       "loadFailedDescription": "Check your connection and try again.",
       "retry": "Try again",
-      "shippingNone": "This order was not shipped."
+      "shippingNone": "This order was not shipped.",
+      "reorderPartly": "Some products could not be added: {names}."
     },
     "tracking": {
       "mapLoading": "Loading map...",
@@ -2163,7 +2176,8 @@
         "exists": "This order already has an open return request.",
         "notAllowed": "This order cannot be returned yet."
       },
-      "retry": "Try again"
+      "retry": "Try again",
+      "ordersFailed": "Your orders could not be loaded."
     },
     "paymentMethod": {
       "bank_transfer": "Bank Transfer",

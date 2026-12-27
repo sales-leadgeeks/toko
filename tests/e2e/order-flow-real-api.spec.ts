@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { expect, test, type APIResponse, type Page } from '@playwright/test';
 
-import { CSRF_PAIR } from './fixtures/real-api-auth.fixture';
+import { CSRF_PAIR, registerWithRealApi } from './fixtures/real-api-auth.fixture';
 
 /**
  * Order flow against the REAL toko-api (no MSW, no NEXT_PUBLIC_API_URL=mock).
@@ -936,5 +936,154 @@ test.describe('Order flow negative checks (real API)', () => {
     expect(order.pricing.shipping).toBe(quote.cost);
     expect(order.pricing.total).toBe(draft.totals.total);
     expect(await ordersOf(request)).toHaveLength(1);
+  });
+});
+
+/**
+ * The cart around an order: which one the page uses, what is left of it afterwards, and what the
+ * customer finds when they sign in again.
+ */
+test.describe('Cart of a signed-in customer (real API)', () => {
+  const email = `e2e.cart.${RUN_ID}@example.com`;
+  const DEFAULT_RECEIVER = 'Penerima Utama';
+  const OTHER_RECEIVER = 'Penerima Kantor';
+  let page: Page;
+  let token: string;
+  let products: ApiProduct[];
+  let orderedCartId: string;
+
+  const storedCart = () =>
+    page.evaluate(
+      () =>
+        (JSON.parse(window.localStorage.getItem('cart-storage') ?? '{}').state ?? {
+          cartId: null,
+          anonId: null,
+        }) as { cartId: string | null; anonId: string | null },
+    );
+  const serverCart = async (request: import('@playwright/test').APIRequestContext, id: string) =>
+    readData<{ voucher: string | null; items: Array<{ productId: string }> }>(
+      await request.get(`${API_URL}/carts/${id}`, { headers: apiHeaders(token) }),
+    );
+  const cartLines = () => page.locator('[data-testid="cart-item"]');
+  const addToCart = async (product: ApiProduct) => {
+    await page.goto(`/products/${product.slug}`);
+    await page.getByTestId('add-to-cart').click();
+    await expect(page.getByText('Ditambahkan ke keranjang').first()).toBeVisible();
+  };
+
+  test.beforeAll(async ({ browser, request }) => {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    page = await context.newPage();
+    token = await registerWithRealApi(page, { name: 'E2E Keranjang', email, password: PASSWORD });
+    await dismissCookieDialog(page);
+    for (const [receiverName, isDefault] of [
+      [DEFAULT_RECEIVER, true],
+      [OTHER_RECEIVER, false],
+    ] as const) {
+      const response = await request.post(`${API_URL}/users/me/addresses`, {
+        headers: apiHeaders(token),
+        data: { ...ADDRESS, receiverName, country: 'ID', isDefault },
+      });
+      expect(response.ok(), await response.text()).toBeTruthy();
+    }
+    const listed = await readData<ApiProduct[]>(
+      await request.get(`${API_URL}/products?limit=50&inStock=true`, { headers: apiHeaders() }),
+    );
+    products = listed.filter(({ stock }) => stock > 0).slice(0, 2);
+    expect(products).toHaveLength(2);
+  });
+
+  test.afterAll(async () => {
+    await page.context().close();
+  });
+
+  test('shops with the cart of the account', async ({ request }) => {
+    await addToCart(products[0]);
+    const { cartId, anonId } = await storedCart();
+    expect(anonId).toBeNull();
+    orderedCartId = cartId!;
+
+    // The API answers a merge with the account's own cart.
+    const guest = await readData<{ cartId: string }>(
+      await request.post(`${API_URL}/carts`, { headers: apiHeaders(token), data: {} }),
+    );
+    const merged = await readData<{ cartId: string }>(
+      await request.post(`${API_URL}/carts/merge`, {
+        headers: apiHeaders(token),
+        data: { cartId: guest.cartId },
+      }),
+    );
+    expect(merged.cartId).toBe(cartId);
+  });
+
+  test('keeps the choices at checkout during a look at the cart', async () => {
+    await page.goto('/checkout');
+    const other = page.getByRole('radio', { name: new RegExp(OTHER_RECEIVER) });
+    const yes = page.getByRole('radio', { name: /JNE YES/ });
+    const gopay = page.getByRole('radio', { name: /GoPay/ });
+    const pay = page.getByRole('button', { name: 'Bayar Sekarang', exact: true });
+    await expect(page.getByRole('radio', { name: new RegExp(DEFAULT_RECEIVER) })).toBeChecked();
+    await other.click();
+    await yes.check({ force: true });
+    await gopay.click();
+    await expect(pay).toBeEnabled();
+
+    await page.getByRole('link', { name: 'Keranjang', exact: true }).last().click();
+    await expect(cartLines()).toHaveCount(1);
+    await page.getByRole('link', { name: /Lanjut ke Pembayaran/ }).click();
+
+    await expect(pay).toBeEnabled();
+    await expect(other).toBeChecked();
+    await expect(yes).toBeChecked();
+    await expect(gopay).toBeChecked();
+  });
+
+  test('leaves nothing of the order in the cart', async ({ request }) => {
+    await page.route(/^https:\/\/app\.(sandbox\.)?midtrans\.com\//, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: '<!doctype html><p>gateway</p>',
+      }),
+    );
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (candidate) =>
+          candidate.request().method() === 'POST' && candidate.url().endsWith('/checkout'),
+      ),
+      page.getByRole('button', { name: 'Bayar Sekarang', exact: true }).click(),
+    ]);
+    expect(response.status()).toBe(201);
+    await expect(page).not.toHaveURL(/\/(checkout|cart)$/);
+
+    // The next page of the shop finishes what leaving for the gateway may have interrupted.
+    await page.goto('/cart');
+    await expect(page.getByRole('heading', { name: 'Keranjang belanja kosong' })).toBeVisible();
+    await expect.poll(async () => (await serverCart(request, orderedCartId)).items.length).toBe(0);
+    expect((await serverCart(request, orderedCartId)).voucher).toBeNull();
+  });
+
+  test('brings back what is in the cart, and only that, after signing out and in', async () => {
+    await addToCart(products[1]);
+    await expect.poll(async () => (await storedCart()).anonId).toBeNull();
+
+    // On the same page, without a reload in between.
+    await page.getByRole('button', { name: 'E2E Keranjang' }).click();
+    await page.getByRole('menuitem', { name: 'Keluar' }).click();
+    await page.getByRole('link', { name: 'Masuk', exact: true }).first().click();
+    await expect(page).toHaveURL(/\/login/);
+    expect((await storedCart()).cartId).toBeNull();
+    await page.fill('input[name="email"]', email);
+    await page.fill('input[name="password"]', PASSWORD);
+    await page.getByTestId('login-submit').click();
+    await expect(page).not.toHaveURL(/\/login/);
+
+    await page
+      .getByRole('link', { name: /Keranjang/ })
+      .first()
+      .click();
+    await expect(page).toHaveURL(/\/cart$/);
+    await expect(cartLines()).toHaveCount(1);
+    await expect(cartLines()).toContainText(products[1].title);
   });
 });

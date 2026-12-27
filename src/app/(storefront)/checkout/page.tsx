@@ -24,6 +24,7 @@ import {
   PaymentMethodSelectorSkeleton,
   ShippingOptionsSkeleton,
 } from './_components/Skeletons';
+import { TotalChangedDialog } from './_components/TotalChangedDialog';
 import { mapAddressToCheckout, trackCheckoutAddressSelect } from './_lib/address';
 import {
   findShippingOption,
@@ -35,6 +36,7 @@ import {
   resolveAddressSelection,
 } from './_lib/checkout';
 import {
+  clearCheckoutStepDraft,
   getCheckoutStepDraftKey,
   getQuoteStorageKey,
   loadCachedShippingQuote,
@@ -42,7 +44,7 @@ import {
   persistCheckoutStepDraft,
   saveCachedShippingQuote,
 } from './_lib/session';
-import { submitCheckout } from './_lib/submit';
+import { getReviewRoute, goToPayment, submitCheckout } from './_lib/submit';
 
 import { CustomerGuard } from '@/components/customer-guard';
 import { useAuth } from '@/components/providers/AuthProvider';
@@ -54,9 +56,11 @@ import {
   getCheckoutErrorKey,
   useCheckoutDraftQuery,
   useCheckoutMutation,
+  useFinishOrder,
   useShippingQuoteMutation,
 } from '@/entities/checkout/api/hooks';
-import type { ShippingOption } from '@/entities/checkout/api/hooks';
+import type { CheckoutResponse, OrderDraft, ShippingOption } from '@/entities/checkout/api/hooks';
+import { saveOrderDraft } from '@/entities/checkout/utils/draftStorage';
 import { getVoucherErrorKey } from '@/entities/promo/errors';
 import { PromoField } from '@/entities/promo/ui/PromoField';
 import { queryKeys } from '@/lib/api/queryKeys';
@@ -65,6 +69,8 @@ import { useFormat } from '@/shared/i18n/use-format';
 import { useErrorMessage } from '@/shared/lib/error-messages';
 import { emptyCart } from '@/shared/ui/empty-presets';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { QueryError } from '@/shared/ui/QueryError';
+import { useToast } from '@/shared/ui/toast';
 import { useCartStore } from '@/stores/cart-store';
 
 const ShippingOptions = lazy(() =>
@@ -105,6 +111,8 @@ function Checkout() {
     data: cart,
     isLoading: isCartLoading,
     isFetching: isCartFetching,
+    error: cartError,
+    refetch: refetchCart,
   } = useCartQuery(storedCartId || undefined);
   const {
     mutateAsync: fetchShippingQuote,
@@ -112,6 +120,16 @@ function Checkout() {
     error: shippingQuoteError,
   } = useShippingQuoteMutation();
   const checkoutMutation = useCheckoutMutation();
+  const finishOrder = useFinishOrder();
+  const { toast } = useToast();
+  const tCart = useTranslations('cart.view');
+  /** An order whose total differs from the one shown; the customer decides about it. */
+  const [changedOrder, setChangedOrder] = useState<{
+    order: CheckoutResponse;
+    expectedTotal: number;
+  } | null>(null);
+  /** The order this page is leaving for: its cart is gone, which must not lead back to /cart. */
+  const [leavingOrderId, setLeavingOrderId] = useState<string | null>(null);
 
   const [selectedShippingId, setSelectedShippingId] = useState<string | null>(null);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod | null>(
@@ -120,7 +138,8 @@ function Checkout() {
   const [orderNotes, setOrderNotes] = useState<string>('');
   const [shippingOptions, setShippingOptions] = useState<ShippingOption[]>([]);
   const [isUsingCachedQuote, setIsUsingCachedQuote] = useState(false);
-  const [draftLoaded, setDraftLoaded] = useState(false);
+  /** The step draft that was read; nothing is chosen or stored before. */
+  const [loadedDraftKey, setLoadedDraftKey] = useState<string | null>(null);
   const [localStoredCartId, setLocalStoredCartId] = useState<string | null>(null);
   const [storageChecked, setStorageChecked] = useState(false);
   const [addressOwnerId, setAddressOwnerId] = useState<string | null>(null);
@@ -160,7 +179,7 @@ function Checkout() {
   const hasOutOfStockItem = useMemo(() => cartHasOutOfStockItem(cart?.items), [cart?.items]);
   const quoteStorageKey = useMemo(
     () =>
-      activeCartId && selectedAddress ? getQuoteStorageKey(activeCartId, selectedAddress.id) : null,
+      activeCartId && selectedAddress ? getQuoteStorageKey(activeCartId, selectedAddress) : null,
     [activeCartId, selectedAddress],
   );
   const checkoutDraftKey = useMemo(
@@ -182,10 +201,20 @@ function Checkout() {
   }, [user]);
 
   useEffect(() => {
-    if (storageChecked && !isCartLoading && (!cart || !cart.items || cart.items.length === 0)) {
+    if (storageChecked && !leavingOrderId && cart && cart.items.length === 0) {
       router.replace('/cart');
     }
-  }, [storageChecked, isCartLoading, cart, router]);
+  }, [storageChecked, leavingOrderId, cart, router]);
+
+  useEffect(() => {
+    if (!leavingOrderId) return;
+    // Back from the payment provider can restore this page as it was left.
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) router.replace(getReviewRoute(leavingOrderId));
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, [leavingOrderId, router]);
 
   useEffect(() => {
     const cached = loadCachedShippingQuote(quoteStorageKey, cartSignature);
@@ -200,24 +229,19 @@ function Checkout() {
   }, [cartSignature, quoteStorageKey]);
 
   useEffect(() => {
+    if (!checkoutDraftKey) return;
     // Missing or invalid draft payloads are ignored.
     const draft = loadCheckoutStepDraft(checkoutDraftKey);
-    if (draft) {
-      if (!selectedAddressId && draft.addressId) {
-        setSelectedAddressId(draft.addressId);
-      }
-      if (!selectedShippingId && draft.shippingId) {
-        setSelectedShippingId(draft.shippingId);
-      }
-      if (!selectedPaymentMethod && draft.paymentMethod) {
-        setSelectedPaymentMethod(draft.paymentMethod);
-      }
-    }
-    setDraftLoaded(true);
-  }, [checkoutDraftKey, selectedAddressId, selectedPaymentMethod, selectedShippingId]);
+    if (draft?.addressId) setSelectedAddressId(draft.addressId);
+    if (draft?.shippingId) setSelectedShippingId(draft.shippingId);
+    if (draft?.paymentMethod) setSelectedPaymentMethod(draft.paymentMethod);
+    setLoadedDraftKey(checkoutDraftKey);
+  }, [checkoutDraftKey]);
+
+  const isDraftLoaded = checkoutDraftKey !== null && loadedDraftKey === checkoutDraftKey;
 
   useEffect(() => {
-    if (!checkoutDraftKey || !draftLoaded) {
+    if (!isDraftLoaded || leavingOrderId) {
       return;
     }
     persistCheckoutStepDraft(checkoutDraftKey, {
@@ -225,7 +249,14 @@ function Checkout() {
       shippingId: selectedShippingId ?? undefined,
       paymentMethod: selectedPaymentMethod ?? undefined,
     });
-  }, [checkoutDraftKey, draftLoaded, selectedAddressId, selectedPaymentMethod, selectedShippingId]);
+  }, [
+    checkoutDraftKey,
+    isDraftLoaded,
+    leavingOrderId,
+    selectedAddressId,
+    selectedPaymentMethod,
+    selectedShippingId,
+  ]);
 
   const requestShippingQuote = useCallback(
     async (address: SavedAddress, options: { selectDefault?: boolean } = {}) => {
@@ -233,17 +264,20 @@ function Checkout() {
         return;
       }
 
-      lastQuoteKeyRef.current = `${activeCartId}:${address.id}:${cartSignature}`;
+      const quoteKey = `${activeCartId}:${address.id}:${address.city}:${cartSignature}`;
+      lastQuoteKeyRef.current = quoteKey;
       try {
         const result = await fetchShippingQuote({
           cartId: activeCartId,
           address: mapAddressToCheckout(address),
         });
+        // Another address was chosen meanwhile; its own quote follows.
+        if (lastQuoteKeyRef.current !== quoteKey) return;
         const updatedAt = Date.now();
         setShippingOptions(result);
         setLastQuoteUpdatedAt(updatedAt);
         setIsUsingCachedQuote(false);
-        saveCachedShippingQuote(getQuoteStorageKey(activeCartId, address.id), {
+        saveCachedShippingQuote(getQuoteStorageKey(activeCartId, address), {
           cartSignature,
           updatedAt,
           options: result,
@@ -288,7 +322,7 @@ function Checkout() {
       return;
     }
 
-    const nextKey = `${activeCartId}:${selectedAddress.id}:${cartSignature}`;
+    const nextKey = `${activeCartId}:${selectedAddress.id}:${selectedAddress.city}:${cartSignature}`;
     if (lastQuoteKeyRef.current === nextKey) {
       return;
     }
@@ -297,6 +331,8 @@ function Checkout() {
   }, [activeCartId, cartSignature, requestShippingQuote, selectedAddress, isShippingQuotePending]);
 
   useEffect(() => {
+    // Deciding before the owner and the stored choice are known would replace that choice.
+    if (!addressOwnerId || !isDraftLoaded) return;
     const decision = resolveAddressSelection(addresses, selectedAddressId, isAddressLoading);
     if (decision.type === 'clear') {
       setSelectedAddress(null);
@@ -308,7 +344,14 @@ function Checkout() {
     } else if (decision.type === 'select') {
       void handleAddressSelection(decision.address, { announce: false });
     }
-  }, [addresses, handleAddressSelection, isAddressLoading, selectedAddressId]);
+  }, [
+    addressOwnerId,
+    addresses,
+    handleAddressSelection,
+    isAddressLoading,
+    isDraftLoaded,
+    selectedAddressId,
+  ]);
 
   useEffect(() => {
     const nextShippingId = getFallbackShippingId(shippingOptions, selectedShippingId);
@@ -333,6 +376,7 @@ function Checkout() {
     // The API refuses to price an empty cart; the page is about to go back to /cart.
     cartId: hasCartItems ? activeCartId : null,
     shippingAddressId: selectedAddress?.id ?? null,
+    addressVersion: selectedAddress?.updatedAt,
     shippingService: selectedShippingOption?.id ?? null,
     cartVersion,
   });
@@ -350,7 +394,7 @@ function Checkout() {
     [fmt, lastQuoteUpdatedAt],
   );
 
-  const isProcessing = checkoutMutation.isPending;
+  const isProcessing = checkoutMutation.isPending || changedOrder !== null;
   const proceedLabel = isProcessing ? t('proceed.processing') : t('proceed.payNow');
   const proceedRule = getProceedRule({
     hasAddress: Boolean(selectedAddress),
@@ -373,22 +417,50 @@ function Checkout() {
         ? errorMessage(checkoutMutation.error)
         : undefined;
 
+  /** `acceptedDraft` is kept for the review page; not when the order was priced differently. */
+  const leaveForPayment = (order: CheckoutResponse, acceptedDraft: OrderDraft | null) => {
+    setLeavingOrderId(order.orderId);
+    setChangedOrder(null);
+    if (acceptedDraft) saveOrderDraft(order.orderId, acceptedDraft);
+    clearCheckoutStepDraft(checkoutDraftKey);
+    if (cart) finishOrder(order, cart);
+    goToPayment(router, order);
+  };
+
+  const handleChangedOrderCancelled = () => {
+    // The cart is still there. Its new prices show what has changed.
+    setChangedOrder(null);
+    checkoutMutation.reset();
+    toast({ id: 'checkout-total-changed', description: t('totalChanged.cancelled') });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
+    void draftQuery.refetch();
+  };
+
   const handleCheckout = async () => {
     if (!selectedAddress || !selectedPaymentMethod || !draft || !hasCurrentDraft) {
       return;
     }
 
-    const error = await submitCheckout({
+    const result = await submitCheckout({
       mutateAsync: checkoutMutation.mutateAsync,
       router,
       addressId: selectedAddress.id,
       draft,
       paymentMethod: selectedPaymentMethod,
       notes: orderNotes,
-      checkoutDraftKey,
       isSignedIn: Boolean(user),
     });
 
+    if (result.order) {
+      if (result.order.total === draft.totals.total) {
+        leaveForPayment(result.order, { ...draft, paymentMethod: selectedPaymentMethod });
+      } else {
+        setChangedOrder({ order: result.order, expectedTotal: draft.totals.total });
+      }
+      return;
+    }
+
+    const { error } = result;
     const errorKey = getCheckoutErrorKey(error);
     if (errorKey === 'shippingCostChanged') {
       // The rate moved since the draft: quote again and price a new draft, so the
@@ -413,7 +485,7 @@ function Checkout() {
       const errorKey = getCheckoutErrorKey(draftQuery.error);
       return {
         status: 'error',
-        message: errorKey ? t(`errors.${errorKey}`) : draftQuery.error.message,
+        message: errorKey ? t(`errors.${errorKey}`) : errorMessage(draftQuery.error),
         onRetry: () => void draftQuery.refetch(),
       };
     }
@@ -426,6 +498,12 @@ function Checkout() {
       notPayableMessage: isDraftTotalPayable ? null : t('errors.totalNotPayable'),
     };
   })();
+
+  /** No options, and no answer yet either: neither a rate nor "none available". */
+  const hasNoQuoteYet =
+    shippingOptions.length === 0 &&
+    !shippingQuoteError &&
+    (isShippingQuotePending || lastQuoteUpdatedAt === null);
 
   const orderSummaryId = 'checkout-order-summary';
 
@@ -443,8 +521,19 @@ function Checkout() {
   const isCartBusy = isCartLoading || (!cart && isCartFetching);
   const isCheckoutLoading = !storageChecked || isCartBusy;
 
-  if (isCheckoutLoading) {
+  if (isCheckoutLoading || leavingOrderId) {
     return <CheckoutPageSkeleton />;
+  }
+
+  if (cartError && !cart) {
+    return (
+      <QueryError
+        title={tCart('loadFailed')}
+        error={cartError}
+        onRetry={() => void refetchCart()}
+        className="mx-auto max-w-lg"
+      />
+    );
   }
 
   if (!activeCartId || !cart || cart.items.length === 0) {
@@ -462,12 +551,11 @@ function Checkout() {
             selectedAddressId={selectedAddressId}
             isAddressLoading={isAddressLoading}
             isQuotePending={isShippingQuotePending}
-            quoteErrorMessage={shippingQuoteError ? errorMessage(shippingQuoteError) : null}
             announcement={addressAnnouncement}
             onManage={() => setAddressManagerOpen(true)}
             onSelect={(address) => void handleAddressSelection(address)}
           />
-          {selectedAddress && shippingOptions.length > 0 ? (
+          {selectedAddress ? (
             <ShippingOptionsSection
               isPending={isShippingQuotePending}
               lastQuoteLabel={lastQuoteLabel}
@@ -479,13 +567,24 @@ function Checkout() {
                 }
               }}
             >
+              {shippingQuoteError && !isShippingQuotePending ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {shippingQuoteError.status >= 500
+                    ? t('errors.shippingUnavailable')
+                    : errorMessage(shippingQuoteError)}
+                </p>
+              ) : null}
               <Suspense fallback={<ShippingOptionsSkeleton />}>
-                <ShippingOptions
-                  options={shippingOptions}
-                  selectedId={selectedShippingId ?? undefined}
-                  onChange={(id) => setSelectedShippingId(id)}
-                  disabled={isProcessing}
-                />
+                {hasNoQuoteYet ? (
+                  <ShippingOptionsSkeleton />
+                ) : shippingQuoteError && shippingOptions.length === 0 ? null : (
+                  <ShippingOptions
+                    options={shippingOptions}
+                    selectedId={selectedShippingId ?? undefined}
+                    onChange={(id) => setSelectedShippingId(id)}
+                    disabled={isProcessing}
+                  />
+                )}
               </Suspense>
             </ShippingOptionsSection>
           ) : null}
@@ -539,6 +638,13 @@ function Checkout() {
         selectedAddressId={selectedAddressId}
         onSelect={handleAddressSelection}
       />
+      {changedOrder ? (
+        <TotalChangedDialog
+          {...changedOrder}
+          onAccept={() => leaveForPayment(changedOrder.order, null)}
+          onCancelled={handleChangedOrderCancelled}
+        />
+      ) : null}
       {summaryState.status === 'ready' ? (
         <MobileTotalBar
           total={summaryState.totals.total}

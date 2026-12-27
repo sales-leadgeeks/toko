@@ -31,6 +31,8 @@ vi.mock('@/components/providers/AuthProvider', () => ({
   useOptionalAuth: () => ({ isAuthenticated: true, isLoading: false }),
 }));
 
+import { checkoutAtShownTotal, keepSharedCart } from './utils';
+
 import CheckoutPage from '@/app/(storefront)/checkout/page';
 import CheckoutReviewPage from '@/app/(storefront)/checkout/review/page';
 import { getAddressListKey } from '@/entities/address/keys';
@@ -42,6 +44,7 @@ import {
   PaymentStatusSchema,
   type PaymentCreateBody,
 } from '@/entities/payment/schemas';
+import { buildOrderDetail } from '@/mocks/factories/order';
 import { server } from '@/mocks/server';
 import { apiPath } from '@/mocks/utils';
 import { Toaster } from '@/shared/ui/toast';
@@ -74,6 +77,8 @@ describe('Guarded checkout and payment flow', () => {
     prefetchMock.mockClear();
     currentOrderId = 'order-guarded-1';
     (globalThis as { React?: typeof React }).React = React;
+    server.events.removeAllListeners();
+    keepSharedCart();
     window.localStorage.clear();
     window.sessionStorage.clear();
     // Set a cartId so CheckoutPage finds the mock cart
@@ -109,22 +114,12 @@ describe('Guarded checkout and payment flow', () => {
     const Wrapper = createWrapper(queryClient);
 
     let checkoutCallCount = 0;
-
-    server.use(
-      http.post(apiPath('/checkout'), async () => {
+    checkoutAtShownTotal('order-guarded-1', {
+      delayMs: 75,
+      onRequest: () => {
         checkoutCallCount += 1;
-        await new Promise((resolve) => setTimeout(resolve, 75));
-
-        return HttpResponse.json({
-          data: {
-            orderId: 'order-guarded-1',
-            orderNumber: 'ORD-GUARDED-1',
-            status: 'pending_payment',
-            total: 242000,
-          },
-        });
-      }),
-    );
+      },
+    });
 
     render(<CheckoutPage />, { wrapper: Wrapper });
 
@@ -197,8 +192,12 @@ describe('Guarded checkout and payment flow', () => {
     window.sessionStorage.setItem('checkout:orderDraft:latest', orderId);
 
     let paymentCalls = 0;
+    let isPaid = false;
 
     server.use(
+      http.get(apiPath('/orders/:orderId'), () =>
+        HttpResponse.json({ data: { ...buildOrderDetail(orderId), status: 'pending_payment' } }),
+      ),
       http.post(apiPath('/payments/intent'), async ({ request }) => {
         paymentCalls += 1;
         const payload = (await request.json()) as PaymentCreateBody;
@@ -227,7 +226,7 @@ describe('Guarded checkout and payment flow', () => {
       http.get(apiPath('/payments/:orderId/status'), () => {
         return HttpResponse.json({
           data: PaymentStatusSchema.parse({
-            status: 'PAID',
+            status: isPaid ? 'PAID' : 'PENDING',
           }),
         });
       }),
@@ -257,6 +256,7 @@ describe('Guarded checkout and payment flow', () => {
       expect(screen.getByRole('link', { name: /lanjut ke pembayaran/i })).toBeInTheDocument();
     });
 
+    isPaid = true;
     await user.click(screen.getByRole('button', { name: /saya sudah membayar/i }));
 
     await waitFor(() => {

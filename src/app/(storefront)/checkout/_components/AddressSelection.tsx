@@ -25,7 +25,6 @@ export function ShippingAddressSection({
   selectedAddressId,
   isAddressLoading,
   isQuotePending,
-  quoteErrorMessage,
   announcement,
   onManage,
   onSelect,
@@ -35,7 +34,6 @@ export function ShippingAddressSection({
   selectedAddressId: string | null;
   isAddressLoading: boolean;
   isQuotePending: boolean;
-  quoteErrorMessage?: string | null;
   announcement: string;
   onManage: () => void;
   onSelect: (address: SavedAddress) => void;
@@ -85,7 +83,6 @@ export function ShippingAddressSection({
           </div>
         </div>
       )}
-      {quoteErrorMessage ? <p className="text-sm text-destructive">{quoteErrorMessage}</p> : null}
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
